@@ -60,15 +60,24 @@ export function quemPagaOQue(
   return `A empresa custeia parte da mensalidade${como}; o restante fica com o titular.`;
 }
 
-/** Como a cobrança chega: uma fatura só ou uma por CNPJ. */
+/**
+ * Como a cobrança chega: a base da conta e uma fatura só ou uma por CNPJ.
+ *
+ * 1051 (dono, 30/11/2026): "valor por vida ativa no mês" contradizia a
+ * cobrança — os titulares são cobrados pela quantidade CONTRATADA (o
+ * contratado é o mínimo), e os dependentes pelos cadastrados.
+ */
 export function comoSeraCobrado(
   billingModel: "unico" | "por_cnpj" | null,
-  basis: BillingBasis
+  basis: BillingBasis,
+  incluiDependentes: boolean = false
 ): string {
   const base =
     basis === "FIXED_PER_COMPANY"
       ? "Valor fixo mensal por empresa, independente do número de vidas."
-      : "Valor por vida ativa no mês.";
+      : incluiDependentes
+        ? "Valor mensal por titular e por dependente. Os titulares são cobrados pela quantidade contratada, ou pelos cadastrados quando forem mais; os dependentes, pelos efetivamente cadastrados."
+        : "Valor mensal por titular, cobrado pela quantidade contratada, ou pelos cadastrados quando forem mais.";
   const fatura =
     billingModel === "por_cnpj"
       ? " A cobrança é emitida separadamente para cada CNPJ do grupo."
@@ -93,6 +102,57 @@ export function comparacaoComOAtual(r: PropostaResult): string | null {
   return r.economiaMensalCents > 0
     ? "Comparado ao convênio atual da empresa, o programa representa a economia abaixo."
     : "O investimento é maior que o do convênio atual. A comparação honesta está abaixo, e o que muda é a cobertura e o atendimento — não o preço.";
+}
+
+/**
+ * A IMPLANTAÇÃO, como a proposta a apresenta (1051).
+ *
+ * Pedido do dono (30/11/2026): *"deve ficar claro que toda nova adesão será
+ * pago primeiro a implantação e posteriormente as mensalidades."* É a mesma
+ * regra dos parágrafos primeiro e segundo da cláusula quarta do contrato.
+ *
+ * `dependentes`: "estimados" (entram no valor), "sem_estimativa" (pagam ao
+ * cadastrar), "so_titulares" (proposta assinada antes da regra) ou "nao_ha".
+ */
+export function fraseDaImplantacao(
+  dependentes: "estimados" | "sem_estimativa" | "so_titulares" | "nao_ha"
+): string {
+  const quem =
+    dependentes === "estimados"
+      ? " (titulares e dependentes estimados)"
+      : dependentes === "sem_estimativa"
+        ? " (titulares; a dos dependentes é cobrada conforme forem cadastrados)"
+        : dependentes === "so_titulares"
+          ? " (só os titulares, como combinado)"
+          : "";
+  return (
+    `taxa única, paga na assinatura do contrato, no valor de uma mensalidade de cada adesão${quem}. ` +
+    "Quem entrar depois também paga primeiro a implantação, no valor de uma mensalidade, e só então as mensalidades."
+  );
+}
+
+/** O que o mínimo de adesões significa para quem assina (1051). */
+export const CONSEQUENCIA_DO_MINIMO =
+  "É a quantidade cobrada mesmo que haja menos cadastros.";
+
+/**
+ * AS CONDIÇÕES DO CONTRATO QUE A EMPRESA PRECISA LER ANTES DE ASSINAR (1051).
+ *
+ * Reajuste, vigência, vencimento e atraso só apareciam no contrato. São as
+ * mesmas regras das cláusulas quarta, sexta, décima segunda e décima terceira
+ * do modelo da rede — mudou lá, muda aqui.
+ */
+export function condicoesDoContrato(diaDeVencimento: number): { rotulo: string; texto: string }[] {
+  return [
+    { rotulo: "Vigência", texto: "12 meses, com renovação automática." },
+    { rotulo: "Vencimento", texto: `todo dia ${diaDeVencimento} de cada mês.` },
+    { rotulo: "Reajuste", texto: "uma vez por ano, pelo IPCA acumulado mais 3%." },
+    {
+      rotulo: "Atraso",
+      texto:
+        "acima de 15 dias, o atendimento é suspenso até a regularização; acima de 30 dias, o contrato pode ser encerrado.",
+    },
+  ];
 }
 
 /** O rótulo interno continua existindo para as telas de dentro. */

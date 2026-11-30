@@ -1,8 +1,9 @@
 # Novas adesões pagam a implantação + revisão do contrato e da proposta — PLANO
 
-**Situação:** plano aprovado pelo dono em 30/11/2026, com D1, D2 e D3 como
-recomendado. Etapa 1 (o texto) entregue em `CONTRATO-TEXTO-PROPOSTO.md`,
-aguardando a aprovação dele e do advogado. O sistema não foi alterado.
+**Situação:** plano e texto aprovados pelo dono em 30/11/2026 (D1 a D3 como
+recomendado). Etapa 2 construída (Empresarial 0.113.0, migração 1051): no
+treino, ensaio 16/16; 1051 na produção pelo dono em 30/11/2026
+(true·true·16·0·3·true, conferido de fora). Publicado.
 **Pedido (30/11/2026):** deixar claro no contrato que toda nova adesão paga
 primeiro a implantação e depois as mensalidades; revisar o contrato e a
 proposta enviados à empresa.

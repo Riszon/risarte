@@ -125,6 +125,46 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   migrações do Asaas (4018c–4026) que o registro do treino não listava (a
 >   sessão do Asaas aplica as dela à mão). Todas idempotentes; sem erro.
 >
+> ## 💼 EMPRESARIAL 0.113.0 / 1051 — TODA NOVA ADESÃO PAGA A IMPLANTAÇÃO; CONTRATO E PROPOSTA REVISADOS (30/11/2026)
+>
+> Pedido do dono. Plano e decisões N1–N7 / D1–D3 em
+> `docs/risarte-empresarial/NOVAS-ADESOES-E-REVISAO-PLANO.md`; o texto
+> aprovado, cláusula por cláusula, em `CONTRATO-TEXTO-PROPOSTO.md`.
+> - **Implantação sempre com dependentes (N1/N2):** a caixa "só os titulares"
+>   saiu da proposta; `lead_qualification.implantation_includes_dependents`
+>   tem padrão true e a ação grava true. ⚠️ **Só contratos novos (N3):** a
+>   1051 muda só a proposta NÃO assinada; empresa existente fica como está
+>   (muda pela revisão de contrato). Sem estimativa de dependentes, a
+>   implantação deles sai pelo botão "Implantação dos dependentes novos".
+> - **Contrato:** o modelo da REDE tem 16 cláusulas (LGPD é a 15ª, foro a
+>   16ª) e três campos escritos pelo sistema: `{{valores}}` (por titular,
+>   faixas ou valor fixo — `textoDosValores`), `{{base_de_cobranca}}` e
+>   `{{carencia_do_programa}}`. ⚠️ `montarContrato` recebe
+>   `camposDoModelo`: com `valores` no modelo, somem os avisos de
+>   "personalize o texto". ⚠️ A 1051 só troca o modelo se ele não tem
+>   `{{valores}}` e não foi editado depois de 30/11/2026.
+> - **Proposta:** `fraseDaImplantacao`, `comoSeraCobrado` (por titular e
+>   por dependente; o contratado é o mínimo), `condicoesDoContrato` (mudou
+>   reajuste, vigência ou atraso no modelo → mudar lá também; régua).
+> - ⚠️ **O atraso da cobrança à parte suspende só os dependentes dela (N6):**
+>   `employees.dependents_suspended_at`, posto e tirado por
+>   `_sync_dependents_suspension`. `mark_overdue_and_suspend`,
+>   `refresh_company_suspension` e `reverse_billing` (por âncora) só
+>   contam a cobrança da empresa (`employee_id is null`). **Ao recriar
+>   qualquer uma, partir da 1051.** O orçamento do dependente lê a coluna em
+>   `benefits.ts`.
+> - Ensaio no treino 16/16 (`scripts/empresarial-ensaio-1051.mjs`, desfeito;
+>   QUEBRA=empresa|libera|assinada reprovam). Régua
+>   `novas-adesoes-1051.test.ts` (23). Manual 6.3, 6.4, 6.10, 11 e 12.
+>   Visto no servidor local do treino: proposta, contrato (16 cláusulas
+>   preenchidas) e ficha da proposta. **Não visto na tela:** o aviso
+>   "Dependentes suspensos" e o bloqueio no orçamento do dependente.
+> - ✅ 1051 nos dois bancos (produção pelo dono em 30/11/2026,
+>   true·true·16·0·3·true; conferido de fora: modelo com 16 cláusulas e os
+>   campos novos, coluna e função existem, sem login as três rotinas
+>   recusam; 12 empresas, nenhuma suspensa, nenhuma cobrança à parte).
+>   Publicado depois da migração.
+
 > ## 💼 EMPRESARIAL 0.112.0 — O EMPRESARIAL COBRADO PELO ASAAS (ASA5, 19/11/2026; migração 4023, da faixa do Asaas)
 >
 > Entrega da sessão do Asaas (estado em `docs/asaas/ESTADO.md`, spec 22.9).

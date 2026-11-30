@@ -231,9 +231,10 @@ export function FichaDaProposta({
       : // Linhas prontas de 0 a 4 — o caso comum — com os titulares em branco.
         [0, 1, 2, 3, 4].map((d) => ({ dependentes: String(d), titulares: "" }))
   );
-  const [implantacaoComDeps, setImplantacaoComDeps] = useState(
-    condicoes.implantationIncludesDependents ?? false
-  );
+  // 1051 (dono, 30/11/2026): a implantação cobra titulares e dependentes
+  // SEMPRE — a escolha "só os titulares" saiu. Só a proposta assinada antes
+  // disso continua com o que foi combinado (gravado como `false`).
+  const implantacaoComDeps = condicoes.implantationIncludesDependents ?? true;
   const [fixedMonthly, setFixedMonthly] = useState(
     emReais(qualificacao.fixedMonthlyCents)
   );
@@ -645,7 +646,6 @@ export function FichaDaProposta({
                 estimativa={estimativaDeps}
                 titulares={Number.parseInt(employeeCount || "0", 10) || 0}
                 implantacaoComDependentes={implantacaoComDeps}
-                aoTrocarImplantacao={setImplantacaoComDeps}
               />
             ) : (
               <p className="rounded-md border border-dashed p-2 text-xs text-muted-foreground">
@@ -1491,7 +1491,6 @@ function ValoresDosDependentes({
   estimativa,
   titulares,
   implantacaoComDependentes,
-  aoTrocarImplantacao,
 }: {
   modo: DependentMode;
   aoTrocarModo: (m: DependentMode) => void;
@@ -1513,7 +1512,6 @@ function ValoresDosDependentes({
   /** Os titulares da proposta — o quadro é conferido contra eles. */
   titulares: number;
   implantacaoComDependentes: boolean;
-  aoTrocarImplantacao: (v: boolean) => void;
 }) {
   const opcoes = [
     {
@@ -1787,40 +1785,25 @@ function ValoresDosDependentes({
           </div>
         )}
 
-        {/* ---- a implantação (1032) — só quando há valor de dependente ---- */}
-        {calculo !== "NONE" && (
-          <div className="space-y-1">
-            <p className="text-sm font-medium">A implantação (1º pagamento) cobra</p>
-            <div role="radiogroup" className="grid gap-2 @md:grid-cols-2">
-              {[
-                { valor: false, titulo: "Só os titulares", texto: "Os dependentes começam a pagar na mensalidade." },
-                {
-                  valor: true,
-                  titulo: "Titulares e dependentes",
-                  texto: "Os dependentes estimados entram já no 1º pagamento.",
-                },
-              ].map((o) => (
-                <label
-                  key={String(o.valor)}
-                  className={`flex cursor-pointer gap-2 rounded-md border p-2 text-sm ${implantacaoComDependentes === o.valor ? "border-primary bg-primary/5" : ""}`}
-                >
-                  <input
-                    type="radio"
-                    name="implantation_includes_dependents"
-                    value={o.valor ? "SIM" : "NAO"}
-                    checked={implantacaoComDependentes === o.valor}
-                    onChange={() => aoTrocarImplantacao(o.valor)}
-                    className="mt-1"
-                  />
-                  <span>
-                    <span className="font-medium">{o.titulo}</span>
-                    <span className="block text-xs text-muted-foreground">{o.texto}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* ---- a implantação (1051): titulares e dependentes, sempre ---- */}
+        <div className="space-y-1 rounded-md border p-2 text-sm">
+          <p className="font-medium">A implantação cobra titulares e dependentes</p>
+          {implantacaoComDependentes ? (
+            <p className="text-xs text-muted-foreground">
+              Taxa única de uma mensalidade de cada adesão, paga na assinatura.
+              {calculo === "NONE"
+                ? " Sem estimativa de dependentes, a implantação deles é cobrada conforme forem cadastrados."
+                : " Os dependentes estimados entram já no 1º pagamento."}{" "}
+              Quem entrar depois também paga primeiro a implantação.
+            </p>
+          ) : (
+            <p className="text-xs text-amber-700 dark:text-amber-400">
+              Esta proposta foi assinada com a implantação só dos titulares, e
+              continua assim. Se ela for alterada e salva de novo, passa a
+              cobrar também os dependentes.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

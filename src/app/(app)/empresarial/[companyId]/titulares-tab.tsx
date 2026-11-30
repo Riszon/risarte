@@ -113,6 +113,8 @@ export type EmployeeView = {
   /** ASA5 (4023): o contato do outro pagador dos dependentes. */
   dependentsPayerEmail?: string | null;
   dependentsPayerPhone?: string | null;
+  /** 1051: a cobrança à parte atrasou — os dependentes dele estão suspensos. */
+  dependentsSuspended?: boolean;
 };
 
 type Unit = { id: string; name: string };
@@ -285,6 +287,12 @@ function EmployeeRow({
               employee.dependents.some((d) => d.status === "ACTIVE") &&
               " · dependentes pagos à parte"}
           </p>
+          {employee.dependentsSuspended && (
+            <p className="text-xs font-medium text-destructive">
+              Dependentes suspensos: a cobrança à parte está em atraso. O
+              titular e a empresa seguem normalmente.
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {employee.clientId && (

@@ -16,6 +16,7 @@ import { faltaParaProposta, type BillingBasis } from "@/lib/empresarial/proposta
 import { contaDaPropostaGravada } from "@/lib/empresarial/valor-da-proposta";
 import { rotuloDaFaixa } from "@/lib/empresarial/condicoes-da-proposta";
 import { carregarVantagensDaProposta } from "@/lib/empresarial/vantagens-servidor";
+import { DIA_DE_VENCIMENTO_PADRAO } from "@/lib/empresarial/contrato";
 import {
   lerMetas,
   participaDoSocial,
@@ -31,7 +32,10 @@ import {
 import { comparacaoComOPadrao } from "@/lib/empresarial/padrao-da-proposta";
 import { loadPricing } from "../../../configuracoes/data";
 import {
+  CONSEQUENCIA_DO_MINIMO,
   comoOColaboradorPaga,
+  condicoesDoContrato,
+  fraseDaImplantacao,
   textoDaPermanencia,
   comoSeraCobrado,
   comparacaoComOAtual,
@@ -134,6 +138,7 @@ type QualRow = {
   // 1037: ausentes = a migração ainda não rodou (o documento não fala nisso).
   min_term_months?: number | null;
   early_exit_fee_cents?: number | null;
+  due_day?: number | null;
 };
 
 type BeneficioRow = {
@@ -566,7 +571,7 @@ export default async function PropostaPage({
               " A parte da empresa vale sobre os titulares; os dependentes ficam por conta do titular."}
           </p>
           <p className="leading-relaxed text-muted-foreground">
-            {comoSeraCobrado(q.billing_model, basis)}
+            {comoSeraCobrado(q.billing_model, basis, Boolean(q.includes_dependents))}
           </p>
           {conta.implantacaoCents > 0 && (
             <p className="leading-relaxed text-muted-foreground">
@@ -574,12 +579,16 @@ export default async function PropostaPage({
               <strong className="text-foreground">
                 {formatBRL(conta.implantacaoCents)}
               </strong>
-              {" — "}o primeiro pagamento, cobrado ao iniciar o programa
-              {estimativa
-                ? q.implantation_includes_dependents
-                  ? ": titulares e dependentes estimados."
-                  : ": só os titulares. Os dependentes começam a pagar na mensalidade."
-                : ", no mesmo valor da mensalidade."}
+              {" — "}
+              {fraseDaImplantacao(
+                !q.includes_dependents || basis !== "PER_EMPLOYEE"
+                  ? "nao_ha"
+                  : q.implantation_includes_dependents === false
+                    ? "so_titulares"
+                    : estimativa
+                      ? "estimados"
+                      : "sem_estimativa"
+              )}
             </p>
           )}
 
@@ -702,7 +711,9 @@ export default async function PropostaPage({
           {(q.min_adhesions != null || q.max_adhesions != null) && (
             <p className="leading-relaxed text-muted-foreground">
               {q.min_adhesions != null && (
-                <>Mínimo de {q.min_adhesions} adesões. </>
+                <>
+                  Mínimo de {q.min_adhesions} adesões. {CONSEQUENCIA_DO_MINIMO}{" "}
+                </>
               )}
               {q.max_adhesions != null && <>Máximo de {q.max_adhesions} adesões. </>}
               {q.adhesion_limit_target === "DEPENDENTS"
@@ -879,6 +890,18 @@ export default async function PropostaPage({
           </section>
         )}
 
+        {/* 1051: o que só aparecia no contrato — a empresa lê antes de assinar. */}
+        <section className="space-y-2 break-inside-avoid">
+          <h2 className={H2}>Condições do contrato</h2>
+          <ul className="space-y-0.5 text-muted-foreground">
+            {condicoesDoContrato(q.due_day ?? DIA_DE_VENCIMENTO_PADRAO).map((c) => (
+              <li key={c.rotulo}>
+                <strong className="text-foreground">{c.rotulo}:</strong> {c.texto}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {(q.company_grace_days != null || q.employee_grace_days != null) && (
           <section className="space-y-2">
             <h2 className={H2}>Quando o programa começa a valer</h2>
@@ -956,7 +979,8 @@ export default async function PropostaPage({
         <section className="space-y-2">
           <h2 className={H2}>Como seguir</h2>
           <p className="leading-relaxed text-muted-foreground">
-            Aceita a proposta, seguimos para o contrato e a implantação. A equipe
+            Aceita a proposta, seguimos para o contrato e o pagamento da
+            implantação. A equipe
             do Risarte Empresarial cuida do cadastro dos titulares, do
             material de divulgação e do agendamento das primeiras consultas.
           </p>

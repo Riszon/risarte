@@ -400,6 +400,22 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**30/11/2026 (novas adesões e revisão do contrato) — PC Administrador (Empresarial 0.112.0 → 0.113.0, migração 1051)**
+
+- Bloco "EMPRESARIAL 0.113.0" no ESTADO; plano e texto aprovados em
+  `docs/risarte-empresarial/NOVAS-ADESOES-E-REVISAO-PLANO.md` e
+  `CONTRATO-TEXTO-PROPOSTO.md`. ⚠️ **A implantação cobra os dependentes
+  sempre** (a opção "só titulares" saiu; vale para contrato novo).
+  ⚠️ **Ao recriar `mark_overdue_and_suspend`,
+  `refresh_company_suspension` ou `reverse_billing`, partir da 1051**: a
+  cobrança à parte (`employee_id`) suspende só os dependentes do titular
+  (`dependents_suspended_at`), nunca a empresa. ⚠️ O contrato escreve
+  `{{valores}}`, `{{base_de_cobranca}}` e `{{carencia_do_programa}}`.
+- ✅ 1051 nos dois bancos (treino: ensaio 16/16, desfeito; produção pelo dono em
+  30/11/2026, true·true·16·0·3·true; conferido de fora: o modelo com 16
+  cláusulas e os campos novos, a coluna e a função existem, sem login as três
+  rotinas recusam). Publicado depois da migração.
+
 **30/11/2026 (relato OC-00027) — PC Administrador (core 0.497.0 → 0.498.0, migração 0437)**
 
 - Bloco 0.498.0 no ESTADO. ⚠️ **Função de apoio na Franqueadora herda o

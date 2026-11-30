@@ -242,6 +242,16 @@ export default async function TermoDeInclusaoPage({
               </div>
             )}
           </div>
+          {/* 1051 (dono, 30/11/2026): toda nova adesão paga primeiro a
+              implantação — a mesma regra da cláusula quarta do contrato. */}
+          {termo.implantation_cents > 0 && (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              A implantação é paga uma única vez, antes da primeira mensalidade
+              das pessoas incluídas por este termo. Elas passam a usar o
+              programa depois desse pagamento, observadas as carências do
+              contrato.
+            </p>
+          )}
           {/* Régua vazia grita: termo sem valor não pode sair parecendo de
               graça. */}
           {!pelaTabela && termo.monthly_delta_cents <= 0 && (
