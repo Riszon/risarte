@@ -110,7 +110,9 @@ respectiva adesão, e somente depois as mensalidades; o novo beneficiário
 passa a usufruir do Programa após o pagamento da implantação, observadas as
 carências; quando a inclusão de dependente alterar o pacote da família, da
 adesão individual para a familiar ou para além do pacote familiar, a
-implantação devida é a do novo pacote, em seu valor integral;
+implantação devida é a do novo pacote, em seu valor integral; o dependente
+incluído sem alteração do valor do pacote familiar já contratado não paga
+nova implantação;
 
 **Parágrafo terceiro (as mensalidades):** paga a implantação, as mensalidades
 vencem todo dia {{dia_vencimento}} de cada mês e quitam os serviços do mês
@@ -319,11 +321,10 @@ usar o programa depois desse pagamento, observadas as carências do contrato.
 
 ## Pontos para você confirmar ao ler
 
-1. **Dependente que entra sem mudar o pacote da família** (o terceiro num
-   pacote familiar de até três): hoje o sistema não cobra implantação, porque
-   o valor do pacote não muda. O parágrafo segundo da cláusula quarta foi
-   escrito assim. Se você quiser cobrar também nesse caso, muda o texto e a
-   conta.
+1. ✅ **Decidido pelo dono (30/11/2026):** o dependente que entra sem mudar o
+   valor do pacote da família (o terceiro num pacote familiar de até três)
+   **não paga** implantação. O parágrafo segundo da cláusula quarta diz isso,
+   e é o que o sistema já faz.
 2. **Parceira que fatura a implantação:** o texto diz "empresa parceira
    indicada", sem nomear a RisLife.
 3. **Exclusão de titular:** a implantação paga não é devolvida. É uma regra
