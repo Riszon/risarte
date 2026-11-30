@@ -15,6 +15,8 @@ proposta enviados à empresa.
 | N2 | **Acaba a opção "implantação só dos titulares"** na proposta: a implantação cobra titulares e dependentes sempre, inclusive na assinatura. |
 | N3 | **Vale só para contratos novos.** As empresas que já estão no programa seguem o que combinaram; mudam pela revisão de contrato, com aditivo. |
 | N5 | **Dependente que entra sem mudar o valor do pacote da família não paga implantação** (como o sistema já faz, 1050 R7). |
+| N6 | **Atraso da cobrança à parte atinge só aqueles dependentes**, não a empresa. ⚠️ Etapa 2: `mark_overdue_and_suspend` (1005) não olha `employee_id` e suspenderia a empresa inteira; passa a bloquear só os dependentes daquele titular. |
+| N7 | Na proposta, a mensalidade é dita **por titular e por dependente** (titulares pelo contratado; dependentes pelos cadastrados). |
 | N4 | **Entra tudo da revisão** (9 pontos do contrato, 5 da proposta), com rascunho de ANS e LGPD para o advogado validar. |
 
 ## O que foi encontrado (produção, 30/11/2026)

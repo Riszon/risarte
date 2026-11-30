@@ -171,6 +171,9 @@ diretamente pela empresa parceira responsável pela implantação do Programa;
 CONTRATANTE, a taxa de implantação e a mensalidade dos dependentes de um
 Titular poderão ser cobradas à parte, em nome do próprio Titular ou de outro
 pagador por ele indicado, permanecendo as demais condições deste instrumento;
+o atraso dessa cobrança sujeita às medidas do parágrafo sexto somente os
+dependentes a que ela se refere, sem atingir o Titular nem os demais
+beneficiários da CONTRATANTE;
 
 ### Cláusula quinta — permanência e exclusão
 
@@ -272,7 +275,7 @@ Só renumera (décima sexta), se a cláusula de proteção de dados entrar.
 | Onde | Hoje | Proposto |
 |---|---|---|
 | Implantação | "Implantação: R$ … — o primeiro pagamento, cobrado ao iniciar o programa: só os titulares. Os dependentes começam a pagar na mensalidade." (ou "titulares e dependentes estimados") | "Implantação: R$ … — taxa única, paga na assinatura do contrato, no valor de uma mensalidade de cada adesão (titulares e dependentes estimados). Quem entrar depois também paga primeiro a implantação, no valor de uma mensalidade, e só então as mensalidades." |
-| Como é cobrado | "Valor por vida ativa no mês." | "Valor por titular. A mensalidade é cobrada pela quantidade contratada, ou pelos titulares cadastrados quando forem mais." |
+| Como é cobrado | "Valor por vida ativa no mês." | "Valor mensal por titular e por dependente. Os titulares são cobrados pela quantidade contratada, ou pelos cadastrados quando forem mais; os dependentes, pelos efetivamente cadastrados." (Proposta sem dependentes: "Valor mensal por titular, cobrado pela quantidade contratada, ou pelos cadastrados quando forem mais.") |
 | Limites | "Mínimo de 20 adesões." | "Mínimo de 20 adesões: é a quantidade cobrada mesmo que haja menos cadastros." |
 | Como seguir | "Aceita a proposta, seguimos para o contrato e a implantação." | "Aceita a proposta, seguimos para o contrato e o pagamento da implantação." (o resto igual) |
 
@@ -329,6 +332,9 @@ usar o programa depois desse pagamento, observadas as carências do contrato.
    indicada", sem nomear a RisLife.
 3. **Exclusão de titular:** a implantação paga não é devolvida. É uma regra
    nova no texto.
-4. **Atraso da cobrança à parte** (dependentes pagos pelo titular): o texto
-   não diz o que acontece se só essa cobrança atrasar. Vale decidir com o
-   advogado.
+4. ✅ **Decidido pelo dono (30/11/2026):** o atraso da cobrança à parte
+   (dependentes pagos pelo titular ou por outro pagador) atinge **só aqueles
+   dependentes**, não a empresa inteira. Está no parágrafo décimo da cláusula
+   quarta. ⚠️ O sistema hoje não faz assim: a rotina de inadimplência
+   suspende a empresa por qualquer cobrança vencida. Isso entra na etapa do
+   sistema.
