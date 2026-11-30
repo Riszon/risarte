@@ -400,6 +400,12 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**30/11/2026 (Backlogs abertos: AP191) — PC Administrador (core 0.498.0 → 0.499.0, sem migração)**
+
+- Bloco 0.499.0 no ESTADO. ⚠️ **Filtro por conta do plano =
+  `contaDentroDoFiltro`** (`filtro-de-conta.ts`): o grupo pega as de baixo,
+  pelo código com ponto. Lista e relatório de contas pagas usam a mesma (régua).
+
 **30/11/2026 (novas adesões e revisão do contrato) — PC Administrador (Empresarial 0.112.0 → 0.113.0, migração 1051)**
 
 - Bloco "EMPRESARIAL 0.113.0" no ESTADO; plano e texto aprovados em

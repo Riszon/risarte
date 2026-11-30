@@ -3,15 +3,25 @@
 import { useState } from "react";
 import { BotoesDeRelatorio } from "@/components/botoes-de-relatorio";
 import { Card, CardContent } from "@/components/ui/card";
+import { ListaComBusca } from "@/components/ui/lista-com-busca";
+import type { OpcaoDeConta } from "@/lib/finance/filtro-de-conta";
 
 /**
  * OC-00110 — o caminho para o RELATÓRIO DE CONTAS PAGAS. O período daqui é
  * pela DATA DO PAGAMENTO; o da lista abaixo é pelo vencimento — perguntas
- * diferentes, e a tela diz as duas.
+ * diferentes, e a tela diz as duas. AP191: filtra também por conta do plano
+ * (um grupo, como 2.3, pega as contas abaixo dele).
  */
-export function RelatorioDePagas({ hoje }: { hoje: string }) {
+export function RelatorioDePagas({
+  hoje,
+  contas = [],
+}: {
+  hoje: string;
+  contas?: OpcaoDeConta[];
+}) {
   const [de, setDe] = useState(`${hoje.slice(0, 7)}-01`);
   const [ate, setAte] = useState(hoje);
+  const [conta, setConta] = useState("");
 
   return (
     <Card>
@@ -43,9 +53,21 @@ export function RelatorioDePagas({ hoje }: { hoje: string }) {
             className="mt-0.5 block h-8 rounded-lg border border-input bg-background px-2 text-xs"
           />
         </label>
+        {contas.length > 0 && (
+          <div className="text-[11px] font-medium text-muted-foreground">
+            Conta
+            <ListaComBusca
+              value={conta}
+              onValueChange={setConta}
+              aria-label="Conta do plano de contas do relatório"
+              className="mt-0.5 h-8 w-56"
+              options={[{ value: "", label: "Todas as contas" }, ...contas]}
+            />
+          </div>
+        )}
         <BotoesDeRelatorio
           base="/financeiro/contas-a-pagar/pagas"
-          filtros={{ de, ate }}
+          filtros={conta ? { de, ate, conta } : { de, ate }}
           desabilitado={!de || !ate}
         />
       </CardContent>

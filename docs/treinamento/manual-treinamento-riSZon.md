@@ -462,6 +462,16 @@ multa e juros, desconto, total pago e se o pagamento **já foi conferido com o
 banco** (conciliado). Pagamento estornado não entra. Na DRE, a despesa continua
 entrando pela competência da conta, não pela data do pagamento.
 
+**Filtrar por conta do plano de contas** (desde a versão 0.499.0, relato
+OC-00021). Na lista de Contas a pagar, ao lado do filtro de fornecedor, a lista
+**Todas as contas** escolhe uma conta do plano — por exemplo **2.3 ·
+Laboratório** — em vez de procurar fornecedor por fornecedor. Escolher um
+**grupo** (como 2.3) mostra as contas dele **e as de todas as contas abaixo
+dele** (2.3.01, 2.3.02…). A lista só oferece as contas que têm algum lançamento
+na unidade. O quadro **Relatório de contas pagas** tem o mesmo filtro (**Conta**):
+o PDF e a planilha saem só com os pagamentos daquela conta, e o cabeçalho diz
+qual conta foi escolhida.
+
 **A nota fiscal (XML) e as contas a pagar dela** (Estoque → **Importar nota
 fiscal (XML)**; desde a versão 0.324.0, relato OC-00109). Ao importar, os
 **produtos** entram no estoque, cada um com o **valor real** da nota; e as

@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.499.0",
+    data: "2026-11-30",
+    migracao: null,
+    titulo: "Contas a pagar: filtro por conta do plano de contas",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Contas a pagar ganhou o filtro por conta do plano de contas (por exemplo, 2.3 · Laboratório), ao lado do filtro de fornecedor. Escolher um grupo mostra também as contas abaixo dele. O Relatório de contas pagas (PDF e planilha) tem o mesmo filtro, e o cabeçalho diz a conta escolhida.",
+        papeis: ["unit_manager", "finance_franchisor"],
+        manual: "2.3",
+      },
+    ],
+  },
+  {
     versao: "0.498.0",
     data: "2026-11-30",
     migracao: "0437",

@@ -10,6 +10,8 @@ import {
 import type { RelatorioPronto } from "@/lib/finance/relatorio";
 import { lerPorLotes, lerTodasAsPaginas } from "@/lib/paginar";
 import { todayInBrazil } from "@/lib/dates";
+import { isValidAccountCode } from "@/lib/finance/accounts";
+import { contaDentroDoFiltro, rotuloDaContaDoFiltro } from "@/lib/finance/filtro-de-conta";
 
 /**
  * QUEM CARREGA O RELATÓRIO DE CONTAS PAGAS (OC-00110) — a página de impressão
@@ -49,6 +51,10 @@ export async function carregarRelatorioDeContasPagas(params: Filtros): Promise<C
   let de = dataDoFiltro(pick(params, "de")) ?? padrao.de;
   let ate = dataDoFiltro(pick(params, "ate")) ?? padrao.ate;
   if (de > ate) [de, ate] = [ate, de];
+  // AP191: a conta do plano (um grupo pega as contas abaixo dele). Só código
+  // de conta passa; qualquer outra coisa vira "todas".
+  const contaPedida = pick(params, "conta");
+  const conta = contaPedida && isValidAccountCode(contaPedida) ? contaPedida : null;
 
   const lidos = await lerTodasAsPaginas<Record<string, unknown>>((a, b) =>
     supabase
@@ -100,7 +106,7 @@ export async function carregarRelatorioDeContasPagas(params: Filtros): Promise<C
     account: Embed<{ name: string }>;
     author: Embed<{ full_name: string }>;
   };
-  const pagamentos: PagamentoDeConta[] = lidos.linhas.map((p) => {
+  const todos: PagamentoDeConta[] = lidos.linhas.map((p) => {
     const conta = um(p.payable as Embed<Conta>);
     return {
       paidAt: p.paid_at as string,
@@ -120,6 +126,21 @@ export async function carregarRelatorioDeContasPagas(params: Filtros): Promise<C
       paidByName: um(p.payer as Embed<{ full_name: string }>)?.full_name ?? null,
     };
   });
+  const pagamentos = todos.filter((p) => contaDentroDoFiltro(p.accountCode, conta));
+
+  // O nome da conta escolhida, para o cabeçalho. Sem o nome, sai só o código.
+  let contaRotulo: string | null = null;
+  if (conta) {
+    const { data: linhaDaConta } = await supabase
+      .from("chart_of_accounts")
+      .select("name")
+      .eq("code", conta)
+      .maybeSingle();
+    const nomes = new Map<string, string>(
+      linhaDaConta?.name ? [[conta, linhaDaConta.name as string]] : []
+    );
+    contaRotulo = rotuloDaContaDoFiltro(conta, nomes);
+  }
 
   return {
     relatorio: relatorioDeContasPagas({
@@ -128,6 +149,7 @@ export async function carregarRelatorioDeContasPagas(params: Filtros): Promise<C
       de,
       ate,
       quem: session.fullName || session.email || null,
+      conta: contaRotulo,
     }),
   };
 }

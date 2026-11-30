@@ -54,6 +54,8 @@ export function relatorioDeContasPagas(input: {
   de: string;
   ate: string;
   quem: string | null;
+  /** AP191: a conta do plano filtrada (já com o nome); nulo = todas. */
+  conta?: string | null;
 }): RelatorioPronto {
   const brl = (c: number) =>
     (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -70,6 +72,8 @@ export function relatorioDeContasPagas(input: {
     metadados: [
       { rotulo: "Unidade", valor: input.unidade },
       { rotulo: "Período", valor: rotuloDoPeriodoPago(input.de, input.ate) },
+      // Sem a linha, quem lê o papel acharia que o total é o de TODAS as contas.
+      ...(input.conta ? [{ rotulo: "Conta", valor: input.conta }] : []),
       { rotulo: "Gerado em", valor: formatBrDateTime(new Date()) },
       ...(input.quem ? [{ rotulo: "Gerado por", valor: input.quem }] : []),
     ],
@@ -121,6 +125,12 @@ export function relatorioDeContasPagas(input: {
       "\"Lançada por\" é quem lançou a conta; \"Baixa por\" é quem registrou este pagamento. \"autor não registrado\" = feito antes de o sistema guardar o autor.",
       "Na DRE, a despesa entra pela competência da conta (quando ela foi lançada), não pela data do pagamento.",
     ],
-    nomeDoArquivo: fileName("risarte", "contas-pagas", input.unidade),
+    nomeDoArquivo: fileName(
+      "risarte",
+      "contas-pagas",
+      input.unidade,
+      // "2.3" vira "conta-2-3" (o ponto sumiria e "2.3" viraria "23").
+      ...(input.conta ? [`conta ${input.conta.split(" ")[0].replaceAll(".", " ")}`] : [])
+    ),
   };
 }
