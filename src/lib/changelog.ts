@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.498.0",
+    data: "2026-11-30",
+    migracao: "0437",
+    titulo: "Função de apoio na Franqueadora alcança as unidades",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "A função de apoio dada na Franqueadora (por exemplo, um Consultor Comercial que cobre a rede) passou a alcançar as unidades: ela segue o alcance da função principal da pessoa. Antes ela nascia sem unidade nenhuma, e a agenda dizia \"Nenhum usuário com a função Consultor Comercial nesta clínica\" ao marcar a apresentação.",
+        papeis: ["receptionist", "unit_manager", "franchisee", "commercial_consultant", "sdr"],
+        manual: "2.5",
+      },
+    ],
+  },
+  {
     versao: "0.497.0",
     data: "2026-11-27",
     // Sem migração do CORE: a desta entrega é da integração Asaas (4029, ASAAS_MIGRATION).

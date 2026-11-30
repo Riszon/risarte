@@ -1255,6 +1255,10 @@ O que vale:
   principal**. A lixeira da lista de funções vale só para a principal.
 - Quem deixa a função principal na unidade, ou é desligado, tem as coberturas
   encerradas sozinhas.
+- **Função de apoio na Franqueadora** *(desde a 0.498.0)*: ela alcança as
+  mesmas unidades da função principal da pessoa ("todas", ou a mesma lista).
+  Se a principal não alcança unidade nenhuma, a de apoio fica com "todas".
+  O alcance pode ser mudado depois, como o de qualquer função.
 
 Com duas funções na unidade, o bloco **"Sistema real em cada unidade"** mostra
 uma linha por função: a pessoa pode estar aberta em uma e fechada na outra.

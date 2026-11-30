@@ -2,6 +2,24 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.498.0 — RELATO OC-00027: A COBERTURA NA FRANQUEADORA ALCANÇA AS UNIDADES (30/11/2026; migração 0437)
+>
+> Relato da produção (Erika, Londrina): ao marcar a Apresentação Comercial, "Nenhum
+> usuário com a função Consultor Comercial nesta clínica". Causa: o único consultor
+> (Edson) é consultor por cobertura de apoio na Franqueadora (CB-00004), e a
+> cobertura (0414, `_role_coverage_activate`) criava a linha com `unit_scope` nulo —
+> pela regra da 0013 (`providers_with_access`), função da Franqueadora sem alcance
+> não chega a unidade nenhuma. Opção A aprovada pelo dono. Manual 2.5; EV-400.
+> - ⚠️ **A função de apoio na Franqueadora herda o alcance da principal** (gatilho
+>   `user_clinic_roles_coverage_unit_scope` → `_coverage_apply_unit_scope`): `all` ou
+>   `specific` com as mesmas unidades; `none`/vazio → `all`; Financeiro sempre `all`
+>   (trava da 0380). Linha que já nasce com alcance não é tocada. A 0437 corrige as
+>   linhas de apoio sem alcance que já existiam (produção: CB-00004).
+> - Ensaio no treino 9/9 em transação desfeita, pelo caminho real da cobertura (quebra
+>   provada com o gatilho desligado). O treino não tinha linha de apoio sem alcance;
+>   a correção das existentes só se mede na produção (conferência da migração).
+> - ⏳ 0437 no treino; na produção, o dono roda. Não visto na tela.
+
 > ## 🏦 0.496.0 — DÍVIDAS: A CONTA VENCIDA ENTRA SOZINHA (27/11/2026; migração 0436)
 >
 > Pedido do dono (imagem do Painel de Cambé zerado com 17 contas vencidas no

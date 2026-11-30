@@ -400,6 +400,14 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**30/11/2026 (relato OC-00027) — PC Administrador (core 0.497.0 → 0.498.0, migração 0437)**
+
+- Bloco 0.498.0 no ESTADO. ⚠️ **Função de apoio na Franqueadora herda o
+  alcance da principal** (gatilho em `user_clinic_roles_all`,
+  `_coverage_apply_unit_scope`); sem alcance, função da Franqueadora não chega
+  a unidade nenhuma (`providers_with_access`, 0013).
+- ⏳ 0437 no treino; a produção é do dono, e só então publicar.
+
 **27/11/2026 (Dívidas: conta vencida automática) — PC Administrador (core 0.495.0 → 0.496.0, migração 0436)**
 
 - Bloco 0.496.0 no ESTADO. ⚠️ **Qual conta a pagar vira dívida =
