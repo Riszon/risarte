@@ -406,7 +406,8 @@ Syncthing se comportarem de forma estranha.**
   alcance da principal** (gatilho em `user_clinic_roles_all`,
   `_coverage_apply_unit_scope`); sem alcance, função da Franqueadora não chega
   a unidade nenhuma (`providers_with_access`, 0013).
-- ⏳ 0437 no treino; a produção é do dono, e só então publicar.
+- ✅ 0437 nos dois bancos (produção pelo dono em 30/11/2026; conferido de
+  fora: o Edson alcança Londrina e Cambé). Publicado; OC-00027 respondido.
 
 **27/11/2026 (Dívidas: conta vencida automática) — PC Administrador (core 0.495.0 → 0.496.0, migração 0436)**
 

@@ -18,7 +18,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Ensaio no treino 9/9 em transação desfeita, pelo caminho real da cobertura (quebra
 >   provada com o gatilho desligado). O treino não tinha linha de apoio sem alcance;
 >   a correção das existentes só se mede na produção (conferência da migração).
-> - ⏳ 0437 no treino; na produção, o dono roda. Não visto na tela.
+> - ✅ 0437 na produção (o dono, 30/11/2026; conferido de fora): as 2 linhas de apoio
+>   com alcance "todas"; o Edson aparece como consultor para Londrina e Cambé; sem
+>   login `_coverage_apply_unit_scope` recusa (42501). Não visto na tela.
 
 > ## 🏦 0.496.0 — DÍVIDAS: A CONTA VENCIDA ENTRA SOZINHA (27/11/2026; migração 0436)
 >
