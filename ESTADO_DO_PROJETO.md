@@ -221,7 +221,12 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - ✅ **1052 nos dois bancos** (produção pelo dono em 01/12/2026,
 >   2·2·1·1·0·true·true·true; conferido de fora: sem login as portas e as
 >   duas tabelas recusam, as colunas novas existem). Publicado depois da
->   migração. Não visto na tela.
+>   migração. Visto na tela no treino (lista, 1º pagamento por CNPJ com a
+>   recusa da soma, contrato, proposta impressa); criar empresa com vários
+>   CNPJs só pelo ensaio.
+> - **0.114.1 (01/12/2026, sem migração):** o quadro "CNPJs participantes" da
+>   proposta impressa promete por CNPJ só a implantação; a mensalidade por
+>   CNPJ depende dos titulares cadastrados (AP196). Decisão do dono.
 
 > ## 💼 EMPRESARIAL 0.113.0 / 1051 — TODA NOVA ADESÃO PAGA A IMPLANTAÇÃO; CONTRATO E PROPOSTA REVISADOS (30/11/2026)
 >

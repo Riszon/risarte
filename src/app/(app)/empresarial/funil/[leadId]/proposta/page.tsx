@@ -597,8 +597,9 @@ export default async function PropostaPage({
                 )}
               </ul>
               <p className="text-xs text-muted-foreground">
-                Cada CNPJ recebe a sua cobrança, da implantação e das mensalidades, pelas adesões
-                a ele vinculadas.
+                Cada CNPJ recebe a sua cobrança da implantação. As mensalidades passam a sair
+                por CNPJ quando os titulares de cada um estiverem cadastrados; até lá, saem em
+                uma cobrança só, no CNPJ principal.
               </p>
             </div>
           )}

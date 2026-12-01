@@ -421,7 +421,10 @@ Syncthing se comportarem de forma estranha.**
 - ✅ 1052 nos dois bancos (treino: ensaio 45/45, desfeito; produção pelo dono
   em 01/12/2026, 2·2·1·1·0·true·true·true; conferido de fora: sem login as
   portas e as duas tabelas recusam, as colunas existem). Publicado depois da
-  migração. Não visto na tela. Etapa 2 (Asaas) não começou.
+  migração. Visto na tela no treino (lista, 1º pagamento por CNPJ, contrato,
+  proposta impressa); criar empresa com vários CNPJs só pelo ensaio.
+  0.114.1: a proposta impressa promete por CNPJ só a implantação (AP196).
+  Etapa 2 (Asaas) não começou.
 
 **30/11/2026 (Painel do Coordenador) — PC Administrador (core 0.501.0, migração 0439; worktree `wt-fim-tratamento`)**
 
