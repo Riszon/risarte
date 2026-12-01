@@ -23,6 +23,25 @@ export function podeVerRepassesDaFranquia(session: SessionContext): boolean {
   return podeComPapeis(session.permissoes, "modulo.repasses_franquia", papeis);
 }
 
+/**
+ * QUAL saldo do Asaas a tela mostra (relato do dono, 30/11/2026): o saldo é do
+ * AMBIENTE em que a pessoa está. Dentro de uma unidade ninguém vê o saldo da
+ * franqueadora — nem o Admin Master; lá aparece só o saldo da PRÓPRIA unidade,
+ * para o Admin Master, o Gerente e o Franqueado dela. O saldo da franqueadora
+ * só aparece no ambiente da franqueadora, para quem vê a rede.
+ */
+export function saldoQueATelaMostra(
+  session: Pick<SessionContext, "isAdminMaster" | "rolesByClinic" | "activeClinic">,
+  veARede: boolean
+): "franqueadora" | "unidade" | "nenhum" {
+  const ativa = session.activeClinic;
+  if (!ativa) return "nenhum";
+  if (ativa.type === "franchisor") return veARede ? "franqueadora" : "nenhum";
+  if (session.isAdminMaster) return "unidade";
+  const papeis = session.rolesByClinic[ativa.id] ?? [];
+  return papeis.includes("unit_manager") || papeis.includes("franchisee") ? "unidade" : "nenhum";
+}
+
 // --- o que o banco devolve -----------------------------------------------------
 
 export type LinhaDoResumo = {

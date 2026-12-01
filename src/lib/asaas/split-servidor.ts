@@ -509,6 +509,52 @@ export async function atualizarSaldoDaFranqueadora(
   }
 }
 
+/** A conta Asaas da UNIDADE (a dela, nunca a da franqueadora). */
+async function contaDaUnidade(clinicId: string) {
+  const { data } = await createAdminClient()
+    .from("gateway_accounts")
+    .select("id, label, balance_cents, balance_checked_at")
+    .eq("owner_type", "unit")
+    .eq("clinic_id", clinicId)
+    .is("disabled_at", null)
+    .order("created_at")
+    .limit(1)
+    .maybeSingle();
+  return data;
+}
+
+export type SaldoDaUnidade = { conta: string; saldo_cents: number | null; conferido_em: string | null } | null;
+
+/**
+ * O saldo guardado da conta Asaas da unidade (Repasses da franquia, dentro da
+ * unidade). Quem pode ver é decidido ANTES, por `saldoQueATelaMostra`.
+ */
+export async function saldoDaUnidade(clinicId: string): Promise<SaldoDaUnidade> {
+  const c = await contaDaUnidade(clinicId);
+  if (!c) return null;
+  return { conta: c.label, saldo_cents: c.balance_cents ?? null, conferido_em: c.balance_checked_at ?? null };
+}
+
+/** Lê AGORA no Asaas o saldo da conta da unidade, com o autor no uso da chave. Só lê e guarda: sem aviso de mínimo. */
+export async function atualizarSaldoDaUnidade(
+  clinicId: string,
+  actorId: string
+): Promise<{ ok: true; cents: number } | { ok: false; motivo: "sem_conta" | "sem_resposta" | "erro" }> {
+  const c = await contaDaUnidade(clinicId);
+  if (!c) return { ok: false, motivo: "sem_conta" };
+  try {
+    const cred = await credencialDaConta(c.id, "balance_check_manual", actorId);
+    const saldo = await getBalance(cred, opcoesDaConta(c.id, "balance_check_manual"));
+    if (saldo == null) return { ok: false, motivo: "sem_resposta" };
+    const cents = Math.round(saldo * 100);
+    await createAdminClient().rpc("_gateway_save_balance", { p_account_id: c.id, p_balance_cents: cents });
+    return { ok: true, cents };
+  } catch (e) {
+    console.error("unit balance refresh failed:", codigo(e));
+    return { ok: false, motivo: "erro" };
+  }
+}
+
 // ---- O WEBHOOK QUE SE CORRIGE SOZINHO (18.7.5) ----------------------------------
 
 /** Confere os avisos assinados de UMA conta e corrige pela API. */

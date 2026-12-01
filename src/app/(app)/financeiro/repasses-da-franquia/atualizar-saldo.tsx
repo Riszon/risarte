@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { atualizarSaldo } from "./actions";
 
-/** Lê agora o saldo da conta Asaas da franqueadora (só para quem vê a rede). */
+/** Lê agora o saldo do Asaas do ambiente: o da unidade dentro dela; o da franqueadora, no ambiente dela (a ação decide). */
 export function AtualizarSaldo() {
   const [pendente, iniciar] = useTransition();
   return (

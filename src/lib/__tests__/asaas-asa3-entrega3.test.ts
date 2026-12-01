@@ -172,7 +172,7 @@ describe("o botão Atualizar saldo (0.447.0)", () => {
     expect(BOTAO_SALDO).not.toMatch(/asaas\.com|api_key|ASAAS_|fetch\(/i);
   });
   it("o botão aparece só no cartão do saldo (que só existe para quem vê a rede)", () => {
-    expect(PAGINA).toMatch(/r\.rede && r\.saldo && \([\s\S]*<AtualizarSaldo \/>/);
+    expect(PAGINA).toMatch(/qualSaldo === "franqueadora" && r\.rede && r\.saldo && \([\s\S]*<AtualizarSaldo \/>/);
   });
 });
 

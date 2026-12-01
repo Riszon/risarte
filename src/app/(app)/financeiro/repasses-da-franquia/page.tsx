@@ -14,6 +14,7 @@ import {
   diferencaDaTaxa,
   lerFiltros,
   podeVerRepassesDaFranquia,
+  saldoQueATelaMostra,
   recebidoDaUnidade,
   rotuloDaDivergencia,
   rotuloDaSituacao,
@@ -26,6 +27,7 @@ import {
   type Repasses,
 } from "@/lib/finance/repasses-franquia";
 import { AtualizarSaldo } from "./atualizar-saldo";
+import { saldoDaUnidade, type SaldoDaUnidade } from "@/lib/asaas/split-servidor";
 
 export const metadata: Metadata = { title: "Repasses da franquia" };
 
@@ -88,6 +90,10 @@ export default async function RepassesDaFranquia(props: PageProps<"/financeiro/r
     unidades = rows ?? [];
   }
 
+  // O saldo é do AMBIENTE (30/11/2026): dentro de uma unidade, só o saldo dela.
+  const qualSaldo = saldoQueATelaMostra(session, !error && (data as { rede?: boolean } | null)?.rede === true);
+  const saldoUnidade = qualSaldo === "unidade" && session.activeClinic ? await saldoDaUnidade(session.activeClinic.id) : null;
+
   const params = new URLSearchParams();
   if (filtros.mes) params.set("mes", filtros.mes);
   else {
@@ -147,7 +153,7 @@ export default async function RepassesDaFranquia(props: PageProps<"/financeiro/r
           Não foi possível ler os repasses. Tente de novo em instantes.
         </p>
       ) : (
-        <Conteudo r={data as Repasses} planilha={planilha} permutas={permutas} />
+        <Conteudo r={data as Repasses} planilha={planilha} permutas={permutas} qualSaldo={qualSaldo} saldoUnidade={saldoUnidade} />
       )}
       {debito.length > 0 && <PagosNoDebito casos={debito} varias={!unidade} />}
     </div>
@@ -285,7 +291,19 @@ function Paciente({ id, nome, codigo }: { id: string | null; nome: string | null
   );
 }
 
-function Conteudo({ r, planilha, permutas }: { r: Repasses; planilha: (p: Parte) => string; permutas: Permuta[] | null }) {
+function Conteudo({
+  r,
+  planilha,
+  permutas,
+  qualSaldo,
+  saldoUnidade,
+}: {
+  r: Repasses;
+  planilha: (p: Parte) => string;
+  permutas: Permuta[] | null;
+  qualSaldo: "franqueadora" | "unidade" | "nenhum";
+  saldoUnidade: SaldoDaUnidade;
+}) {
   const total = totalDoResumo(r.resumo);
   const varias = r.resumo.length > 1;
   const un = (id: string) => r.unidades[id] ?? "—";
@@ -295,7 +313,29 @@ function Conteudo({ r, planilha, permutas }: { r: Repasses; planilha: (p: Parte)
   return (
     <div className="space-y-8">
       {/* PARTE 0 — saldo e resumo (ajustes 3 e 6) */}
-      {r.rede && r.saldo && (
+      {qualSaldo === "unidade" && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+          <div>
+            <p className="text-xs text-muted-foreground">
+              Saldo da conta Asaas desta unidade{saldoUnidade ? ` (${saldoUnidade.conta})` : ""}
+            </p>
+            <p className="text-lg font-semibold tabular-nums">
+              {!saldoUnidade
+                ? "esta unidade não tem conta Asaas"
+                : saldoUnidade.saldo_cents == null
+                  ? "ainda não conferido"
+                  : brl(saldoUnidade.saldo_cents)}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {saldoUnidade?.conferido_em
+                ? `Conferido no Asaas em ${new Date(saldoUnidade.conferido_em).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}`
+                : "O botão confere agora."}
+            </p>
+          </div>
+          {saldoUnidade && <AtualizarSaldo />}
+        </div>
+      )}
+      {qualSaldo === "franqueadora" && r.rede && r.saldo && (
         <div
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm",
