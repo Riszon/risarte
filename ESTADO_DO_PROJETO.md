@@ -17,6 +17,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `/?inicio=1` abre o Início). Permissão `modulo.painel_coordenador` (matriz).
 > - A cadeira vem de `medirCadeira` (Metas); sem a grade da unidade, mostra "—".
 > - Ensaio 29/29 (`scripts/ensaio-painel-do-coordenador-0439.mjs`, provado quebrando). Não visto na tela.
+> - ✅ **0439 aplicada na produção em 01/12/2026** (o dono rodou no SQL Editor) e conferida de fora, só leitura, 7/7: as duas portas existem e recusam quem não é da unidade, o anônimo não executa nenhuma das quatro funções e a matriz tem o painel para Coordenador e Gerente.
 >
 > ## 🏷️ 0.500.0 — VENDA DIRETA: O CÓDIGO AO LANÇAR, A FRASE DO FIM COM OS CÓDIGOS E A D5 NO BANCO (30/11/2026; migrações 0428 e 0438)
 >
