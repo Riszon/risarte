@@ -299,12 +299,22 @@ export async function closeDirectSaleStep(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("direct_sale_close_step", {
-    p_sale_id: saleId,
-    p_step: step,
-    p_value: value,
-  });
+  // 0428 (D5 no banco): desmarcar o termo passa pela porta do Gerente, que
+  // confere a função e o motivo e grava o motivo na Auditoria.
+  const { data, error } = desmarcandoTermo
+    ? await supabase.rpc("direct_sale_unmark_term", { p_sale_id: saleId, p_reason: motivoLimpo })
+    : await supabase.rpc("direct_sale_close_step", {
+        p_sale_id: saleId,
+        p_step: step,
+        p_value: value,
+      });
   if (error) {
+    if (error.message.includes("MANAGER_REQUIRED"))
+      return { ok: false, error: "Só o Gerente desmarca o termo assinado." };
+    if (error.message.includes("REASON_REQUIRED"))
+      return { ok: false, error: "Escreva o motivo de desmarcar o termo (pelo menos 5 letras)." };
+    if (error.message.includes("NOT_SIGNED"))
+      return { ok: false, error: "O termo desta venda não está assinado." };
     const m = error.message;
     if (m.includes("ALREADY_CLOSED"))
       return { ok: false, error: "Venda já concluída." };

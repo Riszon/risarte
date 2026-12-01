@@ -3544,7 +3544,12 @@ abre onde parou.
 **Em "⋯ Mais"**: trocar a forma de pagamento, cancelar a venda (o termo
 ainda aberto na ZapSign é cancelado junto), abrir o distrato; **desmarcar o
 termo** é só do Gerente e pede o **motivo**, que fica na Auditoria *(desde a
-versão 0.478.0)*.
+versão 0.478.0; conferido também pelo banco desde a 0.500.0)*.
+
+**O código da venda** *(desde a versão 0.500.0)*: toda venda direta ganha o
+código **VD-…** assim que é lançada (antes, só ao concluir). É o código que
+aparece no caixa, na fila **Para receber**, no termo enviado para assinatura e
+nos avisos — use-o para falar de uma venda com o cliente e com a equipe.
 
 **Outras portas para o mesmo caixa** *(desde a versão 0.478.0)*: na **Agenda**,
 abra os detalhes do agendamento e clique em **Vender (venda direta)** — o

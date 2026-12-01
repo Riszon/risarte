@@ -47,6 +47,8 @@ export type Fechamento = {
   groupedInto: string | null;
   /** 0422: tudo o que terminou nesta decisão (o próprio e os seguidores). */
   escopos: EscopoDoFechamento[];
+  /** O código de cada item de `escopos` (mesma ordem): VD-… da venda direta; nulo se não há. */
+  codigos?: (string | null)[];
   /** 0422 (F2): as considerações de quem executou, para o Coordenador. */
   dentistNotes: string | null;
   /** 0422 (F1): o horário com o Coordenador ligado à decisão. */
@@ -85,11 +87,54 @@ export function pedeConsideracoes(
   return status === "pergunta" && (resposta === "sim" || resposta === "nao_sei");
 }
 
-/** A lista do que terminou, para a frase da decisão. */
-export function oQueTerminou(escopos: EscopoDoFechamento[]): string {
-  const nomes = escopos.map((e) => ESCOPO_LABEL[e]);
+/** "a, b e c". */
+function emLista(nomes: string[]): string {
   if (nomes.length <= 1) return nomes[0] ?? "";
   return `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+}
+
+/** O que terminou, com artigo, no singular e no plural. */
+const ESCOPO_NA_FRASE: Record<EscopoDoFechamento, [string, string]> = {
+  plano: ["o plano de tratamento", "os planos de tratamento"],
+  venda_direta: ["a venda direta", "as vendas diretas"],
+  ortodontia: ["a ortodontia (contenção entregue)", "as ortodontias (contenção entregue)"],
+  urgencia: ["o atendimento de urgência", "os atendimentos de urgência"],
+  cancelamento: ["o plano cancelado", "os planos cancelados"],
+};
+
+/**
+ * A lista do que terminou, para a frase da decisão. O mesmo tipo vem junto e
+ * cada venda direta é citada pelo CÓDIGO (pedido do dono, 30/11/2026: duas
+ * vendas diretas do mesmo cliente saíam "venda direta e venda direta").
+ *   ["venda_direta","venda_direta"], ["VD-00002","VD-00003"]
+ *     → "as vendas diretas VD-00002 e VD-00003"
+ *   ["plano","venda_direta"], [null,"VD-00002"]
+ *     → "o plano de tratamento e a venda direta VD-00002"
+ */
+export function oQueTerminou(
+  escopos: EscopoDoFechamento[],
+  codigos: (string | null | undefined)[] = []
+): string {
+  const ordem: EscopoDoFechamento[] = [];
+  const porTipo = new Map<EscopoDoFechamento, (string | null)[]>();
+  escopos.forEach((e, i) => {
+    if (!porTipo.has(e)) {
+      porTipo.set(e, []);
+      ordem.push(e);
+    }
+    porTipo.get(e)!.push(codigos[i] ?? null);
+  });
+  const partes = ordem.map((e) => {
+    const cods = porTipo.get(e)!;
+    const [um, varios] = ESCOPO_NA_FRASE[e];
+    const conhecidos = [...new Set(cods.filter((c): c is string => !!c))];
+    if (cods.length === 1) return conhecidos[0] ? `${um} ${conhecidos[0]}` : um;
+    // Todos com código: cita os códigos; senão, diz quantos.
+    return conhecidos.length === cods.length
+      ? `${varios} ${emLista(conhecidos)}`
+      : `${varios} (${cods.length})`;
+  });
+  return emLista(partes);
 }
 
 export const PERGUNTA_DO_FIM =
@@ -183,7 +228,7 @@ export function tituloDoFechamento(f: Pick<Fechamento, "status" | "scope">): str
 
 /** A frase de baixo da linha: o que terminou e o que falta. */
 export function detalheDoFechamento(f: Fechamento): string {
-  const o = `Terminou: ${oQueTerminou(f.escopos.length > 0 ? f.escopos : [f.scope])}.`;
+  const o = `Terminou: ${oQueTerminou(f.escopos.length > 0 ? f.escopos : [f.scope], f.codigos)}.`;
   const fim = f.treatmentEnd ? " Não sobra outro tratamento." : " Ainda há tratamento em andamento.";
   switch (f.status) {
     case "pergunta":

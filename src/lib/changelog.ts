@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.500.0",
+    data: "2026-11-30",
+    migracao: "0438",
+    titulo: "Venda direta: o código VD desde o lançamento",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Toda venda direta ganha o código (VD-…) assim que é lançada — antes, só quando era concluída. O código aparece no caixa, na fila Para receber e no termo enviado para assinatura.",
+        papeis: ["receptionist", "unit_manager", "sdr", "clinical_coordinator"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Na decisão do fim do tratamento, o cliente com duas vendas diretas aparecia como \"terminou venda direta e venda direta\". Agora cada venda é citada pelo código: \"terminou as vendas diretas VD-00002 e VD-00003\".",
+        papeis: ["dentist", "clinical_coordinator", "receptionist"],
+        manual: "6.4. Dentista (executor)",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Desmarcar o termo assinado da venda direta (só o Gerente, com motivo) passa a ser conferido também pelo banco: nenhum outro caminho consegue desmarcar.",
+        papeis: ["unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+    ],
+  },
+  {
     versao: "0.499.0",
     data: "2026-11-30",
     migracao: null,

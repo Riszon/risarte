@@ -102,10 +102,13 @@ type FechamentoRow = {
   dentist_notes: string | null;
   wait_choice: "manter" | "antecipar" | null;
   horario: { starts_at: string; status: string } | { starts_at: string; status: string }[] | null;
+  /** A venda direta de origem (o código vai na frase da decisão). */
+  direct_sale_id: string | null;
 };
 import { AppointmentFormDialog } from "../../agenda/appointment-form-dialog";
 import { loadDirectSaleContext, loadClientDirectSales } from "./direct-sale-loader";
 import { loadPprOffer } from "@/lib/ppr/offer-loader";
+import { codigosDasVendas } from "@/lib/fim-do-tratamento-codigos";
 import { PprOfferButton } from "@/components/ppr-offer-dialog";
 import { loadPprClientBadge } from "@/lib/ppr/client-badge-loader";
 import { loadOrthoClientBadge } from "@/lib/ortodontia/client-badge-loader";
@@ -535,7 +538,7 @@ export default async function ClientDetailPage(
     supabase
       .from("treatment_closures")
       .select(
-        "id, scope, status, answer, asked_user_id, auto_yes, treatment_end, changed_by_coordinator, created_at, treatment_closure_contacts ( reached ), grouped_into, dentist_notes, wait_choice, horario:appointments!treatment_closures_linked_appointment_id_fkey ( starts_at, status )"
+        "id, scope, status, answer, asked_user_id, auto_yes, treatment_end, changed_by_coordinator, created_at, treatment_closure_contacts ( reached ), grouped_into, dentist_notes, wait_choice, direct_sale_id, horario:appointments!treatment_closures_linked_appointment_id_fkey ( starts_at, status )"
       )
       .eq("client_id", id)
       .neq("status", "encerrado")
@@ -816,6 +819,7 @@ export default async function ClientDetailPage(
   // um seguidor só aparece sozinho na reavaliação fora do plano (o nível da
   // ortodontia ou da venda direta); a do plano é por procedimento, no cockpit.
   const hojeBr = todayInBrazil();
+  const codigoDaVenda = await codigosDasVendas((fechamentoRows ?? []).map((f) => f.direct_sale_id));
   const todosFechamentos: Fechamento[] = (fechamentoRows ?? []).map((f) => {
     const contatos = f.treatment_closure_contacts ?? [];
     const ap = Array.isArray(f.horario) ? f.horario[0] : f.horario;
@@ -835,6 +839,7 @@ export default async function ClientDetailPage(
       tentativasSemSucesso: contatos.filter((c) => !c.reached).length,
       groupedInto: f.grouped_into,
       escopos: [f.scope, ...seguidores.map((g) => g.scope)],
+      codigos: [f, ...seguidores].map((g) => (g.direct_sale_id ? (codigoDaVenda.get(g.direct_sale_id) ?? null) : null)),
       dentistNotes: f.dentist_notes,
       horario: horarioValido
         ? {

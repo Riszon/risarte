@@ -116,7 +116,7 @@ export function PerguntaDoFimDialog({
   }
 
   const terminou = pergunta
-    ? oQueTerminou(pergunta.escopos.length > 0 ? pergunta.escopos : [pergunta.scope])
+    ? oQueTerminou(pergunta.escopos.length > 0 ? pergunta.escopos : [pergunta.scope], pergunta.codigos)
     : "o plano";
 
   return (

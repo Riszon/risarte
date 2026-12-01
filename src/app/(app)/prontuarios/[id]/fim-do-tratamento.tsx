@@ -93,6 +93,7 @@ export function FimDoTratamento({
       id: f.id,
       scope: f.scope,
       escopos: f.escopos,
+      codigos: f.codigos,
       clientId,
       clientName,
       treatmentEnd: f.treatmentEnd,
