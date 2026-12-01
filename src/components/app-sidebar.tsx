@@ -27,6 +27,7 @@ import {
   HeartPulse,
   HeartHandshake,
   Home,
+  LayoutDashboard,
   Boxes,
   Landmark,
   HandCoins,
@@ -111,6 +112,8 @@ type Props = {
   canViewMetas?: boolean;
   /** 0329: módulo de Ortodontia. Opcional: só o layout informa. */
   canViewOrtho?: boolean;
+  /** 0439: o Painel do Coordenador (matriz `modulo.painel_coordenador`). */
+  canViewPainelCoordenador?: boolean;
   /** 0340: Assinaturas digitais (ZapSign). Opcional: só o layout informa. */
   canViewAssinaturas?: boolean;
   /** Rita 0A.7 (3006): "O que a Rita sabe". Opcional: só o layout informa. */
@@ -221,6 +224,14 @@ const INDICA_ITEM = {
   href: "/indica-mais-risos",
   label: "Indica +Risos",
   icon: HeartHandshake,
+};
+
+// 0439: o Painel do Coordenador — as pendências e os números da unidade. Vem
+// logo depois do Início, porque é a tela de trabalho de quem o vê.
+const PAINEL_COORDENADOR_ITEM = {
+  href: "/coordenador",
+  label: "Painel do Coordenador",
+  icon: LayoutDashboard,
 };
 
 // 0329: Ortodontia — os pacientes em tratamento ortodôntico, o cronograma de
@@ -352,6 +363,7 @@ export function AppSidebar({
   canViewIndica = false,
   canViewMetas = false,
   canViewOrtho = false,
+  canViewPainelCoordenador = false,
   canViewAssinaturas = false,
   canViewRita = false,
   canViewCentral = false,
@@ -476,6 +488,10 @@ export function AppSidebar({
   }
   if (canViewOrtho) {
     navItems = [...navItems, ORTHO_ITEM];
+  }
+  if (canViewPainelCoordenador) {
+    const depoisDoInicio = navItems.findIndex((i) => i.href === "/") + 1;
+    navItems = [...navItems.slice(0, depoisDoInicio), PAINEL_COORDENADOR_ITEM, ...navItems.slice(depoisDoInicio)];
   }
   if (canViewAssinaturas) {
     navItems = [...navItems, ASSINATURAS_ITEM];

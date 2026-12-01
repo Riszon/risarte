@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.501.0",
+    data: "2026-11-30",
+    migracao: "0439",
+    titulo: "Painel do Coordenador: as pendências, os clientes por fase e os números da unidade numa tela só",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Novo Painel do Coordenador (no menu, logo abaixo do Início). Em cima, o que depende da sua decisão agora, em seis filas: planos para aprovar, decisões do fim do tratamento, reavaliações, contatos a fazer, casos devolvidos pelo Centro de Planejamento e riscos de cancelamento a registrar. Cada fila abre a lista dos clientes, do mais antigo para o mais novo, com o botão da ação em cada linha.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No mesmo painel: quantos clientes há em cada fase da jornada, quem está sem agendamento (e há quanto tempo), em tratamento, aguardando iniciar, quem fechou tratamento no período, a ocupação da cadeira, os atendimentos e o desempenho por dentista. Clicar num número abre a lista dos clientes.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O Coordenador Clínico passa a entrar direto no Painel do Coordenador. O Início continua a um clique, em \"Início e novidades\", no topo do painel.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.500.0",
     data: "2026-11-30",
     migracao: "0438",

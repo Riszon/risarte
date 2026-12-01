@@ -3572,6 +3572,38 @@ jurídico.
 
 **Objetivo:** avaliar e preparar o caso. **Duração:** 60 minutos.
 
+**O Painel do Coordenador (desde a 0.501.0).** É a sua tela de trabalho: você
+entra nela ao abrir o sistema (o Início fica em **Início e novidades**, no topo
+do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
+
+- **Agora na clínica:** quantos clientes aguardam na recepção, as suas
+  avaliações de hoje e os horários do dia.
+- **Depende de você agora:** seis filas, uma aberta por vez. A primeira com
+  pendência abre sozinha. Em cada linha, o botão da ação.
+
+  | Fila | O que é | Ação |
+  |---|---|---|
+  | **Planos para aprovar** | Enviados pelo dentista planner. O selo fica em destaque com 3 dias úteis ou mais | **Abrir plano** |
+  | **Decisões do fim** | O dentista respondeu "Não sei" na pergunta da reavaliação | **Decidir** |
+  | **Reavaliações** | Tratamentos terminados esperando a sua avaliação; as sem horário vêm primeiro | **Avaliar**, **Agendar** |
+  | **Contatos a fazer** | Feedback do fim do tratamento e possível abandono | **Registrar contato** |
+  | **Centro de planejamento** | Casos que o planner devolveu para você | **Abrir avaliação** |
+  | **Riscos a registrar** | Cancelamento com procedimento começado e não terminado | **Registrar riscos** |
+
+- **Clientes na jornada:** as sete fases com a contagem; em azul-marinho, as
+  que são suas (2, 5, 6 e 7). Clicar numa fase abre a lista dos clientes.
+- **Indicadores** do período escolhido no topo (**Hoje**, **Mês** ou
+  **Período**): sem agendamento (com a lista de quem está há mais tempo
+  parado), tratamento (em tratamento, aguardando iniciar, quem fechou,
+  revisões e refações) e a clínica (cadeira ocupada e horas ociosas,
+  atendimentos, faltas, satisfação e qualidade). Os números com seta abrem a
+  lista.
+- **Desempenho por dentista:** atendimentos, procedimentos aprovados na
+  qualidade, planos esperando você, refações em aberto e satisfação.
+
+O painel não mostra valores em dinheiro. O Gerente da unidade também vê o
+painel; cada ação continua sendo de quem já podia fazê-la.
+
 1. Menu **Atendimento** → **Chamar** o paciente (é você quem chama numa
    avaliação). **A gravação da consulta começa neste clique** — uma faixa
    aparece no rodapé mostrando o tempo correndo — e o sistema já abre o
@@ -4823,6 +4855,11 @@ registrado: o Gerente decide**, com os riscos informados. Clique em
 
 Se o cliente agendar antes da sua decisão, a tarefa some sozinha. A lista
 **Clientes sem próximo passo** (botão na Jornada) também é sua.
+
+**O Painel do Coordenador também é seu (desde a 0.501.0).** No menu, logo
+abaixo do Início: as filas do que espera o Coordenador, os clientes por fase,
+quem está sem agendamento, a ocupação da cadeira e o desempenho por dentista
+(ver 6.2). Você vê tudo; as ações clínicas continuam com o Coordenador.
 
 **Tarefa parada volta a avisar (desde a 0.480.0).** Toda tarefa do fim do
 tratamento (a decisão do dentista, a do Coordenador, a reavaliação sem horário,

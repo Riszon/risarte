@@ -11,7 +11,9 @@ import {
 import { cartoesDoInicio, nomeDaAba } from "@/lib/ambientes";
 import { ambienteAtual, carregarEnderecos } from "@/lib/ambientes-db";
 import { RisarteMark } from "@/components/risarte-logo";
+import { redirect } from "next/navigation";
 import { getSessionContext, hasRoleInClinic } from "@/lib/auth";
+import { canViewPainelCoordenador } from "@/lib/painel-coordenador-access";
 import { NOVIDADES_NO_INICIO, novidadesPara } from "@/lib/changelog";
 import { Novidades } from "@/components/novidades";
 import { BoasVindas } from "@/components/boas-vindas";
@@ -162,8 +164,23 @@ function CartaoDePendencia({ p }: { p: Pendencia }) {
   );
 }
 
-export default async function HomePage() {
+export default async function HomePage(props: PageProps<"/">) {
   const session = await getSessionContext();
+
+  // 0439: o Coordenador Clínico entra direto no painel dele. O Início continua
+  // a um clique ("Início e novidades" no painel, que abre `/?inicio=1`).
+  const sp = await props.searchParams;
+  const unidade = session.activeClinic;
+  if (
+    sp.inicio !== "1" &&
+    !session.isAdminMaster &&
+    unidade &&
+    unidade.type !== "franchisor" &&
+    (session.rolesByClinic[unidade.id] ?? []).includes("clinical_coordinator") &&
+    canViewPainelCoordenador(session, unidade.id)
+  ) {
+    redirect("/coordenador");
+  }
   const supabase = await createClient();
 
   // P2: a Recepção da unidade recebe (uma vez por dia) o aviso dos

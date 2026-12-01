@@ -400,6 +400,13 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**30/11/2026 (Painel do Coordenador) — PC Administrador (core 0.501.0, migração 0439; worktree `wt-fim-tratamento`)**
+
+- **Painel do Coordenador** em `/coordenador` (bloco 0.501.0 no ESTADO). ⚠️ Fila
+  ou indicador novo entra nos DOIS lados: `coordinator_panel` (banco) e
+  `FILAS`/`painel.tsx` (tela); a régua compara. ⚠️ O Coordenador cai no painel
+  ao entrar (`/?inicio=1` para o Início).
+
 **30/11/2026 (venda direta: código ao lançar, frase do fim, D5 no banco) — PC Administrador (core 0.499.0 → 0.500.0, migrações 0428 e 0438; worktree `wt-venda-direta`)**
 
 - ⚠️ **O código VD nasce ao lançar** (0438; reverte a 0191 só para a venda

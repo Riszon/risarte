@@ -2,6 +2,22 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.501.0 — PAINEL DO COORDENADOR (30/11/2026; migração 0439)
+>
+> Pedido do dono: uma tela só com o que depende do Coordenador e os números da unidade.
+> - Tela `/coordenador` (`src/app/(app)/coordenador/`); regras em `src/lib/painel-coordenador.ts`.
+> - ⚠️ **Só leitura, duas portas:** `coordinator_panel` (um jsonb com tudo) e
+>   `coordinator_panel_list` (a lista de cada número). Guarda no banco:
+>   Coordenador e Gerente da unidade. Sem dinheiro.
+> - ⚠️ **Número e lista usam a mesma regra** (`_painel_sem_horario`,
+>   `_sem_proximo_passo`): ao mudar uma, o ensaio compara as duas.
+> - ⚠️ **"Devolvido pelo Centro de Planejamento"** = está na Fase 2 ou 6 e a fase
+>   anterior no histórico foi a 3 (não existe tabela de pedidos do planner).
+> - ⚠️ **O Coordenador entra pelo painel** (`src/app/(app)/page.tsx` redireciona;
+>   `/?inicio=1` abre o Início). Permissão `modulo.painel_coordenador` (matriz).
+> - A cadeira vem de `medirCadeira` (Metas); sem a grade da unidade, mostra "—".
+> - Ensaio 29/29 (`scripts/ensaio-painel-do-coordenador-0439.mjs`, provado quebrando). Não visto na tela.
+>
 > ## 🏷️ 0.500.0 — VENDA DIRETA: O CÓDIGO AO LANÇAR, A FRASE DO FIM COM OS CÓDIGOS E A D5 NO BANCO (30/11/2026; migrações 0428 e 0438)
 >
 > EV-402.
