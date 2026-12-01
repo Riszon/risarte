@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.502.0",
+    data: "2026-12-01",
+    migracao: "0440",
+    titulo: "Painel do Coordenador: pedir o horário à recepção",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Painel do Coordenador, o botão \"Agendar\" abria a Agenda sem o formulário para o Coordenador e o Gerente, que não marcam horário. Para eles o botão passou a ser \"Pedir à recepção\": as recepcionistas da unidade recebem um aviso com o cliente e o tipo de horário, e o aviso abre a Agenda já preenchida. O pedido vai uma vez por dia e sai sozinho quando o horário é marcado.",
+        papeis: ["clinical_coordinator", "unit_manager", "receptionist"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Quem abre a Agenda por um atalho com o cliente já escolhido, mas não marca horário, passa a ver a explicação: quem marca o horário é a Recepção.",
+        papeis: ["clinical_coordinator", "unit_manager", "dentist"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.501.4",
     data: "2026-12-01",
     migracao: null,

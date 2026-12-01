@@ -3585,7 +3585,7 @@ do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
   |---|---|---|
   | **Planos para aprovar** | Enviados pelo dentista planner. O selo fica em destaque com 3 dias úteis ou mais | **Abrir plano** |
   | **Decisões do fim** | O dentista respondeu "Não sei" na pergunta da reavaliação | **Decidir** |
-  | **Reavaliações** | Tratamentos terminados esperando a sua avaliação; as sem horário vêm primeiro | **Avaliar**, **Agendar** |
+  | **Reavaliações** | Tratamentos terminados esperando a sua avaliação; as sem horário vêm primeiro | **Avaliar**, **Pedir à recepção** |
   | **Contatos a fazer** | Feedback do fim do tratamento e possível abandono | **Registrar contato** |
   | **Centro de planejamento** | Casos que o planner devolveu para você | **Abrir avaliação** |
   | **Riscos a registrar** | Cancelamento com procedimento começado e não terminado | **Registrar riscos** |
@@ -3604,7 +3604,18 @@ do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
   qualidade, planos esperando você, refações em aberto e satisfação.
 
 O painel não mostra valores em dinheiro. O Gerente da unidade também vê o
-painel; cada ação continua sendo de quem já podia fazê-la. O Admin Master vê o
+painel; cada ação continua sendo de quem já podia fazê-la.
+
+**Pedir à recepção** *(desde a 0.502.0)*. Quem marca horário é a Recepção. Por
+isso, nas filas e nas listas do painel, onde o cliente está sem horário, o
+Coordenador e o Gerente veem **Pedir à recepção** em vez de **Agendar**: as
+recepcionistas da unidade recebem um aviso (*"Pedido de agendamento: nome do
+cliente"*) com o tipo de horário, e o aviso abre a Agenda com o cliente e o
+tipo já escolhidos. O pedido do mesmo cliente vai uma vez por dia, e o aviso
+sai sozinho quando o horário é marcado. Se a unidade não tiver recepcionista
+cadastrada, a tela avisa. E quem abre a Agenda por um atalho com o cliente
+escolhido, mas não marca horário, vê a frase *"Quem marca o horário é a
+Recepção"* em vez de um formulário que não abre. O Admin Master vê o
 painel de qualquer unidade (desde a 0.501.1): com a Franqueadora selecionada, a
 tela pede para escolher a unidade no seletor do menu lateral.
 

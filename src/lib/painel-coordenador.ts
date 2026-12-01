@@ -173,7 +173,27 @@ const ESCOPO: Record<string, string> = {
   cancelamento: "plano cancelado",
 };
 
-export type Acao = { rotulo: string; href: string; principal?: boolean };
+export type Acao = {
+  rotulo: string;
+  href: string;
+  principal?: boolean;
+  /** OC-00194 (0440): em vez de abrir a Agenda, pede o horário à Recepção. */
+  pedido?: { clientId: string; tipo: string | null };
+};
+
+/**
+ * OC-00194: quem marca horário é a Recepção (e a SDR). Para quem vê o painel
+ * e não agenda (Coordenador, Gerente), o "Agendar" vira "Pedir à recepção" —
+ * abrir a Agenda não serviria: o formulário só aparece para quem agenda.
+ */
+export function acoesParaQuem(acoes: Acao[], podeAgendar: boolean): Acao[] {
+  if (podeAgendar) return acoes;
+  return acoes.map((a) => {
+    const m = a.href.match(/^\/agenda\?cliente=([0-9a-f-]{36})(?:&tipo=([a-z_]+))?$/i);
+    if (!m) return a;
+    return { ...a, rotulo: "Pedir à recepção", pedido: { clientId: m[1], tipo: m[2] ?? null } };
+  });
+}
 
 export type LinhaPronta = {
   detalhe: string;

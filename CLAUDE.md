@@ -400,6 +400,13 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**01/12/2026 (relato OC-00194) — PC Administrador (core 0.501.4 → 0.502.0, migração 0440)**
+
+- Bloco 0.502.0 no ESTADO. ⚠️ **Quem não agenda PEDE à Recepção**
+  (`request_scheduling_from_reception`, 0440): atalho para a Agenda com
+  cliente em tela de quem não agenda passa por `acoesParaQuem`.
+- ✅ 0440 nos dois bancos (produção pelo dono em 01/12/2026; conferido de fora: sem login recusa, a chave de serviço para em NOT_ALLOWED). Publicado; OC-00194 respondido. Não visto na tela.
+
 **01/12/2026 (CNPJs que pagam no fechamento) — PC Administrador (Empresarial 0.113.0 → 0.114.0, migração 1052)**
 
 - Bloco "EMPRESARIAL 0.114.0" no ESTADO; plano e D1–D3 em

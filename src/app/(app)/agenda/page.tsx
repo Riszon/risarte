@@ -897,6 +897,20 @@ export default async function AgendaPage(props: PageProps<"/agenda">) {
         </div>
       </div>
 
+      {/* OC-00194: aberta de um atalho ("Agendar" com o cliente escolhido) por
+          quem não agenda — dizer por que o formulário não abriu. */}
+      {clienteParam && clinicId && !canSchedule && (
+        <div
+          role="status"
+          className="mx-auto max-w-7xl rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100"
+        >
+          <strong>Quem marca o horário é a Recepção.</strong> Sua função vê a
+          agenda, mas não agenda. Para pedir um horário para este cliente, use{" "}
+          <strong>Pedir à recepção</strong> no Painel do Coordenador ou fale com a
+          recepção da unidade.
+        </div>
+      )}
+
       {/* H3.3: seletor de dias — régua rolável com disponibilidade por dia. */}
       {clinicId && (
         <div className="mx-auto max-w-7xl">

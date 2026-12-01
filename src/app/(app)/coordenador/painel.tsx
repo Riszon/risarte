@@ -3,10 +3,12 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { JOURNEY_PHASES, PHASE_COLORS, type JourneyPhase } from "@/lib/journey";
 import {
   acoesDaLista,
+  acoesParaQuem,
   filaAtrasada,
   filaInicial,
   FILAS,
@@ -24,7 +26,7 @@ import {
   type LinhaDaLista,
   type Prioridade,
 } from "@/lib/painel-coordenador";
-import { listarDoPainel } from "./actions";
+import { listarDoPainel, pedirHorarioARecepcao } from "./actions";
 
 const BORDO = "text-[var(--risarte-bordo)] dark:text-rose-300";
 const DETALHE = "text-[var(--marca-detalhe)]";
@@ -36,23 +38,56 @@ function iniciais(nome: string): string {
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? (p[p.length - 1][0] ?? "") : "")).toUpperCase() || "?";
 }
 
-function Botoes({ acoes }: { acoes: Acao[] }) {
+const CLASSE_DO_BOTAO = (principal?: boolean) =>
+  cn(
+    "inline-flex min-h-10 items-center rounded-xl border px-4 text-sm transition-colors disabled:opacity-60",
+    principal
+      ? "border-primary bg-primary font-semibold text-primary-foreground hover:opacity-90"
+      : "border-muted-foreground/50 font-medium hover:bg-muted"
+  );
+
+/** OC-00194: quem não agenda pede o horário à Recepção (0440). */
+function PedirARecepcao({ acao }: { acao: Acao & { pedido: NonNullable<Acao["pedido"]> } }) {
+  const [enviando, startTransition] = useTransition();
+  const [pedido, setPedido] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={enviando || pedido}
+      className={CLASSE_DO_BOTAO(acao.principal)}
+      onClick={() =>
+        startTransition(async () => {
+          const r = await pedirHorarioARecepcao(acao.pedido.clientId, acao.pedido.tipo);
+          if (!r.ok) {
+            toast.error(r.error);
+            return;
+          }
+          setPedido(true);
+          toast.success(r.mensagem);
+        })
+      }
+    >
+      {enviando ? "Pedindo…" : pedido ? "Pedido à recepção" : acao.rotulo}
+    </button>
+  );
+}
+
+function Botoes({ acoes, podeAgendar }: { acoes: Acao[]; podeAgendar: boolean }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {acoes.map((a) => (
+      {acoesParaQuem(acoes, podeAgendar).map((a) =>
+        a.pedido ? (
+          <PedirARecepcao key={a.rotulo} acao={{ ...a, pedido: a.pedido }} />
+        ) : (
         <Link
           key={a.rotulo}
           href={a.href}
-          className={cn(
-            "inline-flex min-h-10 items-center rounded-xl border px-4 text-sm transition-colors",
-            a.principal
-              ? "border-primary bg-primary font-semibold text-primary-foreground hover:opacity-90"
-              : "border-muted-foreground/50 font-medium hover:bg-muted"
-          )}
+          className={CLASSE_DO_BOTAO(a.principal)}
         >
           {a.rotulo}
         </Link>
-      ))}
+        )
+      )}
     </div>
   );
 }
@@ -61,10 +96,12 @@ function Pessoa({
   nome,
   children,
   acoes,
+  podeAgendar,
 }: {
   nome: string;
   children: React.ReactNode;
   acoes: Acao[];
+  podeAgendar: boolean;
 }) {
   return (
     <li className="flex flex-wrap items-center gap-4 border-b py-4 last:border-b-0">
@@ -78,7 +115,7 @@ function Pessoa({
         <div className="truncate text-[17px] font-semibold">{nome}</div>
         <div className="flex flex-wrap items-center gap-2 text-sm">{children}</div>
       </div>
-      <Botoes acoes={acoes} />
+      <Botoes acoes={acoes} podeAgendar={podeAgendar} />
     </li>
   );
 }
@@ -136,6 +173,7 @@ export function PainelDoCoordenador({
   ocupacao,
   agoraMs,
   ehCoordenador,
+  podeAgendar,
 }: {
   dados: DadosDoPainel;
   unidade: string;
@@ -144,6 +182,8 @@ export function PainelDoCoordenador({
   ocupacao: { pct: number; ociosasH: number } | null;
   agoraMs: number;
   ehCoordenador: boolean;
+  /** Quem pode marcar horário na Agenda (Recepção, SDR, Admin Master). */
+  podeAgendar: boolean;
 }) {
   const [fila, setFila] = useState<ChaveDaFila>(() => filaInicial(dados.filas));
   const [todos, setTodos] = useState(false);
@@ -326,7 +366,7 @@ export function PainelDoCoordenador({
                   {visiveis.map((i) => {
                     const l = linhaDaFila(fila, i, agoraMs);
                     return (
-                      <Pessoa key={`${fila}:${i.ref}`} nome={i.nome} acoes={l.acoes}>
+                      <Pessoa key={`${fila}:${i.ref}`} nome={i.nome} acoes={l.acoes} podeAgendar={podeAgendar}>
                         <span className="min-w-0 text-muted-foreground">{l.detalhe}</span>
                         {l.selo && <Selo texto={l.selo} urgente={l.urgente} />}
                       </Pessoa>
@@ -433,7 +473,7 @@ export function PainelDoCoordenador({
                       const detalhe = l.detail ? (MOTIVO_DA_LISTA[l.detail] ?? l.detail) : null;
                       const semHorario = detalhe === "sem horário" || Boolean(l.detail && MOTIVO_DA_LISTA[l.detail]);
                       return (
-                        <Pessoa key={`${l.client_id}:${n}`} nome={l.full_name} acoes={acoesDaLista(lista.chave, l)}>
+                        <Pessoa key={`${l.client_id}:${n}`} nome={l.full_name} acoes={acoesDaLista(lista.chave, l)} podeAgendar={podeAgendar}>
                           <span className="text-muted-foreground">
                             {NOME_CURTO_DA_FASE[l.journey_phase]}
                             {ha && (lista.chave === "fecharam" ? ` · fechou ${ha}` : lista.chave.startsWith("sem_") ? ` · última atividade ${ha}` : ` · ${ha} nesta situação`)}

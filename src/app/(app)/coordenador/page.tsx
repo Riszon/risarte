@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getSessionContext } from "@/lib/auth";
+import { getSessionContext, hasRoleInClinic } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { todayInBrazil } from "@/lib/dates";
 import { medirCadeira } from "@/lib/metas/medicao-no-app";
@@ -84,6 +84,8 @@ export default async function PainelDoCoordenadorPage(props: PageProps<"/coorden
       ocupacao={ocupacao}
       agoraMs={Date.parse(hoje + "T12:00:00-03:00")}
       ehCoordenador={session.isAdminMaster || (session.rolesByClinic[clinic.id] ?? []).includes("clinical_coordinator")}
+      // OC-00194: a mesma regra da Agenda (quem marca horário é a Recepção e a SDR).
+      podeAgendar={hasRoleInClinic(session, clinic.id, ["receptionist", "sdr"])}
     />
   );
 }
