@@ -178,6 +178,43 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   migrações do Asaas (4018c–4026) que o registro do treino não listava (a
 >   sessão do Asaas aplica as dela à mão). Todas idempotentes; sem erro.
 >
+> ## 💼 EMPRESARIAL 0.114.0 / 1052 — OS CNPJs QUE PAGAM JÁ NO FECHAMENTO (01/12/2026)
+>
+> Pedido do dono: empresa com mais de um CNPJ pagando precisa ter a cobrança
+> por CNPJ já no fechamento. Plano e decisões D1–D3 em
+> `docs/risarte-empresarial/CNPJS-QUE-PAGAM-PLANO.md`.
+> - **A lista mora em `lead_documents`** (os OUTROS CNPJs; o do lead é o
+>   principal e fica com o que sobra da quantidade). Grava só por
+>   `save_lead_documents`; trava com a proposta assinada (1041).
+> - ⚠️ **Quem paga = `lead_paying_parts`** (banco), lida por
+>   `partesQuePagam` — ficha, pagamento, proposta impressa e contrato usam a
+>   mesma. Vazia = lead de um CNPJ só (nada muda para ele).
+> - ⚠️ **O selo do lead é o CONSOLIDADO (D2):** com lista, `implantation_paid_*`
+>   só é posto e tirado por `_lead_sync_implantation_seal` (todos pagos). O
+>   registro único (`registerImplantationPayment`) recusa nesses leads.
+> - **D1:** `dividirImplantacao` sugere por titulares e dependentes;
+>   `recusaDaSoma` exige a soma no ÚLTIMO pagamento (regra do app).
+> - ⚠️ **`post_lead_implantation` foi recriada na 1052** (partir dela): com
+>   pagamentos por CNPJ leva os documentos para a empresa
+>   (`_lead_documents_to_company_raw`, que também cria o documento principal)
+>   e gera uma Implantação paga por CNPJ. A trava de "uma implantação viva"
+>   é por lead E documento (`adhesion_billing_implantacao_do_lead_por_doc`).
+> - **D3:** o contrato escreve os CNPJs no fim de `{{base_de_cobranca}}`
+>   (`textoDosCnpjsParticipantes`); o preâmbulo do modelo NÃO mudou.
+> - ⚠️ **Com o Asaas do Empresarial ligado, o registro por CNPJ recusa**
+>   (AP194): a emissão por CNPJ pelo Asaas antes da empresa é a etapa 2, com a
+>   sessão do Asaas. As funções da 4023 não foram tocadas.
+> - Fora desta entrega: a mensalidade pelo contratado continua em uma cobrança
+>   só no principal (`company_documents.contracted_holders` já guarda a
+>   quantidade de cada CNPJ para quando for dividida).
+> - Ensaio no treino 45/45 (`scripts/empresarial-ensaio-1052.mjs`, desfeito;
+>   QUEBRA=selo|dobro|trava reprovam). Régua `cnpjs-que-pagam.test.ts` (26).
+>   Manual 5 (Envio e selos), 6.2, 6.10, 7, 17 e 18.
+> - ✅ **1052 nos dois bancos** (produção pelo dono em 01/12/2026,
+>   2·2·1·1·0·true·true·true; conferido de fora: sem login as portas e as
+>   duas tabelas recusam, as colunas novas existem). Publicado depois da
+>   migração. Não visto na tela.
+
 > ## 💼 EMPRESARIAL 0.113.0 / 1051 — TODA NOVA ADESÃO PAGA A IMPLANTAÇÃO; CONTRATO E PROPOSTA REVISADOS (30/11/2026)
 >
 > Pedido do dono. Plano e decisões N1–N7 / D1–D3 em

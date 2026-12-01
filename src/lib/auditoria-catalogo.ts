@@ -344,6 +344,8 @@ export const TABELAS: Record<string, string> = {
   "empresarial.lead_implementation_steps": "Passo da implantação",
   "empresarial.lead_meetings": "Reunião",
   "empresarial.lead_price_tiers": "Faixa de preço da proposta",
+  "empresarial.lead_documents": "CNPJ que paga (proposta)",
+  "empresarial.lead_implantation_payments": "1º pagamento por CNPJ (funil)",
   "empresarial.lead_qualification": "Levantamento",
   "empresarial.perks": "Outra vantagem do programa",
   "empresarial.social_referrals": "Indicação do Riso+ Social",

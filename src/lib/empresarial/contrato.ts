@@ -23,6 +23,7 @@ import {
   type CompanyCategory,
 } from "./documents";
 import { DEFAULT_ADHESION_PRICING } from "./pricing";
+import { textoDosCnpjsParticipantes, type ParteQuePaga } from "./cnpjs-que-pagam";
 import type { CompanyAddress } from "./types";
 
 // ------------------------------------------------------------------ o modelo
@@ -641,6 +642,12 @@ export type ContratoMontado = {
  * feito no Word — que é de onde ele acabou de sair.
  */
 export function montarContrato(entrada: {
+  /**
+   * 1052: os CNPJs que pagam (proposta de "conjunto de CNPJs"), como o banco
+   * devolve. Com mais de um, a lista entra no fim de `{{base_de_cobranca}}`
+   * (D3 do dono, 01/12/2026). Ausente ou vazia = contrato de um CNPJ só.
+   */
+  participantes?: readonly ParteQuePaga[];
   empresa: DadosDaEmpresaNoContrato;
   faixas: readonly FaixaDePreco[];
   contratada: Contratada | null;
@@ -697,6 +704,17 @@ export function montarContrato(entrada: {
   const tamanho = e.dependentFamilySize ?? TAMANHO_DA_FAMILIA_PADRAO;
 
   const escreveOsValores = entrada.camposDoModelo?.includes("valores") === true;
+  // 1052: os CNPJs participantes, escritos pelo sistema na cláusula quarta.
+  const cnpjsParticipantes = textoDosCnpjsParticipantes(entrada.participantes ?? [], numeroComExtenso);
+  if (
+    cnpjsParticipantes &&
+    entrada.camposDoModelo !== undefined &&
+    !entrada.camposDoModelo.includes("base_de_cobranca")
+  ) {
+    avisos.push(
+      "A proposta tem mais de um CNPJ que paga, e o modelo de contrato em uso não tem o campo {{base_de_cobranca}}: a lista dos CNPJs participantes NÃO sai no texto. Inclua os CNPJs em Personalizar o texto, ou volte ao modelo da rede."
+    );
+  }
   if (escreveOsValores) {
     if (fixo && e.fixedMonthlyCents == null) {
       avisos.push(
@@ -811,14 +829,15 @@ export function montarContrato(entrada: {
       familySize: tamanho,
       faixas: entrada.faixas,
     }),
-    base_de_cobranca: textoDaBaseDeCobranca({
-      fixo,
-      employeeCount: e.employeeCount,
-      includesDependents: e.includesDependents,
-      minAdhesions: e.minAdhesions,
-      maxAdhesions: e.maxAdhesions,
-      adhesionLimitTarget: e.adhesionLimitTarget,
-    }),
+    base_de_cobranca:
+      textoDaBaseDeCobranca({
+        fixo,
+        employeeCount: e.employeeCount,
+        includesDependents: e.includesDependents,
+        minAdhesions: e.minAdhesions,
+        maxAdhesions: e.maxAdhesions,
+        adhesionLimitTarget: e.adhesionLimitTarget,
+      }) + (cnpjsParticipantes ? `; ${cnpjsParticipantes}` : ""),
     carencia_do_programa: textoDaCarenciaDoPrograma(e.companyGraceDays, e.employeeGraceDays),
     cidade_assinatura: c?.signingCity?.trim() || null,
     data_assinatura: dataPorExtenso(entrada.hoje),

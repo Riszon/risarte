@@ -342,6 +342,30 @@ pela proposta. O cartão diz onde o pagamento está:
 > cobrança nas cobranças da empresa — o funil não muda um pagamento que já
 > está no financeiro (o banco recusa).
 
+**Proposta com mais de um CNPJ que paga** *(desde a 0.114.0)*. Quando a
+proposta é de um **conjunto de CNPJs** e tem a lista **CNPJs que pagam**
+(seção 6.2), o cartão vira **1º pagamento (implantação), por CNPJ**, com uma
+linha para cada CNPJ:
+
+- cada linha mostra o CNPJ, quantos titulares e dependentes ele tem e o valor
+  **pela proposta** — a implantação dividida pela quantidade de cada um;
+- **Registrar pagamento** pede a **data**, o **valor pago** e a **forma**
+  daquele CNPJ. O valor vem sugerido e pode ser ajustado;
+- **a soma tem de fechar**: ao registrar o **último** CNPJ, a soma de todos
+  precisa ser igual à implantação da proposta. Se não for, o sistema recusa e
+  diz quanto falta ou sobra;
+- o selo **1º pagamento** só fica marcado quando **todos os CNPJs pagaram**
+  (o alto do cartão conta: *"2 de 3 CNPJs pagaram"*). Desfazer o pagamento de
+  um CNPJ desfaz o selo;
+- com a empresa já criada, cada pagamento vira **a cobrança de Implantação
+  paga daquele CNPJ**. Pagamento já lançado só o Financeiro desfaz, pelo
+  estorno.
+
+> **Tirar da lista um CNPJ que já pagou** é recusado: desfaça o pagamento dele
+> primeiro. **Com a cobrança pelo Asaas ligada**, o registro por CNPJ à mão
+> fica desligado, e a emissão por CNPJ pelo Asaas ainda não existe no funil
+> (seção 18).
+
 **Com a cobrança pelo Asaas ligada** *(desde a Empresarial 0.112.0, seção
 12)*, o 1º pagamento **não se registra mais à mão** como "pago por fora". O
 cartão muda:
@@ -525,6 +549,29 @@ na mensalidade, na ficha, no painel e na cobrança.
 
 > Fechar uma proposta de valor fixo **sem o valor preenchido** é recusado: não
 > existe mensalidade sem o número combinado.
+
+**Uma empresa ou um conjunto de CNPJs?** *(a lista existe desde a 0.114.0)*.
+Quando o grupo tem **mais de um CNPJ que vai pagar**, escolha **Conjunto de
+CNPJs**. Abre o quadro **CNPJs que pagam**:
+
+- liste os **outros** CNPJs do grupo: **CNPJ**, **razão social ou apelido**,
+  quantos **titulares** e quantos **dependentes** cada um tem;
+- o **CNPJ do lead é o principal** e fica com **o que sobrar** da quantidade
+  da proposta. O quadro mostra a conta: *"Principal: … · fica com 5 titulares
+  e 3 dependentes"*. Se a lista levar todos os titulares, o principal fica
+  **sem cobrança**;
+- a soma dos CNPJs **não pode passar** dos titulares nem dos dependentes da
+  proposta. A lista é gravada junto, no **Salvar proposta**.
+
+O que a lista muda: **cada CNPJ tem a sua cobrança já no 1º pagamento** (aba
+*Envio e selos*), a proposta impressa ganha o quadro **CNPJs participantes**
+(quantidade e implantação de cada um), o contrato lista os CNPJs na cláusula
+quarta (seção 6.10) e, ao criar a empresa, os CNPJs viram os **documentos**
+dela, em **um boleto por CNPJ** (seção 7).
+
+> **Sem nenhum CNPJ na lista**, a proposta segue como a de uma empresa só: um
+> pagamento, no CNPJ do lead. **Depois do contrato assinado a lista trava**
+> junto com a proposta (seção 7.1).
 
 **Padrão × proposta — quanto a empresa economiza.** O quadro *Simulação da
 proposta* (ao lado da tela) compara esta proposta com o **preço padrão da
@@ -879,6 +926,7 @@ empresa para outra o sistema preenche sozinho:
 | Cláusula quinta — permanência mínima (fidelidade) e multa | Passo *Prazo e carência* da proposta |
 | Valores da cláusula quarta | A proposta desta empresa, com o valor por extenso. O sistema escreve a frase conforme a proposta: **por titular**, com **preço por quantidade** (lista as faixas) ou **valor fixo** *(desde a 0.113.0)* |
 | Quantidade contratada, mínimo e máximo de adesões (cláusula quarta) | Passos *Quantas pessoas* e *Limites* da proposta |
+| CNPJs participantes, com os titulares e dependentes de cada um (cláusula quarta) *(desde a 0.114.0)* | A lista **CNPJs que pagam** da proposta (seção 6.2). Só aparece com mais de um CNPJ. Num **modelo personalizado antigo**, sem o campo da base de cobrança, o contrato avisa em âmbar que a lista não saiu |
 | Carência da empresa e do titular (cláusula nona) | Passo *Prazo e carência* da proposta |
 | Dia de vencimento | O dia combinado; sem combinado, dia 5 |
 | Cidades de abrangência | As unidades da parceria; sem parceria definida, todas as unidades da rede |
@@ -1064,6 +1112,11 @@ da rede. **Voltar ao modelo da rede** desfaz a personalização.
    forma. Com a empresa em *Proposta
    enviada* ou *Follow-up*, ela passa **sozinha** para *Fechamento (ganho)*.
 2. **Criar empresa** — na aba *Fechamento* da ficha (ou no card).
+   **Proposta com mais de um CNPJ** *(desde a 0.114.0)*: os CNPJs da lista
+   viram os **documentos** da empresa (o do lead é o principal), ela nasce em
+   **um boleto por CNPJ**, e a aba de cobranças recebe **uma Implantação paga
+   por CNPJ**. Se algum CNPJ da lista já for de outra empresa cadastrada, a
+   criação **para antes** e diz qual é.
 3. **A conferência do consultor** — na aba *Fechamento*. Confirmada com "está
    tudo certo", a empresa passa **sozinha** para *Implantação*.
 
@@ -2176,6 +2229,10 @@ daquela empresa.
 | *"O termo TI-… foi gerado SEM valor"* | A regra do excedente não foi combinada | Ajuste a proposta (seção 6.6) e gere outro |
 | *"Este termo está sem valor"* ao aceitar | O mesmo caso | Idem |
 | A aba Proposta com **faixa amarela** | Falta rodar uma migração no banco | Avise o Admin: o que você digitar ali não grava |
+| *"Confira os CNPJs que pagam: linha N: …"* ao salvar a proposta | CNPJ incompleto, repetido, igual ao do lead, sem nome, sem titular, ou a soma passa da proposta | Corrija a linha indicada no quadro **CNPJs que pagam** (seção 6.2) |
+| *"Com este valor, os CNPJs somam R$ X, e a implantação da proposta é R$ Y"* | O último pagamento por CNPJ não fecha com a implantação | Ajuste o valor, ou corrija o pagamento de outro CNPJ (aba *Envio e selos*) |
+| *"Esta proposta tem mais de um CNPJ que paga…"* | Tentativa de registrar um pagamento único numa proposta de vários CNPJs | Registre o pagamento de cada CNPJ, na lista do 1º pagamento |
+| *"Este CNPJ da lista já é de outra empresa cadastrada"* ao criar a empresa | Um CNPJ da lista já tem cadastro | Confira o cadastro da outra empresa; para mudar a lista, use **Alterar proposta e contrato** (seção 7.1) |
 | **Ver a proposta** desligado | Falta preencher o levantamento | A tela lista o que falta |
 | Benefício não aparece no orçamento | Carência, frequência, unidade, "vale para quem", ou empresa suspensa | Confira nessa ordem; o painel do cliente mostra a data de liberação |
 | *"Esta empresa não tem titulares cadastrados nem quantidade contratada registrada…"* ao gerar a mensalidade | Não há número combinado para cobrar | Informe os **Titulares contratados** (Dados Gerais → Acordo de cobrança) ou cadastre os titulares |
@@ -2207,6 +2264,14 @@ momento, na frente do cliente.
   empresa, mande um envio novo.
 - **Proposta no Gamma** depende de chave configurada; sem ela, o cartão explica
   que está desativado.
+- **Cobrança por CNPJ pelo Asaas, antes de a empresa existir** *(0.114.0)*.
+  O 1º pagamento por CNPJ do funil (seção 5, *Envio e selos*) é **registrado
+  à mão**. Com a cobrança pelo Asaas ligada, esse registro fica desligado e a
+  emissão por CNPJ pelo Asaas ainda não foi construída (é a etapa seguinte).
+- **A mensalidade pelo contratado não se divide por CNPJ.** Enquanto os
+  titulares não estão cadastrados e ligados a cada CNPJ, a mensalidade cobrada
+  pela quantidade contratada sai em **uma cobrança só**, no CNPJ principal.
+  Com os titulares cadastrados, sai uma por CNPJ (seção 12).
 - **A implantação não tem trava no banco** (a mensalidade tem, desde a
   0.71.0). Duas pessoas clicando em **Gerar implantação** no MESMO instante
   ainda podem gerar duas; um clique depois do outro, não — o segundo é

@@ -22,6 +22,7 @@ import {
   postImplantationToCompany,
   registerImplantationPayment,
 } from "./actions";
+import { PagamentoPorCnpj, type PagamentoPorCnpjView } from "./pagamento-por-cnpj";
 
 /** O que a página monta para o cartão. */
 export type PagamentoDaImplantacaoView = {
@@ -39,6 +40,8 @@ export type PagamentoDaImplantacaoView = {
   /** A fatura da implantação no Asaas (conta da RisLife), se já emitida. */
   faturaAsaas?: string | null;
   situacaoAsaas?: string | null;
+  /** 1052: a proposta tem mais de um CNPJ que paga — uma linha por CNPJ. */
+  porCnpj?: PagamentoPorCnpjView | null;
 };
 
 const SITUACAO_DA_COBRANCA: Record<string, string> = {
@@ -90,6 +93,19 @@ export function PagamentoDaImplantacao({
       v.companyId
         ? "Pagamento registrado e lançado nas cobranças da empresa."
         : "Pagamento registrado. Ele vai para as cobranças quando a empresa for criada."
+    );
+  }
+
+  // 1052: mais de um CNPJ que paga — o cartão é a lista por CNPJ.
+  if (v.porCnpj) {
+    return (
+      <PagamentoPorCnpj
+        leadId={leadId}
+        hoje={hoje}
+        v={v.porCnpj}
+        companyId={v.companyId}
+        asaasLigado={Boolean(v.asaasLigado)}
+      />
     );
   }
 
