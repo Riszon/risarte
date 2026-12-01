@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.501.2",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador: cada fase com a sua cor, como na Jornada",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "No Painel do Coordenador, cada cartão de fase usa a cor oficial daquela fase, a mesma do quadro da Jornada. As fases sob a responsabilidade do Coordenador passam a ser marcadas com o selo \"Sua\".",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.501.1",
     data: "2026-12-01",
     migracao: null,

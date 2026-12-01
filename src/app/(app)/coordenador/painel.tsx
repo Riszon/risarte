@@ -4,7 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { JOURNEY_PHASES, type JourneyPhase } from "@/lib/journey";
+import { JOURNEY_PHASES, PHASE_COLORS, type JourneyPhase } from "@/lib/journey";
 import {
   acoesDaLista,
   FASES_DO_COORDENADOR,
@@ -360,7 +360,7 @@ export function PainelDoCoordenador({
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>{totalClientes} clientes</span>
               <span aria-hidden>·</span>
-              <span aria-hidden className="size-3 rounded-sm bg-primary" />
+              <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground">Sua</span>
               <span>fases sob a sua responsabilidade</span>
             </div>
           </div>
@@ -369,6 +369,7 @@ export function PainelDoCoordenador({
               const n = dados.fases[f] ?? 0;
               const minha = FASES_DO_COORDENADOR.includes(f);
               const aberta = lista?.chave === `fase:${f}`;
+              const cor = PHASE_COLORS[f];
               return (
                 <button
                   key={f}
@@ -376,19 +377,37 @@ export function PainelDoCoordenador({
                   aria-pressed={aberta}
                   onClick={() => abrir(`fase:${f}`, `Fase ${i + 1} · ${NOME_CURTO_DA_FASE[f]}`)}
                   className={cn(
-                    "flex min-h-[132px] flex-col gap-2.5 rounded-xl border p-4 text-left transition-shadow hover:shadow-md",
-                    minha ? "border-primary bg-primary text-primary-foreground" : "bg-card",
-                    aberta && "ring-2 ring-[var(--marca-detalhe)] ring-offset-2 ring-offset-background"
+                    "relative flex min-h-[132px] flex-col gap-2.5 overflow-hidden rounded-xl border bg-card p-4 pt-5 text-left transition-shadow hover:shadow-md",
+                    aberta && "ring-2 ring-offset-2 ring-offset-background"
                   )}
+                  style={aberta ? ({ "--tw-ring-color": cor } as React.CSSProperties) : undefined}
                 >
-                  <span className={cn(ROTULO, minha ? "opacity-80" : "text-muted-foreground")}>Fase {i + 1}</span>
+                  {/* A cor oficial da fase, a mesma do quadro da Jornada. */}
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: cor }} />
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2">
+                      <span
+                        aria-hidden
+                        className="grid size-5 shrink-0 place-items-center rounded-md text-[11px] font-bold dark:brightness-150"
+                        style={{
+                          backgroundColor: `color-mix(in oklab, ${cor} 22%, transparent)`,
+                          color: `color-mix(in oklab, ${cor} 62%, black)`,
+                        }}
+                      >
+                        {i + 1}
+                      </span>
+                      <span className={cn(ROTULO, "text-muted-foreground")}>Fase {i + 1}</span>
+                    </span>
+                    {minha && (
+                      <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide">
+                        Sua
+                      </span>
+                    )}
+                  </span>
                   <span className="text-[32px] leading-none font-bold">{n}</span>
                   <span className="text-sm font-medium">{NOME_CURTO_DA_FASE[f]}</span>
-                  <span aria-hidden className={cn("mt-auto flex h-1 rounded-full", minha ? "bg-primary-foreground/20" : "bg-muted")}>
-                    <span
-                      className={cn("rounded-full", minha ? "bg-[var(--marca-detalhe)]" : "bg-muted-foreground/60")}
-                      style={{ width: `${Math.round((n / maiorFase) * 100)}%` }}
-                    />
+                  <span aria-hidden className="mt-auto flex h-1 rounded-full bg-muted">
+                    <span className="rounded-full" style={{ width: `${Math.round((n / maiorFase) * 100)}%`, backgroundColor: cor }} />
                   </span>
                 </button>
               );

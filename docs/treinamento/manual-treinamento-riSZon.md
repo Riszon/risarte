@@ -3590,8 +3590,9 @@ do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
   | **Centro de planejamento** | Casos que o planner devolveu para você | **Abrir avaliação** |
   | **Riscos a registrar** | Cancelamento com procedimento começado e não terminado | **Registrar riscos** |
 
-- **Clientes na jornada:** as sete fases com a contagem; em azul-marinho, as
-  que são suas (2, 5, 6 e 7). Clicar numa fase abre a lista dos clientes.
+- **Clientes na jornada:** as sete fases com a contagem, cada uma na cor que
+  ela tem no quadro da Jornada; o selo **Sua** marca as que são suas (2, 5, 6
+  e 7). Clicar numa fase abre a lista dos clientes.
 - **Indicadores** do período escolhido no topo (**Hoje**, **Mês** ou
   **Período**): sem agendamento (com a lista de quem está há mais tempo
   parado), tratamento (em tratamento, aguardando iniciar, quem fechou,
