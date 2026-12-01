@@ -403,8 +403,7 @@ Syncthing se comportarem de forma estranha.**
 **30/11/2026 (venda direta: código ao lançar, frase do fim, D5 no banco) — PC Administrador (core 0.499.0 → 0.500.0, migrações 0428 e 0438; worktree `wt-venda-direta`)**
 
 - ⚠️ **O código VD nasce ao lançar** (0438; reverte a 0191 só para a venda
-  direta). ⚠️ **NÃO está no `main`:** espera o dono rodar a 0428 e a 0438 na
-  produção. As duas já no treino.
+  direta). ✅ 0428 e 0438 na produção (o dono, 30/11/2026) e no treino. Publicado.
 - ⚠️ **Aplicar no treino só a sua migração:** `node scripts/apply-migrations.mjs --ate NNNN`
   (a ferramenta aplica tudo o que falta no registro; havia a 4029 do Asaas pendente).
 
