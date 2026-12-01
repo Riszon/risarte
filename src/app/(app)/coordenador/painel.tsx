@@ -158,7 +158,6 @@ export function PainelDoCoordenador({
   const visiveis = todos ? itens : itens.slice(0, QUANTOS_NA_FILA);
   const filaAtual = FILAS.find((f) => f.chave === fila)!;
   const totalClientes = JOURNEY_PHASES.reduce((s, f) => s + (dados.fases[f] ?? 0), 0);
-  const maiorFase = Math.max(1, ...JOURNEY_PHASES.map((f) => dados.fases[f] ?? 0));
   const satisfacao = pct(ind.satisfacao_satisfeitos, ind.satisfacao_respostas);
   const qualidade = pct(ind.qualidade_aprovados, ind.qualidade_total);
 
@@ -365,6 +364,7 @@ export function PainelDoCoordenador({
               const n = dados.fases[f] ?? 0;
               const aberta = lista?.chave === `fase:${f}`;
               const cor = PHASE_COLORS[f];
+              const parte = totalClientes > 0 ? Math.round((n / totalClientes) * 100) : 0;
               return (
                 <button
                   key={f}
@@ -395,10 +395,13 @@ export function PainelDoCoordenador({
                     </span>
                   </span>
                   <span className="text-[32px] leading-none font-bold">{n}</span>
-                  <span className="text-sm font-medium">{NOME_CURTO_DA_FASE[f]}</span>
-                  {/* A barra compara a fase com a mais cheia (a mais cheia fica completa). */}
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="text-sm font-medium">{NOME_CURTO_DA_FASE[f]}</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{parte}%</span>
+                  </span>
+                  {/* A barra é a parte desta fase no total de clientes da unidade. */}
                   <span aria-hidden className="mt-auto flex h-1 rounded-full bg-muted">
-                    <span className="rounded-full" style={{ width: `${Math.round((n / maiorFase) * 100)}%`, backgroundColor: cor }} />
+                    <span className="rounded-full" style={{ width: `${parte}%`, backgroundColor: cor }} />
                   </span>
                 </button>
               );

@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.501.4",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador: a barra de cada fase mostra a parte dela no total de clientes",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Nos cartões de fase do Painel do Coordenador, a barra passa a mostrar quanto aquela fase representa do total de clientes da unidade, com o percentual escrito ao lado do nome da fase.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.501.3",
     data: "2026-12-01",
     migracao: null,

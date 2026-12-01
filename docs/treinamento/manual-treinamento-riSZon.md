@@ -3591,8 +3591,8 @@ do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
   | **Riscos a registrar** | Cancelamento com procedimento começado e não terminado | **Registrar riscos** |
 
 - **Clientes na jornada:** as sete fases com a contagem, cada uma na cor que
-  ela tem no quadro da Jornada. A barra embaixo compara a fase com a mais
-  cheia (a que tem mais clientes fica com a barra completa). Clicar numa fase
+  ela tem no quadro da Jornada. A barra embaixo e o percentual ao lado do nome
+  mostram a parte daquela fase no total de clientes da unidade. Clicar numa fase
   abre a lista dos clientes.
 - **Indicadores** do período escolhido no topo (**Hoje**, **Mês** ou
   **Período**): sem agendamento (com a lista de quem está há mais tempo
