@@ -3602,7 +3602,9 @@ do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
   qualidade, planos esperando você, refações em aberto e satisfação.
 
 O painel não mostra valores em dinheiro. O Gerente da unidade também vê o
-painel; cada ação continua sendo de quem já podia fazê-la.
+painel; cada ação continua sendo de quem já podia fazê-la. O Admin Master vê o
+painel de qualquer unidade (desde a 0.501.1): com a Franqueadora selecionada, a
+tela pede para escolher a unidade no seletor do menu lateral.
 
 1. Menu **Atendimento** → **Chamar** o paciente (é você quem chama numa
    avaliação). **A gravação da consulta começa neste clique** — uma faixa

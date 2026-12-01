@@ -178,7 +178,9 @@ export default async function AppLayout({
         canViewMetas={canViewMetas(session)}
         canViewOrtho={canViewOrtho(session)}
         canViewPainelCoordenador={
-          session.activeClinic?.type !== "franchisor" && canViewPainelCoordenador(session, clinicaAtiva)
+          // O Admin Master vê o item sempre; na Franqueadora, a tela pede a unidade.
+          session.isAdminMaster ||
+          (session.activeClinic?.type !== "franchisor" && canViewPainelCoordenador(session, clinicaAtiva))
         }
         canViewAssinaturas={canViewSignatures(session)}
         canViewRita={podeVerRita(session)}

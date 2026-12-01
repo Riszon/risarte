@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.501.1",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador também para o Admin Master",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "O Admin Master vê o Painel do Coordenador no menu em qualquer unidade. Com a Franqueadora selecionada, a tela pede para escolher a unidade no seletor do menu lateral, porque o painel é de uma unidade por vez.",
+        papeis: [],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.501.0",
     data: "2026-11-30",
     migracao: "0439",

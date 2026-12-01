@@ -30,7 +30,9 @@ export default async function PainelDoCoordenadorPage(props: PageProps<"/coorden
     return (
       <div className="mx-auto max-w-5xl space-y-3 px-4 py-8">
         <h1 className="text-2xl font-semibold tracking-tight">Painel do Coordenador</h1>
-        <p className="text-sm text-muted-foreground">Selecione uma unidade no menu lateral.</p>
+        <p className="text-sm text-muted-foreground">
+          O painel é de uma unidade por vez. Escolha a unidade no seletor do menu lateral e ele abre aqui.
+        </p>
       </div>
     );
   }
