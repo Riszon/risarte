@@ -72,6 +72,7 @@ import {
 import { ListaComBusca } from "@/components/ui/lista-com-busca";
 import { linhaDeAtos, nomeCurto, textoDoAto } from "@/lib/finance/quem-fez";
 import { HistoricoDoLancamento } from "../historico-do-lancamento";
+import { contaDentroDoFiltro, type OpcaoDeConta } from "@/lib/finance/filtro-de-conta";
 
 export type PaymentRow = {
   id: string;
@@ -127,7 +128,10 @@ export function PayablesBoard({
   isFinanceStaff,
   contas = [],
   saldoInicial = "todos",
+  contasDoFiltro = [],
 }: {
+  /** AP191: as contas que aparecem nos lançamentos e os grupos acima delas. */
+  contasDoFiltro?: OpcaoDeConta[];
   /** 0406: filtro do saldo de implantação vindo do endereço (?saldo=so|oculto). */
   saldoInicial?: "todos" | "so" | "oculto";
   clinicId: string;
@@ -158,6 +162,7 @@ export function PayablesBoard({
   const [customStart, setCustomStart] = useState(today.slice(0, 8) + "01");
   const [customEnd, setCustomEnd] = useState(today);
   const [supplierFilter, setSupplierFilter] = useState("");
+  const [contaFiltro, setContaFiltro] = useState("");
   const [historyId, setHistoryId] = useState<string | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [recurrencesOpen, setRecurrencesOpen] = useState(false);
@@ -220,9 +225,10 @@ export function PayablesBoard({
         (v) =>
           (!period || (v.dueDate >= period.start && v.dueDate < period.end)) &&
           (!supplierFilter || v.supplierId === supplierFilter) &&
+          contaDentroDoFiltro(v.accountCode, contaFiltro) &&
           (saldo === "todos" || (saldo === "so" ? !!v.openingBalance : !v.openingBalance))
       ),
-    [allViews, period, supplierFilter, saldo]
+    [allViews, period, supplierFilter, contaFiltro, saldo]
   );
   // 0406 (D1-c): o saldo de implantação vencido não entra no card "Vencidas"
   // título a título — aparece numa linha à parte.
@@ -501,6 +507,15 @@ export function PayablesBoard({
               { value: "", label: "Todos os fornecedores" },
               ...suppliers.map((s) => ({ value: s.id, label: `${s.name}` })),
             ]}
+          />
+        )}
+        {contasDoFiltro.length > 0 && (
+          <ListaComBusca
+            value={contaFiltro}
+            onValueChange={setContaFiltro}
+            aria-label="Conta do plano de contas"
+            className="h-8 w-64"
+            options={[{ value: "", label: "Todas as contas" }, ...contasDoFiltro]}
           />
         )}
         <span className="ml-auto flex gap-1">

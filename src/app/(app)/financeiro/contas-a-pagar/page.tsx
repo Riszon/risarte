@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fornecedoresDaUnidade } from "@/lib/fornecedores-db";
 import { canViewFinance } from "@/lib/finance/access";
 import { sortAccounts, type ChartAccount } from "@/lib/finance/accounts";
+import { opcoesDoFiltroDeConta } from "@/lib/finance/filtro-de-conta";
 import { contaSoPorDivida } from "@/lib/finance/regra-do-resultado";
 import type {
   ApprovalMode,
@@ -237,6 +238,15 @@ export default async function PayablesPage({
       )
   );
 
+  // AP191: o filtro por conta — as contas dos lançamentos e os grupos acima.
+  const nomesDasContas = new Map(
+    (accountRows ?? []).map((r) => [r.code as string, r.name as string])
+  );
+  const contasDoFiltro = opcoesDoFiltroDeConta(
+    payables.map((p) => p.accountCode),
+    nomesDasContas
+  );
+
   const costCenters = (centerRows ?? [])
     .filter(
       (c) => c.clinic_id === null || c.clinic_id === clinicId
@@ -299,7 +309,7 @@ export default async function PayablesPage({
         </p>
       </div>
 
-      <RelatorioDePagas hoje={today} />
+      <RelatorioDePagas hoje={today} contas={contasDoFiltro} />
 
       <PayablesBoard
         clinicId={clinicId}
@@ -313,6 +323,7 @@ export default async function PayablesPage({
           defaultAccountCode: s.default_account_code ?? null,
         }))}
         accounts={accounts}
+        contasDoFiltro={contasDoFiltro}
         costCenters={costCenters}
         rules={rules}
         recurrences={recurrences}

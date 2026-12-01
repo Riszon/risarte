@@ -400,6 +400,44 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**30/11/2026 (venda direta: código ao lançar, frase do fim, D5 no banco) — PC Administrador (core 0.499.0 → 0.500.0, migrações 0428 e 0438; worktree `wt-venda-direta`)**
+
+- ⚠️ **O código VD nasce ao lançar** (0438; reverte a 0191 só para a venda
+  direta). ✅ 0428 e 0438 na produção (o dono, 30/11/2026) e no treino. Publicado.
+- ⚠️ **Aplicar no treino só a sua migração:** `node scripts/apply-migrations.mjs --ate NNNN`
+  (a ferramenta aplica tudo o que falta no registro; havia a 4029 do Asaas pendente).
+
+**30/11/2026 (Backlogs abertos: AP191) — PC Administrador (core 0.498.0 → 0.499.0, sem migração)**
+
+- Bloco 0.499.0 no ESTADO. ⚠️ **Filtro por conta do plano =
+  `contaDentroDoFiltro`** (`filtro-de-conta.ts`): o grupo pega as de baixo,
+  pelo código com ponto. Lista e relatório de contas pagas usam a mesma (régua).
+
+**30/11/2026 (novas adesões e revisão do contrato) — PC Administrador (Empresarial 0.112.0 → 0.113.0, migração 1051)**
+
+- Bloco "EMPRESARIAL 0.113.0" no ESTADO; plano e texto aprovados em
+  `docs/risarte-empresarial/NOVAS-ADESOES-E-REVISAO-PLANO.md` e
+  `CONTRATO-TEXTO-PROPOSTO.md`. ⚠️ **A implantação cobra os dependentes
+  sempre** (a opção "só titulares" saiu; vale para contrato novo).
+  ⚠️ **Ao recriar `mark_overdue_and_suspend`,
+  `refresh_company_suspension` ou `reverse_billing`, partir da 1051**: a
+  cobrança à parte (`employee_id`) suspende só os dependentes do titular
+  (`dependents_suspended_at`), nunca a empresa. ⚠️ O contrato escreve
+  `{{valores}}`, `{{base_de_cobranca}}` e `{{carencia_do_programa}}`.
+- ✅ 1051 nos dois bancos (treino: ensaio 16/16, desfeito; produção pelo dono em
+  30/11/2026, true·true·16·0·3·true; conferido de fora: o modelo com 16
+  cláusulas e os campos novos, a coluna e a função existem, sem login as três
+  rotinas recusam). Publicado depois da migração.
+
+**30/11/2026 (relato OC-00027) — PC Administrador (core 0.497.0 → 0.498.0, migração 0437)**
+
+- Bloco 0.498.0 no ESTADO. ⚠️ **Função de apoio na Franqueadora herda o
+  alcance da principal** (gatilho em `user_clinic_roles_all`,
+  `_coverage_apply_unit_scope`); sem alcance, função da Franqueadora não chega
+  a unidade nenhuma (`providers_with_access`, 0013).
+- ✅ 0437 nos dois bancos (produção pelo dono em 30/11/2026; conferido de
+  fora: o Edson alcança Londrina e Cambé). Publicado; OC-00027 respondido.
+
 **27/11/2026 (Dívidas: conta vencida automática) — PC Administrador (core 0.495.0 → 0.496.0, migração 0436)**
 
 - Bloco 0.496.0 no ESTADO. ⚠️ **Qual conta a pagar vira dívida =

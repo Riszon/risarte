@@ -462,6 +462,16 @@ multa e juros, desconto, total pago e se o pagamento **já foi conferido com o
 banco** (conciliado). Pagamento estornado não entra. Na DRE, a despesa continua
 entrando pela competência da conta, não pela data do pagamento.
 
+**Filtrar por conta do plano de contas** (desde a versão 0.499.0, relato
+OC-00021). Na lista de Contas a pagar, ao lado do filtro de fornecedor, a lista
+**Todas as contas** escolhe uma conta do plano — por exemplo **2.3 ·
+Laboratório** — em vez de procurar fornecedor por fornecedor. Escolher um
+**grupo** (como 2.3) mostra as contas dele **e as de todas as contas abaixo
+dele** (2.3.01, 2.3.02…). A lista só oferece as contas que têm algum lançamento
+na unidade. O quadro **Relatório de contas pagas** tem o mesmo filtro (**Conta**):
+o PDF e a planilha saem só com os pagamentos daquela conta, e o cabeçalho diz
+qual conta foi escolhida.
+
 **A nota fiscal (XML) e as contas a pagar dela** (Estoque → **Importar nota
 fiscal (XML)**; desde a versão 0.324.0, relato OC-00109). Ao importar, os
 **produtos** entram no estoque, cada um com o **valor real** da nota; e as
@@ -1255,6 +1265,10 @@ O que vale:
   principal**. A lixeira da lista de funções vale só para a principal.
 - Quem deixa a função principal na unidade, ou é desligado, tem as coberturas
   encerradas sozinhas.
+- **Função de apoio na Franqueadora** *(desde a 0.498.0)*: ela alcança as
+  mesmas unidades da função principal da pessoa ("todas", ou a mesma lista).
+  Se a principal não alcança unidade nenhuma, a de apoio fica com "todas".
+  O alcance pode ser mudado depois, como o de qualquer função.
 
 Com duas funções na unidade, o bloco **"Sistema real em cada unidade"** mostra
 uma linha por função: a pessoa pode estar aberta em uma e fechada na outra.
@@ -3530,7 +3544,12 @@ abre onde parou.
 **Em "⋯ Mais"**: trocar a forma de pagamento, cancelar a venda (o termo
 ainda aberto na ZapSign é cancelado junto), abrir o distrato; **desmarcar o
 termo** é só do Gerente e pede o **motivo**, que fica na Auditoria *(desde a
-versão 0.478.0)*.
+versão 0.478.0; conferido também pelo banco desde a 0.500.0)*.
+
+**O código da venda** *(desde a versão 0.500.0)*: toda venda direta ganha o
+código **VD-…** assim que é lançada (antes, só ao concluir). É o código que
+aparece no caixa, na fila **Para receber**, no termo enviado para assinatura e
+nos avisos — use-o para falar de uma venda com o cliente e com a equipe.
 
 **Outras portas para o mesmo caixa** *(desde a versão 0.478.0)*: na **Agenda**,
 abra os detalhes do agendamento e clique em **Vender (venda direta)** — o

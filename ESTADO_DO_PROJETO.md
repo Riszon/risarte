@@ -2,6 +2,61 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🏷️ 0.500.0 — VENDA DIRETA: O CÓDIGO AO LANÇAR, A FRASE DO FIM COM OS CÓDIGOS E A D5 NO BANCO (30/11/2026; migrações 0428 e 0438)
+>
+> EV-402.
+> - ⚠️ **O código VD nasce AO LANÇAR** (0438, decisão do dono 30/11/2026),
+>   não mais no fechamento (0191). Só a venda direta; o plano (PT) segue no
+>   fechamento. As vendas sem código ganharam um pela ordem de criação,
+>   inclusive as canceladas (40 no treino; 0 na produção).
+> - **A frase do fim do tratamento** cita cada venda direta pelo código e
+>   agrupa o mesmo tipo (`oQueTerminou(escopos, codigos)`; os códigos lidos
+>   sem a regra de linha em `lib/fim-do-tratamento-codigos.ts`). Pedido do
+>   dono pelo print: "terminou venda direta e venda direta".
+> - **D5 no banco** (0428, construída em 17/11): porta
+>   `direct_sale_unmark_term` (Gerente/Admin, motivo, Auditoria) e a trava
+>   `direct_sales_term_guard` (MANAGER_REQUIRED).
+> - ✅ **0428 e 0438 na produção** (o dono rodou em 30/11/2026; conferido de fora: `direct_sale_unmark_term` recusa sem login e para em NOT_ALLOWED; 0 venda sem código — o código ao lançar só se vê na próxima venda). Publicado.
+> - ✅ 0428 e 0438 no treino (ensaios 11/11 e 7/7 em transação desfeita,
+>   provados quebrando). A 0438 foi aplicada com `--ate 0438` para NÃO levar a
+>   4029 (sessão do Asaas), pendente no treino.
+>
+> ## 🧭 0.499.0 — AP191: FILTRO POR CONTA DO PLANO EM CONTAS A PAGAR (30/11/2026; sem migração)
+>
+> Relato OC-00021 (produção, Financeiro da Franqueadora): filtrar contas a
+> pagar por conta (ex.: 2.3 Laboratório) em vez de fornecedor por fornecedor.
+>
+> - **Regra única: `src/lib/finance/filtro-de-conta.ts`.** `contaDentroDoFiltro`
+>   (o grupo pega a conta e as de baixo; pelo código COM o ponto, "2.3" não pega
+>   "2.30") e `opcoesDoFiltroDeConta` (só contas com lançamento + os grupos
+>   acima, na ordem do plano). A lista (`payables-board.tsx`) e o relatório
+>   (`pagas/dados.ts`, que serve a página de impressão e a planilha) usam a
+>   mesma — régua em `filtro-de-conta.test.ts`, provada quebrando.
+> - **Relatório:** `?conta=` (só código de conta válido; o resto vira "todas");
+>   o filtro é aplicado depois da leitura do período; o cabeçalho ganha a linha
+>   "Conta" e o arquivo, `conta-2-3`.
+> - Manual 2.3 ("As contas pagas"), changelog e EV-401. Não visto na tela.
+>
+> ## 🧭 0.498.0 — RELATO OC-00027: A COBERTURA NA FRANQUEADORA ALCANÇA AS UNIDADES (30/11/2026; migração 0437)
+>
+> Relato da produção (Erika, Londrina): ao marcar a Apresentação Comercial, "Nenhum
+> usuário com a função Consultor Comercial nesta clínica". Causa: o único consultor
+> (Edson) é consultor por cobertura de apoio na Franqueadora (CB-00004), e a
+> cobertura (0414, `_role_coverage_activate`) criava a linha com `unit_scope` nulo —
+> pela regra da 0013 (`providers_with_access`), função da Franqueadora sem alcance
+> não chega a unidade nenhuma. Opção A aprovada pelo dono. Manual 2.5; EV-400.
+> - ⚠️ **A função de apoio na Franqueadora herda o alcance da principal** (gatilho
+>   `user_clinic_roles_coverage_unit_scope` → `_coverage_apply_unit_scope`): `all` ou
+>   `specific` com as mesmas unidades; `none`/vazio → `all`; Financeiro sempre `all`
+>   (trava da 0380). Linha que já nasce com alcance não é tocada. A 0437 corrige as
+>   linhas de apoio sem alcance que já existiam (produção: CB-00004).
+> - Ensaio no treino 9/9 em transação desfeita, pelo caminho real da cobertura (quebra
+>   provada com o gatilho desligado). O treino não tinha linha de apoio sem alcance;
+>   a correção das existentes só se mede na produção (conferência da migração).
+> - ✅ 0437 na produção (o dono, 30/11/2026; conferido de fora): as 2 linhas de apoio
+>   com alcance "todas"; o Edson aparece como consultor para Londrina e Cambé; sem
+>   login `_coverage_apply_unit_scope` recusa (42501). Não visto na tela.
+
 > ## 🏦 0.496.0 — DÍVIDAS: A CONTA VENCIDA ENTRA SOZINHA (27/11/2026; migração 0436)
 >
 > Pedido do dono (imagem do Painel de Cambé zerado com 17 contas vencidas no
@@ -105,6 +160,46 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   migrações do Asaas (4018c–4026) que o registro do treino não listava (a
 >   sessão do Asaas aplica as dela à mão). Todas idempotentes; sem erro.
 >
+> ## 💼 EMPRESARIAL 0.113.0 / 1051 — TODA NOVA ADESÃO PAGA A IMPLANTAÇÃO; CONTRATO E PROPOSTA REVISADOS (30/11/2026)
+>
+> Pedido do dono. Plano e decisões N1–N7 / D1–D3 em
+> `docs/risarte-empresarial/NOVAS-ADESOES-E-REVISAO-PLANO.md`; o texto
+> aprovado, cláusula por cláusula, em `CONTRATO-TEXTO-PROPOSTO.md`.
+> - **Implantação sempre com dependentes (N1/N2):** a caixa "só os titulares"
+>   saiu da proposta; `lead_qualification.implantation_includes_dependents`
+>   tem padrão true e a ação grava true. ⚠️ **Só contratos novos (N3):** a
+>   1051 muda só a proposta NÃO assinada; empresa existente fica como está
+>   (muda pela revisão de contrato). Sem estimativa de dependentes, a
+>   implantação deles sai pelo botão "Implantação dos dependentes novos".
+> - **Contrato:** o modelo da REDE tem 16 cláusulas (LGPD é a 15ª, foro a
+>   16ª) e três campos escritos pelo sistema: `{{valores}}` (por titular,
+>   faixas ou valor fixo — `textoDosValores`), `{{base_de_cobranca}}` e
+>   `{{carencia_do_programa}}`. ⚠️ `montarContrato` recebe
+>   `camposDoModelo`: com `valores` no modelo, somem os avisos de
+>   "personalize o texto". ⚠️ A 1051 só troca o modelo se ele não tem
+>   `{{valores}}` e não foi editado depois de 30/11/2026.
+> - **Proposta:** `fraseDaImplantacao`, `comoSeraCobrado` (por titular e
+>   por dependente; o contratado é o mínimo), `condicoesDoContrato` (mudou
+>   reajuste, vigência ou atraso no modelo → mudar lá também; régua).
+> - ⚠️ **O atraso da cobrança à parte suspende só os dependentes dela (N6):**
+>   `employees.dependents_suspended_at`, posto e tirado por
+>   `_sync_dependents_suspension`. `mark_overdue_and_suspend`,
+>   `refresh_company_suspension` e `reverse_billing` (por âncora) só
+>   contam a cobrança da empresa (`employee_id is null`). **Ao recriar
+>   qualquer uma, partir da 1051.** O orçamento do dependente lê a coluna em
+>   `benefits.ts`.
+> - Ensaio no treino 16/16 (`scripts/empresarial-ensaio-1051.mjs`, desfeito;
+>   QUEBRA=empresa|libera|assinada reprovam). Régua
+>   `novas-adesoes-1051.test.ts` (23). Manual 6.3, 6.4, 6.10, 11 e 12.
+>   Visto no servidor local do treino: proposta, contrato (16 cláusulas
+>   preenchidas) e ficha da proposta. **Não visto na tela:** o aviso
+>   "Dependentes suspensos" e o bloqueio no orçamento do dependente.
+> - ✅ 1051 nos dois bancos (produção pelo dono em 30/11/2026,
+>   true·true·16·0·3·true; conferido de fora: modelo com 16 cláusulas e os
+>   campos novos, coluna e função existem, sem login as três rotinas
+>   recusam; 12 empresas, nenhuma suspensa, nenhuma cobrança à parte).
+>   Publicado depois da migração.
+
 > ## 💼 EMPRESARIAL 0.112.0 — O EMPRESARIAL COBRADO PELO ASAAS (ASA5, 19/11/2026; migração 4023, da faixa do Asaas)
 >
 > Entrega da sessão do Asaas (estado em `docs/asaas/ESTADO.md`, spec 22.9).

@@ -15,7 +15,7 @@ import {
 } from "./beneficios-da-proposta";
 import { carregarVantagensDaProposta } from "./vantagens-servidor";
 import { lerMetas, participaDoSocial, rotuloDaMeta, textoDoPagamento } from "./riso-social";
-import { lerGenero, montarContrato, type Contratada, type ContratoMontado, type ModeloDeContrato } from "./contrato";
+import { camposUsados, lerGenero, montarContrato, textoInteiro, type Contratada, type ContratoMontado, type ModeloDeContrato } from "./contrato";
 import { lerContratada, lerModelosDoContrato, type ModelosDoContrato } from "./contrato-dados";
 import { comRepresentante, lerRepresentanteDaRisarte } from "./representante-da-risarte";
 import { getSessionContext } from "@/lib/auth";
@@ -73,6 +73,10 @@ export type QualDoContrato = {
   responsible_gender?: string | null;
   min_term_months?: number | null;
   early_exit_fee_cents?: number | null;
+  // 1051: os limites de adesão vão para a cláusula quarta.
+  min_adhesions?: number | null;
+  max_adhesions?: number | null;
+  adhesion_limit_target?: "HOLDERS" | "DEPENDENTS" | "BOTH" | null;
 };
 
 type BeneficioRow = {
@@ -239,12 +243,18 @@ export async function carregarContratoDoLead(
       responsibleGender: lerGenero(q?.responsible_gender),
       minTermMonths: q?.min_term_months ?? null,
       earlyExitFeeCents: q?.early_exit_fee_cents ?? null,
+      companyGraceDays: q?.company_grace_days ?? null,
+      employeeGraceDays: q?.employee_grace_days ?? null,
+      minAdhesions: q?.min_adhesions ?? null,
+      maxAdhesions: q?.max_adhesions ?? null,
+      adhesionLimitTarget: q?.adhesion_limit_target ?? null,
     },
     faixas: (faixasRows ?? []).map((f) => ({ minQuantity: f.min_quantity, priceCents: f.price_cents })),
     contratada,
     unidades,
     beneficios: beneficios.length,
     hoje: todayInBrazil(),
+    camposDoModelo: camposUsados(textoInteiro(modelo)),
   });
   if (semFichaComRg) {
     contrato.avisos.push(

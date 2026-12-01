@@ -5,6 +5,7 @@
 // banco (`answer_treatment_closure`, `register_closure_contact`); aqui só se
 // traduz a recusa.
 
+import { codigosDasVendas } from "@/lib/fim-do-tratamento-codigos";
 import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -143,6 +144,8 @@ export type PerguntaPendente = {
   scope: EscopoDoFechamento;
   /** 0422: tudo o que terminou e entra nesta decisão. */
   escopos: EscopoDoFechamento[];
+  /** O código de cada item de `escopos` (VD-… da venda direta). */
+  codigos?: (string | null)[];
   clientId: string;
   clientName: string;
   treatmentEnd: boolean;
@@ -162,7 +165,7 @@ export async function perguntaPendenteDoAtendimento(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("treatment_closures")
-    .select("id, scope, client_id, treatment_end, clients ( full_name )")
+    .select("id, scope, client_id, treatment_end, direct_sale_id, clients ( full_name )")
     .eq("client_id", clientId)
     .eq("status", "pergunta")
     .eq("asked_user_id", session.userId)
@@ -175,6 +178,7 @@ export async function perguntaPendenteDoAtendimento(
         scope: EscopoDoFechamento;
         client_id: string;
         treatment_end: boolean;
+        direct_sale_id: string | null;
         clients: { full_name: string } | { full_name: string }[] | null;
       }[]
     >();
@@ -183,14 +187,17 @@ export async function perguntaPendenteDoAtendimento(
   const cli = Array.isArray(r.clients) ? r.clients[0] : r.clients;
   const { data: seguidores } = await supabase
     .from("treatment_closures")
-    .select("scope")
+    .select("scope, direct_sale_id")
     .eq("grouped_into", r.id)
     .order("created_at")
-    .returns<{ scope: EscopoDoFechamento }[]>();
+    .returns<{ scope: EscopoDoFechamento; direct_sale_id: string | null }[]>();
+  const todos = [r, ...(seguidores ?? [])];
+  const codigo = await codigosDasVendas(todos.map((x) => x.direct_sale_id));
   return {
     id: r.id,
     scope: r.scope,
     escopos: [r.scope, ...(seguidores ?? []).map((x) => x.scope)],
+    codigos: todos.map((x) => (x.direct_sale_id ? (codigo.get(x.direct_sale_id) ?? null) : null)),
     horario: await horarioComCoordenador(clientId),
     clientId: r.client_id,
     clientName: cli?.full_name ?? "Cliente",

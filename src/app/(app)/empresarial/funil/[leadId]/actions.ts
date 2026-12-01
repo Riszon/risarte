@@ -149,9 +149,10 @@ function lerDependentesDaTela(
     // O quadro fica guardado mesmo fora do modo "detalhar": trocar de ideia e
     // voltar não pode custar o quadro inteiro.
     dependents_distribution: quadro.length > 0 ? quadro : null,
-    // Sem cálculo não há valor de dependente para cobrar na implantação.
-    implantation_includes_dependents:
-      calculo !== "NONE" && triBooleano(formData, "implantation_includes_dependents") === true,
+    // 1051 (dono, 30/11/2026): a implantação cobra os dependentes SEMPRE.
+    // Sem cálculo não há estimativa para o 1º pagamento, e os dependentes
+    // pagam a implantação conforme forem cadastrados.
+    implantation_includes_dependents: true,
     ...(calculo === "DISTRIBUTION" ? { dependents_estimate: dependentesDoQuadro(quadro) } : {}),
   };
 }
@@ -331,6 +332,11 @@ export async function saveProposal(
       employee_count: inteiro(formData, "employee_count"),
       includes_dependents: triBooleano(formData, "includes_dependents"),
       dependents_estimate: inteiro(formData, "dependents_estimate"),
+      // 1051: proposta com dependentes = implantação com dependentes, mesmo
+      // quando o bloco dos dependentes ainda não estava na tela neste salvar.
+      ...(triBooleano(formData, "includes_dependents") === true
+        ? { implantation_includes_dependents: true }
+        : {}),
       ...(dependentes ?? {}),
       billing_model: daLista(formData, "billing_model", ["unico", "por_cnpj"] as const),
       billing_basis: daLista(formData, "billing_basis", BILLING_BASES),

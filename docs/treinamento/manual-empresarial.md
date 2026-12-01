@@ -588,13 +588,20 @@ dependentes**. Ele tem três partes.
 > que os da proposta, aparece um **aviso em amarelo** — ele não impede salvar.
 > Quem não terá dependente entra na linha **0**.
 
-**3. A implantação (1º pagamento) cobra** — aparece quando os dependentes são
-calculados:
+**3. A implantação cobra titulares e dependentes** *(desde a 0.113.0)*. Não é
+mais uma escolha: a opção **"Só os titulares"** saiu. O quadro só informa a
+regra:
 
-- **Só os titulares** (o padrão) — os dependentes começam a pagar na
-  mensalidade.
-- **Titulares e dependentes** — os dependentes estimados entram já no primeiro
-  pagamento.
+- com os dependentes calculados, os **dependentes estimados** entram já no
+  primeiro pagamento;
+- sem estimativa, a implantação dos dependentes é cobrada **conforme forem
+  cadastrados** (seção 12, *A implantação dos dependentes novos*);
+- **quem entrar depois** também paga primeiro a implantação.
+
+> **Proposta já assinada com "só os titulares"** continua assim, e o quadro
+> avisa em amarelo. Se ela for reaberta e salva de novo (seção 7.1), passa a
+> cobrar também os dependentes. As **empresas que já estão no programa** não
+> mudam: para mudar uma delas, use **Revisar contrato** (seção 8.3).
 
 **O que muda na simulação e no documento.** Com os dependentes calculados, a
 **mensalidade** passa a ser **titulares + dependentes**, e a simulação diz de
@@ -618,10 +625,21 @@ estão dentro do valor combinado, e a tela e o documento dizem isso.
 
 ### 6.4. Implantação
 
-**A implantação é o primeiro pagamento**, cobrado ao iniciar o programa: o
-valor dos titulares — e, se a proposta marcou **"Titulares e dependentes"**
-(seção 6.3), também o dos dependentes estimados. O valor não se negocia à
-parte, e a proposta não tem campo para isso (decisão da direção, 27/09/2026).
+**A implantação é uma taxa única, de uma mensalidade de cada adesão**, paga
+na assinatura do contrato: o valor dos titulares e o dos dependentes
+estimados (seção 6.3). O valor não se negocia à parte, e a proposta não tem
+campo para isso (decisão da direção, 27/09/2026).
+
+**Toda nova adesão paga primeiro a implantação e só depois as mensalidades**
+*(desde a 0.113.0)* — titular ou dependente que entrar depois da assinatura.
+A pessoa passa a usar o programa depois desse pagamento. O dependente que
+entra **sem mudar o valor do pacote da família** (o terceiro num pacote de
+até três) não paga nova implantação. A regra está escrita no contrato
+(cláusula quarta), na proposta e no termo de inclusão.
+
+A proposta impressa ganhou a seção **Condições do contrato**: vigência,
+dia de vencimento, reajuste anual e a regra do atraso, para a empresa ler
+antes de assinar.
 
 > **Por que os campos saíram:** a proposta tinha "implantação por titular" e
 > "implantação fixa ou por adesão", e o documento imprimia esses valores — mas
@@ -859,7 +877,9 @@ empresa para outra o sistema preenche sozinho:
 | Endereço da sede, RG, nacionalidade e **quem assina é Sr./Sra.** | Na própria tela do contrato (abaixo) |
 | "seu/sua", "portador/portadora", "inscrito/inscrita" | Sr./Sra. de quem assina; sem a escolha, sai "seu(sua)", "portador(a)" e o contrato avisa |
 | Cláusula quinta — permanência mínima (fidelidade) e multa | Passo *Prazo e carência* da proposta |
-| Valores da cláusula quarta (titular, dependente, pacote familiar, dependente extra) | A proposta desta empresa, com o valor por extenso |
+| Valores da cláusula quarta | A proposta desta empresa, com o valor por extenso. O sistema escreve a frase conforme a proposta: **por titular**, com **preço por quantidade** (lista as faixas) ou **valor fixo** *(desde a 0.113.0)* |
+| Quantidade contratada, mínimo e máximo de adesões (cláusula quarta) | Passos *Quantas pessoas* e *Limites* da proposta |
+| Carência da empresa e do titular (cláusula nona) | Passo *Prazo e carência* da proposta |
 | Dia de vencimento | O dia combinado; sem combinado, dia 5 |
 | Cidades de abrangência | As unidades da parceria; sem parceria definida, todas as unidades da rede |
 | A Risarte (razão social, CNPJ, endereço) | Configurações → Contrato |
@@ -923,11 +943,33 @@ lista.
 - **relatório mensal** (cláusula terceira): a empresa recebe todo mês a lista
   dos Titulares e dependentes com a cobrança; divergência, ela pede a correção.
 
-> ⚠️ **Proposta de VALOR FIXO ou com PREÇO POR QUANTIDADE.** A cláusula quarta
-> do modelo fala em valor por Titular. O contrato avisa quando a proposta
-> é diferente disso. Nesses casos use **Personalizar o texto** (abaixo) e
-> ajuste a cláusula daquela empresa — no valor fixo, o campo
-> `{{valor_fixo_mensal}}` traz o valor já por extenso.
+**O que o modelo passou a dizer (desde a 0.113.0, texto aprovado pela
+direção em 30/11/2026):**
+
+- **implantação** (cláusula quarta): taxa única de uma mensalidade de cada
+  adesão, de titulares e dependentes, na assinatura; **toda nova adesão paga
+  primeiro a implantação**;
+- **quantidade contratada**: é o mínimo cobrado, mesmo sem os cadastros; o
+  que passar dela entra por **termo de inclusão**;
+- **atraso, uma regra só**: acima de 15 dias, suspensão; acima de 30,
+  rescisão (cláusulas quarta e décima terceira);
+- **quem cobra**: a cobrança pode ser emitida por empresa parceira (a
+  implantação é faturada pela parceira), e os dependentes podem ser cobrados
+  à parte — o atraso dessa cobrança atinge **só aqueles dependentes**;
+- **exclusão de Titular** (cláusulas terceira e quinta): comunicada até o dia
+  10, vale para a mensalidade do mês seguinte; a implantação paga não é
+  devolvida;
+- **outras vantagens e Riso+ Social** (cláusula décima) valem quando constam
+  da proposta;
+- **proteção de dados** (cláusula décima quinta, nova); o **foro** passou a
+  ser a décima sexta;
+- o título e a cláusula terceira não usam mais a linguagem de plano regulado
+  pela ANS.
+
+> **Proposta de VALOR FIXO ou com PREÇO POR QUANTIDADE** não precisa mais de
+> ajuste à mão: o contrato escreve os valores conforme a proposta. Só o
+> **modelo personalizado antigo** de uma empresa (feito antes da 0.113.0)
+> continua com o aviso em âmbar.
 
 > ⚠️ **Sem benefícios salvos, o Anexo I sai vazio** — e as cláusulas oitava,
 > nona e décima apontam para ele. Salve os benefícios no passo 3 antes.
@@ -1540,7 +1582,10 @@ ninguém sem termo aceito.
    A **implantação** dos que entram também aparece no termo — é o primeiro
    pagamento deles: na empresa por titular, cada titular novo pelo preço da
    tabela depois da inclusão; na de valor fixo, o **acréscimo mensal** do termo.
-   É o mesmo número que **Gerar implantação** vai cobrar.
+   É o mesmo número que **Gerar implantação** vai cobrar. Desde a 0.113.0 o
+   termo diz a regra por escrito: a implantação é paga **uma única vez, antes
+   da primeira mensalidade** das pessoas incluídas, e elas passam a usar o
+   programa depois desse pagamento.
 3. **Abrir** mostra o documento, curto, pronto para PDF.
 4. **Aceitar** libera exatamente aquela quantidade.
 
@@ -1915,6 +1960,15 @@ botão **Estornar**:
 empresa. Empresa **Suspensa** tem os benefícios **bloqueados** — e o aviso
 aparece na ficha do cliente e no orçamento. Quando a dívida some, a suspensão
 que o **sistema** aplicou é desfeita sozinha.
+
+**A cobrança à parte dos dependentes não suspende a empresa** *(desde a
+0.113.0)*. Quando só a cobrança dos dependentes de um titular atrasa (a paga
+pelo próprio titular ou por outro pagador, seção 9), ficam suspensos **só os
+dependentes daquele titular**: no orçamento deles aparece *"Cobrança dos
+dependentes em atraso — benefício bloqueado até a regularização"*, e na aba
+Titulares o titular ganha o aviso **Dependentes suspensos**. O titular, os
+outros titulares e a empresa seguem normalmente. Paga, cancelada ou excluída
+a cobrança, os dependentes voltam sozinhos.
 
 ---
 

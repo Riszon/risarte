@@ -58,7 +58,7 @@ describe("como será cobrado", () => {
 
   it("sem modelo escolhido, não afirma nada sobre a fatura", () => {
     const t = comoSeraCobrado(null, "PER_EMPLOYEE");
-    expect(t).toContain("por vida ativa");
+    expect(t).toContain("quantidade contratada");
     expect(t).not.toContain("fatura");
   });
 });

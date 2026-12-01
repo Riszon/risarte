@@ -97,6 +97,21 @@ export const CAMPOS_DO_CONTRATO: readonly CampoDoContrato[] = [
     grupo: "Condições",
     rotulo: "A permanência mínima da empresa (fidelidade e multa), escrita a partir da proposta",
   },
+  {
+    chave: "valores",
+    grupo: "Valores",
+    rotulo: "A frase inteira dos valores, escrita a partir da proposta (por titular, preço por quantidade ou valor fixo)",
+  },
+  {
+    chave: "base_de_cobranca",
+    grupo: "Condições",
+    rotulo: "A quantidade contratada como mínimo cobrado e os limites de adesão, escritos a partir da proposta",
+  },
+  {
+    chave: "carencia_do_programa",
+    grupo: "Condições",
+    rotulo: "A carência da empresa e do titular, escrita a partir da proposta",
+  },
   { chave: "cidade_assinatura", grupo: "Condições", rotulo: "Cidade onde o contrato é assinado" },
   { chave: "data_assinatura", grupo: "Condições", rotulo: "A data de hoje, por extenso" },
 ] as const;
@@ -422,6 +437,122 @@ export function textoDaFidelidade(
   return `${base}; a rescisão por iniciativa da CONTRATANTE antes de completado esse prazo implicará o pagamento de multa de ${valorComExtenso(multaCents)}, em parcela única`;
 }
 
+/**
+ * A FRASE DOS VALORES, como o caput da cláusula quarta a escreve (1051, D1).
+ *
+ * O modelo tinha um texto só, de "valor por Titular", e a proposta de valor
+ * fixo ou com preço por quantidade saía com um aviso para o consultor
+ * consertar à mão. Decisão do dono (30/11/2026): o sistema escreve o trecho
+ * conforme a proposta, como já faz com a fidelidade.
+ */
+export function textoDosValores(entrada: {
+  fixo: boolean;
+  fixedMonthlyCents: number | null;
+  /** O preço por Titular que vale hoje (já na faixa alcançada). */
+  holderCents: number;
+  includesDependents: boolean | null;
+  dependentMode: "PER_DEPENDENT" | "FAMILY_PACKAGE" | null;
+  dependentCents: number;
+  familyCents: number;
+  familyExtraCents: number;
+  familySize: number;
+  faixas: readonly FaixaDePreco[];
+}): string {
+  const inicio = "a partir da assinatura do presente instrumento";
+  if (entrada.fixo) {
+    const valor =
+      entrada.fixedMonthlyCents != null ? valorComExtenso(entrada.fixedMonthlyCents) : LINHA_EM_BRANCO;
+    return `o valor da mensalidade do Programa Risarte Empresarial, ${inicio}, é fixo, de ${valor} por mês, independentemente da quantidade de Titulares e dependentes cadastrados, observado o disposto no parágrafo quinto`;
+  }
+  let texto = `o valor das mensalidades do Programa Risarte Empresarial, ${inicio}, é de ${valorComExtenso(entrada.holderCents)} por Titular`;
+  if (entrada.includesDependents === false) {
+    texto += "; a presente contratação não inclui dependentes";
+  } else {
+    texto += `, com o acréscimo de ${valorComExtenso(entrada.dependentCents)} para cada dependente`;
+    if (entrada.dependentMode === "FAMILY_PACKAGE") {
+      const n = entrada.familySize;
+      texto += `; optando pela adesão familiar, que poderá incluir até ${n} dependentes, o acréscimo será de ${valorComExtenso(entrada.familyCents)}; cada dependente acima de ${n} terá o custo adicional de ${valorComExtenso(entrada.familyExtraCents)}`;
+    }
+  }
+  const faixas = [...entrada.faixas].sort((a, z) => a.minQuantity - z.minQuantity);
+  if (faixas.length > 0) {
+    const lista = faixas
+      .map((f) => `a partir de ${numeroComExtenso(f.minQuantity)} Titulares, ${valorComExtenso(f.priceCents)}`)
+      .join("; ");
+    texto += `; o valor por Titular varia conforme a quantidade total de Titulares, valendo a faixa alcançada para todos eles: ${lista}`;
+  }
+  return texto;
+}
+
+/**
+ * A QUANTIDADE CONTRATADA COMO MÍNIMO COBRADO (1051). É a regra que o sistema
+ * já aplica na mensalidade ("o contratado é o mínimo") e que o contrato não
+ * dizia.
+ */
+export function textoDaBaseDeCobranca(entrada: {
+  fixo: boolean;
+  employeeCount: number | null;
+  includesDependents: boolean | null;
+  minAdhesions?: number | null;
+  maxAdhesions?: number | null;
+  adhesionLimitTarget?: "HOLDERS" | "DEPENDENTS" | "BOTH" | null;
+}): string {
+  if (entrada.fixo) {
+    return "o valor fixo mensal é devido integralmente, independentemente da quantidade de Titulares cadastrados";
+  }
+  const n = entrada.employeeCount ?? 0;
+  let texto =
+    n > 0
+      ? `a CONTRATANTE contrata o Programa para ${numeroComExtenso(n)} ${n === 1 ? "Titular" : "Titulares"}; a mensalidade é calculada pela maior quantidade entre os Titulares contratados e os efetivamente cadastrados, sendo devida ainda que a CONTRATANTE não tenha enviado os dados de todos os Titulares contratados`
+      : "a mensalidade é calculada pelos Titulares efetivamente cadastrados";
+  if (entrada.includesDependents !== false) {
+    texto += "; os dependentes são cobrados pelos efetivamente cadastrados";
+  }
+  const min = entrada.minAdhesions ?? null;
+  const max = entrada.maxAdhesions ?? null;
+  if (min != null || max != null) {
+    const limites = [
+      min != null ? `o mínimo de ${numeroComExtenso(min)}` : null,
+      max != null ? `o máximo de ${numeroComExtenso(max)}` : null,
+    ]
+      .filter(Boolean)
+      .join(" e ");
+    const sobre =
+      entrada.adhesionLimitTarget === "DEPENDENTS"
+        ? "os dependentes"
+        : entrada.adhesionLimitTarget === "BOTH"
+          ? "os Titulares e os dependentes"
+          : "os Titulares";
+    texto += `; o Programa é contratado com ${limites} adesões, contadas sobre ${sobre}`;
+  }
+  return texto;
+}
+
+/** A CARÊNCIA DA EMPRESA E DO TITULAR, como a cláusula nona a escreve (1051). */
+export function textoDaCarenciaDoPrograma(
+  empresaDias: number | null | undefined,
+  titularDias: number | null | undefined
+): string {
+  const dias = (d: number) => `${numeroComExtenso(d)} ${d === 1 ? "dia" : "dias"}`;
+  const partes: string[] = [];
+  if (empresaDias != null) {
+    partes.push(
+      empresaDias === 0
+        ? "o Programa pode ser utilizado desde o início do contrato"
+        : `o Programa pode ser utilizado a partir de ${dias(empresaDias)} do início do contrato`
+    );
+  }
+  if (titularDias != null) {
+    partes.push(
+      titularDias === 0
+        ? "cada Titular pode utilizá-lo desde a sua entrada"
+        : `cada Titular pode utilizá-lo a partir de ${dias(titularDias)} da sua entrada`
+    );
+  }
+  if (partes.length === 0) return "não há carência geral além das indicadas no Anexo I";
+  return partes.join(", e ") + (partes.length === 2 ? ", valendo sempre a data mais distante" : "");
+}
+
 // ------------------------------------------------------- os dados do contrato
 
 /** A parte da Risarte, guardada em Configurações (`contract_settings`). */
@@ -475,6 +606,13 @@ export type DadosDaEmpresaNoContrato = {
   dependentFamilyFeeCents: number | null;
   dependentFamilyExtraFeeCents: number | null;
   dependentFamilySize: number | null;
+  /** 1051: carência da empresa e do titular, em dias. Nulo = não combinada. */
+  companyGraceDays?: number | null;
+  employeeGraceDays?: number | null;
+  /** 1051: mínimo e máximo de adesões e sobre quem contam. */
+  minAdhesions?: number | null;
+  maxAdhesions?: number | null;
+  adhesionLimitTarget?: "HOLDERS" | "DEPENDENTS" | "BOTH" | null;
 };
 
 /** O dia em que as mensalidades vencem quando nada foi combinado. */
@@ -511,6 +649,12 @@ export function montarContrato(entrada: {
   beneficios: number;
   /** "AAAA-MM-DD", no relógio de Brasília. */
   hoje: string;
+  /**
+   * 1051: os campos que o modelo em uso cita. Com `{{valores}}`, o sistema
+   * escreve a frase dos valores e os avisos de "personalize o texto" somem.
+   * Ausente = modelo antigo (os avisos continuam).
+   */
+  camposDoModelo?: readonly string[];
 }): ContratoMontado {
   const { empresa: e, contratada: c } = entrada;
   const faltando: string[] = [];
@@ -552,7 +696,14 @@ export function montarContrato(entrada: {
   const fixo = e.billingBasis === "FIXED_PER_COMPANY";
   const tamanho = e.dependentFamilySize ?? TAMANHO_DA_FAMILIA_PADRAO;
 
-  if (fixo) {
+  const escreveOsValores = entrada.camposDoModelo?.includes("valores") === true;
+  if (escreveOsValores) {
+    if (fixo && e.fixedMonthlyCents == null) {
+      avisos.push(
+        "A proposta é de VALOR FIXO por empresa, sem o valor preenchido: o contrato sai com a linha em branco. Complete a proposta antes de enviar."
+      );
+    }
+  } else if (fixo) {
     avisos.push(
       e.fixedMonthlyCents != null
         ? `A proposta é de VALOR FIXO por empresa (${formatBRL(e.fixedMonthlyCents).replace(/ /g, " ")} por mês), e a cláusula de valores do modelo fala em valor por titular. Personalize o texto desta empresa antes de enviar.`
@@ -565,7 +716,9 @@ export function montarContrato(entrada: {
         : `A proposta tem preço por quantidade, mas ${titulares} titular(es) não alcançam nenhuma faixa: o contrato mostra o preço base. O modelo não fala das faixas.`
     );
   }
-  if (e.includesDependents === false) {
+  if (escreveOsValores) {
+    // O texto já sai conforme a proposta: nada a avisar sobre dependentes.
+  } else if (e.includesDependents === false) {
     avisos.push(
       "A proposta NÃO inclui dependentes nesta fase, e a cláusula de valores do modelo cita os preços de dependente."
     );
@@ -645,6 +798,28 @@ export function montarContrato(entrada: {
     dia_vencimento: numeroComExtenso(dia),
     abrangencia: onde,
     fidelidade: textoDaFidelidade(e.minTermMonths, e.earlyExitFeeCents),
+    valores: textoDosValores({
+      fixo,
+      fixedMonthlyCents: e.fixedMonthlyCents,
+      holderCents: naFaixa.precoCents,
+      includesDependents: e.includesDependents,
+      dependentMode: e.dependentMode,
+      dependentCents: e.dependentFeeCents ?? DEFAULT_ADHESION_PRICING.dependentIndividualFeeCents,
+      familyCents: e.dependentFamilyFeeCents ?? DEFAULT_ADHESION_PRICING.dependentFamilyFeeCents,
+      familyExtraCents:
+        e.dependentFamilyExtraFeeCents ?? DEFAULT_ADHESION_PRICING.dependentFamilyExtraFeeCents,
+      familySize: tamanho,
+      faixas: entrada.faixas,
+    }),
+    base_de_cobranca: textoDaBaseDeCobranca({
+      fixo,
+      employeeCount: e.employeeCount,
+      includesDependents: e.includesDependents,
+      minAdhesions: e.minAdhesions,
+      maxAdhesions: e.maxAdhesions,
+      adhesionLimitTarget: e.adhesionLimitTarget,
+    }),
+    carencia_do_programa: textoDaCarenciaDoPrograma(e.companyGraceDays, e.employeeGraceDays),
     cidade_assinatura: c?.signingCity?.trim() || null,
     data_assinatura: dataPorExtenso(entrada.hoje),
   };

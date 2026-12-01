@@ -444,6 +444,7 @@ export default async function CompanyDetailPage(props: {
       dependents_payer_document: string | null;
       dependents_payer_email: string | null;
       dependents_payer_phone: string | null;
+      dependents_suspended_at: string | null;
       dependents: {
         id: string;
         cpf: string;
@@ -460,7 +461,7 @@ export default async function CompanyDetailPage(props: {
         db
           .from("employees")
           .select(
-            "id, cpf, full_name, phone, email, status, registration_stage, dependent_plan, client_id, company_document_id, dependents_payer, dependents_payer_name, dependents_payer_document, dependents_payer_email, dependents_payer_phone, dependents ( id, cpf, full_name, phone, relationship, status, client_id )"
+            "id, cpf, full_name, phone, email, status, registration_stage, dependent_plan, client_id, company_document_id, dependents_payer, dependents_payer_name, dependents_payer_document, dependents_payer_email, dependents_payer_phone, dependents_suspended_at, dependents ( id, cpf, full_name, phone, relationship, status, client_id )"
           )
           .eq("company_id", companyId)
           .order("full_name")
@@ -536,6 +537,7 @@ export default async function CompanyDetailPage(props: {
       dependentsPayerDocument: e.dependents_payer_document,
       dependentsPayerEmail: e.dependents_payer_email,
       dependentsPayerPhone: e.dependents_payer_phone,
+      dependentsSuspended: Boolean(e.dependents_suspended_at),
       dependents: (e.dependents ?? []).map((d) => ({
         id: d.id,
         cpf: d.cpf,

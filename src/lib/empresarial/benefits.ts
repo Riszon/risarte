@@ -60,6 +60,10 @@ type BenefitRow = {
  * procedimento (empresa > rede), aplicando carência (empresa/titular/
  * benefício) e frequência/limite pelo histórico de uso. Usado no orçamento.
  */
+/** 1051: o que o orçamento do dependente mostra quando a cobrança à parte atrasou. */
+export const MOTIVO_DEPENDENTES_SUSPENSOS =
+  "Cobrança dos dependentes em atraso — benefício bloqueado até a regularização.";
+
 export async function loadClientProgram(
   clientId: string
 ): Promise<ClientProgram> {
@@ -125,6 +129,21 @@ export async function loadClientProgram(
       .maybeSingle();
     if (holder?.joined_at) joinedAt = new Date(holder.joined_at);
     employeeGraceDays = holder?.grace_period_days ?? null;
+  }
+
+  // 1051 (dono, 30/11/2026): o atraso da cobrança À PARTE (dependentes pagos
+  // pelo titular ou por outro pagador) bloqueia só os dependentes daquele
+  // titular — não o titular nem a empresa. Leitura à parte, de propósito: a
+  // coluna nasce numa migração que viaja à mão, e pedi-la junto derrubaria a
+  // carência de quem ainda não a tem.
+  let dependentesSuspensos = false;
+  if (dep?.employee_id) {
+    const { data: susp } = await db
+      .from("employees")
+      .select("dependents_suspended_at")
+      .eq("id", dep.employee_id)
+      .maybeSingle<{ dependents_suspended_at: string | null }>();
+    dependentesSuspensos = Boolean(susp?.dependents_suspended_at);
   }
 
   const companyName =
@@ -219,6 +238,9 @@ export async function loadClientProgram(
     if (companyBlocked) {
       available = false;
       blockedReason = "Empresa suspensa (inadimplência) — benefício bloqueado.";
+    } else if (dependentesSuspensos) {
+      available = false;
+      blockedReason = MOTIVO_DEPENDENTES_SUSPENSOS;
     } else if (graceUntil && now < graceUntil) {
       available = false;
       blockedReason = `Em carência até ${fmt(graceUntil)}.`;

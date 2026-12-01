@@ -146,7 +146,7 @@ describe("o relatório de contas pagas", () => {
   });
 
   it("a tela de Contas a pagar leva ao relatório", () => {
-    expect(ler("src/app/(app)/financeiro/contas-a-pagar/page.tsx")).toContain("<RelatorioDePagas hoje={today} />");
+    expect(ler("src/app/(app)/financeiro/contas-a-pagar/page.tsx")).toContain("<RelatorioDePagas hoje={today} contas={contasDoFiltro} />");
     expect(ler("src/app/(app)/financeiro/contas-a-pagar/relatorio-de-pagas.tsx")).toContain('base="/financeiro/contas-a-pagar/pagas"');
   });
 });

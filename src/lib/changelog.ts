@@ -62,6 +62,65 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.500.0",
+    data: "2026-11-30",
+    migracao: "0438",
+    titulo: "Venda direta: o código VD desde o lançamento",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Toda venda direta ganha o código (VD-…) assim que é lançada — antes, só quando era concluída. O código aparece no caixa, na fila Para receber e no termo enviado para assinatura.",
+        papeis: ["receptionist", "unit_manager", "sdr", "clinical_coordinator"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Na decisão do fim do tratamento, o cliente com duas vendas diretas aparecia como \"terminou venda direta e venda direta\". Agora cada venda é citada pelo código: \"terminou as vendas diretas VD-00002 e VD-00003\".",
+        papeis: ["dentist", "clinical_coordinator", "receptionist"],
+        manual: "6.4. Dentista (executor)",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Desmarcar o termo assinado da venda direta (só o Gerente, com motivo) passa a ser conferido também pelo banco: nenhum outro caminho consegue desmarcar.",
+        papeis: ["unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+    ],
+  },
+  {
+    versao: "0.499.0",
+    data: "2026-11-30",
+    migracao: null,
+    titulo: "Contas a pagar: filtro por conta do plano de contas",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Contas a pagar ganhou o filtro por conta do plano de contas (por exemplo, 2.3 · Laboratório), ao lado do filtro de fornecedor. Escolher um grupo mostra também as contas abaixo dele. O Relatório de contas pagas (PDF e planilha) tem o mesmo filtro, e o cabeçalho diz a conta escolhida.",
+        papeis: ["unit_manager", "finance_franchisor"],
+        manual: "2.3",
+      },
+    ],
+  },
+  {
+    versao: "0.498.0",
+    data: "2026-11-30",
+    migracao: "0437",
+    titulo: "Função de apoio na Franqueadora alcança as unidades",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "A função de apoio dada na Franqueadora (por exemplo, um Consultor Comercial que cobre a rede) passou a alcançar as unidades: ela segue o alcance da função principal da pessoa. Antes ela nascia sem unidade nenhuma, e a agenda dizia \"Nenhum usuário com a função Consultor Comercial nesta clínica\" ao marcar a apresentação.",
+        papeis: ["receptionist", "unit_manager", "franchisee", "commercial_consultant", "sdr"],
+        manual: "2.5",
+      },
+    ],
+  },
+  {
     versao: "0.497.0",
     data: "2026-11-27",
     // Sem migração do CORE: a desta entrega é da integração Asaas (4029, ASAAS_MIGRATION).
