@@ -62,6 +62,20 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.501.0",
+    data: "2026-11-30",
+    migracao: "0438",
+    titulo: "Repasses da franquia: o saldo do Asaas é o do ambiente em que você está",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Dentro de uma unidade, a tela Repasses da franquia não mostra mais o saldo da conta Asaas da franqueadora — nem para o Admin Master. Lá aparece o saldo da conta Asaas da própria unidade, para o Admin Master, o Gerente e o Franqueado dela. O saldo da franqueadora aparece só no ambiente da franqueadora, para quem vê a rede. O botão Atualizar saldo confere o saldo do ambiente em que você está.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+    ],
+  },
+  {
     versao: "0.500.0",
     data: "2026-11-30",
     migracao: "0438",
