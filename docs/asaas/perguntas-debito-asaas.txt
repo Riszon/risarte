@@ -13,4 +13,18 @@ Pergunta: existe algum momento ou outra chamada em que o split de uma cobrança 
 O que medimos (30/11/2026): no aviso PAYMENT_CONFIRMED de uma cobrança CREDIT_CARD paga no débito, o billingType veio como DEBIT_CARD.
 Pergunta: podemos contar com isso sempre? E a tarifa: em R$ 10,00 foram cobrados R$ 0,47 (1,89% + R$ 0,29 daria R$ 0,479). A tarifa é cortada no centavo, e não arredondada?
 
+--- Acrescentadas em 01/12/2026, depois da resposta do suporte (João Lima) e da prova de R$ 10,00 ---
+
+4. Prazo do débito
+Contexto: a resposta do suporte diz 3 dias úteis. Na API (GET /v3/myAccount/fees), debitCard.daysToReceive vem 1 nas nossas três contas. Na prova, o débito pago em 30/11 às 20h47 foi recebido (PAYMENT_RECEIVED) em 01/12 às 00h03.
+Pergunta: qual prazo vale? O crédito e o boleto também contam em dias úteis?
+
+5. Parte fixa da tarifa do débito
+Contexto: a resposta diz 1,89% + R$ 0,35. Nas contas de Cambé e Londrina a API devolve R$ 0,29, e foi o cobrado na prova.
+Pergunta: o R$ 0,29 é promocional? Até quando?
+
+6. Estorno de cobrança paga no débito, pela API
+Contexto: a resposta diz que o estorno só vale para cobrança Recebida, gera um link para o pagador informar os dados bancários, leva até 3 dias úteis e custa R$ 5,00.
+Perguntas: qual chamada da API pede esse estorno (POST /v3/payments/{id}/refund, a do boleto /bankSlip/refund, ou outra)? Ela devolve o link? O que acontece se for pedida antes de Recebida? Existe estorno parcial no débito? Os R$ 5,00 aparecem em qual aviso ou lançamento do extrato?
+
 Obrigado!

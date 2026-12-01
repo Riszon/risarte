@@ -6139,3 +6139,91 @@ O riSZon reconhece o débito pelo aviso (`billingType = DEBIT_CARD`) E pelo valo
 - **Produção simulada:** as 10 funções com quebra de linha do Windows: a 4026 aplica, roda de novo, desfaz até zero e volta a aplicar.
 - **Falta, a prova de R$ 10,00** (condições do dono): só depois da 4026 na produção e da unidade marcada; o dono digita o cartão; aviso antes e "pode"; estorno no fim. Responde como o aviso descreve o débito (`billingType`), se a correção do split é aceita e como funciona o estorno. Se a correção não for aceita, a opção 3 vira o caminho normal e a conta volta ao dono antes de seguir.
 - **O débito continua desabilitado no painel do Asaas de todas as unidades** até a 4026 estar na produção e a prova passar.
+
+
+### 23.4 A resposta do Asaas sobre o débito e o resultado da prova (01/12/2026)
+
+Respondeu João Lima, suporte N1 (texto colado pelo dono em 01/12/2026). **Nada desta seção está construído: são propostas à espera da aprovação do dono.**
+
+#### 23.4.1 O que o Asaas respondeu
+
+1. **Tarifa:** a padrão do débito é 1,89% + R$ 0,35 por recebimento. No extrato e na consulta da cobrança aparece separada, como no crédito.
+2. **Prazo:** 3 dias úteis para o valor ficar disponível.
+3. **Split:** a mesma regra do crédito. O percentual é sobre o valor líquido, e o repasse acontece quando o valor compensa.
+4. **Identificação:** a cobrança CREDIT_CARD ou UNDEFINED paga no débito passa a `billingType = DEBIT_CARD`, na consulta e nos avisos de confirmação e de recebimento.
+5. **Estorno:** só para cobrança "Recebida" e com saldo na conta. O sistema gera um link seguro para o pagador informar os dados bancários e o documento. Até 3 dias úteis; custa R$ 5,00. O split é revertido entre as contas.
+6. **Contestação:** o débito também está sujeito a chargeback, com notificação e bloqueio cautelar do valor.
+7. **Configuração:** a habilitação é global para a conta, só pela tela Minha conta › Configurações › Configurações do sistema. Não há rota de API nem parâmetro por cobrança.
+
+#### 23.4.2 O que a prova de R$ 10,00 mediu (Cambé, VD-00002, `pay_0_x86z2tn7oskc53`)
+
+| Momento | O que aconteceu |
+|---|---|
+| 30/11, 20h41 | Cobrança CREDIT_CARD emitida, split 17,4162% + R$ 0,05 (R$ 1,70), líquido previsto R$ 9,48 |
+| 30/11, 20h47 | `PAYMENT_CONFIRMED` com `billingType = DEBIT_CARD`, líquido R$ 9,53 (tarifa R$ 0,47), crédito previsto 01/12. Reconhecido por `aviso_e_valor`. Baixa automática, modalidade débito. A venda concluiu sozinha |
+| 30/11, 20h47 (2 s depois) | A correção do split (`PUT /v3/payments/{id}`) foi **recusada: `invalid_action`** |
+| 01/12, 00h03 | `PAYMENT_RECEIVED`; cobrança "liquidada"; split liquidado em R$ 1,70 |
+
+- **A pergunta "o Asaas aceita corrigir o split?" está respondida: não aceitou.** Decisão do dono (30/11/2026): segue o crédito da unidade (23.2, item 2).
+- **O crédito não nasceu nesta prova:** a R$ 10,00 o repassado (R$ 1,70) é igual ao devido (17% = R$ 1,70); a sobra some no arredondamento. O caminho do crédito na produção continua sem prova real.
+- **Tarifa medida: R$ 0,47**, coerente com 1,89% + R$ 0,29 (R$ 0,479, cortado no centavo). Com R$ 0,35 seriam R$ 0,53.
+- **Prazo medido: o dinheiro caiu no dia seguinte** (pago na segunda à noite, recebido na terça 00h03), e não em 3 dias úteis.
+
+#### 23.4.3 Onde a resposta e a produção não batem
+
+| Assunto | O Asaas respondeu | A API da conta diz (`GET /v3/myAccount/fees`) | A prova mediu |
+|---|---|---|---|
+| Parte fixa da tarifa | R$ 0,35 (padrão) | Cambé e Londrina: R$ 0,29; a terceira conta (pela data, a franqueadora): R$ 0,35 | R$ 0,29 |
+| Prazo | 3 dias úteis | `daysToReceive = 1` nas três contas | 1 dia |
+
+O riSZon não tem tarifa de débito escrita no código: lê a de cada conta pela API todo dia (06h40) e grava em `acquirer_rates` com vigência. O split usa a tarifa da conta; a baixa usa o líquido que o Asaas informa no aviso. O "3 dias" está só no texto da 23.1, num comentário da 4026 e num prazo reserva da fila da correção (`paid_on + 3`, dias corridos, usado quando o aviso não traz a data do crédito).
+
+#### 23.4.4 O que muda (PROPOSTA, à espera do "pode")
+
+**A. Tarifa: nada muda.** Fica a regra: vale a tarifa lida da conta. O R$ 0,35 é o padrão; Cambé e Londrina têm R$ 0,29 (pergunta ao Asaas: é promocional, e até quando).
+
+**B. Prazo em dias úteis.**
+- As tarifas do Asaas são gravadas hoje como dias **corridos** (`settlement_business_days = false`): a sincronização não marca. Proposta: marcar como dias úteis as modalidades que o Asaas conta em dias úteis (o débito, pela resposta; o crédito e o boleto, confirmar com o Asaas), e a previsão passa a usar `add_business_days` (já existe, com os feriados nacionais).
+- O prazo reserva da fila (`paid_on + 3`) passa a `add_business_days(paid_on, dias da conta)`.
+- **Depois de pago, nada muda:** a previsão do dinheiro e o fluxo de caixa usam a data do crédito que o próprio Asaas manda no aviso.
+- **Antes de pago**, uma cobrança de cartão é prevista como crédito: o débito só se conhece no pagamento.
+- **Janela da correção do split:** na prática não muda nada. O Asaas recusou na primeira tentativa, e a recusa é definitiva; a fila não chega a esperar o prazo.
+- Antes de construir: perguntar ao Asaas qual prazo vale (os 3 dias úteis da resposta ou o 1 dia da API e da prova).
+
+**C. Identificação: nada muda.** Confirmada pelo Asaas e pela prova. A segunda forma (pela tarifa cobrada) continua, como proteção.
+
+**D. Estorno de cobrança paga no débito: hoje é tratado como crédito, e isso precisa mudar.** A checagem do banco (`charge_refund_check`) devolve o meio da EMISSÃO (`billing_type` = CREDIT_CARD) e não olha `paid_billing_type`. Uma cobrança paga no débito cai no caminho do cartão de crédito: aceita o pedido com a cobrança só "paga" (ainda não recebida), manda `POST /v3/payments/{id}/refund`, permite valor parcial, e não fala em link, prazo nem custo.
+
+| Ponto | Proposta |
+|---|---|
+| Só depois de "Recebida" | O banco passa a decidir pelo meio USADO. No débito, recusa enquanto a cobrança não estiver "liquidada", com a mensagem "Pago no débito: o estorno só pode ser pedido depois que o Asaas liberar o valor, previsto para dd/mm" (a data do crédito do aviso) |
+| O link do pagador | No boleto o riSZon já faz: chama `POST /v3/payments/{id}/bankSlip/refund`, recebe o link, guarda no pedido (`charge_refunds.request_url`), mostra na ficha para copiar e enviar, e a cobrança fica "aguardando o pagador". Exige celular e e-mail do pagador na ficha. **Não se sabe qual chamada devolve o link no débito** (a do boleto, a do cartão, ou outra): pergunta ao Asaas. A proposta é o mesmo caminho e a mesma tela do boleto, com um tipo novo "débito" |
+| O aviso antes de confirmar | "Estorno de pagamento no débito: o pagador recebe um link para informar os dados bancários; o valor volta em até 3 dias úteis; o Asaas cobra R$ 5,00 da unidade." Os R$ 5,00 entram como despesa da unidade (tarifa de estorno), lançados quando o estorno concluir |
+| O split | Revertido pelo Asaas. A taxa da rede continua devida e vira "a cobrar", pela regra travada que já existe (4009). Nada muda |
+| Estorno parcial | Não se sabe se existe no débito: pergunta ao Asaas. Até a resposta, o débito só tem o estorno total (o parcial é recusado com explicação, como no boleto) |
+| Saldo | Sem saldo na conta da unidade o Asaas recusa; a mensagem que já existe ("use a devolução por Pix da conta da unidade, ou espere o saldo") serve |
+
+**E. Distrato com valor pago no débito.** Proposta: a devolução padrão é o **Pix da conta da unidade** (`pix_unidade`, que já é o padrão do distrato). Motivos: não custa R$ 5,00, não depende de o pagador preencher um link, não espera a cobrança ficar "Recebida" e aceita qualquer valor (o acerto do distrato quase nunca é o valor cheio). O estorno pelo Asaas fica como opção só para o valor total de uma cobrança já recebida. No Pix da unidade o split não é revertido: a taxa da rede daquele recebimento continua paga, como hoje.
+
+**F. Contestação: nada muda.** O riSZon trata a contestação pelo nome do aviso (`PAYMENT_CHARGEBACK_REQUESTED`, `PAYMENT_CHARGEBACK_DISPUTE`, `PAYMENT_AWAITING_CHARGEBACK_REVERSAL`), sem olhar o meio: a cobrança vai para "em contestação" e o Gerente, o Financeiro e o Admin Master são avisados. Vale igual para o débito. Não foi provado com uma contestação real de débito.
+
+**G. A prova de R$ 10,00.** A cobrança já está "Recebida" (01/12, 00h03), então o estorno já pode ser pedido.
+
+| Opção | O que prova | O que custa |
+|---|---|---|
+| 1. Estornar pelo painel do Asaas, com o riSZon só observando | Como o link chega ao pagador, o prazo real, a cobrança dos R$ 5,00, quais avisos o Asaas manda, se o riSZon desfaz a baixa e põe a taxa "a cobrar" sozinho, e o split revertido | R$ 5,00 e o dono preencher os dados bancários |
+| 2. Estornar pelo botão do riSZon como está hoje | Só mostra o que o caminho do crédito faz com um débito (pode ser recusado ou ficar num estado errado) | R$ 5,00, e o risco de um pedido preso |
+| 3. Não estornar | Nada sobre o estorno. Os R$ 10,00 ficam como receita real de Cambé (R$ 1,70 já foram à franqueadora) | Nada |
+
+Recomendação: a opção 1, antes de construir a parte D. Ela dá os fatos (rota, avisos, custo) que hoje são só a palavra do suporte.
+
+#### 23.4.5 Perguntas ao Asaas (as abertas e as novas)
+
+1. A fatura de um parcelamento no cartão oferece o débito? (aberta desde 21/11)
+2. O split de uma cobrança paga no débito pode ser alterado em algum momento ou por outra chamada? (medido: `invalid_action` 2 s depois da confirmação)
+3. Prazo do débito: 3 dias úteis (resposta) ou 1 dia (a API da conta e a prova)?
+4. Parte fixa de R$ 0,29 em Cambé e Londrina: é promocional? Até quando?
+5. Estorno no débito pela API: qual chamada, o que ela devolve (o link?), e o que acontece se for pedida antes de "Recebida"?
+6. Existe estorno parcial no débito?
+7. Os R$ 5,00 do estorno: aparecem em qual aviso ou lançamento do extrato?
+8. O crédito e o boleto também contam o prazo em dias úteis?
