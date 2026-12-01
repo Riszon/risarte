@@ -6,9 +6,11 @@ Pergunta: a fatura de um PARCELAMENTO no cartão também oferece o débito? Se o
 
 2. Correção do split de uma cobrança paga no débito
 Contexto: o split vai na criação da cobrança. Pago no débito, queremos ajustar o split à tarifa do débito antes do crédito (D+3).
-Pergunta: o PUT /v3/payments/{id} com o split novo é aceito numa cobrança paga no débito, ainda não creditada? Até quando?
+O que medimos (30/11/2026, cobrança de R$ 10,00 paga no débito): o PUT /v3/payments/{id} com o split novo, 2 segundos depois do aviso PAYMENT_CONFIRMED e antes do crédito, foi recusado com invalid_action.
+Pergunta: existe algum momento ou outra chamada em que o split de uma cobrança paga no débito pode ser alterado antes do crédito? Se não, existe como informar na criação um split diferente para o caso de o pagador escolher o débito?
 
 3. Como o débito aparece no aviso
-Pergunta: no aviso PAYMENT_CONFIRMED de uma cobrança CREDIT_CARD paga no débito, o billingType vem como DEBIT_CARD?
+O que medimos (30/11/2026): no aviso PAYMENT_CONFIRMED de uma cobrança CREDIT_CARD paga no débito, o billingType veio como DEBIT_CARD.
+Pergunta: podemos contar com isso sempre? E a tarifa: em R$ 10,00 foram cobrados R$ 0,47 (1,89% + R$ 0,29 daria R$ 0,479). A tarifa é cortada no centavo, e não arredondada?
 
 Obrigado!
