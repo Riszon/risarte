@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.501.3",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador: cartões de fase sem o selo \"Sua\"",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Nos cartões de fase do Painel do Coordenador, saiu o selo \"Sua\" e a legenda das fases sob responsabilidade do Coordenador. A barra embaixo de cada cartão compara a fase com a mais cheia: a fase com mais clientes fica com a barra completa.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.501.2",
     data: "2026-12-01",
     migracao: null,

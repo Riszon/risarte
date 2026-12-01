@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { JOURNEY_PHASES, PHASE_COLORS, type JourneyPhase } from "@/lib/journey";
 import {
   acoesDaLista,
-  FASES_DO_COORDENADOR,
   filaAtrasada,
   filaInicial,
   FILAS,
@@ -359,15 +358,11 @@ export function PainelDoCoordenador({
             <h2 className={ROTULO}>Clientes na jornada</h2>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>{totalClientes} clientes</span>
-              <span aria-hidden>·</span>
-              <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-foreground">Sua</span>
-              <span>fases sob a sua responsabilidade</span>
             </div>
           </div>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-2">
             {JOURNEY_PHASES.map((f: JourneyPhase, i) => {
               const n = dados.fases[f] ?? 0;
-              const minha = FASES_DO_COORDENADOR.includes(f);
               const aberta = lista?.chave === `fase:${f}`;
               const cor = PHASE_COLORS[f];
               return (
@@ -398,14 +393,10 @@ export function PainelDoCoordenador({
                       </span>
                       <span className={cn(ROTULO, "text-muted-foreground")}>Fase {i + 1}</span>
                     </span>
-                    {minha && (
-                      <span className="rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide">
-                        Sua
-                      </span>
-                    )}
                   </span>
                   <span className="text-[32px] leading-none font-bold">{n}</span>
                   <span className="text-sm font-medium">{NOME_CURTO_DA_FASE[f]}</span>
+                  {/* A barra compara a fase com a mais cheia (a mais cheia fica completa). */}
                   <span aria-hidden className="mt-auto flex h-1 rounded-full bg-muted">
                     <span className="rounded-full" style={{ width: `${Math.round((n / maiorFase) * 100)}%`, backgroundColor: cor }} />
                   </span>
