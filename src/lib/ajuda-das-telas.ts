@@ -215,6 +215,7 @@ export const AJUDAS: AjudaDaTela[] = [
       "Os dados pessoais ficam na aba **Cadastro**. A ficha abre só para leitura; para mudar, **Editar**.",
       "Para marcar um horário, **Novo agendamento**, no alto da ficha.",
       "A aba **Jornada** mostra a fase, o tempo nela e o pilar do tratamento.",
+      "A aba **Clínico** é o resumo da avaliação, só para consulta. O Coordenador registra a avaliação pelo botão **Abrir avaliação**.",
       "A aba **Plano** traz as opções de tratamento — é ali que o Coordenador aprova ou reprova cada opção.",
       "Em **Sessões & Procedimentos**, o que foi planejado e o que já foi feito. Em **Financeiro**, as cobranças: o número vermelho na aba é o que está em atraso.",
       "O **Histórico** mostra os agendamentos, as unidades e as alterações do cadastro.",

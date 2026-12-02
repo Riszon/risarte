@@ -113,6 +113,7 @@ import { PprOfferButton } from "@/components/ppr-offer-dialog";
 import { loadPprClientBadge } from "@/lib/ppr/client-badge-loader";
 import { carregarSugestoesDePpr } from "@/lib/ppr/sugestao-loader";
 import { sugestaoDePprQueVale } from "@/lib/ppr/sugestao";
+import { carregarIndicacaoDeOrtodontia } from "@/lib/ortodontia/indicacao-loader";
 import { loadOrthoClientBadge } from "@/lib/ortodontia/client-badge-loader";
 import { ProgramasFaixa } from "./programas-faixa";
 import { AtencaoItem, AtencaoPainel } from "./atencao-painel";
@@ -226,7 +227,7 @@ import type {
   StaffOption,
 } from "@/lib/appointments";
 import { roomLabel } from "@/lib/rooms";
-import { allowedNextPhases, PHASE_LABELS, PILLAR_LABELS } from "@/lib/journey";
+import { PHASE_LABELS, PILLAR_LABELS } from "@/lib/journey";
 import { carregarGrupos } from "@/lib/procedimentos/grupos-db";
 import type { Fechamento } from "@/lib/fim-do-tratamento";
 import type {
@@ -1090,10 +1091,10 @@ export default async function ClientDetailPage(
   const ppr = await loadPprClientBadge(client.id);
   // 0441: a sugestão de PPR+ do Coordenador, enquanto o cliente não participar.
   // Lê pela regra de leitura da rodada: quem não vê a avaliação não vê o aviso.
-  const sugestaoDePpr = sugestaoDePprQueVale(
-    (await carregarSugestoesDePpr(client.id)).sugestoes,
-    Boolean(ppr.current)
-  );
+  const sugestoesDePpr = (await carregarSugestoesDePpr(client.id)).sugestoes;
+  const sugestaoDePpr = sugestaoDePprQueVale(sugestoesDePpr, Boolean(ppr.current));
+  // 0.507.0: o resumo da aba Clínico diz o que o Coordenador indicou.
+  const indicacaoDeOrtodontia = await carregarIndicacaoDeOrtodontia(client.id);
   // 0329: o caso de ortodontia do paciente (situação, próxima manutenção,
   // atalho para a ficha do caso). Lê à parte: sem a 0329 no banco, nada aparece.
   const ortho = await loadOrthoClientBadge(client.id);
@@ -1347,10 +1348,6 @@ export default async function ClientDetailPage(
     canEditClinical ||
     isPlannerAnywhere ||
     hasRoleInClinic(session, scheduleClinicId, ["unit_manager"]);
-  const canSendToPlanning = allowedNextPhases(
-    client.journey_phase as JourneyPhase,
-    { isAdminMaster: session.isAdminMaster, clinicRoles, isPlannerAnywhere }
-  ).includes("planning_center");
 
   let consentInfo: ConsentInfo | null = null;
   let clinicalNotes: ClinicalNoteItem[] = [];
@@ -2544,11 +2541,6 @@ export default async function ClientDetailPage(
     anamnesisFills.length > 0 && latestAnamnesisAt < anamnesisCutoff.getTime();
   const isReeval = client.journey_phase === "reevaluation";
   const isFirstConsult = client.journey_phase === "clinical_conversion";
-  const anamnesisBlocksPlanning =
-    canViewAnamnesis && (anamnesisMissing || (isReeval && anamnesisOutdated));
-  const anamnesisBlockMessage = anamnesisMissing
-    ? "Preencha a anamnese do cliente antes de enviar ao Centro de Planejamento."
-    : "A anamnese tem mais de 12 meses. Atualize-a antes de enviar ao planejamento.";
   const anamnesisNudge =
     !canEditClinical
       ? null
@@ -3524,19 +3516,49 @@ export default async function ClientDetailPage(
 
         {(canViewClinical || canViewProgress || canViewAnamnesis) && (
           <TabPanel id="clinico" label="Clínico">
-            {canEditClinical && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
-                <p className="text-sm text-muted-foreground">
-                  Faça a avaliação numa tela dedicada, com as evidências e os
-                  planos lado a lado.
-                </p>
-                <Button
-                  size="sm"
-                  nativeButton={false}
-                  render={<Link href={`/avaliacao/${client.id}`} />}
-                >
-                  Abrir cockpit de avaliação →
-                </Button>
+            {/* 0.507.0: a avaliação se faz num lugar só, o cockpit. Aqui fica
+                o RESUMO, para consulta: antes as mesmas ferramentas existiam
+                nas duas telas, e o Coordenador não sabia em qual trabalhar. */}
+            {canViewClinical && (
+              <div className="mb-3 space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-muted-foreground">
+                    <b className="text-foreground">Resumo da avaliação, só para consulta.</b>{" "}
+                    {canEditClinical
+                      ? "Consentimento, considerações, fotos e exames, ortodontia, PPR+ e o envio ao Planejamento se fazem na tela da avaliação."
+                      : "Quem registra a avaliação é o Coordenador Clínico, na tela da avaliação."}
+                  </p>
+                  {canEditClinical && (
+                    <Button
+                      size="sm"
+                      nativeButton={false}
+                      render={<Link href={`/avaliacao/${client.id}`} />}
+                    >
+                      Abrir avaliação →
+                    </Button>
+                  )}
+                </div>
+                {(indicacaoDeOrtodontia || sugestoesDePpr.length > 0) && (
+                  <ul className="space-y-1 text-sm">
+                    {indicacaoDeOrtodontia && (
+                      <li>
+                        <b>Ortodontia indicada</b> na {indicacaoDeOrtodontia.rodada}
+                        {indicacaoDeOrtodontia.em ? ` em ${formatBrDateTime(indicacaoDeOrtodontia.em)}` : ""}
+                        {indicacaoDeOrtodontia.por ? ` por ${indicacaoDeOrtodontia.por}` : ""}.
+                        {indicacaoDeOrtodontia.nota ? <> Observação: <i>{indicacaoDeOrtodontia.nota}</i>.</> : null}
+                      </li>
+                    )}
+                    {sugestoesDePpr[0] && (
+                      <li>
+                        <b>PPR+ sugerido</b> na {sugestoesDePpr[0].rodada}
+                        {sugestoesDePpr[0].em ? ` em ${formatBrDateTime(sugestoesDePpr[0].em)}` : ""}
+                        {sugestoesDePpr[0].por ? ` por ${sugestoesDePpr[0].por}` : ""}.
+                        {sugestoesDePpr[0].nota ? <> Observação: <i>{sugestoesDePpr[0].nota}</i>.</> : null}
+                        {ppr.current ? " O cliente já participa do programa." : ""}
+                      </li>
+                    )}
+                  </ul>
+                )}
               </div>
             )}
             {canCaptureImage && (
@@ -3554,18 +3576,13 @@ export default async function ClientDetailPage(
                 clientId={client.id}
                 clientName={client.full_name}
                 clinicId={scheduleClinicId}
-                canEdit={canEditClinical}
+                // Só leitura, para todos: quem edita, edita no cockpit.
+                canEdit={false}
                 consent={consentInfo}
                 notes={clinicalNotes}
                 media={clinicalMedia}
                 evaluations={evaluations}
-                canSendToPlanning={canSendToPlanning}
-                anamnesisBlocksPlanning={anamnesisBlocksPlanning}
-                anamnesisBlockMessage={anamnesisBlockMessage}
-                canSchedulePresentation={canScheduleFromFicha}
-                scheduleStaff={fichaStaff}
-                scheduleConfig={fichaConfig}
-                scheduleClinicId={scheduleClinicId}
+                canSendToPlanning={false}
               />
             )}
             {canViewAnamnesis && (

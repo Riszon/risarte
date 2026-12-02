@@ -2533,6 +2533,14 @@ abas. De cima para baixo:
    *Tratamento* (Plano, Sessões & Procedimentos, Pedidos, Documentos) e
    *Dinheiro* (Financeiro, Indica +Risos). Os nomes das abas são os de sempre.
 
+   **A aba Clínico é um resumo, só para consulta** *(desde a 0.507.0)*. Ela
+   mostra o consentimento, as rodadas (com o filtro por rodada), as fotos e
+   exames, as considerações e o que o Coordenador indicou (ortodontia) e
+   sugeriu (PPR+). Não se registra mais nada da avaliação por ali: o
+   Coordenador usa o botão **Abrir avaliação**, que leva ao Cockpit de
+   Avaliação. A anamnese e as informações complementares ao Planner continuam
+   na aba, como antes.
+
 > **A ficha abre na aba do seu trabalho.** O **Dentista** cai no
 > **Desenvolvimento Clínico**, o **Coordenador** no **Clínico**, o **Planner**
 > no **Plano**; Recepção, Gerente, Comercial e Admin, no **Cadastro**. O
@@ -3649,6 +3657,11 @@ tela pede para escolher a unidade no seletor do menu lateral.
 
    À direita ficam as **Considerações clínicas**, a **Rodada**, o **Resumo do
    cliente** e o **Histórico**.
+
+   **A avaliação se faz só aqui** *(desde a 0.507.0)*. A aba **Clínico** da
+   ficha do cliente virou um resumo para consulta, com o botão **Abrir
+   avaliação**: consentimento, considerações, fotos e exames, ortodontia, PPR+
+   e o envio ao Planejamento não se registram mais pela ficha.
 3. **Registrar consentimento** (área **Anamnese**) — obrigatório para **fotos, exames, vídeos e
    anamnese**. **Nada disso é coletado antes** (exigência de LGPD imposta pelo
    sistema). A **gravação de áudio da avaliação e da reavaliação** é a única

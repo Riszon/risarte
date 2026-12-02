@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.507.0",
+    data: "2026-12-02",
+    migracao: null,
+    titulo: "Ficha do cliente: a aba Clínico virou resumo; a avaliação se faz numa tela só",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "A avaliação e a reavaliação passam a ser feitas num lugar só, o Cockpit de Avaliação. A aba Clínico da ficha do cliente virou um resumo para consulta (consentimento, rodadas, fotos e exames, considerações, ortodontia indicada e PPR+ sugerido), com o botão Abrir avaliação. Antes as mesmas ferramentas existiam nas duas telas.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Pela ficha não se registra mais consentimento, consideração, foto ou exame da avaliação, nem se envia ao Centro de Planejamento: tudo isso fica no Cockpit de Avaliação. A anamnese e as informações complementares ao Planner continuam na aba Clínico.",
+        papeis: ["clinical_coordinator"],
+        manual: "2.9. O prontuário: o que você vê primeiro",
+      },
+    ],
+  },
+  {
     versao: "0.506.0",
     data: "2026-12-02",
     migracao: "0441",

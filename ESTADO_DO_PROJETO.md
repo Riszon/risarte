@@ -2,6 +2,15 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.507.0 — A ABA CLÍNICO DA FICHA VIROU RESUMO, ETAPA 3 DO COCKPIT (02/12/2026; sem migração)
+>
+> Fecha o pedido do dono: "tem duas telas que podem ser feito o atendimento do coordenador clínico". As três etapas do redesenho estão entregues.
+> - **A avaliação se faz só no cockpit** (`/avaliacao/[clientId]`). Na ficha, a `ClinicalSection` recebe `canEdit={false}` e `canSendToPlanning={false}` para todos: consentimento, rodadas (com o filtro por rodada), fotos e exames e considerações, só leitura. No alto da aba, o quadro "Resumo da avaliação, só para consulta", o botão **Abrir avaliação** (Coordenador e Admin) e as linhas "Ortodontia indicada" (`carregarIndicacaoDeOrtodontia`, `src/lib/ortodontia/indicacao-loader.ts`) e "PPR+ sugerido".
+> - **O que continua na aba:** a anamnese (editável pelo Coordenador), as informações complementares ao Planner e "Imagens do prontuário" (captura da câmera).
+> - ⚠️ A `ClinicalSection` ficou com o código de edição sem uso (upload, gravação, envio, iniciar reavaliação): item no backlog para limpar. A régua `odontograma-diagnostico.test.ts` ainda lê um trecho dela.
+> - `certificacao.ts`: o item "Consentimentos registrados" aponta para o cockpit. Régua `ficha-clinico-resumo.test.ts`.
+> - Visto na tela no servidor local contra o treino (Admin de teste, LDN-00023): o quadro, o botão, o filtro por rodada e nenhum botão de edição. **Não visto** como Coordenador, Planner nem Gerente.
+
 > ## 🧭 0.506.0 — SUGERIR PPR+ NA AVALIAÇÃO, ETAPA 2 DO COCKPIT (02/12/2026; migração 0441)
 >
 > Pedido do dono: "deve ter como sugerir também o PPR+, assim como ortodontia".
