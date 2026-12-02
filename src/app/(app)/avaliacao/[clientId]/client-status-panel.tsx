@@ -42,11 +42,24 @@ function fmtDayTime(iso: string): string {
   );
 }
 
-export function ClientStatusPanel({ status }: { status: ClientStatus }) {
+export function ClientStatusPanel({
+  status,
+  compacto = false,
+}: {
+  status: ClientStatus;
+  /** Na coluna lateral do cockpit: dois blocos por linha, sem moldura própria. */
+  compacto?: boolean;
+}) {
   const pct = status.treatmentPct;
   return (
-    <div className="shrink-0 rounded-xl border bg-card p-3">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+    <div className={compacto ? undefined : "shrink-0 rounded-xl border bg-card p-3"}>
+      <div
+        className={
+          compacto
+            ? "grid grid-cols-2 gap-2"
+            : "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6"
+        }
+      >
         {/* Andamento do tratamento (%). */}
         <div className="rounded-lg bg-muted/40 px-3 py-2">
           <p className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-muted-foreground">

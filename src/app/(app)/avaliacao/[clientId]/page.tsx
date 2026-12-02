@@ -2,7 +2,20 @@ import type { Metadata } from "next";
 import { selosDeAtraso } from "@/lib/finance/selo-atraso";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Stethoscope } from "lucide-react";
+import {
+  Camera,
+  FileText,
+  HeartPulse,
+  History,
+  Info,
+  Layers,
+  ListChecks,
+  MessageSquareText,
+  Mic,
+  RefreshCw,
+  Smile,
+  Stethoscope,
+} from "lucide-react";
 import { getSessionContext, hasRoleInClinic } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { RisarteMark } from "@/components/risarte-logo";
@@ -11,6 +24,7 @@ import { PhaseBadge } from "@/components/phase-badge";
 import { Button } from "@/components/ui/button";
 import {
   PHASE_COLORS,
+  PHASE_LABELS,
   PILLAR_LABELS,
   STATUS_LABELS,
   allowedNextPhases,
@@ -21,20 +35,31 @@ import {
 import type { UserRole } from "@/lib/roles";
 import { loadClientPrograms } from "@/lib/programs";
 import { getUnitSchedulingData } from "../../agenda/actions";
-import type { ReactNode } from "react";
 import { type EvaluationFlowKind } from "@/lib/evaluation-steps";
-import { ClinicalSection } from "../../prontuarios/[id]/clinical-section";
 import { AnamnesisFill } from "../../prontuarios/[id]/anamnesis-fill";
 import { loadEvaluationWorkspace } from "../../prontuarios/[id]/evaluation-loader";
 import { loadAnamnesisWorkspace } from "../../prontuarios/[id]/anamnesis-loader";
 import { loadClientPlans } from "../../prontuarios/[id]/plan-loader";
 import { carregarSequencias } from "../../prontuarios/[id]/sequencias-loader";
 import { PlanEditorSwitcher } from "../../prontuarios/[id]/plan-editor-switcher";
-import { StepGuide } from "./step-guide";
+import { RoteiroDialog } from "./roteiro-dialog";
+import { CockpitAreas } from "./cockpit-areas";
+import { Ferramenta } from "./ferramenta";
+import { ProgramasDoCliente } from "./programas-do-cliente";
+import { carregarIndicaDoCliente } from "./programas-loader";
+import {
+  areaInicial,
+  lerArea,
+  pendenciasDaAvaliacao,
+  type EstadoDaAvaliacao,
+} from "@/lib/avaliacao-pendencias";
+import { evaluateAlerts } from "@/lib/anamnesis";
+import { loadPprClientBadge } from "@/lib/ppr/client-badge-loader";
+import { loadOrthoClientBadge } from "@/lib/ortodontia/client-badge-loader";
+import { canIndicar } from "@/lib/indica/access";
 import { OrthoIndicationBlock, type OrthoIndicationState } from "./ortho-indication-block";
 import { evaluationLabel } from "@/lib/clinical";
 import {
-  AudioBlock,
   ConsentGate,
   ConsiderationsBlock,
   MediaCollectionBlock,
@@ -58,6 +83,7 @@ import {
 import { PLAN_STAGE_LABELS, planStage } from "@/lib/planning";
 import { carregarOdontograma, carregarRegrasDoPlano } from "@/lib/odontograma/carregar";
 import { podeSugerirOdontograma } from "@/lib/odontograma/diagnostico";
+import { BotaoDeGravacao } from "@/components/botao-de-gravacao";
 import { PainelDoDiagnostico } from "@/components/odontograma/painel-do-diagnostico";
 
 export const metadata: Metadata = { title: "Cockpit de Avaliação" };
@@ -72,12 +98,13 @@ export default async function EvaluationCockpitPage(
 ) {
   const session = await getSessionContext();
   const { clientId } = await props.params;
+  const areaPedida = lerArea((await props.searchParams).area);
   const supabase = await createClient();
 
   const { data: client } = await supabase
     .from("clients")
     .select(
-      "id, full_name, code, status, gender, birth_date, clinic_id, journey_phase, journey_status, methodology_pillar, empresarial_company_id, empresarial_active, ppr_membership_id, ppr_active, clinic:clinics!clients_clinic_id_fkey ( name )"
+      "id, full_name, code, status, gender, birth_date, clinic_id, journey_phase, journey_status, methodology_pillar, empresarial_company_id, empresarial_company_name, empresarial_active, ppr_membership_id, ppr_active, clinic:clinics!clients_clinic_id_fkey ( name )"
     )
     .eq("id", clientId)
     .single();
@@ -305,10 +332,16 @@ export default async function EvaluationCockpitPage(
     guidance = (g?.content as string | null) ?? null;
   }
 
-  // Anamnese embutida no passo 2 (só nas Fases 2/6).
-  const anamnesis = flowKind
-    ? await loadAnamnesisWorkspace(clientId, clinicId)
-    : { templates: [], fills: [] };
+  // A anamnese mora na primeira área do cockpit, em qualquer fase; os alertas
+  // dela (alergia, condição de saúde) sobem para o cabeçalho, sempre à vista.
+  // Os programas do cliente vêm dos MESMOS carregadores da ficha.
+  const [anamnesis, ppr, ortho, indica] = await Promise.all([
+    loadAnamnesisWorkspace(clientId, clinicId),
+    loadPprClientBadge(clientId),
+    loadOrthoClientBadge(clientId),
+    canIndicar(session) ? carregarIndicaDoCliente(clientId) : Promise.resolve(null),
+  ]);
+  const alertasDaAnamnese = anamnesis.fills.flatMap((g) => evaluateAlerts(g.current.answers));
 
   // Bloco D — o CONTROLE DE QUALIDADE (0421). Um checklist por plano cujo fim
   // espera a reavaliação do Coordenador (fechamento em "reavaliacao"), em
@@ -568,27 +601,51 @@ export default async function EvaluationCockpitPage(
   // Planner define. Admin que não é o titular só vê (D6).
   const podeSugerir = Boolean(flowKind) && podeSugerirOdontograma(session, [clinicId]);
   const blocoDoOdontograma = (
-    <div className="rounded-xl border p-3">
-      <p className="text-sm font-semibold">Odontograma — o que você encontrou em cada dente</p>
-      <p className="mb-3 text-xs text-muted-foreground">
-        {podeSugerir
-          ? "A sua marca é uma SUGESTÃO (aparece tracejada): o Planner define. Dá para desfazer enquanto ele não decidiu."
-          : "Só leitura aqui: quem sugere é o Coordenador, na avaliação ou na reavaliação; quem define é o Planner."}
-      </p>
-      {odontograma ? (
-        <PainelDoDiagnostico
-          clientId={client.id}
-          modo={podeSugerir ? "sugerir" : "leitura"}
-          clinicId={clinicId}
-          dados={odontograma}
-          euId={session.userId}
-          podeMudarDenticao={podeSugerir}
-        />
-      ) : (
-        <p className="text-sm text-destructive">
-          Não foi possível carregar os dentes agora. Recarregue a página; se continuar, avise o suporte.
-        </p>
-      )}
+    <div id="odontograma">
+      <Ferramenta
+        icone={Smile}
+        titulo="Odontograma — o que você encontrou em cada dente"
+        linha={
+          podeSugerir
+            ? "A sua marca é uma SUGESTÃO (aparece tracejada): o Planner define. Dá para desfazer enquanto ele não decidiu."
+            : "Só leitura aqui: quem sugere é o Coordenador, na avaliação ou na reavaliação; quem define é o Planner."
+        }
+      >
+        {podeSugerir && (
+          <ol className="mb-3 grid gap-1.5 text-xs sm:grid-cols-4">
+            {[
+              "Toque no dente (ou escolha uma região)",
+              "Escolha a face, se for o caso",
+              "Escolha a situação",
+              "Clique em Sugerir",
+            ].map((passo, i) => (
+              <li key={passo} className="flex items-center gap-1.5 rounded-lg bg-muted/50 px-2 py-1.5">
+                <span
+                  className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground"
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
+                {passo}
+              </li>
+            ))}
+          </ol>
+        )}
+        {odontograma ? (
+          <PainelDoDiagnostico
+            clientId={client.id}
+            modo={podeSugerir ? "sugerir" : "leitura"}
+            clinicId={clinicId}
+            dados={odontograma}
+            euId={session.userId}
+            podeMudarDenticao={podeSugerir}
+          />
+        ) : (
+          <p className="text-sm text-destructive">
+            Não foi possível carregar os dentes agora. Recarregue a página; se continuar, avise o suporte.
+          </p>
+        )}
+      </Ferramenta>
     </div>
   );
   // ORTO7 (R3): a indicação de ortodontia vive na rodada ABERTA desta unidade
@@ -606,211 +663,294 @@ export default async function EvaluationCockpitPage(
   };
   const blocoDaIndicacao = <OrthoIndicationBlock clientId={client.id} current={orthoIndication} />;
 
-  const toolsByStep: Record<number, ReactNode> = flowKind
-    ? {
-        2: (
-          <div className="space-y-4">
-            <AnamnesisFill
+  // -- O que falta (a barra de baixo) e a área em que a tela abre. ------------
+  const marcasMinhas =
+    podeSugerir && odontograma?.achados && rodadaAberta
+      ? odontograma.achados.filter(
+          (a) =>
+            a.evaluationId === rodadaAberta.id &&
+            a.origem === "suggestion" &&
+            a.criadoPor === session.userId
+        ).length
+      : null;
+  const qualidadeAberta = qualityChecklists.filter((q) => !q.locked);
+  const estado: EstadoDaAvaliacao = {
+    temConsentimento: hasConsent,
+    anamneseFalta: anamnesisMissing,
+    anamneseVencida: anamnesisOutdated,
+    ehReavaliacao: isReeval,
+    marcasNoOdontograma: marcasMinhas,
+    arquivos: media.length,
+    ortodontiaIndicada: flowKind && !orthoIndication.locked ? orthoIndication.indicated : null,
+    qualidadeSemResposta:
+      qualidadeAberta.length > 0
+        ? qualidadeAberta.reduce((n, q) => n + q.items.filter((i) => !i.status).length, 0)
+        : null,
+  };
+  const pendencias = pendenciasDaAvaliacao(estado);
+  // Fora da avaliação e da reavaliação, o que traz o Coordenador aqui costuma
+  // ser o plano (aprovar a opção): com plano, a tela abre nele.
+  const inicial =
+    areaPedida ?? (!flowKind && plans.length > 0 ? "plano" : areaInicial(estado));
+
+  const foraDoFluxo = !flowKind && (
+    <p className="flex items-start gap-1.5 rounded-lg border border-sky-300 bg-sky-50 px-3 py-2 text-xs text-sky-900 dark:border-sky-700 dark:bg-sky-950/40 dark:text-sky-100">
+      <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+      <span>
+        Este cliente está na fase <b>{PHASE_LABELS[phase]}</b>. Marcar o odontograma e indicar
+        ortodontia é da <b>avaliação</b> (Fase 2) e da <b>reavaliação</b> (Fase 6): aqui o
+        odontograma é só leitura. Anamnese, considerações, fotos e exames continuam liberados.
+      </span>
+    </p>
+  );
+
+  return (
+    // Em tela grande o cockpit ocupa a altura que sobra abaixo da barra de
+    // cima e NÃO rola inteiro: o cabeçalho do paciente e a barra de conclusão
+    // ficam parados, e cada coluna rola por dentro. (O `<main>` do sistema não
+    // é quem rola, então `sticky` aqui não prenderia nada.)
+    <div className="mx-auto max-w-[96rem] space-y-4 px-4 py-4 xl:flex xl:h-[calc(100dvh-3.5rem-var(--faixa-treino,0px))] xl:flex-col xl:gap-4 xl:space-y-0 xl:overflow-hidden">
+      <header className="relative shrink-0 overflow-hidden rounded-xl border bg-card">
+        <div
+          className="h-1 w-full"
+          style={{ backgroundColor: PHASE_COLORS[phase] }}
+          aria-hidden
+        />
+        <RisarteMark className="pointer-events-none absolute top-2 -right-4 h-20 text-gold/10" />
+        <div className="relative space-y-2.5 p-3 sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div className="flex min-w-0 items-center gap-3">
+              <div
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-gold-forte"
+                aria-hidden
+              >
+                {initialsOf(client.full_name)}
+              </div>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                  <Stethoscope className="size-3" />
+                  {flowKind === "reavaliacao"
+                    ? "Reavaliação"
+                    : flowKind === "avaliacao"
+                      ? "Avaliação"
+                      : "Cockpit de Avaliação"}{" "}
+                  · Coordenador Clínico{clinicName ? ` · ${clinicName}` : ""}
+                </p>
+                <h1 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-lg font-semibold tracking-tight sm:text-xl">
+                  {client.full_name}
+                  {client.code && (
+                    <span className="rounded-md bg-gold/15 px-2 py-0.5 font-mono text-xs font-medium text-gold-tinta">
+                      {client.code}
+                    </span>
+                  )}
+                </h1>
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <BotaoDeGravacao
+                clientId={client.id}
+                clinicId={clinicId}
+                clientName={client.full_name}
+              />
+              {flowKind && <RoteiroDialog kind={flowKind} guidance={guidance} />}
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={<Link href={`/prontuarios/${clientId}`} />}
+              >
+                <FileText className="mr-1 size-3.5" />
+                Ficha completa
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <PhaseBadge phase={phase} showNumber />
+            {rodadaAberta && (
+              <Badge variant="outline">{evaluationLabel(rodadaAberta)} · aberta</Badge>
+            )}
+            {client.journey_status && (
+              <Badge variant="outline" className="border-primary text-primary">
+                {STATUS_LABELS[client.journey_status as JourneyStatus]}
+              </Badge>
+            )}
+            <Badge className="bg-gold text-gold-foreground">
+              {pillar ? PILLAR_LABELS[pillar] : "Pilar a definir"}
+            </Badge>
+            <span
+              className={
+                hasConsent
+                  ? "inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200"
+                  : "inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+              }
+            >
+              {hasConsent ? "Consentimento registrado" : "Sem consentimento (LGPD)"}
+            </span>
+            {/* OC-00062: o alerta diz O QUE foi marcado na anamnese. */}
+            {alertasDaAnamnese.map((a, i) => (
+              <span
+                key={i}
+                title={a.label}
+                className="inline-flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"
+              >
+                <HeartPulse className="size-3.5 shrink-0" aria-hidden />
+                {a.itens.length > 0 ? a.itens.join(", ") : a.message}
+                {a.detalhe ? ` · ${a.detalhe}` : ""}
+              </span>
+            ))}
+          </div>
+
+          <ProgramasDoCliente
+            ppr={ppr.current}
+            jaFoiDoPpr={ppr.past.length > 0}
+            ortho={ortho}
+            empresarial={
+              client.empresarial_company_id
+                ? {
+                    companyName:
+                      (client as { empresarial_company_name?: string | null })
+                        .empresarial_company_name ?? null,
+                    active: client.empresarial_active !== false,
+                  }
+                : null
+            }
+            indica={indica}
+          />
+        </div>
+      </header>
+
+      <div className="grid items-start gap-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-stretch">
+        <CockpitAreas
+          inicial={inicial}
+          pendencias={pendencias}
+          anamnese={
+            <>
+              {/* Consentimento (LGPD) — pré-requisito da anamnese e dos arquivos. */}
+              <ConsentGate clientId={client.id} consent={consent} canEdit />
+              <AnamnesisFill
+                clientId={client.id}
+                canEdit
+                hasConsent={hasConsent}
+                templates={anamnesis.templates}
+                fills={anamnesis.fills}
+                clientGender={client.gender as string | null}
+              />
+            </>
+          }
+          exame={
+            <>
+              {foraDoFluxo}
+              {/* 0421: o controle de qualidade de cada plano que terminou
+                  (na Fase 5, a reavaliação do fim de um plano acontece aqui). */}
+              {blocoDaQualidade}
+              {/* ORTO7 (R3): a indicação nasce no exame clínico — e fica no
+                  alto da área, à vista, não dentro de um passo recolhido. */}
+              {flowKind && <div id="indicar-ortodontia">{blocoDaIndicacao}</div>}
+              {/* OD2: o exame dos dentes. */}
+              {blocoDoOdontograma}
+            </>
+          }
+          arquivos={
+            <Ferramenta
+              icone={Camera}
+              titulo="Fotos, radiografias e exames"
+              linha="Envie os arquivos da consulta ou cole o link do escaneamento. Tudo fica guardado de forma privada, na rodada atual."
+            >
+              {!hasConsent && (
+                <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                  Registre o consentimento do paciente (área Anamnese) para enviar arquivos.
+                </p>
+              )}
+              <MediaCollectionBlock
+                clientId={client.id}
+                clinicId={clinicId}
+                media={media}
+                canEdit
+                hasConsent={hasConsent}
+              />
+            </Ferramenta>
+          }
+          plano={
+            <Ferramenta
+              icone={Layers}
+              titulo="Plano de tratamento"
+              linha="O plano é criado pelo Planner no Centro de Planejamento. Aqui você acompanha e aprova cada opção."
+            >
+              <PlanEditorSwitcher
+                clientId={client.id}
+                clientName={client.full_name}
+                plans={plans}
+                sequencias={sequencias}
+                odonto={odontoDoPlano}
+                canEdit={false}
+                canReview
+                inPlanningPhase={phase === "planning_center"}
+                catalog={[]}
+                protocols={{}}
+                realStats={{}}
+                currentPillar={pillar}
+                lifecycleCaps={lifecycleCaps}
+                programActive={program?.active ?? false}
+                programCompanyName={program?.companyName ?? null}
+                programBenefits={program?.byProcedure ?? {}}
+              />
+            </Ferramenta>
+          }
+          enviar={
+            <SendToPlanningBlock
               clientId={client.id}
-              canEdit
-              hasConsent={hasConsent}
-              templates={anamnesis.templates}
-              fills={anamnesis.fills}
-              clientGender={client.gender as string | null}
+              clientName={client.full_name}
+              canSend={canSendToPlanning}
+              blocked={anamnesisBlocksPlanning}
+              blockMessage={anamnesisBlockMessage}
+              // 0266: na REAVALIAÇÃO há duas saídas, e as duas são atos — não
+              // precisa de novo plano, conclui aqui mesmo (o cartão anda para o
+              // Acompanhamento sozinho).
+              podeConcluirReavaliacao={phase === "reevaluation" && canSendToPlanning}
             />
+          }
+        />
+
+        {/* Coluna de apoio: o que o Coordenador consulta em qualquer área. */}
+        <aside className="space-y-4 xl:min-h-0 xl:overflow-y-auto xl:pr-1">
+          <Ferramenta
+            icone={MessageSquareText}
+            titulo="Considerações clínicas"
+            linha="Queixa principal, relatos e observações. O Planner e o Comercial leem o que você escrever aqui."
+          >
             <ConsiderationsBlock
               clientId={client.id}
               notes={notes}
               canEdit
               evalById={evalById}
             />
-          </div>
-        ),
-        3: (
-          <div className="space-y-4">
-            {/* OD2: o exame dos dentes é o momento da avaliação clínica. */}
-            {blocoDoOdontograma}
-            {/* ORTO7 (R3): a indicação de ortodontia nasce no exame clínico. */}
-            {blocoDaIndicacao}
-            {/* 0421: o controle de qualidade de cada plano que terminou. */}
-            {blocoDaQualidade}
-            <MediaCollectionBlock
-              clientId={client.id}
-              clinicId={clinicId}
-              media={media}
-              canEdit
-              hasConsent={hasConsent}
-            />
-          </div>
-        ),
-        8: (
-          <SendToPlanningBlock
-            clientId={client.id}
-            clientName={client.full_name}
-            canSend={canSendToPlanning}
-            blocked={anamnesisBlocksPlanning}
-            blockMessage={anamnesisBlockMessage}
-            // 0266: na REAVALIAÇÃO há duas saídas, e as duas são atos — não
-            // precisa de novo plano, conclui aqui mesmo (o cartão anda para o
-            // Acompanhamento sozinho).
-            podeConcluirReavaliacao={phase === "reevaluation" && canSendToPlanning}
-          />
-        ),
-      }
-    : {};
+          </Ferramenta>
 
-  return (
-    <div className="mx-auto max-w-7xl space-y-4 px-4 py-6 lg:flex lg:h-[100dvh] lg:flex-col lg:gap-4 lg:space-y-0 lg:overflow-hidden">
-      {/* Cartão de identidade — faixa fina na cor da Fase. */}
-      <div className="relative shrink-0 overflow-hidden rounded-xl border bg-card">
-        <div
-          className="h-1 w-full"
-          style={{ backgroundColor: PHASE_COLORS[phase] }}
-          aria-hidden
-        />
-        <RisarteMark className="pointer-events-none absolute top-2 -right-4 h-24 text-gold/10" />
-        <div className="relative flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-4 sm:p-5">
-          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-            <div
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-base font-semibold text-gold-forte"
-              aria-hidden
-            >
-              {initialsOf(client.full_name)}
-            </div>
-            <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Stethoscope className="size-3.5" />
-                Cockpit de Avaliação (Coordenador Clínico)
-              </p>
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {client.full_name}
-              </h1>
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                {client.code && (
-                  <span className="rounded-md bg-gold/15 px-2 py-0.5 font-mono text-xs font-medium text-gold-tinta">
-                    {client.code}
-                  </span>
-                )}
-                {clinicName && (
-                  <span className="text-xs text-muted-foreground">
-                    {clinicName}
-                  </span>
-                )}
-                <PhaseBadge phase={phase} showNumber />
-                {client.journey_status && (
-                  <Badge variant="outline" className="border-primary text-primary">
-                    {STATUS_LABELS[client.journey_status as JourneyStatus]}
-                  </Badge>
-                )}
-                <Badge className="bg-gold text-gold-foreground">
-                  {pillar ? PILLAR_LABELS[pillar] : "Pilar a definir"}
-                </Badge>
-                {isProgramMember && (
-                  <Badge className="bg-gold/20 text-gold-tinta">
-                    ★ Risarte Empresarial
-                  </Badge>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={<Link href={`/prontuarios/${clientId}`} />}
-            >
-              ← Ficha completa
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Bloco A — painel de status do cliente. */}
-      <ClientStatusPanel status={clientStatus} />
-
-      {/* Bloco F — histórico completo em pop-ups. */}
-      <div className="shrink-0">
-        <HistoryDialogs
-          progress={progressHistory}
-          appointments={apptHistory}
-          plans={planHistory}
-        />
-      </div>
-
-      {/* Duas colunas com rolagem INDEPENDENTE (cada uma rola por dentro). */}
-      <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-2">
-        <div className="space-y-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-          {flowKind ? (
-            <>
-              {/* 1º) Consentimento (LGPD) — pré-requisito de tudo. */}
-              <ConsentGate clientId={client.id} consent={consent} canEdit />
-              {/* 2º) Gravação da consulta — a primeira coisa a fazer ao iniciar. */}
-              <div className="rounded-xl border border-gold/40 bg-gold/5 p-3">
-                <p className="mb-2 text-sm font-semibold">
-                  Gravação da consulta — inicie antes de começar
-                </p>
-                <AudioBlock
-                  clientId={client.id}
-                  clinicId={clinicId}
-                  clientName={client.full_name}
-                />
-              </div>
-              {flowKind === "reavaliacao" && (
-                <RoundsBlock
-                  clientId={client.id}
-                  evaluations={evaluations}
-                  canEdit
-                />
-              )}
-              {/* Roteiro do fluxo com as ferramentas embutidas em cada passo. */}
-              <StepGuide
-                kind={flowKind}
-                guidance={guidance}
-                toolsByStep={toolsByStep}
-              />
-            </>
-          ) : (
-            <>
-            {/* 0421 (C1): na Fase 5, a reavaliação do fim de um plano acontece aqui. */}
-            {blocoDaQualidade}
-            <ClinicalSection
-              clientId={client.id}
-              clientName={client.full_name}
-              clinicId={clinicId}
-              canEdit
-              consent={consent}
-              notes={notes}
-              media={media}
-              evaluations={evaluations}
-              canSendToPlanning={canSendToPlanning}
-              anamnesisBlocksPlanning={anamnesisBlocksPlanning}
-              anamnesisBlockMessage={anamnesisBlockMessage}
-            />
-            </>
+          {(flowKind === "reavaliacao" || (!flowKind && evaluations.length > 0)) && (
+            <Ferramenta icone={RefreshCw} titulo="Rodada">
+              <RoundsBlock clientId={client.id} evaluations={evaluations} canEdit />
+            </Ferramenta>
           )}
-          {!flowKind && blocoDoOdontograma}
-        </div>
-        <div className="space-y-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-          <PlanEditorSwitcher
-            clientId={client.id}
-            clientName={client.full_name}
-            plans={plans}
-            sequencias={sequencias}
-            odonto={odontoDoPlano}
-            canEdit={false}
-            canReview
-            inPlanningPhase={phase === "planning_center"}
-            catalog={[]}
-            protocols={{}}
-            realStats={{}}
-            currentPillar={pillar}
-            lifecycleCaps={lifecycleCaps}
-            programActive={program?.active ?? false}
-            programCompanyName={program?.companyName ?? null}
-            programBenefits={program?.byProcedure ?? {}}
-          />
-        </div>
+
+          <Ferramenta icone={ListChecks} titulo="Resumo do cliente">
+            <ClientStatusPanel status={clientStatus} compacto />
+          </Ferramenta>
+
+          <Ferramenta icone={History} titulo="Histórico">
+            <HistoryDialogs
+              progress={progressHistory}
+              appointments={apptHistory}
+              plans={planHistory}
+            />
+          </Ferramenta>
+
+          <p className="flex items-start gap-1.5 px-1 text-xs text-muted-foreground">
+            <Mic className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            A gravação começa sozinha ao chamar o paciente e para ao concluir o atendimento. Fica
+            guardada de forma privada, junto dos demais arquivos.
+          </p>
+        </aside>
       </div>
     </div>
   );

@@ -53,7 +53,7 @@ export function OrthoIndicationBlock({
   }
 
   return (
-    <div className="rounded-xl border p-3">
+    <div className="rounded-xl border border-gold/50 bg-card p-4">
       <p className="flex items-center gap-1.5 text-sm font-semibold">
         <SmilePlus className="size-4 text-gold-foreground" />
         Ortodontia — indicar o tratamento?

@@ -400,6 +400,16 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**02/12/2026 (cockpit de avaliação, etapa 1) — PC Administrador (core 0.502.1 → 0.503.0, sem migração)**
+
+- Bloco 0.503.0 no ESTADO. ⚠️ **O que falta na avaliação = `pendenciasDaAvaliacao`**
+  (`avaliacao-pendencias.ts`); as áreas do cockpit moram em `cockpit-areas.tsx`.
+  ⚠️ O `<main>` não rola: `sticky` não prende (o cockpit trava a altura no `xl`).
+- Plano em 3 etapas aprovado pelo dono: falta a Etapa 2 (sugerir PPR+, migração
+  nova, ao Consultor e ao "Precisa de atenção") e a Etapa 3 (aba Clínico da ficha
+  vira resumo). Visto na tela no treino (Admin de teste); odontograma editável e
+  envio não vistos. E2E 02 ajustado e não rodado.
+
 **01/12/2026 (relato OC-00194) — PC Administrador (core 0.501.4 → 0.502.0, migração 0440)**
 
 - Bloco 0.502.0 no ESTADO. ⚠️ **Quem não agenda PEDE à Recepção**

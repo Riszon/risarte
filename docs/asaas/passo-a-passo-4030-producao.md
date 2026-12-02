@@ -34,7 +34,7 @@ Se der erro no meio, nada fica gravado. Me mande a mensagem. Se a mensagem come�
 
 ## Passo 2 — O código
 
-Com o seu "pode", eu levo a 0.504.0 ao `main` e confiro de fora. Sem a 4030 o código novo se comporta como o antigo (não mostra o aviso do custo nem o campo na Central), então a ordem é a de sempre: a migração primeiro.
+Com o seu "pode", eu levo a 0.505.0 ao `main` e confiro de fora. Sem a 4030 o código novo se comporta como o antigo (não mostra o aviso do custo nem o campo na Central), então a ordem é a de sempre: a migração primeiro.
 
 ## Passo 3 — Conferir na tela (você, como Admin Master)
 

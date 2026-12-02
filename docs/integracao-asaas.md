@@ -6252,7 +6252,7 @@ Recomendação: a opção 1, antes de construir a parte D. Ela dá os fatos (rot
 10. Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
 
 
-### 23.5 O estorno no débito com o custo: CONSTRUÍDO (01/12/2026; core 0.504.0, Asaas 0.30.0, migração 4030)
+### 23.5 O estorno no débito com o custo: CONSTRUÍDO (01/12/2026; core 0.505.0 — era 0.504.0 até a junção com o `main` da 0.503.0 —, Asaas 0.30.0, migração 4030)
 
 Aprovado pelo dono em 01/12/2026 ("pode construir o estorno do débito com custo lançado; já preencha este custo na Central"). Construído sem a resposta do Asaas sobre a chamada da API (23.4.5, pergunta 5).
 
