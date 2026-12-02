@@ -27,4 +27,8 @@ Pergunta: o R$ 0,29 é promocional? Até quando?
 Contexto: a resposta diz que o estorno só vale para cobrança Recebida, gera um link para o pagador informar os dados bancários, leva até 3 dias úteis e custa R$ 5,00.
 Perguntas: qual chamada da API pede esse estorno (POST /v3/payments/{id}/refund, a do boleto /bankSlip/refund, ou outra)? Ela devolve o link? O que acontece se for pedida antes de Recebida? Existe estorno parcial no débito? Os R$ 5,00 aparecem em qual aviso ou lançamento do extrato?
 
+7. O custo do estorno no débito
+Contexto: a resposta diz que o estorno de uma cobrança paga no débito custa R$ 5,00.
+Perguntas: a tarifa do recebimento (1,89% + a parte fixa) é devolvida à conta no estorno, ou fica cobrada além dos R$ 5,00? Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
+
 Obrigado!

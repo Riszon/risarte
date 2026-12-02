@@ -6227,3 +6227,26 @@ Recomendação: a opção 1, antes de construir a parte D. Ela dá os fatos (rot
 6. Existe estorno parcial no débito?
 7. Os R$ 5,00 do estorno: aparecem em qual aviso ou lançamento do extrato?
 8. O crédito e o boleto também contam o prazo em dias úteis?
+
+
+#### 23.4.6 Decisões do dono (01/12/2026) e o custo do estorno no financeiro
+
+1. **A prova de R$ 10,00 não será estornada.** Os R$ 10,00 ficam como receita real de Cambé (VD-00002). O caminho do estorno no débito fica sem prova real até o primeiro caso ou até uma prova própria.
+2. **O custo de R$ 5,00 tem de ficar claro na hora de pedir o estorno** (já está na proposta D da 23.4.4: o aviso antes de confirmar).
+
+**O custo aparece nos relatórios financeiros? Hoje, NÃO.** Conferido no código em 01/12/2026:
+- O riSZon não tem nenhum registro do custo de um estorno (nem de débito, nem de outro meio). Não há coluna, lançamento nem conta para isso.
+- O riSZon não lê o extrato do Asaas. Ele só conhece o que vem nos avisos da cobrança (pago, líquido, tarifa do recebimento, estorno).
+- **A tarifa do RECEBIMENTO aparece:** cada baixa pelo Asaas lança "Taxa do Asaas — débito" na conta 2.4.01 "Taxa de adquirente (cartão)", despesa direta da unidade, como saída, com a data do crédito. Ela entra no DRE e no fluxo de caixa. Na prova: R$ 0,47.
+- **No estorno**, o aviso do Asaas desfaz a baixa, e o lançamento da tarifa do recebimento é desfeito junto (regra da 0204). Se o Asaas NÃO devolver essa tarifa no estorno do débito, o riSZon fica mostrando R$ 0,47 a menos de despesa do que o real. Pergunta ao Asaas.
+- **Consequência hoje, num estorno de débito:** o DRE e o fluxo de caixa da unidade ficam sem os R$ 5,00, e o saldo da conta Asaas no riSZon (a conta do dinheiro e a conciliação) fica R$ 5,00 acima do saldo real.
+
+**Proposta (à espera do "pode", junto com a parte D):**
+- Quando o estorno de um pagamento no débito **concluir**, o riSZon lança a despesa "Tarifa de estorno do Asaas — débito", como saída, na conta Asaas da unidade, com a data da conclusão. Conta do plano: a 2.4.01 (a mesma das taxas do Asaas) ou uma conta nova só para tarifa de estorno, à escolha do dono. Entra no DRE, no fluxo de caixa e na conciliação.
+- O valor (R$ 5,00) fica na Central, na aba das taxas do Asaas, editável só pelo Admin Master, porque a API de tarifas da conta não informa esse valor. Se o Asaas passar a informar num aviso ou no extrato, vale o informado.
+- Se o pedido de estorno for cancelado ou recusado, nada é lançado.
+- A tela do pedido mostra o custo antes de confirmar, e o comprovante do estorno na ficha mostra o custo lançado.
+
+**Perguntas a mais ao Asaas:**
+9. No estorno de uma cobrança paga no débito, a tarifa do recebimento (1,89% + a parte fixa) é devolvida à conta, ou fica cobrada além dos R$ 5,00?
+10. Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
