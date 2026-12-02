@@ -147,7 +147,7 @@ export const INDICADORES = [
     rotulo: "Consentimentos registrados",
     ajuda:
       "Autorizações de LGPD e de gravação. Sem elas o clínico não pode anexar foto nem gravar — é pré-requisito de tudo.",
-    onde: "Ficha do cliente → aba Clínico → Registrar consentimento do paciente",
+    onde: "Cockpit de Avaliação → área Anamnese → Registrar consentimento",
     nivel: "essencial",
     origem: "client_consents.recorded_by",
     quando: "granted_at",

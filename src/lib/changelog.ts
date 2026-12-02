@@ -62,7 +62,7 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.506.1",
+    versao: "0.507.1",
     data: "2026-12-02",
     migracao: null,
     titulo: "Central de Configuração: o aviso de conta de teste só aparece quando a conta é de teste",
@@ -72,6 +72,43 @@ export const CHANGELOG: Versao[] = [
         texto:
           "O alto da Central de Configuração dizia que a conta Asaas ainda era só de teste, mesmo com as contas reais das unidades ativas. O aviso agora só aparece quando alguma unidade tem conta do ambiente de teste do Asaas, que continua marcada com \"(teste)\" na lista.",
         papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+    ],
+  },
+  {
+    versao: "0.507.0",
+    data: "2026-12-02",
+    migracao: null,
+    titulo: "Ficha do cliente: a aba Clínico virou resumo; a avaliação se faz numa tela só",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "A avaliação e a reavaliação passam a ser feitas num lugar só, o Cockpit de Avaliação. A aba Clínico da ficha do cliente virou um resumo para consulta (consentimento, rodadas, fotos e exames, considerações, ortodontia indicada e PPR+ sugerido), com o botão Abrir avaliação. Antes as mesmas ferramentas existiam nas duas telas.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Pela ficha não se registra mais consentimento, consideração, foto ou exame da avaliação, nem se envia ao Centro de Planejamento: tudo isso fica no Cockpit de Avaliação. A anamnese e as informações complementares ao Planner continuam na aba Clínico.",
+        papeis: ["clinical_coordinator"],
+        manual: "2.9. O prontuário: o que você vê primeiro",
+      },
+    ],
+  },
+  {
+    versao: "0.506.1",
+    data: "2026-12-02",
+    migracao: null,
+    titulo: "Atendimento: o concluído não aparece mais como pendente",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Atendimento, o agendamento de um dia anterior que foi concluído hoje continuava com o selo vermelho \"Pendente desde\" na coluna Concluídos. Agora o selo e o card vermelho aparecem só enquanto ele está em aberto; depois de concluído, de registrada a falta ou de cancelado, o card fica normal.",
+        papeis: ["receptionist", "unit_manager", "dentist", "clinical_coordinator"],
+        manual: "6.1. Recepcionista",
       },
     ],
   },

@@ -400,6 +400,13 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**02/12/2026 (cockpit de avaliação, etapa 3: a aba Clínico vira resumo) — PC Administrador (core 0.506.0 → 0.507.0, sem migração; a 0.506.1 é de outra sessão)**
+
+- Bloco 0.507.0 no ESTADO. ⚠️ **A avaliação se registra só no cockpit**; na ficha a
+  `ClinicalSection` é sempre leitura (`canEdit={false}`). Não reabrir edição por lá.
+- As três etapas do redesenho do cockpit estão entregues. Visto na tela no treino
+  (Admin de teste); não visto como Coordenador, Planner nem Gerente.
+
 **02/12/2026 (cockpit de avaliação, etapa 2: sugerir PPR+) — PC Administrador (core 0.505.0 → 0.506.0, migração 0441)**
 
 - Bloco 0.506.0 no ESTADO. ⚠️ **Quem vê a sugestão de PPR+ = `sugestaoDePprQueVale`**

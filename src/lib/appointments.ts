@@ -197,3 +197,20 @@ function optionsForPhase(phase: JourneyPhase): AppointmentType[] {
   }
   return options;
 }
+
+/**
+ * OC-00029: o selo "Pendente desde <dia>" do Atendimento marca o agendamento
+ * de um dia anterior que AINDA está em aberto (marcado ou confirmado) — a
+ * mesma regra do aviso "N pendências de dias anteriores". Depois de concluído
+ * (ou de registrada a falta/desistência) ele continua no painel de hoje, na
+ * coluna Concluídos, mas já não é pendência: sem selo e sem o card vermelho.
+ * Devolve o dia (AAAA-MM-DD) para o selo, ou null.
+ */
+export function pendenteDesde(
+  apptDate: string,
+  todayIsoDate: string,
+  status: string
+): string | null {
+  if (apptDate >= todayIsoDate) return null;
+  return status === "scheduled" || status === "confirmed" ? apptDate : null;
+}

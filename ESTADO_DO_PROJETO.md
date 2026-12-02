@@ -2,6 +2,15 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.507.0 — A ABA CLÍNICO DA FICHA VIROU RESUMO, ETAPA 3 DO COCKPIT (02/12/2026; sem migração)
+>
+> Fecha o pedido do dono: "tem duas telas que podem ser feito o atendimento do coordenador clínico". As três etapas do redesenho estão entregues.
+> - **A avaliação se faz só no cockpit** (`/avaliacao/[clientId]`). Na ficha, a `ClinicalSection` recebe `canEdit={false}` e `canSendToPlanning={false}` para todos: consentimento, rodadas (com o filtro por rodada), fotos e exames e considerações, só leitura. No alto da aba, o quadro "Resumo da avaliação, só para consulta", o botão **Abrir avaliação** (Coordenador e Admin) e as linhas "Ortodontia indicada" (`carregarIndicacaoDeOrtodontia`, `src/lib/ortodontia/indicacao-loader.ts`) e "PPR+ sugerido".
+> - **O que continua na aba:** a anamnese (editável pelo Coordenador), as informações complementares ao Planner e "Imagens do prontuário" (captura da câmera).
+> - ⚠️ A `ClinicalSection` ficou com o código de edição sem uso (upload, gravação, envio, iniciar reavaliação): item no backlog para limpar. A régua `odontograma-diagnostico.test.ts` ainda lê um trecho dela.
+> - `certificacao.ts`: o item "Consentimentos registrados" aponta para o cockpit. Régua `ficha-clinico-resumo.test.ts`.
+> - Visto na tela no servidor local contra o treino (Admin de teste, LDN-00023): o quadro, o botão, o filtro por rodada e nenhum botão de edição. **Não visto** como Coordenador, Planner nem Gerente.
+
 > ## 🧭 0.506.0 — SUGERIR PPR+ NA AVALIAÇÃO, ETAPA 2 DO COCKPIT (02/12/2026; migração 0441)
 >
 > Pedido do dono: "deve ter como sugerir também o PPR+, assim como ortodontia".
@@ -26,6 +35,11 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Fora do fluxo, o cockpit não tem mais o filtro por rodada da `ClinicalSection`; `AudioBlock` (`clinical-tools.tsx`) ficou sem uso.
 > - Visto na tela no servidor local contra o treino (Admin de teste; 1440px e 375px): reavaliação com PPR+, cliente no Centro de Planejamento, as quatro áreas. **Não visto:** o odontograma editável e o envio (o Coordenador de teste não tem cliente nas Fases 2/6 no treino). E2E `02-avaliacao.spec.ts` ajustado e não rodado.
 > - **A seguir:** Etapa 2 (sugerir PPR+, migração nova) e Etapa 3 (aba Clínico da ficha vira resumo com o botão para o cockpit).
+
+> ## 🧭 0.506.1 — ATENDIMENTO: O CONCLUÍDO SEM SELO DE PENDENTE (02/12/2026; sem migração; relato OC-00029)
+>
+> - **Defeito (OC-00029, produção, Cambé):** o agendamento de 30/11 concluído em 02/12 seguia com "Pendente desde 30/11" e card vermelho na coluna Concluídos. O selo usava só a data; agora usa a mesma regra do aviso do topo (em aberto = `scheduled`/`confirmed`): `pendenteDesde` em `src/lib/appointments.ts`. Régua `pendente-desde-oc-00029.test.ts`, provada quebrando.
+> - Triagem do mesmo dia: **OC-00028** (fase não mudou na chegada) não é defeito — o agendamento era Revisão; só a chegada a uma Avaliação leva da fase 1 à 2 (o cliente foi para a fase 3 ao concluir a avaliação). **OC-00195** (treino) dúvida — Londrina não tinha agendamento em 02/12 no treino.
 
 > ## 🧭 0.502.1 — O PEDIDO DE AGENDAMENTO NA ABA AGENDA DO SINO (01/12/2026; sem migração)
 >

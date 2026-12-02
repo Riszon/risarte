@@ -14,6 +14,7 @@ import type {
   AppointmentType,
   AttendanceStatus,
 } from "@/lib/appointments";
+import { pendenteDesde } from "@/lib/appointments";
 import {
   resolveAgendaSettings,
   type AgendaSettingRow,
@@ -708,7 +709,8 @@ export default async function AtendimentoPage(
       clinicId: a.clinic_id ?? null,
       roomName: a.is_online ? "ONLINE" : (a.room?.name ?? null),
       // H3.4b: carregado de um dia anterior ainda sem resolução.
-      pendingSinceIso: apptDate < todayIsoDate ? apptDate : null,
+      // OC-00029: só enquanto em aberto (o concluído hoje não é pendência).
+      pendingSinceIso: pendenteDesde(apptDate, todayIsoDate, a.status),
       // OC-00091: iniciado ANTES do dia marcado (o funil chama a apresentação
       // de amanhã). O card diz de que dia é, para ninguém achar que é de hoje.
       scheduledForIso: apptDate > todayIsoDate ? apptDate : null,
