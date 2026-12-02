@@ -84,6 +84,21 @@ export const CHANGELOG: Versao[] = [
     ],
   },
   {
+    versao: "0.506.1",
+    data: "2026-12-02",
+    migracao: null,
+    titulo: "Atendimento: o concluído não aparece mais como pendente",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Atendimento, o agendamento de um dia anterior que foi concluído hoje continuava com o selo vermelho \"Pendente desde\" na coluna Concluídos. Agora o selo e o card vermelho aparecem só enquanto ele está em aberto; depois de concluído, de registrada a falta ou de cancelado, o card fica normal.",
+        papeis: ["receptionist", "unit_manager", "dentist", "clinical_coordinator"],
+        manual: "6.1. Recepcionista",
+      },
+    ],
+  },
+  {
     versao: "0.506.0",
     data: "2026-12-02",
     migracao: "0441",

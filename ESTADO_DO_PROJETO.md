@@ -36,6 +36,11 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Visto na tela no servidor local contra o treino (Admin de teste; 1440px e 375px): reavaliação com PPR+, cliente no Centro de Planejamento, as quatro áreas. **Não visto:** o odontograma editável e o envio (o Coordenador de teste não tem cliente nas Fases 2/6 no treino). E2E `02-avaliacao.spec.ts` ajustado e não rodado.
 > - **A seguir:** Etapa 2 (sugerir PPR+, migração nova) e Etapa 3 (aba Clínico da ficha vira resumo com o botão para o cockpit).
 
+> ## 🧭 0.506.1 — ATENDIMENTO: O CONCLUÍDO SEM SELO DE PENDENTE (02/12/2026; sem migração; relato OC-00029)
+>
+> - **Defeito (OC-00029, produção, Cambé):** o agendamento de 30/11 concluído em 02/12 seguia com "Pendente desde 30/11" e card vermelho na coluna Concluídos. O selo usava só a data; agora usa a mesma regra do aviso do topo (em aberto = `scheduled`/`confirmed`): `pendenteDesde` em `src/lib/appointments.ts`. Régua `pendente-desde-oc-00029.test.ts`, provada quebrando.
+> - Triagem do mesmo dia: **OC-00028** (fase não mudou na chegada) não é defeito — o agendamento era Revisão; só a chegada a uma Avaliação leva da fase 1 à 2 (o cliente foi para a fase 3 ao concluir a avaliação). **OC-00195** (treino) dúvida — Londrina não tinha agendamento em 02/12 no treino.
+
 > ## 🧭 0.502.1 — O PEDIDO DE AGENDAMENTO NA ABA AGENDA DO SINO (01/12/2026; sem migração)
 >
 > - **Achado no teste pela tela da 0.502.0** (treino, Coordenador e Recepcionista de teste da Unidade Teste): o aviso "Pedido de agendamento: <cliente>" caía em **Outras** nas Notificações. Agora cai em **Agenda** (`categorizeNotification`, `src/lib/notifications.ts`), pelo COMEÇO do título e antes das regras por palavra: o nome do cliente vem depois dos dois-pontos e é livre ("Ana Comercial" cairia no Comercial). Régua em `notifications.test.ts`, provada quebrando.
