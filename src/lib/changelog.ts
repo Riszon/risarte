@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.506.0",
+    data: "2026-12-02",
+    migracao: "0441",
+    titulo: "Cockpit de Avaliação: sugerir o PPR+",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Na avaliação e na reavaliação, o Coordenador passa a ter o quadro \"Sugerir PPR+\", ao lado do \"Indicar ortodontia\": marca a sugestão e, se quiser, escreve o que observou. Quem já participa do programa aparece como \"Já participa\". É só uma sugestão: não é venda e não impede o envio ao Centro de Planejamento.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Quando o Coordenador sugere o PPR+, o Consultor vê uma faixa verde no cockpit da apresentação, com a observação, e oferece o programa pelo botão Oferecer PPR+. A faixa some quando o cliente entra no programa.",
+        papeis: ["commercial_consultant"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A ficha do cliente mostra \"PPR+ sugerido pelo Coordenador\" no painel Precisa de atenção, enquanto o cliente não participa do programa.",
+        papeis: ["clinical_coordinator", "unit_manager", "commercial_consultant"],
+        manual: "2.9. O prontuário: o que você vê primeiro",
+      },
+    ],
+  },
+  {
     versao: "0.505.0",
     data: "2026-12-02",
     migracao: "0440",

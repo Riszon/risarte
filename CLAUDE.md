@@ -400,6 +400,16 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**02/12/2026 (cockpit de avaliação, etapa 2: sugerir PPR+) — PC Administrador (core 0.505.0 → 0.506.0, migração 0441)**
+
+- Bloco 0.506.0 no ESTADO. ⚠️ **Quem vê a sugestão de PPR+ = `sugestaoDePprQueVale`**
+  (`src/lib/ppr/sugestao.ts`); a leitura é à parte das rodadas (`sugestao-loader.ts`),
+  nunca no select do `evaluation-loader.ts`.
+- ✅ 0441 nos dois bancos (treino: ensaio 9/9, desfeito; produção pelo dono em
+  02/12/2026, 4 · 1 · 1 · false; não conferido de fora). Publicado depois.
+  Visto na tela no treino (Admin de teste); não visto como Coordenador nem Consultor.
+- Falta a Etapa 3 (aba Clínico da ficha vira resumo).
+
 **02/12/2026 (cockpit de avaliação, etapa 1) — PC Administrador (core 0.502.1 → 0.503.0, sem migração)**
 
 - Bloco 0.503.0 no ESTADO. ⚠️ **O que falta na avaliação = `pendenciasDaAvaliacao`**

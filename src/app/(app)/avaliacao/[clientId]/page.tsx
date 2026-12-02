@@ -59,6 +59,9 @@ import { loadOrthoClientBadge } from "@/lib/ortodontia/client-badge-loader";
 import { canIndicar } from "@/lib/indica/access";
 import { OrthoIndicationBlock, type OrthoIndicationState } from "./ortho-indication-block";
 import { evaluationLabel } from "@/lib/clinical";
+import { PprSuggestionBlock } from "./ppr-suggestion-block";
+import { carregarSugestoesDePpr } from "@/lib/ppr/sugestao-loader";
+import { estadoDoQuadroDePpr } from "@/lib/ppr/sugestao";
 import {
   ConsentGate,
   ConsiderationsBlock,
@@ -335,11 +338,12 @@ export default async function EvaluationCockpitPage(
   // A anamnese mora na primeira área do cockpit, em qualquer fase; os alertas
   // dela (alergia, condição de saúde) sobem para o cabeçalho, sempre à vista.
   // Os programas do cliente vêm dos MESMOS carregadores da ficha.
-  const [anamnesis, ppr, ortho, indica] = await Promise.all([
+  const [anamnesis, ppr, ortho, indica, sugestoesDePpr] = await Promise.all([
     loadAnamnesisWorkspace(clientId, clinicId),
     loadPprClientBadge(clientId),
     loadOrthoClientBadge(clientId),
     canIndicar(session) ? carregarIndicaDoCliente(clientId) : Promise.resolve(null),
+    carregarSugestoesDePpr(clientId),
   ]);
   const alertasDaAnamnese = anamnesis.fills.flatMap((g) => evaluateAlerts(g.current.answers));
 
@@ -663,6 +667,26 @@ export default async function EvaluationCockpitPage(
   };
   const blocoDaIndicacao = <OrthoIndicationBlock clientId={client.id} current={orthoIndication} />;
 
+  // 0441: "Sugerir PPR+" — o irmão da indicação, na mesma rodada. Sem a 0441
+  // no banco (`disponivel` falso), o quadro não aparece.
+  const sugestaoNaRodada = rodadaDaIndicacao
+    ? sugestoesDePpr.sugestoes.find((x) => x.evaluationId === rodadaDaIndicacao.id) ?? null
+    : null;
+  const quadroDePpr = estadoDoQuadroDePpr({
+    participaDoPpr: Boolean(ppr.current),
+    sugeridoNaRodada: Boolean(sugestaoNaRodada),
+    rodadaTrancada: Boolean(rodadaDaIndicacao?.diagnosisFinalizedAt),
+  });
+  const mostraQuadroDePpr = Boolean(flowKind) && sugestoesDePpr.disponivel;
+  const blocoDoPpr = (
+    <PprSuggestionBlock
+      clientId={client.id}
+      estado={quadroDePpr}
+      atual={sugestaoNaRodada}
+      planoAtual={ppr.current?.planName ?? null}
+    />
+  );
+
   // -- O que falta (a barra de baixo) e a área em que a tela abre. ------------
   const marcasMinhas =
     podeSugerir && odontograma?.achados && rodadaAberta
@@ -682,6 +706,7 @@ export default async function EvaluationCockpitPage(
     marcasNoOdontograma: marcasMinhas,
     arquivos: media.length,
     ortodontiaIndicada: flowKind && !orthoIndication.locked ? orthoIndication.indicated : null,
+    pprSugerido: mostraQuadroDePpr && quadroDePpr.tipo === "editavel" ? quadroDePpr.sugerido : null,
     qualidadeSemResposta:
       qualidadeAberta.length > 0
         ? qualidadeAberta.reduce((n, q) => n + q.items.filter((i) => !i.status).length, 0)
@@ -846,7 +871,12 @@ export default async function EvaluationCockpitPage(
               {blocoDaQualidade}
               {/* ORTO7 (R3): a indicação nasce no exame clínico — e fica no
                   alto da área, à vista, não dentro de um passo recolhido. */}
-              {flowKind && <div id="indicar-ortodontia">{blocoDaIndicacao}</div>}
+              {flowKind && (
+                <div className={mostraQuadroDePpr ? "grid gap-4 lg:grid-cols-2" : undefined}>
+                  <div id="indicar-ortodontia">{blocoDaIndicacao}</div>
+                  {mostraQuadroDePpr && <div id="sugerir-ppr">{blocoDoPpr}</div>}
+                </div>
+              )}
               {/* OD2: o exame dos dentes. */}
               {blocoDoOdontograma}
             </>

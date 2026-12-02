@@ -327,6 +327,57 @@ export async function setOrthoIndication(
   return { ok: true };
 }
 
+/**
+ * 0441: "Sugerir PPR+" na avaliação/reavaliação — o irmão do indicar
+ * ortodontia. A função do banco (`set_evaluation_ppr_suggestion`) confere o
+ * papel, recusa quem já participa do programa e a rodada com o diagnóstico
+ * finalizado.
+ */
+export async function setPprSuggestion(
+  clientId: string,
+  suggested: boolean,
+  note: string
+): Promise<ClinicalResult> {
+  const guard = await requireCoordinator(clientId);
+  if ("error" in guard) return { ok: false, error: guard.error };
+  if (!(await hasConsent(clientId))) {
+    return {
+      ok: false,
+      error: "Registre o consentimento do paciente antes de adicionar dados.",
+    };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_evaluation_ppr_suggestion", {
+    p_client: clientId,
+    p_clinic: guard.clinicId,
+    p_suggested: suggested,
+    p_note: note.trim() || null,
+  });
+  if (error) {
+    if (error.message.includes("EVALUATION_LOCKED")) return { ok: false, error: RODADA_TRANCADA };
+    if (error.message.includes("PPR_ALREADY_MEMBER")) {
+      return { ok: false, error: "Este cliente já participa do PPR+." };
+    }
+    if (error.message.includes("NOT_ALLOWED")) {
+      return { ok: false, error: "Apenas o Coordenador Clínico sugere o PPR+ na avaliação." };
+    }
+    console.error("setPprSuggestion failed:", error.message);
+    return { ok: false, error: "Não foi possível salvar a sugestão." };
+  }
+  await chamarSeEstiverEsperando(clientId);
+  await logAudit({
+    action: "update",
+    entityType: "clinical_evaluation_ppr_suggestion",
+    entityId: clientId,
+    clinicId: guard.clinicId,
+    details: { suggested },
+  });
+  revalidatePath(`/prontuarios/${clientId}`);
+  revalidatePath(`/avaliacao/${clientId}`);
+  revalidatePath(`/comercial/${clientId}`);
+  return { ok: true };
+}
+
 export async function addClinicalNote(
   clientId: string,
   body: string

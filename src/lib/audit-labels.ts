@@ -45,6 +45,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   rita_settings: "Assistente virtual (ligar/desligar)",
   ortho_dashboard: "Painel da Ortodontia",
   clinical_evaluation_ortho_indication: "Indicação de ortodontia na avaliação",
+  clinical_evaluation_ppr_suggestion: "Sugestão de PPR+ na avaliação",
   treatment_plan_ortho: "Proposta ortodôntica da opção do plano",
   ortho_batch: "Lote de mensalidades ortodônticas",
   // ------------------------------------- Central de Configuração / Asaas (4000)

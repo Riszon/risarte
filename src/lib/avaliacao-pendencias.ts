@@ -24,7 +24,7 @@ export const AREAS_DA_AVALIACAO: { id: AreaDaAvaliacao; rotulo: string }[] = [
 export type SituacaoDaPendencia = "feito" | "trava" | "lembrete";
 
 export type Pendencia = {
-  chave: "consentimento" | "anamnese" | "odontograma" | "arquivos" | "ortodontia" | "qualidade";
+  chave: "consentimento" | "anamnese" | "odontograma" | "arquivos" | "ortodontia" | "ppr" | "qualidade";
   rotulo: string;
   situacao: SituacaoDaPendencia;
   area: AreaDaAvaliacao;
@@ -46,6 +46,8 @@ export type EstadoDaAvaliacao = {
   arquivos: number;
   /** `null` = não dá para indicar aqui (fora da avaliação/reavaliação, ou rodada finalizada). */
   ortodontiaIndicada: boolean | null;
+  /** `null` = não dá para sugerir aqui (fora do fluxo, rodada finalizada ou já participa). */
+  pprSugerido: boolean | null;
   /** Procedimentos do controle de qualidade ainda sem resposta. `null` = não há controle a fazer. */
   qualidadeSemResposta: number | null;
 };
@@ -105,6 +107,17 @@ export function pendenciasDaAvaliacao(e: EstadoDaAvaliacao): Pendencia[] {
       situacao: "feito",
       area: "exame",
       ancora: "indicar-ortodontia",
+    });
+  }
+
+  if (e.pprSugerido !== null) {
+    lista.push({
+      chave: "ppr",
+      rotulo: e.pprSugerido ? "PPR+ sugerido" : "PPR+: não sugerido",
+      // Como a ortodontia: "não sugerir" é uma resposta válida.
+      situacao: "feito",
+      area: "exame",
+      ancora: "sugerir-ppr",
     });
   }
 

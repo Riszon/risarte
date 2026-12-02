@@ -111,6 +111,8 @@ import { loadPprOffer } from "@/lib/ppr/offer-loader";
 import { codigosDasVendas } from "@/lib/fim-do-tratamento-codigos";
 import { PprOfferButton } from "@/components/ppr-offer-dialog";
 import { loadPprClientBadge } from "@/lib/ppr/client-badge-loader";
+import { carregarSugestoesDePpr } from "@/lib/ppr/sugestao-loader";
+import { sugestaoDePprQueVale } from "@/lib/ppr/sugestao";
 import { loadOrthoClientBadge } from "@/lib/ortodontia/client-badge-loader";
 import { ProgramasFaixa } from "./programas-faixa";
 import { AtencaoItem, AtencaoPainel } from "./atencao-painel";
@@ -234,6 +236,7 @@ import type {
 } from "@/lib/journey";
 import {
   BRAZIL_TIME_ZONE,
+  formatBrDateTime,
   formatIsoDateBr,
   isoDateIn,
   startOfTodayInBrazil,
@@ -1085,6 +1088,12 @@ export default async function ClientDetailPage(
   const pprOffer = await loadPprOffer(client.id, scheduleClinicId, "venda_direta");
   // PPR4: selo do programa + família (titular/dependentes) + histórico.
   const ppr = await loadPprClientBadge(client.id);
+  // 0441: a sugestão de PPR+ do Coordenador, enquanto o cliente não participar.
+  // Lê pela regra de leitura da rodada: quem não vê a avaliação não vê o aviso.
+  const sugestaoDePpr = sugestaoDePprQueVale(
+    (await carregarSugestoesDePpr(client.id)).sugestoes,
+    Boolean(ppr.current)
+  );
   // 0329: o caso de ortodontia do paciente (situação, próxima manutenção,
   // atalho para a ficha do caso). Lê à parte: sem a 0329 no banco, nada aparece.
   const ortho = await loadOrthoClientBadge(client.id);
@@ -2979,7 +2988,8 @@ export default async function ClientDetailPage(
     (qcRedoPending ? 1 : 0) +
     (lateInstallmentCount > 0 ? 1 : 0) +
     (registrationGaps.length > 0 ? 1 : 0) +
-    (cpfsInvalidos.length > 0 ? 1 : 0);
+    (cpfsInvalidos.length > 0 ? 1 : 0) +
+    (sugestaoDePpr ? 1 : 0);
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-8">
@@ -3337,6 +3347,15 @@ export default async function ClientDetailPage(
             O CPF <strong>{cpfsInvalidos.join(", ")}</strong> não confere.
             Confira com o documento: enquanto estiver assim, não dá para enviar
             documento para assinatura digital.
+          </AtencaoItem>
+        )}
+        {sugestaoDePpr && (
+          <AtencaoItem tom="ambar" titulo="PPR+ sugerido pelo Coordenador — ainda não participa">
+            Sugerido na {sugestaoDePpr.rodada}
+            {sugestaoDePpr.em ? ` em ${formatBrDateTime(sugestaoDePpr.em)}` : ""}
+            {sugestaoDePpr.por ? ` por ${sugestaoDePpr.por}` : ""}.
+            {sugestaoDePpr.nota ? <> Observação: <i>{sugestaoDePpr.nota}</i>.</> : null}{" "}
+            Quem pode oferecer usa o botão do PPR+ no alto da ficha.
           </AtencaoItem>
         )}
       </AtencaoPainel>

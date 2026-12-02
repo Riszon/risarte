@@ -18,6 +18,7 @@ const pronto: EstadoDaAvaliacao = {
   marcasNoOdontograma: 2,
   arquivos: 3,
   ortodontiaIndicada: false,
+  pprSugerido: false,
   qualidadeSemResposta: null,
 };
 
@@ -54,7 +55,7 @@ describe("o que falta na avaliação", () => {
   });
 
   it("o que não se aplica não aparece", () => {
-    const fora = de({ marcasNoOdontograma: null, ortodontiaIndicada: null });
+    const fora = de({ marcasNoOdontograma: null, ortodontiaIndicada: null, pprSugerido: null });
     expect(fora.map((p) => p.chave)).toEqual(["consentimento", "anamnese", "arquivos"]);
     expect(item({ qualidadeSemResposta: 0 }, "qualidade")?.situacao).toBe("feito");
     expect(item({ qualidadeSemResposta: 2 }, "qualidade")?.situacao).toBe("lembrete");
@@ -68,6 +69,7 @@ describe("o que falta na avaliação", () => {
       qualidade: "exame",
       odontograma: "exame",
       ortodontia: "exame",
+      ppr: "exame",
       arquivos: "arquivos",
     });
   });

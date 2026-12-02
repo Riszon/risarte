@@ -67,6 +67,8 @@ import { FunnelHistoryDialog, type FunnelEvent } from "./funnel-history";
 import { FAILED_ATTEMPT_KINDS, commercialColumnOf, type CardStage } from "@/lib/commercial";
 import { PresentationTracker } from "../presentation-tracker";
 import { loadPprOffer } from "@/lib/ppr/offer-loader";
+import { carregarSugestoesDePpr } from "@/lib/ppr/sugestao-loader";
+import { sugestaoDePprQueVale } from "@/lib/ppr/sugestao";
 import { PprOfferButton } from "@/components/ppr-offer-dialog";
 import {
   PresentationWorkspace,
@@ -326,6 +328,12 @@ export default async function CommercialCockpitPage(
     Boolean(client.empresarial_company_id) && client.empresarial_active !== false;
   // PPR3: "Oferecer PPR+" pelo fluxo comercial (ou o selo, se já participa).
   const pprOffer = await loadPprOffer(clientId, client.clinic_id, "comercial");
+  // 0441: o Coordenador sugeriu o PPR+ na avaliação — o Consultor vê aqui,
+  // enquanto o cliente não participar.
+  const sugestaoDePpr = sugestaoDePprQueVale(
+    (await carregarSugestoesDePpr(clientId)).sugestoes,
+    Boolean(pprOffer.membership)
+  );
   // OC-00158: o envio digital do contrato do aceite (quem assinou, quem falta).
   // Lê pela RLS da assinatura — quem não tem "Ver pacotes" não vê, e a tela diz.
   const negociacao = negotiationBlock?.negotiation ?? null;
@@ -522,6 +530,16 @@ export default async function CommercialCockpitPage(
           </div>
         </div>
       </div>
+
+      {sugestaoDePpr && (
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-100">
+          <b>PPR+ sugerido pelo Coordenador</b> na {sugestaoDePpr.rodada}
+          {sugestaoDePpr.em ? ` em ${formatBrDateTime(sugestaoDePpr.em)}` : ""}
+          {sugestaoDePpr.por ? ` por ${sugestaoDePpr.por}` : ""}.
+          {sugestaoDePpr.nota ? <> Observação: <i>{sugestaoDePpr.nota}</i>.</> : null}{" "}
+          Ofereça o programa pelo botão <b>Oferecer PPR+</b>, no alto.
+        </div>
+      )}
 
       {/* OC-00158: o caminho da venda no alto e uma aba por assunto, abrindo
           na etapa da vez. Antes era tudo numa página só, com o Fechamento no
