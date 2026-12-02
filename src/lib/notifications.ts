@@ -202,6 +202,11 @@ export function categorizeNotification(title: string, link?: string | null): Not
   if ((link ?? "").startsWith("/financeiro/dividas")) return "dividas";
   if ((link ?? "").startsWith("/risartanos/coberturas")) return "equipe";
   const t = (title ?? "").toLowerCase();
+  // OC-00194 (0440): "Pedido de agendamento: <cliente>" — o Coordenador pede o
+  // horário à Recepção. Pelo COMEÇO do título e antes das regras por palavra:
+  // o nome do cliente vem depois dos dois-pontos e é livre ("Ana Comercial"
+  // cairia no Comercial).
+  if (t.startsWith("pedido de agendamento:")) return "agenda";
   if (t.includes("aniversari")) return "aniversario";
   // Programa de Prevenção Riso+ — antes do "comercial" genérico.
   if (t.includes("ppr+") || t.includes("riso+")) return "ppr";

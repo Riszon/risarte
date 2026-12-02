@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.502.1",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Notificações: o pedido de agendamento na aba Agenda",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "O aviso \"Pedido de agendamento\", que o Coordenador e o Gerente mandam à Recepção pelo Painel do Coordenador, aparecia em \"Outras\" nas Notificações. Passou a aparecer na aba Agenda, com o ícone de agenda, junto dos outros avisos de horário.",
+        papeis: ["receptionist"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.502.0",
     data: "2026-12-01",
     migracao: "0440",

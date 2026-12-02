@@ -3610,7 +3610,7 @@ painel; cada ação continua sendo de quem já podia fazê-la.
 isso, nas filas e nas listas do painel, onde o cliente está sem horário, o
 Coordenador e o Gerente veem **Pedir à recepção** em vez de **Agendar**: as
 recepcionistas da unidade recebem um aviso (*"Pedido de agendamento: nome do
-cliente"*) com o tipo de horário, e o aviso abre a Agenda com o cliente e o
+cliente"*, na aba **Agenda** das Notificações) com o tipo de horário, e o aviso abre a Agenda com o cliente e o
 tipo já escolhidos. O pedido do mesmo cliente vai uma vez por dia, e o aviso
 sai sozinho quando o horário é marcado. Se a unidade não tiver recepcionista
 cadastrada, a tela avisa. E quem abre a Agenda por um atalho com o cliente

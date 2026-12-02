@@ -2,6 +2,11 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.502.1 — O PEDIDO DE AGENDAMENTO NA ABA AGENDA DO SINO (01/12/2026; sem migração)
+>
+> - **Achado no teste pela tela da 0.502.0** (treino, Coordenador e Recepcionista de teste da Unidade Teste): o aviso "Pedido de agendamento: <cliente>" caía em **Outras** nas Notificações. Agora cai em **Agenda** (`categorizeNotification`, `src/lib/notifications.ts`), pelo COMEÇO do título e antes das regras por palavra: o nome do cliente vem depois dos dois-pontos e é livre ("Ana Comercial" cairia no Comercial). Régua em `notifications.test.ts`, provada quebrando.
+> - Teste pela tela da 0.502.0 (servidor local contra o treino): o botão, a recusa do 2º pedido do dia, o aviso âmbar da Agenda e o formulário preenchido para a Recepção. Agendar pela tela não foi feito (o cliente de teste é de ortodontia; a saída do aviso foi provada no ensaio).
+
 > ## 🧭 0.502.0 — RELATO OC-00194: PEDIR O HORÁRIO À RECEPÇÃO (01/12/2026; migração 0440)
 >
 > - **O defeito (confirmado):** no Painel do Coordenador, "Agendar" levava a `/agenda?cliente=…&tipo=…`, mas a Agenda só abre o formulário para quem agenda (Recepção e SDR; `canSchedule`). O Coordenador e o Gerente caíam numa Agenda sem nada. A regra (só a Recepção agenda) ficou.
