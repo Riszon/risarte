@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.503.0",
+    data: "2026-12-02",
+    migracao: null,
+    titulo: "Cockpit de Avaliação redesenhado: quatro áreas, programas do cliente e o que falta sempre à vista",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "A tela de avaliação e reavaliação do Coordenador foi reorganizada. O roteiro de 8 passos recolhidos saiu: agora há quatro áreas a um clique (Anamnese, Exame clínico, Fotos e exames, Plano) e, embaixo, uma barra sempre visível com o que já foi feito, o que falta e o botão Enviar ao Centro de Planejamento. O roteiro da consulta continua no botão Roteiro, no alto.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "\"Indicar tratamento ortodôntico\" passou a ficar no alto da área Exame clínico, e o odontograma ganhou os quatro passos de como marcar escritos acima do desenho. Fora da avaliação e da reavaliação, a tela explica por que o odontograma está só para leitura.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No alto do Cockpit de Avaliação aparece a linha Programas: se o cliente participa do PPR+ (plano e situação), do Empresarial (com o nome da empresa), se tem caso de Ortodontia e se é do Indica +Risos.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.502.1",
     data: "2026-12-01",
     migracao: null,

@@ -227,6 +227,29 @@ export const AJUDAS: AjudaDaTela[] = [
     naoVale: ["/prontuarios/novo"],
   },
   {
+    // 0.503.0: o cockpit em quatro áreas, com a barra de conclusão.
+    rota: "/avaliacao/[clientId]",
+    titulo: "Cockpit de Avaliação",
+    paraQue:
+      "Fazer a avaliação ou a reavaliação do paciente numa tela só: anamnese, exame clínico, fotos e exames, e o envio ao Centro de Planejamento.",
+    quem:
+      "O Coordenador Clínico da unidade. Quem só consulta (o Admin, por exemplo) vê o odontograma em leitura.",
+    passos: [
+      "No alto, confira o paciente: o consentimento, os alertas da anamnese e a linha **Programas** (PPR+, Empresarial, Ortodontia, Indica +Risos).",
+      "Área **Anamnese**: clique em **Registrar consentimento**, escolha a ficha, preencha e Salvar anamnese.",
+      "Área Exame clínico: no alto, marque **Indicar tratamento ortodôntico para este paciente** e **Salvar indicação**, se for o caso. No odontograma, toque no dente, escolha a face e a situação e clique em **Sugerir**.",
+      "Área Fotos e exames: envie fotos, radiografias e exames, ou cole o link do escaneamento.",
+      "Na barra de baixo, veja o que falta (clicar num item abre a área dele) e clique em **Enviar ao Centro de Planejamento**.",
+    ],
+    atencao: [
+      "Só a anamnese impede o envio. Os outros itens da barra são lembretes.",
+      "Marcar o odontograma e indicar ortodontia só na avaliação (Fase 2) e na reavaliação (Fase 6). Fora delas a tela avisa e o desenho fica só para leitura.",
+      "O que você marca no odontograma é sugestão: quem define é o Planner.",
+      "O botão **Roteiro**, no alto, abre os momentos da consulta para consultar.",
+    ],
+    manual: { secao: "6. Scripts de treinamento por função", trecho: "6.2. Coordenador Clínico" },
+  },
+  {
     // ZS1 (0340): a configuração da assinatura digital. Só o Admin Master (ou
     // quem ganhou "Configurar as assinaturas" em Permissões).
     rota: "/assinaturas/configuracoes",

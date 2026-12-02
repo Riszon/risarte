@@ -66,11 +66,9 @@ test("a jornada anda da Aquisição até o Centro de Planejamento", async ({
   // Ela é pré-requisito do envio ao Planejamento: planejar sem saber a saúde do
   // paciente é o risco que a trava existe para impedir.
   //
-  // As ferramentas moram DENTRO de cada momento do roteiro — o cockpit é um
-  // roteiro de consulta, não uma lista de botões. A anamnese está no momento 2.
-  await page
-    .getByRole("button", { name: /^Levantamento de informações/ })
-    .click();
+  // Desde a 0.503.0 o cockpit tem quatro áreas; sem anamnese ele já abre na
+  // área Anamnese. O clique aqui só garante a área, sem depender disso.
+  await page.getByRole("tab", { name: /^Anamnese/ }).click();
 
   await page.getByRole("combobox").first().selectOption({ index: 1 });
   await page.getByRole("button", { name: "Preencher", exact: true }).click();
@@ -99,7 +97,7 @@ test("a jornada anda da Aquisição até o Centro de Planejamento", async ({
 
   // ---- passo 4: envio ao Centro de Planejamento ----------------------------
   await page.goto(`/avaliacao/${paciente.id}`);
-  await page.getByRole("button", { name: /^Enviar ao Planejamento/ }).click();
+  // O botão de envio mora na barra de conclusão, sempre à vista.
   const enviar = page.getByRole("button", {
     name: "Enviar ao Centro de Planejamento",
   });

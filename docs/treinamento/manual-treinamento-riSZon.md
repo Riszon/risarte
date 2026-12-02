@@ -3623,12 +3623,36 @@ tela pede para escolher a unidade no seletor do menu lateral.
    avaliação). **A gravação da consulta começa neste clique** — uma faixa
    aparece no rodapé mostrando o tempo correndo — e o sistema já abre o
    **Cockpit de Avaliação** (`/avaliacao/[clientId]`).
-3. **Registrar consentimento** — obrigatório para **fotos, exames, vídeos e
+
+   **Como a tela está organizada** *(desde a 0.503.0)*. O roteiro de 8 passos
+   recolhidos saiu; tudo fica à vista, em três partes:
+
+   - **No alto, o paciente:** nome, código, fase, se o **consentimento** está
+     registrado, os **alertas da anamnese** e a linha **Programas** — se o
+     cliente participa do **PPR+** (plano, titular ou dependente, situação),
+     do **Empresarial** (com o nome da empresa), se tem caso de **Ortodontia**
+     e se é do **Indica +Risos** (embaixador ou indicado). Ao lado, os botões
+     **Gravar a consulta**, **Roteiro** (os momentos da consulta, na ordem, e as
+     orientações da rede, para consultar) e **Ficha completa**.
+   - **No meio, quatro áreas**, a um clique: **Anamnese**, **Exame clínico**
+     (ortodontia, controle de qualidade e odontograma), **Fotos e exames** e
+     **Plano**. A área feita ganha um ✓; a que falta, um ponto (vermelho
+     quando impede o envio). Trocar de área não apaga o que você digitou na
+     outra. A tela abre na Anamnese enquanto faltar consentimento ou
+     anamnese; depois, no Exame clínico.
+   - **Embaixo, a barra de conclusão**, sempre visível: o que já foi feito e o
+     que falta (clique num item e a tela abre onde ele se resolve) e o botão
+     **Enviar ao Centro de Planejamento**. Só a anamnese impede o envio; o
+     resto é lembrete.
+
+   À direita ficam as **Considerações clínicas**, a **Rodada**, o **Resumo do
+   cliente** e o **Histórico**.
+3. **Registrar consentimento** (área **Anamnese**) — obrigatório para **fotos, exames, vídeos e
    anamnese**. **Nada disso é coletado antes** (exigência de LGPD imposta pelo
    sistema). A **gravação de áudio da avaliação e da reavaliação** é a única
    exceção: ela não espera o consentimento, por orientação do jurídico da
    Risarte (decisão de 21/09/2026).
-4. **Levantamento de informações** → escolher a ficha de anamnese → preencher →
+4. Área **Anamnese** → escolher a ficha de anamnese → preencher →
    **Salvar anamnese**. Quando uma resposta pede atenção (uma doença, uma
    alergia, uso de remédio), o topo do prontuário mostra **Alertas da
    anamnese** — a mensagem **e o que foi marcado** (ex.: *"Condição de saúde
@@ -3641,9 +3665,17 @@ tela pede para escolher a unidade no seletor do menu lateral.
 
 > **Quem vê o alerta:** só quem já pode ler a anamnese — equipe clínica,
 > Planner, Gerente da unidade e Dentista. A recepção não vê (dado de saúde).
-5. Subir fotos e exames.
-5b. **Odontograma — o que você encontrou em cada dente** (desde a 0.335.0, no
-   passo **3 · Avaliação clínica inicial** do roteiro). Toque no dente (ou em
+5. Área **Fotos e exames**: subir fotos, radiografias e exames, ou colar o
+   link do escaneamento.
+5a. **Ortodontia — indicar o tratamento?** No alto da área **Exame clínico**:
+   marque **Indicar tratamento ortodôntico para este paciente** e **Salvar
+   indicação**. É uma sugestão para o Planner, que define o caso no plano. Não
+   indicar também é resposta: nunca impede o envio. O quadro só aparece na
+   avaliação (Fase 2) e na reavaliação (Fase 6); fora delas a tela avisa que
+   o odontograma é só leitura.
+5b. **Odontograma — o que você encontrou em cada dente** (desde a 0.335.0, na
+   área **Exame clínico**; a própria tela traz os quatro passos escritos acima
+   do desenho). Toque no dente (ou em
    vários, ou escolha uma **região** — sextante, arcada…), escolha as
    **faces** (para cárie, restauração…) ou deixe sem face (ausente, coroa,
    canal…), escolha a **situação** e **Sugerir**. A lista só oferece o que cabe:
@@ -3658,7 +3690,7 @@ tela pede para escolher a unidade no seletor do menu lateral.
    as considerações, fotos e exames dela não se editam nem se apagam mais (os
    botões de lápis e lixeira somem). O que você registrar depois entra numa
    rodada nova, com o título **"Registros após o diagnóstico"**.
-6. **Enviar ao Centro de Planejamento**. O sistema **para a gravação, espera
+6. **Enviar ao Centro de Planejamento**, na barra de baixo. O sistema **para a gravação, espera
    o áudio ser salvo na ficha e só então envia** — o Planner recebe o caso já
    com o áudio. É também o que encerra o atendimento, **seja quem for que
    tenha chamado** o paciente.
