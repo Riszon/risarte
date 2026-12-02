@@ -406,7 +406,7 @@ Syncthing se comportarem de forma estranha.**
   (`request_scheduling_from_reception`, 0440): atalho para a Agenda com
   cliente em tela de quem não agenda passa por `acoesParaQuem`.
 - ✅ 0440 nos dois bancos (produção pelo dono em 01/12/2026; conferido de fora: sem login recusa, a chave de serviço para em NOT_ALLOWED). Publicado; OC-00194 respondido. Visto na tela no treino (0.502.1: o pedido no sino foi para a aba Agenda).
-- ⚠️ **Disco C: cheio de novo (0 MB):** a causa era `C:\Windows\Temp` — cópias `.evtx` dos registros do Windows gravadas a cada hora desde 26/11 (9,6 GB, ~2 GB/dia; quem grava não foi achado). Apagadas com o OK do dono, junto com o cache do npm e as `.next`/`.next-verify` paradas; **hibernação desligada** (`powercfg /h off`, 6,2 GB; volta com `/h on`). Disco de 2 GB para 18,5 GB. Se encher de novo, olhar essa pasta primeiro. A Lixeira com 1,4 GB é da conta "M910" do Windows (não esvaziada).
+- ⚠️ **Disco C: cheio de novo (0 MB):** a causa era `C:\Windows\Temp` — cópias `.evtx` dos registros do Windows gravadas a cada hora desde 26/11 (9,6 GB, ~2 GB/dia; quem grava não foi achado). Apagadas com o OK do dono, junto com o cache do npm e as `.next`/`.next-verify` paradas; **hibernação desligada** (`powercfg /h off`, 6,2 GB; volta com `/h on`). Disco de 2 GB para 18,5 GB. Se encher de novo, olhar essa pasta primeiro. A Lixeira da conta "M910" do Windows (1,4 GB) também foi esvaziada, com o OK do dono. Disco com 19,3 GB livres no fim.
 
 **01/12/2026 (CNPJs que pagam no fechamento) — PC Administrador (Empresarial 0.113.0 → 0.114.0, migração 1052)**
 
