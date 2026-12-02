@@ -1,6 +1,7 @@
 import type { CompanyAddress } from "@/lib/empresarial/types";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { moveParaFollowUp } from "@/lib/empresarial/envio";
 import { ClipboardList } from "lucide-react";
 import { getSessionContext } from "@/lib/auth";
 import { empresarialDb } from "@/lib/empresarial/db";
@@ -749,7 +750,7 @@ export default async function FichaDoLeadPage({
     propostaPersonalizada: Boolean(propostaDaEmpresa),
     apresentacaoPersonalizada: Boolean(daEmpresa),
     envios: envios.length,
-    propostaEnviada: envios.some((e) => e.items.includes("PROPOSAL")),
+    propostaEnviada: envios.some((e) => moveParaFollowUp(e.items)),
     contratoAssinadoEm: lead.contract_signed_at,
     implantacaoPagaEm: lead.implantation_paid_at,
     conferido: Boolean(review),
@@ -937,7 +938,7 @@ export default async function FichaDoLeadPage({
       ...faltaParaProposta(dadosDaProposta),
       ...faltaParaContrato(dadosDaProposta),
     ]).size,
-    propostaEnviada: envios.some((e) => e.items.includes("PROPOSAL")),
+    propostaEnviada: envios.some((e) => moveParaFollowUp(e.items)),
     contratoAssinado: Boolean(lead.contract_signed_at),
     implantacaoPaga: Boolean(lead.implantation_paid_at),
     conferido: Boolean(review),

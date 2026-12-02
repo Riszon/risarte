@@ -157,7 +157,7 @@ describe("a tela e o PDF leem o contrato do MESMO jeito (ZS5)", () => {
   it("a aba Envio e selos do funil tem o envio digital do contrato", () => {
     expect(ler("src/app/(app)/empresarial/funil/[leadId]/page.tsx")).toMatch(/<EnvioESelos[\s\S]{0,800}assinatura=\{\s*<AssinaturasDaEmpresa/);
   });
-  it("o envio digital entra no registro do funil SEM a proposta (a fase não muda)", () => {
+  it("o envio digital entra no registro do funil SEM a proposta (o contrato move a fase, 1053)", () => {
     const acoes = ler("src/app/(app)/assinaturas/envio-empresa-actions.ts");
     const itens = acoes.match(/const itens = \[[^\n]*\];/)?.[0] ?? "";
     expect(itens).toContain('"CONTRACT"');

@@ -11,27 +11,32 @@ import {
 import { DISPATCH_ITEMS } from "@/lib/empresarial/constants";
 
 describe("o que move o cartão para Follow-up", () => {
-  it("só o envio que inclui a PROPOSTA", () => {
-    // Mandar só a apresentação é conversa, não negociação — e pular a fase
-    // faria o funil dizer que há uma proposta na mesa quando não há.
+  it("o envio que inclui a PROPOSTA ou o CONTRATO (1053)", () => {
+    // Mandar só a apresentação é conversa, não negociação. A proposta ou o
+    // contrato na mão da empresa é negociação (decisão do dono, 01/12/2026:
+    // o contrato enviado pela assinatura digital deixava o cartão parado).
     expect(moveParaFollowUp(["PROPOSAL"])).toBe(true);
     expect(moveParaFollowUp(["PROPOSAL", "CONTRACT", "BOLETO"])).toBe(true);
+    expect(moveParaFollowUp(["CONTRACT"])).toBe(true);
+    expect(moveParaFollowUp(["CONTRACT", "EXTRA"])).toBe(true);
     expect(moveParaFollowUp(["PRESENTATION"])).toBe(false);
-    expect(moveParaFollowUp(["CONTRACT", "BOLETO"])).toBe(false);
+    expect(moveParaFollowUp(["BOLETO", "EXTRA"])).toBe(false);
     expect(moveParaFollowUp([])).toBe(false);
   });
 
   it("o TypeScript e o gatilho do banco concordam sobre isso", () => {
     // Duas regras sobre a mesma coisa divergem no dia em que alguém mexe só
-    // numa. Aqui o teste LÊ a migração e exige que ela cheque 'PROPOSAL'.
+    // numa. Aqui o teste LÊ a migração que vale (1053) e exige os dois itens.
     const sql = readFileSync(
       join(
         process.cwd(),
-        "supabase/migrations/1010_funil_apresentacao_envio_e_selos.sql"
+        "supabase/migrations/1053_contrato_enviado_vai_para_follow_up.sql"
       ),
       "utf8"
     );
-    expect(sql).toMatch(/if not \('PROPOSAL' = any \(new\.items\)\)/);
+    expect(sql).toMatch(
+      /if not \('PROPOSAL' = any \(new\.items\) or 'CONTRACT' = any \(new\.items\)\)/
+    );
   });
 });
 

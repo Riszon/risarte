@@ -191,6 +191,29 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   migrações do Asaas (4018c–4026) que o registro do treino não listava (a
 >   sessão do Asaas aplica as dela à mão). Todas idempotentes; sem erro.
 >
+> ## 💼 EMPRESARIAL 0.115.0 / 1053 — O CONTRATO ENVIADO LEVA PARA FOLLOW-UP (01/12/2026)
+>
+> Relato do dono: a empresa recebeu proposta e contrato e o cartão ficou em
+> "Apresentado". Causa: o gatilho da 1010 só avançava com a PROPOSTA no envio,
+> e o envio pela assinatura digital registra só Contrato e Documentos
+> adicionais.
+> - ⚠️ **O que move para Follow-up = `advance_lead_on_dispatch` (1053):**
+>   PROPOSTA ou CONTRATO no envio. Espelho `moveParaFollowUp` (envio.ts); a
+>   régua `envio-empresarial.test.ts` lê a 1053. Ao recriar a função, partir
+>   da 1053.
+> - A 1053 também leva para Follow-up quem já tinha contrato enviado e estava
+>   parado antes (na produção, 1 lead, pacote ASS-000009).
+> - `propostaEnviada` da ficha passou a contar o envio com proposta OU
+>   contrato (o aviso "registre o envio da proposta" some para esses leads).
+> - O envio digital continua sem marcar "Proposta" (régua
+>   `assinaturas-empresa.test.ts`).
+> - Ensaio no treino 8/8, desfeito; com a regra antiga reprova 3
+>   (`scripts/empresarial-ensaio-1053.mjs`, `QUEBRA=1`). Manual 5 (Envio e
+>   selos). Não visto na tela.
+> - ✅ **1053 nos dois bancos** (produção pelo dono em 01/12/2026,
+>   true·1·0·true; conferido de fora: o lead parado está em Follow-up, nenhum
+>   lead com contrato enviado antes dessa fase). Publicado depois da migração.
+
 > ## 💼 EMPRESARIAL 0.114.0 / 1052 — OS CNPJs QUE PAGAM JÁ NO FECHAMENTO (01/12/2026)
 >
 > Pedido do dono: empresa com mais de um CNPJ pagando precisa ter a cobrança

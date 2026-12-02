@@ -156,13 +156,13 @@ export function EnvioESelos({
               </div>
               {moveParaFollowUp(itens) ? (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Como a proposta vai junto, registrar o envio move a empresa
+                  Com a proposta ou o contrato no envio, registrar move a empresa
                   para <strong>Follow-up</strong>.
                 </p>
               ) : (
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Sem a proposta, o envio fica registrado mas a empresa
-                  permanece na fase atual.
+                  Sem a proposta nem o contrato, o envio fica registrado mas a
+                  empresa permanece na fase atual.
                 </p>
               )}
             </div>

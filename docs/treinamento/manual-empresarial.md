@@ -388,8 +388,10 @@ botão **Enviar para assinatura** (a mesma janela da tela do contrato, 6.10.1)
 e os pacotes deste lead, com quem já assinou. O envio pela assinatura digital
 **entra sozinho** na lista de envios desta aba (*Outro — Contrato, Documentos
 adicionais · Assinatura digital (ZapSign) — pacote ASS-…*), sem precisar
-clicar em **Registrar envio**. Ele não muda a fase: só o envio da proposta
-leva a empresa para Follow-up.
+clicar em **Registrar envio**. **Com o contrato no envio, a empresa vai para
+Follow-up** *(desde a 0.115.0)*, igual ao envio da proposta: quem recebeu o
+contrato para assinar está em negociação. Só com documentos adicionais, a
+fase não muda.
 
 ### Fechamento
 

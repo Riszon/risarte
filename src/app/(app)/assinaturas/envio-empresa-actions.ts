@@ -173,8 +173,10 @@ export async function concluirEnvioDaEmpresa(input: {
 /**
  * O envio pela assinatura digital entra sozinho no registro da aba Envio e
  * selos (decisão do dono, 02/11/2026): canal "Outro", itens Contrato e/ou
- * Documentos adicionais — SEM a proposta, então a fase não muda (gatilho da
- * 1010). Falhar aqui não desfaz o envio: o pacote já está na ZapSign.
+ * Documentos adicionais — SEM a proposta. Desde a 1053 o CONTRATO no envio
+ * leva o cartão para Follow-up (gatilho `advance_lead_on_dispatch`); só com
+ * documentos adicionais a fase não muda. Falhar aqui não desfaz o envio: o
+ * pacote já está na ZapSign.
  */
 async function registrarEnvioNoFunil(leadId: string, userId: string, numero: string, contrato: boolean, anexos: boolean) {
   const itens = [...(contrato ? ["CONTRACT"] : []), ...(anexos ? ["EXTRA"] : [])];

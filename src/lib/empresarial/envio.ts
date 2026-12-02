@@ -13,9 +13,13 @@ import {
   type DispatchItem,
 } from "./constants";
 
-/** Só o envio que inclui a PROPOSTA move o cartão (espelha o gatilho da 1010). */
+/**
+ * O envio que inclui a PROPOSTA ou o CONTRATO move o cartão para Follow-up
+ * (espelha o gatilho `advance_lead_on_dispatch`, 1053; decisão do dono em
+ * 01/12/2026: quem recebeu o contrato para assinar está em negociação).
+ */
 export function moveParaFollowUp(itens: readonly DispatchItem[]): boolean {
-  return itens.includes("PROPOSAL");
+  return itens.includes("PROPOSAL") || itens.includes("CONTRACT");
 }
 
 export type MensagemInput = {
