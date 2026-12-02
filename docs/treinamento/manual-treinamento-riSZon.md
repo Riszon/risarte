@@ -2519,8 +2519,10 @@ abas. De cima para baixo:
    (o que foi marcado, ex.: "Diabetes" — o botão **Ver anamnese** abre a aba
    Clínico **já na anamnese**, desde a 0.491.0, relato OC-00184), a **anamnese a preencher ou
    atualizar**, o **controle de qualidade pendente**, as **cobranças em
-   atraso** e o **cadastro incompleto** (com o botão **Completar**, que já
-   abre o cadastro em edição). Sem nada a avisar, o painel não aparece.
+   atraso**, o **cadastro incompleto** (com o botão **Completar**, que já
+   abre o cadastro em edição) e, desde a 0.506.0, o **PPR+ sugerido pelo
+   Coordenador** na avaliação, enquanto o cliente não participa (só para quem
+   pode ver a avaliação). Sem nada a avisar, o painel não aparece.
 3. **Programas e tratamentos.** O **PPR+ (Riso+)**, a **Ortodontia** e o
    **Empresarial**, lado a lado, em cartões pequenos: a situação dita **uma
    vez** (o selo colorido), uma linha de contexto, a família ou a próxima
@@ -3673,6 +3675,16 @@ tela pede para escolher a unidade no seletor do menu lateral.
    indicar também é resposta: nunca impede o envio. O quadro só aparece na
    avaliação (Fase 2) e na reavaliação (Fase 6); fora delas a tela avisa que
    o odontograma é só leitura.
+
+   **PPR+ — sugerir o programa de prevenção?** *(desde a 0.506.0)* Ao lado do
+   quadro da ortodontia: marque **Sugerir o PPR+ para este paciente**, escreva
+   o que você observou (opcional) e **Salvar sugestão**. A sugestão aparece
+   para o **Consultor**, no cockpit da apresentação, e na **ficha do cliente**,
+   no painel **Precisa de atenção**, até o cliente entrar no programa. Não é
+   venda, não gera aviso no sino e nunca impede o envio. Se o cliente já
+   participa, o quadro mostra **Já participa** e não deixa sugerir. Como na
+   ortodontia, depois que o Planner finaliza o diagnóstico da rodada a
+   sugestão não muda mais; numa nova rodada você sugere de novo.
 5b. **Odontograma — o que você encontrou em cada dente** (desde a 0.335.0, na
    área **Exame clínico**; a própria tela traz os quatro passos escritos acima
    do desenho). Toque no dente (ou em
@@ -4612,6 +4624,12 @@ dela. Abaixo, quatro abas:
 O cockpit **abre sozinho na aba da vez**: na Negociação enquanto você negocia,
 no Fechamento depois do aceite. O que você digitou numa aba **não se perde**
 ao trocar de aba, mas só fica gravado quando você salva.
+
+**PPR+ sugerido pelo Coordenador** *(desde a 0.506.0)*. Quando o Coordenador
+sugeriu o PPR+ na avaliação e o cliente ainda não participa, o cockpit mostra
+uma faixa verde com a rodada, a data, quem sugeriu e a observação. Ofereça o
+programa pelo botão **Oferecer PPR+**, no alto. A faixa some quando o cliente
+entra no programa ou quando o Coordenador desfaz a sugestão.
 
 **Depois da venda fechada** (desde a 0.418.0, relato OC-00171), o cliente já
 está no Início de Tratamento e o cockpit **mostra o que foi feito**: a faixa

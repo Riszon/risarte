@@ -237,7 +237,7 @@ export const AJUDAS: AjudaDaTela[] = [
     passos: [
       "No alto, confira o paciente: o consentimento, os alertas da anamnese e a linha **Programas** (PPR+, Empresarial, Ortodontia, Indica +Risos).",
       "Área **Anamnese**: clique em **Registrar consentimento**, escolha a ficha, preencha e Salvar anamnese.",
-      "Área Exame clínico: no alto, marque **Indicar tratamento ortodôntico para este paciente** e **Salvar indicação**, se for o caso. No odontograma, toque no dente, escolha a face e a situação e clique em **Sugerir**.",
+      "Área Exame clínico: no alto, marque **Indicar tratamento ortodôntico para este paciente** e **Salvar indicação**, se for o caso. Ao lado, **Sugerir o PPR+ para este paciente** e **Salvar sugestão** levam a sugestão ao Consultor e à ficha. No odontograma, toque no dente, escolha a face e a situação e clique em **Sugerir**.",
       "Área Fotos e exames: envie fotos, radiografias e exames, ou cole o link do escaneamento.",
       "Na barra de baixo, veja o que falta (clicar num item abre a área dele) e clique em **Enviar ao Centro de Planejamento**.",
     ],

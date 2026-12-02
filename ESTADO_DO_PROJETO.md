@@ -2,6 +2,18 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.506.0 — SUGERIR PPR+ NA AVALIAÇÃO, ETAPA 2 DO COCKPIT (02/12/2026; migração 0441)
+>
+> Pedido do dono: "deve ter como sugerir também o PPR+, assim como ortodontia".
+> - **No banco (0441):** `clinical_evaluations.ppr_suggested/_note/_by/_at` e a porta `set_evaluation_ppr_suggestion` (espelho da 0333): só o Coordenador da unidade ou o Admin, na rodada aberta; recusa quem já participa (`PPR_ALREADY_MEMBER`; desfazer pode), cliente de outra unidade e rodada com o diagnóstico finalizado. Sem tabela nova.
+> - **No cockpit:** quadro `ppr-suggestion-block.tsx` ao lado do "Indicar ortodontia" (`id="sugerir-ppr"`); "Já participa" para quem é do programa; item "PPR+" na barra de conclusão (nunca pendência).
+> - ⚠️ **Quem vê a sugestão = `sugestaoDePprQueVale`** (`src/lib/ppr/sugestao.ts`): a mais recente, só enquanto o cliente não participa. O Consultor (`comercial/[clientId]/page.tsx`, faixa verde) e a ficha ("Precisa de atenção") usam a mesma regra e o mesmo carregador (`sugestao-loader.ts`). Sem aviso no sino (decisão do dono).
+> - ⚠️ **A leitura da sugestão é À PARTE** das rodadas (`carregarSugestoesDePpr`): não pôr `ppr_suggested` no select do `evaluation-loader.ts` — sem a 0441 num banco, as rodadas inteiras parariam de abrir (régua `ppr-sugestao.test.ts`).
+> - Ensaio no treino `scripts/ppr-sugestao-ensaio-0441.mjs`: 9/9 em transação desfeita (sugere, guarda, desfaz, recusas). **Não medido:** a leitura pelo Consultor de teste (ele não alcança unidade com cliente em avaliação) e a rodada finalizada (a 0310 não deixa simular).
+> - Visto na tela no servidor local contra o treino (Admin de teste): o quadro, o "Já participa", salvar, a faixa no cockpit do Consultor, a linha na ficha e desfazer (a sugestão de teste em LDN-00023 foi desfeita; fica só o registro na auditoria). **Não visto** com a conta de um Coordenador nem de um Consultor.
+> - ✅ 0441 nos dois bancos (treino por `apply-migrations --ate 0441`; produção pelo dono em 02/12/2026, conferência 4 · 1 · 1 · false; não conferido de fora). Publicado depois da migração.
+> - **A seguir:** Etapa 3 (a aba Clínico da ficha vira resumo com o botão para o cockpit).
+
 > ## 🧭 0.503.0 — COCKPIT DE AVALIAÇÃO REDESENHADO, ETAPA 1 (02/12/2026; sem migração)
 >
 > Pedido do dono: a tela do Coordenador estava confusa, longa e duplicada; o odontograma e o "indicar ortodontia" não eram achados. Plano em 3 etapas aprovado; esta é a 1.
