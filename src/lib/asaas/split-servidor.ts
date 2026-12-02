@@ -303,14 +303,17 @@ export async function pedirEstornoNoAsaas(args: {
   reason: string;
 }): Promise<ResultadoDoEstorno> {
   const admin = createAdminClient();
-  const kind = args.billingType === "BOLETO" ? "boleto" : args.billingType === "PIX" ? "pix" : "cartao";
+  // 4030: "DEBIT_CARD" é o meio USADO (a porta devolve o meio usado). O débito vai pelo link do pagador, como o boleto.
+  const kind = args.billingType === "BOLETO" ? "boleto" : args.billingType === "PIX" ? "pix" : args.billingType === "DEBIT_CARD" ? "debito" : "cartao";
+  const peloLink = kind === "boleto" || kind === "debito";
+  const doQue = kind === "debito" ? "do pagamento no débito" : "do boleto";
   try {
     const cred = await credencialDaConta(args.accountId, "estorno", args.actorId);
     const opts = opcoesDaConta(args.accountId, "estorno");
     let status: string | null = null;
     let link: string | null = null;
     let celularEnviado = false;
-    if (kind === "boleto") {
+    if (peloLink) {
       // 18.7.7: o Asaas só estorna boleto com o CELULAR e o E-MAIL do pagador
       // cadastrados (manda o link). Vão os da ficha; os avisos ficam como estavam.
       const { data: pg } = await admin.rpc("_charge_refund_payer", { p_charge_id: args.chargeId });
@@ -323,8 +326,8 @@ export async function pedirEstornoNoAsaas(args: {
         termo_declarado: boolean;
       } | null;
       const cel = celularDoAsaas(pagador?.mobile);
-      if (!pagador?.asaas_customer_id || !cel) return { ok: false, error: "Falta o celular válido do pagador. Cadastre o celular na ficha antes de pedir o estorno do boleto." };
-      if (!pagador.email) return { ok: false, error: "Falta o e-mail válido do pagador. Cadastre o e-mail na ficha antes de pedir o estorno do boleto." };
+      if (!pagador?.asaas_customer_id || !cel) return { ok: false, error: `Falta o celular válido do pagador. Cadastre o celular na ficha antes de pedir o estorno ${doQue}.` };
+      if (!pagador.email) return { ok: false, error: `Falta o e-mail válido do pagador. Cadastre o e-mail na ficha antes de pedir o estorno ${doQue}.` };
       if (!pagador.termo_declarado) return { ok: false, error: "Falta o Admin Master declarar o termo de privacidade. Faça este estorno no painel do Asaas." };
       // A trava fora da produção (D10): no sandbox, só número da lista de permitidos.
       const trava = travaForaDaProducao({
@@ -347,7 +350,13 @@ export async function pedirEstornoNoAsaas(args: {
       );
       celularEnviado = true;
       try {
-        link = await refundBankSlip(cred, args.asaasPaymentId, opts);
+        if (kind === "debito") {
+          const r = await pedirEstornoDoDebito(cred, args.asaasPaymentId, args.reason, opts);
+          link = r.link;
+          status = r.status;
+        } else {
+          link = await refundBankSlip(cred, args.asaasPaymentId, opts);
+        }
       } catch (e) {
         // O pedido não saiu: com a régua desligada, o celular sai de novo do Asaas.
         if (!pagador.regua_da_unidade) {
@@ -355,7 +364,7 @@ export async function pedirEstornoNoAsaas(args: {
         }
         throw e;
       }
-      status = "AWAITING_CUSTOMER_EXTERNAL_AUTHORIZATION";
+      status = status ?? "AWAITING_CUSTOMER_EXTERNAL_AUTHORIZATION";
     } else {
       const p = await refundPayment(cred, args.asaasPaymentId, `Estorno pelo riSZon: ${args.reason}`, opts);
       const ultimo = (p?.refunds ?? []).at(-1);
@@ -374,11 +383,39 @@ export async function pedirEstornoNoAsaas(args: {
       return { ok: false, error: "O Asaas recebeu o pedido, mas o riSZon não conseguiu gravar. Avise o Financeiro antes de pedir de novo." };
     }
     if (celularEnviado) await admin.rpc("_charge_refund_mobile_sent", { p_charge_id: args.chargeId, p_actor: args.actorId });
-    return { ok: true, estado: kind === "boleto" ? "aguardando_pagador" : status === "DONE" ? "concluido" : "aguardando_autorizacao", link };
+    return { ok: true, estado: status === "DONE" ? "concluido" : peloLink ? "aguardando_pagador" : "aguardando_autorizacao", link };
   } catch (e) {
     if (!(e instanceof AsaasError)) console.error("charge refund failed:", e instanceof Error ? e.message : e);
     return { ok: false, error: mensagemDoAsaas(e) };
   }
+}
+
+/**
+ * 4030 — o estorno de uma cobrança paga no DÉBITO. O Asaas (suporte, 01/12/2026)
+ * diz que o pagador informa os dados bancários por um link, mas NÃO disse qual
+ * chamada da API pede esse estorno, e a documentação só fala de cartão de
+ * crédito, Pix e boleto. Por isso: primeiro a rota que devolve o link
+ * (`bankSlip/refund`, a do boleto); se o Asaas recusar o PEDIDO (erro 4xx), a
+ * rota geral (`payments/{id}/refund`). Erro de rede ou do servidor não tenta a
+ * segunda (o primeiro pedido pode ter entrado). A rota que valeu fica no
+ * `asaas_status` do pedido — o primeiro caso real responde a pergunta.
+ */
+async function pedirEstornoDoDebito(
+  cred: Parameters<typeof refundBankSlip>[0],
+  asaasPaymentId: string,
+  reason: string,
+  opts: Parameters<typeof refundBankSlip>[2]
+): Promise<{ link: string | null; status: string }> {
+  try {
+    const link = await refundBankSlip(cred, asaasPaymentId, opts);
+    return { link, status: "AWAITING_CUSTOMER_EXTERNAL_AUTHORIZATION" };
+  } catch (e) {
+    const recusaDoPedido = e instanceof AsaasError && e.httpStatus != null && e.httpStatus >= 400 && e.httpStatus < 500 && e.httpStatus !== 401 && e.httpStatus !== 429;
+    if (!recusaDoPedido) throw e;
+  }
+  const p = await refundPayment(cred, asaasPaymentId, `Estorno pelo riSZon: ${reason}`, opts);
+  const ultimo = (p?.refunds ?? []).at(-1);
+  return { link: null, status: ultimo?.status ?? p?.status ?? "PENDING" };
 }
 
 /**

@@ -63,6 +63,8 @@ const mensagem = (m: string): string => {
   if (m.includes("ALREADY_APPLIED")) return "Este distrato já foi efetivado.";
   if (m.includes("PENDING_FIRST"))
     return "Há um acordo de renegociação desta venda que ainda não vale (aguardando autorização ou assinatura). Cancele o acordo pendente antes.";
+  if (m.includes("DEBITO_USE_O_PIX"))
+    return "Esta cobrança foi paga no cartão de débito: o Asaas só estorna o valor total, por um link do pagador, e cobra tarifa. No distrato, devolva pelo Pix da conta da unidade.";
   if (m.includes("TERM_REQUIRED")) return "Anexe o termo de distrato assinado. Sem o anexo, a devolução não é registrada.";
   if (m.includes("AMOUNT_OVER_BALANCE")) return "O valor passa do que ainda falta devolver neste distrato.";
   if (m.includes("NOT_APPLIED")) return "A devolução é pedida depois de o distrato ser efetivado.";
@@ -287,7 +289,11 @@ export async function situacaoDoDistratoDaVenda(input: {
   return { ok: true, s: data as SituacaoDoDistratoDaVenda };
 }
 
-/** 4020a: as cobranças pagas pelo Asaas (Pix ou cartão à vista) do cliente do distrato — o estorno vem primeiro. */
+/**
+ * 4020a: as cobranças pagas pelo Asaas (Pix ou cartão à vista) do cliente do distrato — o estorno vem primeiro.
+ * 4030: a paga no cartão de DÉBITO não entra (lá o Asaas só estorna o total, pelo link do pagador, com tarifa):
+ * no distrato ela é devolvida pelo Pix da conta da unidade.
+ */
 export async function cobrancasParaEstornoDoDistrato(cancellationId: string): Promise<{ id: string; valor: number; pagaEm: string | null; meio: string }[]> {
   await getSessionContext();
   const supabase = await createClient();
@@ -295,7 +301,7 @@ export async function cobrancasParaEstornoDoDistrato(cancellationId: string): Pr
   if (!pc?.client_id) return [];
   const { data } = await supabase
     .from("charges")
-    .select("id, paid_cents, paid_on, billing_type")
+    .select("id, paid_cents, paid_on, billing_type, paid_billing_type")
     .eq("client_id", pc.client_id)
     .in("status", ["paga", "liquidada"])
     .in("billing_type", ["PIX", "CREDIT_CARD"])
@@ -303,7 +309,9 @@ export async function cobrancasParaEstornoDoDistrato(cancellationId: string): Pr
     .eq("is_external", false)
     .not("asaas_payment_id", "is", null)
     .order("paid_on", { ascending: false });
-  return ((data ?? []) as { id: string; paid_cents: number | null; paid_on: string | null; billing_type: string }[]).map((c) => ({
+  return ((data ?? []) as { id: string; paid_cents: number | null; paid_on: string | null; billing_type: string; paid_billing_type: string | null }[])
+    .filter((c) => c.paid_billing_type !== "DEBIT_CARD")
+    .map((c) => ({
     id: c.id,
     valor: Number(c.paid_cents ?? 0),
     pagaEm: c.paid_on,

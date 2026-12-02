@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { linkDoWhatsApp } from "@/lib/empresarial/envio";
 import { lerSplitDaCobranca, pedirEstorno, type SplitDaCobranca } from "./estorno-actions";
+import { avisoDoEstornoNoDebito, esperaDoEstornoNoDebito } from "@/lib/asaas/estorno-debito";
 
 /**
  * ASA3, entrega 2 (4009): na cobrança da ficha, QUANDO o split foi atualizado
@@ -76,11 +77,15 @@ export function SplitDaCobranca({
 
   if (!dados) return null;
   const boleto = meio === "BOLETO";
+  // 4030: pago no cartão de débito — só depois de recebida, só o total, pelo link do pagador, com o custo.
+  const debito = dados.debito ?? null;
+  const peloLink = boleto || !!debito;
+  const debitoEspera = debito ? esperaDoEstornoNoDebito(debito) : null;
   const celular = dados.boleto?.celular ?? null;
   const email = dados.boleto?.email ?? null;
   const celularFormatado = celular ? celular.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3") : null;
   // 18.7.7: no boleto, sem o termo declarado ou sem celular válido, não sai pelo riSZon.
-  const boletoBloqueado = boleto && (!dados.boleto?.termoDeclarado || !celular || !email);
+  const boletoBloqueado = (peloLink && (!dados.boleto?.termoDeclarado || !celular || !email)) || !!debitoEspera;
   const falta = !celular && !email ? "o celular e o e-mail válidos" : !celular ? "o celular válido" : "o e-mail válido";
   const link = dados.refund?.status === "pedido" ? dados.refund.request_url : null;
   const wa = link
@@ -119,8 +124,10 @@ export function SplitDaCobranca({
       {dados.refundState === "aguardando_pagador" && (
         <div className="space-y-1 rounded border border-amber-300 bg-amber-50 p-1.5 text-amber-900">
           <p>
-            <strong>Estorno aguardando o pagador.</strong> No boleto, quem pagou informa os dados bancários direto no Asaas,
-            pelo link abaixo. O riSZon não recebe esses dados.
+            <strong>Estorno aguardando o pagador.</strong>{" "}
+            {dados.refund?.kind === "debito" ? "No pagamento no débito" : "No boleto"}, quem pagou informa os dados bancários
+            direto no Asaas, pelo link{link ? " abaixo" : " que o Asaas manda a ele por SMS e e-mail"}. O riSZon não recebe
+            esses dados.
           </p>
           {link && (
             <span className="flex flex-wrap gap-1">
@@ -141,6 +148,7 @@ export function SplitDaCobranca({
           Estorno {dados.refund.status === "concluido" ? "concluído" : dados.refund.status}
           {dados.refund.status_note ? ` (${dados.refund.status_note})` : ""} — pedido em{" "}
           {new Date(dados.refund.requested_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}: “{dados.refund.reason}”.
+          {dados.refund.fee_cents ? ` Tarifa de estorno do Asaas lançada como despesa da unidade: ${(dados.refund.fee_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}.` : ""}
         </p>
       )}
 
@@ -149,16 +157,24 @@ export function SplitDaCobranca({
           <Button size="sm" variant="outline" className="h-7 text-xs" disabled={boletoBloqueado} onClick={() => setAbrir(true)}>
             <Undo2 className="mr-1 size-3" /> Pedir estorno
           </Button>
-          {!boleto && <EstornoComValor clientId={clientId} chargeId={chargeId} />}
-          {boleto && !dados.boleto?.termoDeclarado && (
+          {!peloLink && <EstornoComValor clientId={clientId} chargeId={chargeId} />}
+          {debitoEspera && <span className="text-muted-foreground">{debitoEspera}</span>}
+          {debito && !debitoEspera && (
             <span className="text-muted-foreground">
-              O estorno de boleto pede o termo de privacidade declarado pelo Admin Master. Até lá, faça no painel do Asaas.
+              Pago no débito: só o estorno total, pelo link do pagador. {avisoDoEstornoNoDebito(debito.custoCents).custo}
             </span>
           )}
-          {boleto && dados.boleto?.termoDeclarado && (!celular || !email) && (
+          {peloLink && !dados.boleto?.termoDeclarado && (
             <span className="text-muted-foreground">
-              Falta {falta} do pagador{payerName ? ` (${payerName})` : ""}. Para estornar boleto, o Asaas exige celular e
-              e-mail do pagador: cadastre na ficha antes de pedir.
+              O estorno {debito ? "de pagamento no débito" : "de boleto"} pede o termo de privacidade declarado pelo Admin
+              Master. Até lá, faça no painel do Asaas.
+            </span>
+          )}
+          {peloLink && dados.boleto?.termoDeclarado && (!celular || !email) && (
+            <span className="text-muted-foreground">
+              Falta {falta} do pagador{payerName ? ` (${payerName})` : ""}. Para estornar{" "}
+              {debito ? "pagamento no débito" : "boleto"}, o Asaas exige celular e e-mail do pagador: cadastre na ficha antes
+              de pedir.
             </span>
           )}
         </span>
@@ -170,7 +186,12 @@ export function SplitDaCobranca({
             <DialogTitle>Pedir o estorno total</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 text-sm">
-            {boleto ? (
+            {debito && (
+              <p className="rounded border border-red-300 bg-red-50 p-2 text-red-900">
+                <strong>{avisoDoEstornoNoDebito(debito.custoCents).custo}</strong> {avisoDoEstornoNoDebito(debito.custoCents).prazo}
+              </p>
+            )}
+            {peloLink ? (
               <>
                 <p>
                   O Asaas gera um <strong>link para o pagador</strong> informar os dados bancários e enviar os documentos. O

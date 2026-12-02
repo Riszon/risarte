@@ -129,6 +129,18 @@ export async function salvarQuemPedeEstorno(clinicId: string, gerenteTambem: boo
   return { ok: true };
 }
 
+/** 4030: o custo do estorno de pagamento no débito, cobrado pelo Asaas da unidade (rede; só o Admin Master). */
+export async function salvarCustoDoEstornoNoDebito(cents: number): Promise<{ ok: boolean; error?: string }> {
+  const session = await getSessionContext();
+  if (!session.isAdminMaster) return { ok: false, error: "Só o Admin Master muda o custo do estorno no débito." };
+  if (!Number.isInteger(cents) || cents < 0) return { ok: false, error: "Valor inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("debit_refund_fee_save", { p_cents: cents });
+  if (error) return { ok: false, error: /NOT_ALLOWED/.test(error.message) ? "Só o Admin Master muda o custo do estorno no débito." : "Não foi possível gravar." };
+  revalidatePath("/central/rede/taxas");
+  return { ok: true };
+}
+
 /** 4020a (cuidado 1): o limite da confirmação do estorno de cartão (rede). */
 export async function salvarLimiteDoEstornoDeCartao(cents: number | null): Promise<{ ok: boolean; error?: string }> {
   const supabase = await createClient();

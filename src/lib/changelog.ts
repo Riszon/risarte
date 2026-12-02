@@ -62,6 +62,32 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.504.0",
+    data: "2026-12-01",
+    migracao: "0440",
+    titulo: "Estorno de pagamento no cartão de débito: o custo aparece antes e entra no financeiro",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Cobrança paga no cartão de débito: antes de pedir o estorno, a ficha avisa que o Asaas cobra R$ 5,00 da unidade, que o pagador recebe um link para informar os dados bancários e que o dinheiro volta em até 3 dias úteis. O estorno só pode ser pedido depois que o Asaas libera o valor na conta da unidade, e a ficha mostra a data. No débito só existe o estorno do valor total.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "A tarifa do estorno no débito passa a entrar no financeiro: quando o estorno conclui, o riSZon lança a despesa da unidade na conta nova 2.4.03 Tarifa de estorno (Asaas). Ela aparece no DRE, no fluxo de caixa e na conta do dinheiro. O valor fica na Central (Rede › Taxas), já preenchido com R$ 5,00; só o Admin Master altera.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Distrato: valor pago no cartão de débito é devolvido pelo Pix da conta da unidade. A cobrança paga no débito não aparece mais na lista do estorno pelo Asaas.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+    ],
+  },
+  {
     versao: "0.503.0",
     data: "2026-12-01",
     migracao: "0440",

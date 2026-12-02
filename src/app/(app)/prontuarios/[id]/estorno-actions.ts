@@ -16,7 +16,9 @@ export type SplitDaCobranca = {
   naFila: boolean;
   refundState: "aguardando_autorizacao" | "aguardando_pagador" | null;
   refund: {
-    kind: "pix" | "cartao" | "boleto";
+    kind: "pix" | "cartao" | "boleto" | "debito";
+    /** 4030: a tarifa de estorno lançada (débito), quando concluiu. */
+    fee_cents?: number | null;
     reason: string;
     requested_at: string;
     request_url: string | null;
@@ -26,6 +28,8 @@ export type SplitDaCobranca = {
   podePedirEstorno: boolean;
   /** Só no boleto e para quem pode pedir: o celular que irá ao Asaas (18.7.7). */
   boleto: { celular: string | null; email: string | null; termoDeclarado: boolean } | null;
+  /** 4030: pago no cartão de débito — só depois de recebida, só o total, com o custo (pago pela unidade). */
+  debito?: { recebida: boolean; creditoEm: string | null; custoCents: number | null } | null;
 };
 
 export async function lerSplitDaCobranca(chargeId: string): Promise<SplitDaCobranca | null> {
@@ -44,6 +48,7 @@ const MENSAGENS: Record<string, string> = {
   NO_MOBILE: "Falta o celular válido do pagador. Cadastre o celular na ficha antes de pedir o estorno do boleto.",
   NO_EMAIL: "Falta o e-mail válido do pagador. Cadastre o e-mail na ficha antes de pedir o estorno do boleto.",
   PRIVACY_NOT_DECLARED: "Falta o Admin Master declarar o termo de privacidade. Faça este estorno no painel do Asaas.",
+  DEBIT_NOT_RECEIVED: "Pago no cartão de débito: o Asaas só estorna depois de liberar o valor na conta da unidade (cobrança recebida). Tente de novo depois da data do crédito.",
 };
 
 export async function pedirEstorno(args: { clientId: string; chargeId: string; motivo: string }): Promise<
@@ -92,6 +97,7 @@ const MENSAGENS_4020A: [string, string][] = [
   ["NOTHING_TO_REFUND", "Não há mais nada a estornar nesta cobrança."],
   ["REFUND_PENDING", "Já há um estorno pendente nesta cobrança."],
   ["USE_O_PARCELAMENTO", "No cartão parcelado pelo Asaas, o estorno é pelo parcelamento."],
+  ["DEBITO_PELO_ESTORNO_TOTAL", "Pago no cartão de débito: só existe o estorno total, pelo link do pagador (o botão \"Pedir estorno\"). Para devolver uma parte, use o Pix da conta da unidade."],
   ["BOLETO_PELO_ESTORNO_TOTAL", "O boleto só tem o estorno total, pelo pagador (o botão \"Pedir estorno\")."],
   ["NOT_REFUNDABLE", "Esta cobrança não pode ser estornada."],
   ["SELF_CONFIRM", "Quem pediu o estorno não confirma o próprio pedido: o Gerente ou o franqueado confirma."],

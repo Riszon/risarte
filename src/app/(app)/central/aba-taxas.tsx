@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LimiteDoEstornoDeCartao } from "@/components/financeiro/limite-do-estorno-de-cartao";
+import { CustoDoEstornoNoDebito } from "@/components/financeiro/custo-do-estorno-no-debito";
 import { CobrancaMensalConfig, type ConfigLida } from "./cobranca-mensal-config";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,6 +85,9 @@ export async function AbaTaxasDaRede({
   // 4020a: o limite da confirmação do estorno de cartão (só quem configura a rede lê).
   const limite = podeEditar ? await supabase.rpc("card_refund_limit_read") : { data: null };
   const limiteDoCartao = (limite.data as { cents?: number | null } | null)?.cents ?? null;
+  // 4030: o custo do estorno de pagamento no débito (o Asaas cobra da unidade; a API não informa).
+  const custo = podeEditar ? await supabase.rpc("debit_refund_fee_read") : { data: null };
+  const custoDoDebito = (custo.data as { cents?: number | null } | null)?.cents ?? null;
   const lido = (data ?? null) as {
     settings: {
       tolerance_cents: number;
@@ -137,6 +141,11 @@ export async function AbaTaxasDaRede({
             <div className="pt-4">
               <LimiteDoEstornoDeCartao podeEditar={podeEditar} inicialCentavos={limiteDoCartao} />
             </div>
+            {custoDoDebito != null && (
+              <div className="pt-4">
+                <CustoDoEstornoNoDebito podeEditar={session.isAdminMaster} inicialCentavos={custoDoDebito} />
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

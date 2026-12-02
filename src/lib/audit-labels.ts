@@ -99,6 +99,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   reconciliation_issue: "Conferência das taxas: divergência ignorada",
   refund_request: "Pedido de estorno (pedido, confirmação ou cancelamento)",
   card_refund_limit: "Limite da confirmação do estorno de cartão",
+  debit_refund_fee: "Custo do estorno de pagamento no débito (Asaas)",
   gateway_debit_disabled: "Débito desabilitado no Asaas (marca da prontidão)",
   gateway_debit_enabled: "Débito habilitado no Asaas (marca da prontidão)",
   gateway_key_permissions: "Chave do Asaas com as permissões mínimas (marca da prontidão)",

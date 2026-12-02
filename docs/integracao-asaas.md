@@ -6250,3 +6250,28 @@ Recomendação: a opção 1, antes de construir a parte D. Ela dá os fatos (rot
 **Perguntas a mais ao Asaas:**
 9. No estorno de uma cobrança paga no débito, a tarifa do recebimento (1,89% + a parte fixa) é devolvida à conta, ou fica cobrada além dos R$ 5,00?
 10. Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
+
+
+### 23.5 O estorno no débito com o custo: CONSTRUÍDO (01/12/2026; core 0.504.0, Asaas 0.30.0, migração 4030)
+
+Aprovado pelo dono em 01/12/2026 ("pode construir o estorno do débito com custo lançado; já preencha este custo na Central"). Construído sem a resposta do Asaas sobre a chamada da API (23.4.5, pergunta 5).
+
+**O que ficou:**
+1. **O custo na Central.** `gateway_split_settings.debit_refund_fee_cents`, nasce com **R$ 5,00**. Central › Rede › Taxas, campo "Estorno de pagamento no débito: quanto o Asaas cobra da unidade". Lê quem configura a rede; **só o Admin Master grava** (`debit_refund_fee_save`), com auditoria.
+2. **A conta do plano:** **2.4.03 "Tarifa de estorno (Asaas)"**, despesa direta da unidade, filha de 2.4 "Taxas de recebimento". Escolhida a conta nova (e não a 2.4.01) para o custo dos estornos aparecer separado no DRE.
+3. **O pedido decide pelo meio USADO.** `charge_refund_check` devolve `coalesce(paid_billing_type, billing_type)`. No débito: recusa enquanto a cobrança não estiver "liquidada" (`DEBIT_NOT_RECEIVED`) e exige o termo de privacidade, o celular e o e-mail do pagador, como no boleto (o link vai para ele).
+4. **Só o estorno total.** O estorno com valor (4020a) recusa o débito (`DEBITO_PELO_ESTORNO_TOTAL`).
+5. **O pedido fica "aguardando o pagador"** (tipo `debito` em `charge_refunds`), com o link na ficha para copiar e enviar pelo WhatsApp, quando o Asaas devolver o link.
+6. **A chamada ao Asaas:** primeiro `POST /v3/payments/{id}/bankSlip/refund` (a que devolve o link); se o Asaas RECUSAR o pedido (erro 4xx, fora 401 e 429), `POST /v3/payments/{id}/refund`. Erro de rede ou do servidor não tenta a segunda. **Não provado no Asaas real.**
+7. **O aviso antes de confirmar**, na janela do pedido: o custo (o valor da Central), pago pela unidade e lançado como despesa; o link do pagador; até 3 dias úteis. Antes de "Recebida", o botão fica travado com a data prevista.
+8. **O lançamento.** Gatilho em `charges`: quando uma cobrança com `paid_billing_type = DEBIT_CARD` vira "estornada", entra **uma** saída na 2.4.03, com a data do dia, na conta do dinheiro do Asaas da unidade (`source_type = debit_refund_fee`, uma por cobrança). Vale também para o estorno feito pelo painel do Asaas, porque depende do aviso, e não do botão. O pedido guarda o valor (`charge_refunds.fee_cents`) e a ficha mostra.
+9. **O distrato.** `distrato_refund_request` recusa o estorno pelo Asaas de cobrança paga no débito (`DEBITO_USE_O_PIX`), e a tela não lista essa cobrança: a devolução vai pelo Pix da conta da unidade.
+
+**Provas:** ensaio `scripts/asaas-ensaio-4030-estorno-debito.mjs` 19/19 no treino, em transação desfeita (provado quebrando: `gatilho`, 3 falhas; `sem`, tudo falha); a 4030 aplica, roda de novo, desfaz (`0 · 0 · 0 · 0 · 35`) e reaplica, também com as funções e os arquivos em CRLF; 21 testes novos.
+
+**O que NÃO está provado nem resolvido:**
+- O pedido real no Asaas (qual rota vale, se devolve o link, o que o aviso traz).
+- Se os R$ 5,00 são cobrados no pedido ou na conclusão. O riSZon lança na conclusão.
+- **A tarifa do recebimento no estorno.** A documentação do Asaas (Estornar cobrança) diz que as taxas da cobrança não são devolvidas no estorno. O riSZon, desde a 0204, desfaz o lançamento da tarifa do recebimento junto com a baixa. Se a documentação valer, em TODO estorno pelo Asaas (qualquer meio) o riSZon mostra a tarifa do recebimento a menos na despesa. Fora do escopo desta entrega: decisão do dono.
+- O prazo em dias úteis (23.4.4-B) não foi construído: espera a resposta do Asaas.
+- A tela não foi aberta no navegador: só as regras foram testadas.
