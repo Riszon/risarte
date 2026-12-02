@@ -7,6 +7,7 @@ import {
   ESTADO_DA_CONTA,
   ESTADO_DA_PRONTIDAO,
   abasVisiveis,
+  descricaoDaCentral,
   estadoDaProntidao,
   podeVerAba,
   primeiraAba,
@@ -41,13 +42,19 @@ export default async function CentralPage() {
     )
   );
 
+  const temContaDeTeste = unidades.some(
+    (u) =>
+      podeVerAba(session, "conta", "unidade", u.id) &&
+      contas.find((c) => c.clinicId === u.id)?.environment === "sandbox"
+  );
+
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-8">
       <CabecalhoDeModulo
         chapeu="Configuração"
         icone={SlidersHorizontal}
         titulo="Central de Configuração"
-        descricao="A configuração comercial e financeira da rede e de cada unidade, num lugar só. A conta Asaas ainda é só de TESTE (sandbox) até a integração ser liberada para produção."
+        descricao={descricaoDaCentral(temContaDeTeste)}
       />
 
       {abaDaRede && (

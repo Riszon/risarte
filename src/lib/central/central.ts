@@ -346,3 +346,15 @@ export const MODALIDADE_DA_TARIFA: Record<string, string> = {
   recorrente: "Cartão recorrente",
   cartao_voucher: "Cartão voucher",
 };
+
+/**
+ * O texto do alto da Central. O aviso de TESTE só aparece quando alguma conta
+ * de unidade que a pessoa vê é do sandbox do Asaas: na produção, com as contas
+ * reais, dizer que "a conta ainda é só de teste" é informação errada.
+ */
+export function descricaoDaCentral(temContaDeTeste: boolean): string {
+  const base = "A configuração comercial e financeira da rede e de cada unidade, num lugar só.";
+  return temContaDeTeste
+    ? `${base} A conta marcada com "(teste)" é do ambiente de TESTE do Asaas (sandbox): nenhum dinheiro de verdade.`
+    : base;
+}

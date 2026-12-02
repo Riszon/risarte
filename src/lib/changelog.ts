@@ -62,6 +62,20 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.506.1",
+    data: "2026-12-02",
+    migracao: null,
+    titulo: "Central de Configuração: o aviso de conta de teste só aparece quando a conta é de teste",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "O alto da Central de Configuração dizia que a conta Asaas ainda era só de teste, mesmo com as contas reais das unidades ativas. O aviso agora só aparece quando alguma unidade tem conta do ambiente de teste do Asaas, que continua marcada com \"(teste)\" na lista.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+    ],
+  },
+  {
     versao: "0.506.0",
     data: "2026-12-02",
     migracao: "0441",
