@@ -6,6 +6,17 @@ import { getSessionContext } from "@/lib/auth";
 import type { SessionContext } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { empresarialDb } from "@/lib/empresarial/db";
+import {
+  lerListaDeCnpjs,
+  problemasDosCnpjs,
+  recusaDaSoma,
+  recusaDosCnpjs,
+  type CnpjDaLista,
+} from "@/lib/empresarial/cnpjs-que-pagam";
+import {
+  carregarPagamentoPorCnpj,
+  partesQuePagam,
+} from "@/lib/empresarial/cnpjs-que-pagam-servidor";
 import { isProgramManager, isRislifeConsultant } from "@/lib/empresarial/access";
 import {
   BENEFIT_TYPES,
@@ -316,7 +327,46 @@ export async function saveProposal(
     return { ok: false, error: dependentes.erro };
   }
 
-  return gravarNoLevantamento(
+  // 1052: OS CNPJs QUE PAGAM. Só mexe na lista quando ela estava na tela (sem
+  // a migração ela não aparece). Conferida ANTES de gravar a proposta: salvar
+  // metade e recusar a outra deixaria a quantidade sem os CNPJs dela.
+  let cnpjs: CnpjDaLista[] | null = null;
+  if (formData.has("cnpjs_na_tela")) {
+    cnpjs = [];
+    if (texto(formData, "billing_model") === "por_cnpj") {
+      const bruto = [];
+      for (let i = 0; i < 200; i += 1) {
+        if (!formData.has(`cnpj_doc_${i}`)) continue;
+        bruto.push({
+          doc: texto(formData, `cnpj_doc_${i}`),
+          nome: texto(formData, `cnpj_nome_${i}`),
+          titulares: inteiro(formData, `cnpj_tit_${i}`),
+          dependentes: inteiro(formData, `cnpj_dep_${i}`),
+        });
+      }
+      cnpjs = lerListaDeCnpjs(bruto);
+      const { data: doLead } = await (await empresarialDb())
+        .from("commercial_leads")
+        .select("cnpj")
+        .eq("id", leadId)
+        .maybeSingle<{ cnpj: string | null }>();
+      const entram = triBooleano(formData, "includes_dependents") === true;
+      const problemas = problemasDosCnpjs(cnpjs, {
+        principal: doLead?.cnpj ?? null,
+        titulares: inteiro(formData, "employee_count"),
+        dependentes: entram
+          ? (dependentes && "dependents_estimate" in dependentes
+              ? dependentes.dependents_estimate
+              : inteiro(formData, "dependents_estimate")) ?? 0
+          : 0,
+      });
+      if (problemas.length > 0) {
+        return { ok: false, error: `Confira os CNPJs que pagam: ${problemas.join("; ")}.` };
+      }
+    }
+  }
+
+  const gravado = await gravarNoLevantamento(
     leadId,
     {
       proposal_valid_days: prazo,
@@ -387,6 +437,29 @@ export async function saveProposal(
     },
     "a proposta"
   );
+  if (!gravado.ok || cnpjs === null) return gravado;
+
+  const { error: erroDosCnpjs } = await (await empresarialDb()).rpc("save_lead_documents", {
+    p_lead_id: leadId,
+    p_docs: cnpjs.map((c) => ({
+      doc_number: c.docNumber,
+      nickname: c.nickname,
+      holders: c.holders,
+      dependents: c.dependents,
+    })),
+  });
+  if (erroDosCnpjs) {
+    console.error("save_lead_documents failed:", erroDosCnpjs.message);
+    return {
+      ok: false,
+      error: `A proposta foi salva, mas a lista de CNPJs que pagam não: ${
+        recusaDosCnpjs(erroDosCnpjs.message) ??
+        recusaDaAlteracao(erroDosCnpjs.message) ??
+        "erro ao gravar"
+      }`,
+    };
+  }
+  return gravado;
 }
 
 // -----------------------------------------------------------------------------
@@ -1496,6 +1569,13 @@ export async function applyProposalToCompany(leadId: string): Promise<ActionResu
     empresa,
     qual as unknown as Record<string, unknown> | null
   );
+  // 1052: os CNPJs que pagam da proposta reassinada viram documentos da
+  // empresa (só acrescenta; documento nunca é apagado por aqui).
+  const { error: erroDosCnpjs } = await db.rpc("lead_documents_to_company", { p_lead_id: leadId });
+  if (erroDosCnpjs && erroDosCnpjs.code !== "PGRST202") {
+    console.error("lead_documents_to_company failed:", erroDosCnpjs.message);
+    naoCopiado.push("os CNPJs que pagam (documentos da empresa)");
+  }
   if (naoCopiado.length > 0) {
     // Não marca como levada: o gestor tenta de novo depois de ver o motivo.
     return {
@@ -1554,6 +1634,11 @@ export async function registerImplantationPayment(
   if (!lido.ok) return { ok: false, error: lido.erro };
 
   const db = await empresarialDb();
+  // 1052: com mais de um CNPJ que paga, o selo é o consolidado dos pagamentos
+  // por CNPJ. Registrar um valor único aqui passaria por cima deles.
+  if ((await partesQuePagam(db, leadId)).length > 0) {
+    return { ok: false, error: MAIS_DE_UM_CNPJ };
+  }
   const { data: lead, error: eUpd } = await db
     .from("commercial_leads")
     .update({
@@ -1600,6 +1685,153 @@ export async function registerImplantationPayment(
   revalidatePath(`/empresarial/funil/${leadId}`);
   revalidatePath("/empresarial/funil");
   return aviso ? { ok: false, error: aviso } : { ok: true };
+}
+
+const MAIS_DE_UM_CNPJ =
+  "Esta proposta tem mais de um CNPJ que paga: registre (ou desfaça) o pagamento de cada CNPJ, na lista do 1º pagamento.";
+
+/** O campo "parte" da tela: "principal" ou o id do CNPJ da lista. */
+function parteDoFormulario(valor: string | null): { ok: true; id: string | null } | { ok: false } {
+  if (valor === "principal") return { ok: true, id: null };
+  if (valor && /^[0-9a-f-]{36}$/i.test(valor)) return { ok: true, id: valor };
+  return { ok: false };
+}
+
+/**
+ * 1052 — O 1º PAGAMENTO DE UM CNPJ (proposta de "conjunto de CNPJs"). Cada
+ * CNPJ que paga tem o seu registro; o selo do lead só marca quando TODOS
+ * pagaram (D2, o banco faz), e ao registrar o último a soma tem de fechar com
+ * a implantação da proposta (D1). Com a empresa já criada, vira na hora a
+ * cobrança de Implantação paga daquele CNPJ.
+ */
+export async function registerDocumentPayment(
+  leadId: string,
+  formData: FormData
+): Promise<ActionResult> {
+  const session = await getSessionContext();
+  if (!canUseFunnel(session)) return { ok: false, error: "Sem permissão." };
+  // AP194: com o Asaas ligado o registro à mão não vale (a emissão por CNPJ
+  // pelo Asaas é a etapa 2).
+  if (await asaasDoEmpresarialLigado()) {
+    return {
+      ok: false,
+      error: "O Empresarial cobra pelo Asaas: o registro do pagamento à mão não vale. A emissão por CNPJ pelo Asaas ainda não está disponível no funil; avise o suporte.",
+    };
+  }
+  const parte = parteDoFormulario(texto(formData, "parte"));
+  if (!parte.ok) return { ok: false, error: "Não identifiquei o CNPJ deste pagamento. Atualize a tela." };
+  const lido = lerPagamentoDaImplantacao(
+    {
+      data: texto(formData, "data"),
+      valorCents: centavos(formData, "valor"),
+      forma: texto(formData, "forma"),
+    },
+    todayInBrazil()
+  );
+  if (!lido.ok) return { ok: false, error: lido.erro };
+
+  const db = await empresarialDb();
+  const atual = await carregarPagamentoPorCnpj(db, leadId);
+  const aParte = atual.partes.find((p) => p.pays && p.leadDocumentId === parte.id);
+  if (!aParte) return { ok: false, error: recusaDosCnpjs("PART_NOT_FOUND")! };
+  const semFechar = recusaDaSoma({
+    partes: atual.partes,
+    pagamentos: atual.pagamentos,
+    novo: { leadDocumentId: parte.id, amountCents: lido.valorCents },
+    totalDaPropostaCents: atual.totalDaPropostaCents,
+    formatar: formatBRL,
+  });
+  if (semFechar) return { ok: false, error: semFechar };
+
+  const { data: selou, error } = await db.rpc("set_lead_document_payment", {
+    p_lead_id: leadId,
+    p_lead_document_id: parte.id,
+    p_amount_cents: lido.valorCents,
+    p_paid_on: lido.data,
+    p_method: lido.forma,
+  });
+  if (error) {
+    console.error("set_lead_document_payment failed:", error.message);
+    return {
+      ok: false,
+      error:
+        recusaDosCnpjs(error.message) ??
+        recusaDaAlteracao(error.message) ??
+        recusaDoBanco(error.message) ??
+        "Não foi possível registrar o pagamento.",
+    };
+  }
+  await db.from("commercial_lead_activities").insert({
+    lead_id: leadId,
+    author_id: session.userId,
+    kind: "NOTE",
+    note: `1º pagamento (implantação) de ${aParte.nickname} registrado: ${formatBRL(lido.valorCents)} por ${FORMA_DA_IMPLANTACAO_ROTULO[
+      lido.forma
+    ].toLowerCase()} em ${lido.data.split("-").reverse().join("/")}.${
+      selou === true ? " Todos os CNPJs pagaram: 1º pagamento completo." : ""
+    }`,
+  });
+
+  const { data: lead } = await db
+    .from("commercial_leads")
+    .select("company_id")
+    .eq("id", leadId)
+    .maybeSingle<{ company_id: string | null }>();
+  let aviso: string | undefined;
+  if (lead?.company_id) {
+    const { error: erroDoLancamento } = await db.rpc("post_lead_implantation", { p_lead_id: leadId });
+    if (erroDoLancamento) {
+      console.error("post_lead_implantation failed:", erroDoLancamento.message);
+      aviso = `O pagamento foi registrado, mas não entrou nas cobranças da empresa (${
+        recusaDosCnpjs(erroDoLancamento.message) ??
+        recusaDaAlteracao(erroDoLancamento.message) ??
+        "erro ao gravar"
+      }). Use "Lançar nas cobranças da empresa".`;
+    }
+    revalidatePath(`/empresarial/${lead.company_id}`);
+  }
+  await logAudit({
+    action: "update",
+    entityType: "empresarial_lead_payment",
+    entityId: leadId,
+    details: { lead_document_id: parte.id },
+  });
+  revalidatePath(`/empresarial/funil/${leadId}`);
+  revalidatePath("/empresarial/funil");
+  return aviso ? { ok: false, error: aviso } : { ok: true };
+}
+
+/** 1052: desfaz o registro de UM CNPJ — só enquanto não foi para as cobranças. */
+export async function clearDocumentPayment(leadId: string, parteDaTela: string): Promise<ActionResult> {
+  const session = await getSessionContext();
+  if (!canUseFunnel(session)) return { ok: false, error: "Sem permissão." };
+  const parte = parteDoFormulario(parteDaTela);
+  if (!parte.ok) return { ok: false, error: "Não identifiquei o CNPJ deste pagamento. Atualize a tela." };
+  const db = await empresarialDb();
+  const { error } = await db.rpc("clear_lead_document_payment", {
+    p_lead_id: leadId,
+    p_lead_document_id: parte.id,
+  });
+  if (error) {
+    console.error("clear_lead_document_payment failed:", error.message);
+    return {
+      ok: false,
+      error:
+        recusaDosCnpjs(error.message) ??
+        recusaDaAlteracao(error.message) ??
+        recusaDoBanco(error.message) ??
+        "Não foi possível desfazer.",
+    };
+  }
+  await db.from("commercial_lead_activities").insert({
+    lead_id: leadId,
+    author_id: session.userId,
+    kind: "NOTE",
+    note: "1º pagamento (implantação): o registro de um dos CNPJs foi desfeito.",
+  });
+  revalidatePath(`/empresarial/funil/${leadId}`);
+  revalidatePath("/empresarial/funil");
+  return { ok: true };
 }
 
 /** ASA5 (4023): a rede cobra o Empresarial pelo Asaas? (sem a 4023, não). */
@@ -1668,6 +1900,10 @@ export async function clearImplantationPayment(leadId: string): Promise<ActionRe
   const session = await getSessionContext();
   if (!canUseFunnel(session)) return { ok: false, error: "Sem permissão." };
   const db = await empresarialDb();
+  // 1052: com mais de um CNPJ, o selo se desfaz pelo pagamento de cada CNPJ.
+  if ((await partesQuePagam(db, leadId)).length > 0) {
+    return { ok: false, error: MAIS_DE_UM_CNPJ };
+  }
   const { error } = await db
     .from("commercial_leads")
     .update({

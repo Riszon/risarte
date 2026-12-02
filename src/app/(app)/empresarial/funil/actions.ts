@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import type { SessionContext } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
-import { formatPhone } from "@/lib/masks";
+import { formatCnpj, formatPhone } from "@/lib/masks";
 import { empresarialDb } from "@/lib/empresarial/db";
 import { copiarPropostaParaEmpresa } from "@/lib/empresarial/fechamento";
 import { naoConseguiConferir } from "@/lib/contagem";
@@ -414,6 +414,24 @@ export async function convertLeadToCompany(
     };
   }
 
+  // 1052: PROPOSTA COM MAIS DE UM CNPJ. Se algum CNPJ da lista já é de outra
+  // empresa, para ANTES de criar: depois, a empresa existiria sem ele.
+  // (Sem a migração a porta não existe, e o fechamento segue como antes.)
+  const { data: emUso, error: erroDoUso } = await db.rpc("lead_documents_in_use", {
+    p_lead_id: leadId,
+  });
+  if (erroDoUso && erroDoUso.code !== "PGRST202") {
+    return { ok: false, error: naoConseguiConferir("os CNPJs que pagam desta proposta") };
+  }
+  if (Array.isArray(emUso) && emUso.length > 0) {
+    return {
+      ok: false,
+      error: `${emUso.length === 1 ? "Este CNPJ da lista já é" : "Estes CNPJs da lista já são"} de outra empresa cadastrada: ${(emUso as string[])
+        .map((d) => formatCnpj(d))
+        .join(", ")}. Confira a lista dos CNPJs que pagam (a proposta precisa ser alterada) ou o cadastro da outra empresa.`,
+    };
+  }
+
   // O LEVANTAMENTO VIAJA PARA A EMPRESA. Sem isto, o consultor digitaria tudo
   // de novo — razão social, quem assina, quem paga, quantos titulares — e a
   // segunda digitação é onde os dados divergem.
@@ -513,8 +531,18 @@ export async function convertLeadToCompany(
       error: `A empresa foi criada, mas o cartão do funil NÃO foi ligado a ela (${recusaDoBanco(erroDoVinculo.message) ?? "erro ao gravar"}). Avise o suporte antes de seguir.`,
     };
   }
+  // 1052: os CNPJs que pagam viram os documentos da empresa (o principal e
+  // os outros, com a quantidade contratada de cada um). Lead de um CNPJ só
+  // não tem lista, e a porta não faz nada.
+  const { error: erroDosCnpjs } = await db.rpc("lead_documents_to_company", {
+    p_lead_id: leadId,
+  });
+  if (erroDosCnpjs && erroDosCnpjs.code !== "PGRST202") {
+    console.error("convertLeadToCompany (CNPJs) failed:", erroDosCnpjs.message);
+    naoCopiado.push("os CNPJs que pagam (cadastre-os na aba Documentos da empresa)");
+  }
   // 1041: o 1º pagamento registrado no funil vira a cobrança de Implantação
-  // JÁ PAGA da empresa. Selo antigo (caixinha, sem valor) não tem o que lançar:
+  // JÁ PAGA da empresa. 1052: com pagamento por CNPJ, uma cobrança por CNPJ. Selo antigo (caixinha, sem valor) não tem o que lançar:
   // o funil pede o valor depois.
   if (lead.implantation_paid_cents) {
     const { error: erroDoPagamento } = await db.rpc("post_lead_implantation", {

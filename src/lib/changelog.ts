@@ -62,9 +62,9 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.501.0",
-    data: "2026-11-30",
-    migracao: "0438",
+    versao: "0.503.0",
+    data: "2026-12-01",
+    migracao: "0440",
     titulo: "Repasses da franquia: o saldo do Asaas é o do ambiente em que você está",
     mudancas: [
       {
@@ -72,6 +72,132 @@ export const CHANGELOG: Versao[] = [
         texto:
           "Dentro de uma unidade, a tela Repasses da franquia não mostra mais o saldo da conta Asaas da franqueadora — nem para o Admin Master. Lá aparece o saldo da conta Asaas da própria unidade, para o Admin Master, o Gerente e o Franqueado dela. O saldo da franqueadora aparece só no ambiente da franqueadora, para quem vê a rede. O botão Atualizar saldo confere o saldo do ambiente em que você está.",
         papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+    ],
+  },
+  {
+    versao: "0.502.1",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Notificações: o pedido de agendamento na aba Agenda",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "O aviso \"Pedido de agendamento\", que o Coordenador e o Gerente mandam à Recepção pelo Painel do Coordenador, aparecia em \"Outras\" nas Notificações. Passou a aparecer na aba Agenda, com o ícone de agenda, junto dos outros avisos de horário.",
+        papeis: ["receptionist"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.502.0",
+    data: "2026-12-01",
+    migracao: "0440",
+    titulo: "Painel do Coordenador: pedir o horário à recepção",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Painel do Coordenador, o botão \"Agendar\" abria a Agenda sem o formulário para o Coordenador e o Gerente, que não marcam horário. Para eles o botão passou a ser \"Pedir à recepção\": as recepcionistas da unidade recebem um aviso com o cliente e o tipo de horário, e o aviso abre a Agenda já preenchida. O pedido vai uma vez por dia e sai sozinho quando o horário é marcado.",
+        papeis: ["clinical_coordinator", "unit_manager", "receptionist"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Quem abre a Agenda por um atalho com o cliente já escolhido, mas não marca horário, passa a ver a explicação: quem marca o horário é a Recepção.",
+        papeis: ["clinical_coordinator", "unit_manager", "dentist"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.501.4",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador: a barra de cada fase mostra a parte dela no total de clientes",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Nos cartões de fase do Painel do Coordenador, a barra passa a mostrar quanto aquela fase representa do total de clientes da unidade, com o percentual escrito ao lado do nome da fase.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.501.3",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador: cartões de fase sem o selo \"Sua\"",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Nos cartões de fase do Painel do Coordenador, saiu o selo \"Sua\" e a legenda das fases sob responsabilidade do Coordenador. A barra embaixo de cada cartão compara a fase com a mais cheia: a fase com mais clientes fica com a barra completa.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.501.2",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador: cada fase com a sua cor, como na Jornada",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "No Painel do Coordenador, cada cartão de fase usa a cor oficial daquela fase, a mesma do quadro da Jornada. As fases sob a responsabilidade do Coordenador passam a ser marcadas com o selo \"Sua\".",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.501.1",
+    data: "2026-12-01",
+    migracao: null,
+    titulo: "Painel do Coordenador também para o Admin Master",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "O Admin Master vê o Painel do Coordenador no menu em qualquer unidade. Com a Franqueadora selecionada, a tela pede para escolher a unidade no seletor do menu lateral, porque o painel é de uma unidade por vez.",
+        papeis: [],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.501.0",
+    data: "2026-11-30",
+    migracao: "0439",
+    titulo: "Painel do Coordenador: as pendências, os clientes por fase e os números da unidade numa tela só",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Novo Painel do Coordenador (no menu, logo abaixo do Início). Em cima, o que depende da sua decisão agora, em seis filas: planos para aprovar, decisões do fim do tratamento, reavaliações, contatos a fazer, casos devolvidos pelo Centro de Planejamento e riscos de cancelamento a registrar. Cada fila abre a lista dos clientes, do mais antigo para o mais novo, com o botão da ação em cada linha.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No mesmo painel: quantos clientes há em cada fase da jornada, quem está sem agendamento (e há quanto tempo), em tratamento, aguardando iniciar, quem fechou tratamento no período, a ocupação da cadeira, os atendimentos e o desempenho por dentista. Clicar num número abre a lista dos clientes.",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O Coordenador Clínico passa a entrar direto no Painel do Coordenador. O Início continua a um clique, em \"Início e novidades\", no topo do painel.",
+        papeis: ["clinical_coordinator"],
+        manual: "6.2. Coordenador Clínico",
       },
     ],
   },

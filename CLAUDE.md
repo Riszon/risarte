@@ -400,6 +400,51 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**01/12/2026 (relato OC-00194) — PC Administrador (core 0.501.4 → 0.502.0, migração 0440)**
+
+- Bloco 0.502.0 no ESTADO. ⚠️ **Quem não agenda PEDE à Recepção**
+  (`request_scheduling_from_reception`, 0440): atalho para a Agenda com
+  cliente em tela de quem não agenda passa por `acoesParaQuem`.
+- ✅ 0440 nos dois bancos (produção pelo dono em 01/12/2026; conferido de fora: sem login recusa, a chave de serviço para em NOT_ALLOWED). Publicado; OC-00194 respondido. Visto na tela no treino (0.502.1: o pedido no sino foi para a aba Agenda).
+- ⚠️ **Disco C: cheio de novo (0 MB):** a causa era `C:\Windows\Temp` — cópias `.evtx` dos registros do Windows gravadas a cada hora desde 26/11 (9,6 GB, ~2 GB/dia; quem grava não foi achado). Apagadas com o OK do dono, junto com o cache do npm e as `.next`/`.next-verify` paradas; **hibernação desligada** (`powercfg /h off`, 6,2 GB; volta com `/h on`). Disco de 2 GB para 18,5 GB. Se encher de novo, olhar essa pasta primeiro. A Lixeira da conta "M910" do Windows (1,4 GB) também foi esvaziada, com o OK do dono. Disco com 19,3 GB livres no fim.
+
+**01/12/2026 (contrato enviado vai para Follow-up) — PC Administrador (Empresarial 0.114.1 → 0.115.0, migração 1053)**
+
+- Bloco "EMPRESARIAL 0.115.0" no ESTADO. ⚠️ **O que move o lead para
+  Follow-up = `advance_lead_on_dispatch` (1053): proposta OU contrato no
+  envio**; espelho `moveParaFollowUp`. Ao recriar, partir da 1053.
+- ⚠️ O servidor local de teste (porta 3100) pode estar em uso por outra
+  sessão: conferir o registro dele antes de desligar.
+- ✅ 1053 nos dois bancos (treino: ensaio 8/8, desfeito; produção pelo dono em
+  01/12/2026, true·1·0·true; conferido de fora). Publicado depois da
+  migração. Não visto na tela.
+
+**01/12/2026 (CNPJs que pagam no fechamento) — PC Administrador (Empresarial 0.113.0 → 0.114.0, migração 1052)**
+
+- Bloco "EMPRESARIAL 0.114.0" no ESTADO; plano e D1–D3 em
+  `docs/risarte-empresarial/CNPJS-QUE-PAGAM-PLANO.md`. ⚠️ **Quem paga =
+  `lead_paying_parts`** (vazia = um CNPJ só). ⚠️ **Com lista, o selo do 1º
+  pagamento é o consolidado** (`_lead_sync_implantation_seal`, todos pagos).
+  ⚠️ **Ao recriar `post_lead_implantation`, partir da 1052.** ⚠️ Com o Asaas
+  do Empresarial ligado o registro por CNPJ recusa (AP194; etapa 2 é com a
+  sessão do Asaas).
+- ⚠️ Heredoc longo no Bash desta máquina falha ("unexpected EOF"): arquivo
+  grande vai pela ferramenta de escrita.
+- ✅ 1052 nos dois bancos (treino: ensaio 45/45, desfeito; produção pelo dono
+  em 01/12/2026, 2·2·1·1·0·true·true·true; conferido de fora: sem login as
+  portas e as duas tabelas recusam, as colunas existem). Publicado depois da
+  migração. Visto na tela no treino (lista, 1º pagamento por CNPJ, contrato,
+  proposta impressa); criar empresa com vários CNPJs só pelo ensaio.
+  0.114.1: a proposta impressa promete por CNPJ só a implantação (AP196).
+  Etapa 2 (Asaas) não começou.
+
+**30/11/2026 (Painel do Coordenador) — PC Administrador (core 0.501.0, migração 0439; worktree `wt-fim-tratamento`)**
+
+- **Painel do Coordenador** em `/coordenador` (bloco 0.501.0 no ESTADO). ⚠️ Fila
+  ou indicador novo entra nos DOIS lados: `coordinator_panel` (banco) e
+  `FILAS`/`painel.tsx` (tela); a régua compara. ⚠️ O Coordenador cai no painel
+  ao entrar (`/?inicio=1` para o Início).
+
 **30/11/2026 (venda direta: código ao lançar, frase do fim, D5 no banco) — PC Administrador (core 0.499.0 → 0.500.0, migrações 0428 e 0438; worktree `wt-venda-direta`)**
 
 - ⚠️ **O código VD nasce ao lançar** (0438; reverte a 0191 só para a venda

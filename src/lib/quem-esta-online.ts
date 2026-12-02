@@ -202,6 +202,7 @@ export const NOME_DA_TELA: Record<string, string> = {
   "guia-indica": "Guia do Indica +Risos",
   "indica-mais-risos": "Indica +Risos",
   jornada: "Jornada",
+  coordenador: "Painel do Coordenador",
   manual: "Manual de treinamento",
   metas: "Metas",
   "meu-dia": "Meu Dia",

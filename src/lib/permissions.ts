@@ -416,6 +416,17 @@ export const CAPACIDADES: Capability[] = [
     ],
   },
   {
+    // 0439: o Painel do Coordenador. A barreira real é o banco
+    // (`coordinator_panel`: Coordenador e Gerente da unidade).
+    id: "modulo.painel_coordenador",
+    rotulo: "Painel do Coordenador",
+    grupo: "Módulos",
+    descricao:
+      "As pendências que dependem do Coordenador Clínico, os clientes por fase e os números da unidade.",
+    dependeDoBanco: true,
+    padrao: ["clinical_coordinator", "unit_manager"],
+  },
+  {
     id: "modulo.financeiro",
     rotulo: "Financeiro",
     grupo: "Módulos",

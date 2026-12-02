@@ -8,6 +8,7 @@ import { canViewPpr } from "@/lib/ppr/access";
 import { canViewIndica } from "@/lib/indica/access";
 import { canViewMetas } from "@/lib/metas/access";
 import { canViewOrtho } from "@/lib/ortodontia/access";
+import { canViewPainelCoordenador } from "@/lib/painel-coordenador-access";
 import { podeVerRita } from "@/lib/rita-tela";
 import { podeVerCentral } from "@/lib/central/central";
 import { canViewSignatures } from "@/lib/signatures/access";
@@ -176,6 +177,11 @@ export default async function AppLayout({
         canViewIndica={canViewIndica(session)}
         canViewMetas={canViewMetas(session)}
         canViewOrtho={canViewOrtho(session)}
+        canViewPainelCoordenador={
+          // O Admin Master vê o item sempre; na Franqueadora, a tela pede a unidade.
+          session.isAdminMaster ||
+          (session.activeClinic?.type !== "franchisor" && canViewPainelCoordenador(session, clinicaAtiva))
+        }
         canViewAssinaturas={canViewSignatures(session)}
         canViewRita={podeVerRita(session)}
         canViewCentral={podeVerCentral(session)}

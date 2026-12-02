@@ -128,6 +128,11 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Quem também tem a Ortodontia abre o Painel na entrada do módulo, e as outras telas mostram o botão “Painel”. Ligar além do padrão pode abrir a tela com dados barrados pelo banco.",
     seDesligado: "Quem abre a Ortodontia cai direto na tela “Atenção”, e o botão de voltar aponta para Atenção em vez do Painel.",
   },
+  "modulo.painel_coordenador": {
+    descricao: "Dá acesso ao Painel do Coordenador: o que depende da decisão dele, os clientes por fase e os números da unidade.",
+    seLigado: "Aparece o item “Painel do Coordenador” no menu, e o Coordenador Clínico cai nele ao entrar. Ligar além do padrão abre a tela, mas o banco só entrega os dados ao Coordenador e ao Gerente da unidade.",
+    seDesligado: "Some o item do menu e a tela leva ao Início. As pendências continuam aparecendo na ficha de cada cliente.",
+  },
   "modulo.financeiro": {
     descricao: "Dá acesso ao módulo Financeiro (contas, DRE, fluxo de caixa, taxas e repasses).",
     seLigado: "Aparece o item “Financeiro” no menu (nunca para quem é só Dentista) e abrem as telas do Financeiro; também abre a aba Financeiro da Central. Ligar além do padrão pode abrir a tela com dados barrados pelo banco.",

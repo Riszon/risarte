@@ -3572,6 +3572,53 @@ jurídico.
 
 **Objetivo:** avaliar e preparar o caso. **Duração:** 60 minutos.
 
+**O Painel do Coordenador (desde a 0.501.0).** É a sua tela de trabalho: você
+entra nela ao abrir o sistema (o Início fica em **Início e novidades**, no topo
+do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
+
+- **Agora na clínica:** quantos clientes aguardam na recepção, as suas
+  avaliações de hoje e os horários do dia.
+- **Depende de você agora:** seis filas, uma aberta por vez. A primeira com
+  pendência abre sozinha. Em cada linha, o botão da ação.
+
+  | Fila | O que é | Ação |
+  |---|---|---|
+  | **Planos para aprovar** | Enviados pelo dentista planner. O selo fica em destaque com 3 dias úteis ou mais | **Abrir plano** |
+  | **Decisões do fim** | O dentista respondeu "Não sei" na pergunta da reavaliação | **Decidir** |
+  | **Reavaliações** | Tratamentos terminados esperando a sua avaliação; as sem horário vêm primeiro | **Avaliar**, **Pedir à recepção** |
+  | **Contatos a fazer** | Feedback do fim do tratamento e possível abandono | **Registrar contato** |
+  | **Centro de planejamento** | Casos que o planner devolveu para você | **Abrir avaliação** |
+  | **Riscos a registrar** | Cancelamento com procedimento começado e não terminado | **Registrar riscos** |
+
+- **Clientes na jornada:** as sete fases com a contagem, cada uma na cor que
+  ela tem no quadro da Jornada. A barra embaixo e o percentual ao lado do nome
+  mostram a parte daquela fase no total de clientes da unidade. Clicar numa fase
+  abre a lista dos clientes.
+- **Indicadores** do período escolhido no topo (**Hoje**, **Mês** ou
+  **Período**): sem agendamento (com a lista de quem está há mais tempo
+  parado), tratamento (em tratamento, aguardando iniciar, quem fechou,
+  revisões e refações) e a clínica (cadeira ocupada e horas ociosas,
+  atendimentos, faltas, satisfação e qualidade). Os números com seta abrem a
+  lista.
+- **Desempenho por dentista:** atendimentos, procedimentos aprovados na
+  qualidade, planos esperando você, refações em aberto e satisfação.
+
+O painel não mostra valores em dinheiro. O Gerente da unidade também vê o
+painel; cada ação continua sendo de quem já podia fazê-la.
+
+**Pedir à recepção** *(desde a 0.502.0)*. Quem marca horário é a Recepção. Por
+isso, nas filas e nas listas do painel, onde o cliente está sem horário, o
+Coordenador e o Gerente veem **Pedir à recepção** em vez de **Agendar**: as
+recepcionistas da unidade recebem um aviso (*"Pedido de agendamento: nome do
+cliente"*, na aba **Agenda** das Notificações) com o tipo de horário, e o aviso abre a Agenda com o cliente e o
+tipo já escolhidos. O pedido do mesmo cliente vai uma vez por dia, e o aviso
+sai sozinho quando o horário é marcado. Se a unidade não tiver recepcionista
+cadastrada, a tela avisa. E quem abre a Agenda por um atalho com o cliente
+escolhido, mas não marca horário, vê a frase *"Quem marca o horário é a
+Recepção"* em vez de um formulário que não abre. O Admin Master vê o
+painel de qualquer unidade (desde a 0.501.1): com a Franqueadora selecionada, a
+tela pede para escolher a unidade no seletor do menu lateral.
+
 1. Menu **Atendimento** → **Chamar** o paciente (é você quem chama numa
    avaliação). **A gravação da consulta começa neste clique** — uma faixa
    aparece no rodapé mostrando o tempo correndo — e o sistema já abre o
@@ -4823,6 +4870,11 @@ registrado: o Gerente decide**, com os riscos informados. Clique em
 
 Se o cliente agendar antes da sua decisão, a tarefa some sozinha. A lista
 **Clientes sem próximo passo** (botão na Jornada) também é sua.
+
+**O Painel do Coordenador também é seu (desde a 0.501.0).** No menu, logo
+abaixo do Início: as filas do que espera o Coordenador, os clientes por fase,
+quem está sem agendamento, a ocupação da cadeira e o desempenho por dentista
+(ver 6.2). Você vê tudo; as ações clínicas continuam com o Coordenador.
 
 **Tarefa parada volta a avisar (desde a 0.480.0).** Toda tarefa do fim do
 tratamento (a decisão do dentista, a do Coordenador, a reavaliação sem horário,

@@ -1,6 +1,7 @@
 import type { CompanyAddress } from "@/lib/empresarial/types";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { moveParaFollowUp } from "@/lib/empresarial/envio";
 import { ClipboardList } from "lucide-react";
 import { getSessionContext } from "@/lib/auth";
 import { empresarialDb } from "@/lib/empresarial/db";
@@ -70,6 +71,10 @@ import { AbasDaFicha, type AbaDaFicha } from "./abas-da-ficha";
 import type { CompanyCategory } from "@/lib/empresarial/documents";
 import { FichaDoLead, type QualificacaoView } from "./ficha-lead";
 import { FichaDaProposta } from "./ficha-proposta";
+import {
+  carregarPagamentoPorCnpj,
+  cnpjsDaProposta,
+} from "@/lib/empresarial/cnpjs-que-pagam-servidor";
 import type { CondicoesView } from "./condicoes-editor";
 import { lerQuadro } from "@/lib/empresarial/dependentes-da-proposta";
 import {
@@ -607,6 +612,25 @@ export default async function FichaDoLeadPage({
         .maybeSingle<{ id: string; status: string; paid_at: string | null }>(),
     ]);
 
+  // 1052: os CNPJs que pagam e o 1º pagamento de cada um. Sem a migração as
+  // leituras voltam vazias e a ficha segue com o pagamento único.
+  const [porCnpj, cnpjsQuePagam] = await Promise.all([
+    carregarPagamentoPorCnpj(db, leadId),
+    cnpjsDaProposta(db, leadId),
+  ]);
+  const situacaoDaCobranca = new Map<string, string>();
+  const cobrancasDosCnpjs = porCnpj.pagamentos
+    .map((p) => p.billingId)
+    .filter((x): x is string => Boolean(x));
+  if (cobrancasDosCnpjs.length > 0) {
+    const { data: cobr } = await db
+      .from("adhesion_billing")
+      .select("id, status")
+      .in("id", cobrancasDosCnpjs)
+      .returns<{ id: string; status: string }[]>();
+    for (const c of cobr ?? []) situacaoDaCobranca.set(c.id, c.status);
+  }
+
   // Nomes de quem enviou e do consultor responsável.
   const userIds = [
     ...new Set(
@@ -618,6 +642,7 @@ export default async function FichaDoLeadPage({
         ...(actRows ?? []).map((a) => a.author_id),
         ...(attemptRows ?? []).map((a) => a.author_id),
         pagamentoRow?.implantation_paid_by ?? null,
+        ...porCnpj.pagamentos.map((p) => p.paidBy),
         reaberturaRow?.reopened_by ?? null,
       ].filter((x): x is string => Boolean(x))
     ),
@@ -725,7 +750,7 @@ export default async function FichaDoLeadPage({
     propostaPersonalizada: Boolean(propostaDaEmpresa),
     apresentacaoPersonalizada: Boolean(daEmpresa),
     envios: envios.length,
-    propostaEnviada: envios.some((e) => e.items.includes("PROPOSAL")),
+    propostaEnviada: envios.some((e) => moveParaFollowUp(e.items)),
     contratoAssinadoEm: lead.contract_signed_at,
     implantacaoPagaEm: lead.implantation_paid_at,
     conferido: Boolean(review),
@@ -774,6 +799,40 @@ export default async function FichaDoLeadPage({
     companyId: lead.company_id,
     cobranca: cobrancaRow ? { status: cobrancaRow.status, pagaEm: cobrancaRow.paid_at } : null,
     ...(await asaasDaImplantacao(lead.company_id, cobrancaRow?.id ?? null)),
+    // 1052: uma linha por CNPJ que paga (proposta de "conjunto de CNPJs").
+    porCnpj:
+      porCnpj.partes.length > 0
+        ? {
+            totalDaPropostaCents: porCnpj.totalDaPropostaCents,
+            principalSemCobranca: porCnpj.partes.some((p) => p.isPrimary && !p.pays),
+            linhas: porCnpj.partes
+              .map((p, i) => ({ p, sugeridoCents: porCnpj.sugeridos[i] ?? 0 }))
+              .filter(({ p }) => p.pays)
+              .map(({ p, sugeridoCents }) => {
+                const pago = porCnpj.pagamentos.find((x) => x.leadDocumentId === p.leadDocumentId);
+                return {
+                  parte: p.leadDocumentId ?? "principal",
+                  isPrimary: p.isPrimary,
+                  docNumber: p.docNumber,
+                  nickname: p.nickname,
+                  holders: p.holders,
+                  dependents: p.dependents,
+                  sugeridoCents,
+                  pago: pago
+                    ? {
+                        valorCents: pago.amountCents,
+                        pagoEm: pago.paidAt,
+                        forma: pago.method,
+                        registradoPor: nome(pago.paidBy),
+                        cobranca: pago.billingId
+                          ? (situacaoDaCobranca.get(pago.billingId) ?? null)
+                          : null,
+                      }
+                    : null,
+                };
+              }),
+          }
+        : null,
   };
 
   // 09/11/2026: o que pedir à empresa pelo WhatsApp — a régua da proposta e
@@ -879,7 +938,7 @@ export default async function FichaDoLeadPage({
       ...faltaParaProposta(dadosDaProposta),
       ...faltaParaContrato(dadosDaProposta),
     ]).size,
-    propostaEnviada: envios.some((e) => e.items.includes("PROPOSAL")),
+    propostaEnviada: envios.some((e) => moveParaFollowUp(e.items)),
     contratoAssinado: Boolean(lead.contract_signed_at),
     implantacaoPaga: Boolean(lead.implantation_paid_at),
     conferido: Boolean(review),
@@ -982,6 +1041,7 @@ export default async function FichaDoLeadPage({
           }
           unidades={unidadesRows ?? []}
           unidadePrincipal={qual?.main_clinic_id ?? null}
+          cnpjsQuePagam={cnpjsQuePagam}
           unidadesDaParceria={(parceriaRows ?? []).map((c) => c.clinic_id)}
         />
       ),

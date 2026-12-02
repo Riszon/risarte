@@ -21,6 +21,7 @@ import { comRepresentante, lerRepresentanteDaRisarte } from "./representante-da-
 import { getSessionContext } from "@/lib/auth";
 import type { AnexoDoContrato } from "./contrato-para-assinatura";
 import { empresarialDb } from "./db";
+import { partesQuePagam } from "./cnpjs-que-pagam-servidor";
 
 /**
  * O CONTRATO DE ADESÃO DE UM LEAD, LIDO DE UMA VEZ (OC-00083/1027; ZS5).
@@ -218,6 +219,8 @@ export async function carregarContratoDoLead(
 
   const unidades = unidadesRows ?? [];
   const contrato = montarContrato({
+    // 1052: os CNPJs que pagam entram na cláusula quarta, escritos pelo sistema.
+    participantes: await partesQuePagam(db, leadId),
     empresa: {
       companyName: lead.company_name,
       cnpj: lead.cnpj,

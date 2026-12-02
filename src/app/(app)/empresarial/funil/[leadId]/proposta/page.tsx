@@ -58,6 +58,9 @@ import {
 } from "@/lib/empresarial/beneficios-da-proposta";
 import { createClient } from "@/lib/supabase/server";
 import { BotaoImprimir } from "../botao-imprimir";
+import { carregarPagamentoPorCnpj } from "@/lib/empresarial/cnpjs-que-pagam-servidor";
+import { quantidadeDaParte } from "@/lib/empresarial/cnpjs-que-pagam";
+import { formatCnpj } from "@/lib/masks";
 
 /**
  * O TÍTULO DA PÁGINA É O NOME DO ARQUIVO (dono, 28/10/2026): o navegador
@@ -203,6 +206,9 @@ export default async function PropostaPage({
     .select("*")
     .eq("lead_id", leadId)
     .maybeSingle<QualRow>();
+
+  // 1052: os CNPJs que pagam e a implantação de cada um (vazio = um CNPJ só).
+  const porCnpj = await carregarPagamentoPorCnpj(db, leadId);
 
   const falta = faltaParaProposta({
     employeeCount: q?.employee_count ?? null,
@@ -573,6 +579,30 @@ export default async function PropostaPage({
           <p className="leading-relaxed text-muted-foreground">
             {comoSeraCobrado(q.billing_model, basis, Boolean(q.includes_dependents))}
           </p>
+          {/* 1052: os CNPJs que pagam, com a quantidade e a implantação de
+              cada um — é o que cada CNPJ vai receber de cobrança. */}
+          {porCnpj.partes.filter((p) => p.pays).length > 1 && (
+            <div className="space-y-2 break-inside-avoid rounded-lg border p-4">
+              <p className="font-medium">CNPJs participantes</p>
+              <ul className="space-y-0.5 text-muted-foreground">
+                {porCnpj.partes.map((p, i) =>
+                  p.pays ? (
+                    <li key={p.docNumber}>
+                      <strong className="text-foreground">{p.nickname}</strong> · CNPJ{" "}
+                      {formatCnpj(p.docNumber)} · {quantidadeDaParte(p)}
+                      {porCnpj.totalDaPropostaCents != null &&
+                        ` · implantação de ${formatBRL(porCnpj.sugeridos[i] ?? 0)}`}
+                    </li>
+                  ) : null
+                )}
+              </ul>
+              <p className="text-xs text-muted-foreground">
+                Cada CNPJ recebe a sua cobrança da implantação. As mensalidades passam a sair
+                por CNPJ quando os titulares de cada um estiverem cadastrados; até lá, saem em
+                uma cobrança só, no CNPJ principal.
+              </p>
+            </div>
+          )}
           {conta.implantacaoCents > 0 && (
             <p className="leading-relaxed text-muted-foreground">
               Implantação:{" "}

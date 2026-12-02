@@ -2,6 +2,37 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🧭 0.502.1 — O PEDIDO DE AGENDAMENTO NA ABA AGENDA DO SINO (01/12/2026; sem migração)
+>
+> - **Achado no teste pela tela da 0.502.0** (treino, Coordenador e Recepcionista de teste da Unidade Teste): o aviso "Pedido de agendamento: <cliente>" caía em **Outras** nas Notificações. Agora cai em **Agenda** (`categorizeNotification`, `src/lib/notifications.ts`), pelo COMEÇO do título e antes das regras por palavra: o nome do cliente vem depois dos dois-pontos e é livre ("Ana Comercial" cairia no Comercial). Régua em `notifications.test.ts`, provada quebrando.
+> - Teste pela tela da 0.502.0 (servidor local contra o treino): o botão, a recusa do 2º pedido do dia, o aviso âmbar da Agenda e o formulário preenchido para a Recepção. Agendar pela tela não foi feito (o cliente de teste é de ortodontia; a saída do aviso foi provada no ensaio).
+
+> ## 🧭 0.502.0 — RELATO OC-00194: PEDIR O HORÁRIO À RECEPÇÃO (01/12/2026; migração 0440)
+>
+> - **O defeito (confirmado):** no Painel do Coordenador, "Agendar" levava a `/agenda?cliente=…&tipo=…`, mas a Agenda só abre o formulário para quem agenda (Recepção e SDR; `canSchedule`). O Coordenador e o Gerente caíam numa Agenda sem nada. A regra (só a Recepção agenda) ficou.
+> - **A correção (opções A + C aprovadas pelo dono):** para quem vê o painel e não agenda, o botão vira **Pedir à recepção** (`acoesParaQuem` em `src/lib/painel-coordenador.ts`; `podeAgendar` na `page.tsx`, mesma regra da Agenda). A porta `request_scheduling_from_reception` (0440, guarda `_painel_coord_pode`) avisa as recepcionistas ativas da unidade ("Pedido de agendamento: <cliente>", link para a Agenda com cliente e tipo), uma vez por dia; o gatilho `trg_pedido_de_agendamento_resolvido` em `appointments` tira o aviso quando o cliente ganha horário vivo. A Agenda aberta por atalho por quem não agenda mostra *"Quem marca o horário é a Recepção"*.
+> - ⚠️ **Atalho novo para a Agenda com cliente (`/agenda?cliente=`) em tela de quem não agenda: usar o pedido**, não o link.
+> - Ensaio no treino 10/10 em transação desfeita (como o Coordenador de Cambé: pede, não repete, Recepção e sem login recusados, tipo inválido recusado, agendar tira o aviso). Régua `pedir-horario-a-recepcao.test.ts` (8), provada quebrando. Não visto na tela.
+> - ✅ 0440 nos dois bancos (treino: ensaio 10/10, desfeito; produção pelo dono em 01/12/2026; conferido de fora: sem login o pedido recusa com 42501, a chave de serviço para em NOT_ALLOWED). Publicado depois da migração; OC-00194 respondido. Não visto na tela.
+
+> ## 🧭 0.501.0 — PAINEL DO COORDENADOR (30/11/2026; migração 0439)
+>
+> Pedido do dono: uma tela só com o que depende do Coordenador e os números da unidade.
+> - Tela `/coordenador` (`src/app/(app)/coordenador/`); regras em `src/lib/painel-coordenador.ts`.
+> - ⚠️ **Só leitura, duas portas:** `coordinator_panel` (um jsonb com tudo) e
+>   `coordinator_panel_list` (a lista de cada número). Guarda no banco:
+>   Coordenador e Gerente da unidade. Sem dinheiro.
+> - ⚠️ **Número e lista usam a mesma regra** (`_painel_sem_horario`,
+>   `_sem_proximo_passo`): ao mudar uma, o ensaio compara as duas.
+> - ⚠️ **"Devolvido pelo Centro de Planejamento"** = está na Fase 2 ou 6 e a fase
+>   anterior no histórico foi a 3 (não existe tabela de pedidos do planner).
+> - ⚠️ **O Coordenador entra pelo painel** (`src/app/(app)/page.tsx` redireciona;
+>   `/?inicio=1` abre o Início). Permissão `modulo.painel_coordenador` (matriz).
+> - A cadeira vem de `medirCadeira` (Metas); sem a grade da unidade, mostra "—".
+> - **0.501.1 (01/12/2026):** o Admin Master vê o item do painel sempre (`layout.tsx`); na Franqueadora a tela pede a unidade. O banco já o aceitava (`_painel_coord_pode`).
+> - Ensaio 29/29 (`scripts/ensaio-painel-do-coordenador-0439.mjs`, provado quebrando). Não visto na tela.
+> - ✅ **0439 aplicada na produção em 01/12/2026** (o dono rodou no SQL Editor) e conferida de fora, só leitura, 7/7: as duas portas existem e recusam quem não é da unidade, o anônimo não executa nenhuma das quatro funções e a matriz tem o painel para Coordenador e Gerente.
+>
 > ## 🏷️ 0.500.0 — VENDA DIRETA: O CÓDIGO AO LANÇAR, A FRASE DO FIM COM OS CÓDIGOS E A D5 NO BANCO (30/11/2026; migrações 0428 e 0438)
 >
 > EV-402.
@@ -160,6 +191,71 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   migrações do Asaas (4018c–4026) que o registro do treino não listava (a
 >   sessão do Asaas aplica as dela à mão). Todas idempotentes; sem erro.
 >
+> ## 💼 EMPRESARIAL 0.115.0 / 1053 — O CONTRATO ENVIADO LEVA PARA FOLLOW-UP (01/12/2026)
+>
+> Relato do dono: a empresa recebeu proposta e contrato e o cartão ficou em
+> "Apresentado". Causa: o gatilho da 1010 só avançava com a PROPOSTA no envio,
+> e o envio pela assinatura digital registra só Contrato e Documentos
+> adicionais.
+> - ⚠️ **O que move para Follow-up = `advance_lead_on_dispatch` (1053):**
+>   PROPOSTA ou CONTRATO no envio. Espelho `moveParaFollowUp` (envio.ts); a
+>   régua `envio-empresarial.test.ts` lê a 1053. Ao recriar a função, partir
+>   da 1053.
+> - A 1053 também leva para Follow-up quem já tinha contrato enviado e estava
+>   parado antes (na produção, 1 lead, pacote ASS-000009).
+> - `propostaEnviada` da ficha passou a contar o envio com proposta OU
+>   contrato (o aviso "registre o envio da proposta" some para esses leads).
+> - O envio digital continua sem marcar "Proposta" (régua
+>   `assinaturas-empresa.test.ts`).
+> - Ensaio no treino 8/8, desfeito; com a regra antiga reprova 3
+>   (`scripts/empresarial-ensaio-1053.mjs`, `QUEBRA=1`). Manual 5 (Envio e
+>   selos). Não visto na tela.
+> - ✅ **1053 nos dois bancos** (produção pelo dono em 01/12/2026,
+>   true·1·0·true; conferido de fora: o lead parado está em Follow-up, nenhum
+>   lead com contrato enviado antes dessa fase). Publicado depois da migração.
+
+> ## 💼 EMPRESARIAL 0.114.0 / 1052 — OS CNPJs QUE PAGAM JÁ NO FECHAMENTO (01/12/2026)
+>
+> Pedido do dono: empresa com mais de um CNPJ pagando precisa ter a cobrança
+> por CNPJ já no fechamento. Plano e decisões D1–D3 em
+> `docs/risarte-empresarial/CNPJS-QUE-PAGAM-PLANO.md`.
+> - **A lista mora em `lead_documents`** (os OUTROS CNPJs; o do lead é o
+>   principal e fica com o que sobra da quantidade). Grava só por
+>   `save_lead_documents`; trava com a proposta assinada (1041).
+> - ⚠️ **Quem paga = `lead_paying_parts`** (banco), lida por
+>   `partesQuePagam` — ficha, pagamento, proposta impressa e contrato usam a
+>   mesma. Vazia = lead de um CNPJ só (nada muda para ele).
+> - ⚠️ **O selo do lead é o CONSOLIDADO (D2):** com lista, `implantation_paid_*`
+>   só é posto e tirado por `_lead_sync_implantation_seal` (todos pagos). O
+>   registro único (`registerImplantationPayment`) recusa nesses leads.
+> - **D1:** `dividirImplantacao` sugere por titulares e dependentes;
+>   `recusaDaSoma` exige a soma no ÚLTIMO pagamento (regra do app).
+> - ⚠️ **`post_lead_implantation` foi recriada na 1052** (partir dela): com
+>   pagamentos por CNPJ leva os documentos para a empresa
+>   (`_lead_documents_to_company_raw`, que também cria o documento principal)
+>   e gera uma Implantação paga por CNPJ. A trava de "uma implantação viva"
+>   é por lead E documento (`adhesion_billing_implantacao_do_lead_por_doc`).
+> - **D3:** o contrato escreve os CNPJs no fim de `{{base_de_cobranca}}`
+>   (`textoDosCnpjsParticipantes`); o preâmbulo do modelo NÃO mudou.
+> - ⚠️ **Com o Asaas do Empresarial ligado, o registro por CNPJ recusa**
+>   (AP194): a emissão por CNPJ pelo Asaas antes da empresa é a etapa 2, com a
+>   sessão do Asaas. As funções da 4023 não foram tocadas.
+> - Fora desta entrega: a mensalidade pelo contratado continua em uma cobrança
+>   só no principal (`company_documents.contracted_holders` já guarda a
+>   quantidade de cada CNPJ para quando for dividida).
+> - Ensaio no treino 45/45 (`scripts/empresarial-ensaio-1052.mjs`, desfeito;
+>   QUEBRA=selo|dobro|trava reprovam). Régua `cnpjs-que-pagam.test.ts` (26).
+>   Manual 5 (Envio e selos), 6.2, 6.10, 7, 17 e 18.
+> - ✅ **1052 nos dois bancos** (produção pelo dono em 01/12/2026,
+>   2·2·1·1·0·true·true·true; conferido de fora: sem login as portas e as
+>   duas tabelas recusam, as colunas novas existem). Publicado depois da
+>   migração. Visto na tela no treino (lista, 1º pagamento por CNPJ com a
+>   recusa da soma, contrato, proposta impressa); criar empresa com vários
+>   CNPJs só pelo ensaio.
+> - **0.114.1 (01/12/2026, sem migração):** o quadro "CNPJs participantes" da
+>   proposta impressa promete por CNPJ só a implantação; a mensalidade por
+>   CNPJ depende dos titulares cadastrados (AP196). Decisão do dono.
+
 > ## 💼 EMPRESARIAL 0.113.0 / 1051 — TODA NOVA ADESÃO PAGA A IMPLANTAÇÃO; CONTRATO E PROPOSTA REVISADOS (30/11/2026)
 >
 > Pedido do dono. Plano e decisões N1–N7 / D1–D3 em

@@ -82,6 +82,8 @@ import { CondicoesComerciais, type CondicoesView } from "./condicoes-editor";
 import { UnidadesDaParceria, type Unidade } from "./unidades-editor";
 import { PainelDoPasso, TrilhaDaProposta } from "./passos-da-proposta";
 import { PedirPeloWhatsApp, type PedidoDeInformacoes } from "./pedir-pelo-whatsapp";
+import { CnpjsQuePagam } from "./cnpjs-que-pagam-editor";
+import type { CnpjDaLista } from "@/lib/empresarial/cnpjs-que-pagam";
 import {
   resumoDosPassos,
   type PassoDaProposta,
@@ -129,6 +131,7 @@ export function FichaDaProposta({
   unidades,
   unidadePrincipal,
   unidadesDaParceria,
+  cnpjsQuePagam,
   travada = false,
 }: {
   leadId: string;
@@ -181,6 +184,11 @@ export function FichaDaProposta({
   unidades: Unidade[];
   unidadePrincipal: string | null;
   unidadesDaParceria: string[];
+  /**
+   * 1052: os outros CNPJs que pagam (proposta de "conjunto de CNPJs"). Nulo =
+   * a migração 1052 ainda não rodou: a lista não aparece.
+   */
+  cnpjsQuePagam: CnpjDaLista[] | null;
   /** 1041: contrato assinado — a proposta só se lê. */
   travada?: boolean;
 }) {
@@ -572,17 +580,15 @@ export function FichaDaProposta({
                 </Campo>
               ))}
 
-            <Campo id="billing_model" rotulo="Uma empresa ou um conjunto de CNPJs?">
-              <select
-                id="billing_model"
-                name="billing_model"
-                defaultValue={qualificacao.billingModel ?? "unico"}
-                className={selectClass}
-              >
-                <option value="unico">Uma empresa (um CNPJ)</option>
-                <option value="por_cnpj">Conjunto de CNPJs</option>
-              </select>
-            </Campo>
+            <CnpjsQuePagam
+              modeloInicial={qualificacao.billingModel ?? "unico"}
+              listaInicial={cnpjsQuePagam}
+              cnpjPrincipal={cnpj}
+              titulares={
+                employeeCount.trim() === "" ? null : Number.parseInt(employeeCount, 10) || 0
+              }
+              dependentes={includeDeps === "SIM" ? dependentesDaProposta : 0}
+            />
             <Campo
               id="billing_basis"
               rotulo="Como será cobrado *"

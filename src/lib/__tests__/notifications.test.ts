@@ -39,6 +39,13 @@ describe("categorizeNotification", () => {
     expect(categorizeNotification("Fechamento de agenda")).toBe("agenda");
   });
 
+  it("'Pedido de agendamento' (OC-00194) é AGENDA, qualquer que seja o nome do cliente", () => {
+    const link = "/agenda?cliente=7209046f-f3f8-477f-8f1d-804ee21d948c&tipo=treatment_session";
+    expect(categorizeNotification("Pedido de agendamento: Paciente Roteiro Ortodontia", link)).toBe("agenda");
+    expect(categorizeNotification("Pedido de agendamento: Ana Comercial", link)).toBe("agenda");
+    expect(categorizeNotification("Pedido de agendamento: Plano Fechamento PPR+", link)).toBe("agenda");
+  });
+
   it("'Fechamento!' (venda) é início de tratamento", () => {
     expect(
       categorizeNotification("Fechamento! Agendar início de tratamento")
