@@ -46,4 +46,8 @@ Pergunta: uma empresa pode autorizar o Pix Automático como pagadora? Há restri
 12. Estorno e contestação
 Perguntas: o estorno de um débito do Pix Automático segue as regras do estorno de Pix (POST /v3/payments/{id}/refund, parcial permitido)? O pagador pode contestar ou pedir a devolução de um débito no banco dele? Se sim, que aviso recebemos e o que acontece com o split?
 
+13. Desconto até o vencimento e a nova tentativa
+Contexto: algumas mensalidades têm desconto de pontualidade (discount até o vencimento). No Pix Automático o débito acontece no vencimento. A documentação de retentativas diz que a nova tentativa sai sempre com o mesmo valor da cobrança original.
+Perguntas: numa cobrança com desconto até o vencimento ligada à autorização, o débito do vencimento é feito pelo valor com desconto? Se o débito falhar por falta de saldo, a nova tentativa (depois do vencimento) é feita pelo valor com desconto ou pelo valor cheio? Existe forma de a nova tentativa cobrar o valor cheio? E se o pagador pagar pela fatura depois do vencimento, vale o valor cheio?
+
 Obrigado!

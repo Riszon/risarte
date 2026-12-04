@@ -6272,10 +6272,27 @@ Aprovado pelo dono em 01/12/2026 ("pode construir o estorno do débito com custo
 **O que NÃO está provado nem resolvido:**
 - O pedido real no Asaas (qual rota vale, se devolve o link, o que o aviso traz).
 - Se os R$ 5,00 são cobrados no pedido ou na conclusão. O riSZon lança na conclusão.
-- **A tarifa do recebimento no estorno.** A documentação do Asaas (Estornar cobrança) diz que as taxas da cobrança não são devolvidas no estorno. O riSZon, desde a 0204, desfaz o lançamento da tarifa do recebimento junto com a baixa. Se a documentação valer, em TODO estorno pelo Asaas (qualquer meio) o riSZon mostra a tarifa do recebimento a menos na despesa. Fora do escopo desta entrega: decisão do dono.
+- ~~**A tarifa do recebimento no estorno.**~~ **Corrigido em 23.6 (04/12/2026):** o estorno pelo Asaas já mantém a tarifa do recebimento lançada; a 0204 vale só para o estorno à mão, que é recusado nas baixas do Asaas.
 - O prazo em dias úteis (23.4.4-B) não foi construído: espera a resposta do Asaas.
 - A tela não foi aberta no navegador: só as regras foram testadas.
 
+
+### 23.6 Decisões do dono sobre as pendências do débito (04/12/2026) e uma correção
+
+**Decisões:**
+- **23.4.4-A, C e F: confirmadas** (vale a tarifa lida da conta; o débito é reconhecido pelo aviso e pela tarifa; a contestação de débito segue a regra das outras cobranças). Nada muda.
+- **23.4.4-B (prazo em dias úteis): espera a resposta do Asaas** (pergunta 4 da lista do débito).
+- **O débito fica habilitado em Cambé** (no painel do Asaas e na Central), como está desde a prova de 30/11/2026. Consequência conhecida: a cobrança de cartão paga no débito sai com o split calculado pela tarifa do crédito, e a diferença vira crédito da unidade na cobrança mensal (4026).
+- **A VD-00001 de Cambé deve ser cancelada.** A venda está concluída, e a venda concluída só sai pelo **distrato** (o cancelamento recusa com `ALREADY_CLOSED`). Não foi feito: falta o dono abrir o distrato (ou entrar no navegador do riSZon para eu fazer).
+- **A reemissão da cobrança externa (4019)** fica para depois da recorrência.
+- **A tarifa do recebimento no estorno: o dono escolheu manter a tarifa lançada no estorno pelo Asaas.**
+
+**Correção (04/12/2026): o achado da 23.4.6 e da 23.5 estava errado.** Eu escrevi que o riSZon desfaz a tarifa do recebimento junto com a baixa no estorno, em qualquer meio (0204). Conferido no banco de treino:
+- O **estorno pelo Asaas** passa por `_gateway_reverse_receipt` (4005), que desfaz só a entrada (`receipt_cash`, `receipt_benefit`, `receipt_late_fee`) e **mantém a tarifa** (`acquirer_fee`) lançada. Provado no treino em transação desfeita: uma cobrança de R$ 320,00 com tarifa de R$ 6,40; depois do estorno, a entrada ficou desfeita e a tarifa continuou como despesa.
+- Nas **mensalidades**, no **Empresarial** e na **cobrança mensal da rede**, a tarifa (`gateway_fee_charge`) também não é desfeita por nenhuma função.
+- A **0204** vale só para o estorno feito à mão (`reverse_payment_receipt`), e o estorno à mão de uma baixa do Asaas é recusado (`GATEWAY_RECEIPT`).
+- A tela do estorno do cartão parcelado já mostra "Tarifa do Asaas que não volta" (4013).
+- **Conclusão:** o riSZon já faz o que o dono decidiu e o que a documentação do Asaas diz. **Nada a construir.** No estorno de um pagamento no débito, a despesa da unidade fica com as duas tarifas: a do recebimento e a do estorno (R$ 5,00, 4030).
 
 ## 24. ASA4B — A recorrência automática (Pix Automático e cartão recorrente): PLANO (04/12/2026; nada construído; a construção espera as respostas do Asaas e o "pode" do dono)
 
@@ -6420,3 +6437,20 @@ A entrega 1 é a maior, porque carrega a base. As outras reaproveitam.
 - Quantos contratos existem hoje, na produção, em cada meio "recorrente": não medi.
 - A página de referência dos campos da autorização não abriu (404 em 04/12/2026); os campos de periodicidade, fim e teto estão na pergunta 7.
 - A documentação do Asaas muda: as páginas lidas tinham de 1 a 4 meses.
+
+### 24.9 Decisões do dono (04/12/2026)
+
+1. **Cartão recorrente: B1.** O riSZon cria cada cobrança com o token do cartão (o valor, o desconto e o split do dia, pelo caminho genérico da 4018). A assinatura do Asaas (B2, aprovada na 19.37) fica descartada para o cartão recorrente.
+2. **A primeira cobrança do Pix Automático** (o QR Code que autoriza, sem split): **a taxa da rede dela vira conta a pagar da unidade**, como a seção 5 previa.
+3. **Ortodontia: o débito sai com o desconto de pontualidade.** Ajuste do dono: **se o cliente não tiver saldo no dia, ele entra em atraso e perde o desconto.**
+   - ⚠️ **Conflito com as novas tentativas:** pela documentação do Asaas, a nova tentativa sai "sempre com o mesmo valor da cobrança original" (o valor com desconto). Então a perda do desconto não cabe na nova tentativa. Proposta, a confirmar com o dono e com o Asaas (pergunta 13): na mensalidade com desconto, **sem novas tentativas**; o débito que falhar fica vencido e é pago pela fatura, já com o valor cheio (o desconto do Asaas vale só até o vencimento). Sem desconto (PPR+ e as outras origens), as tentativas da decisão 5 continuam.
+4. **Autorização recusada depois do pagamento:** oferecida de novo **2 vezes**; depois, o contrato fica no link.
+5. **Novas tentativas** nos dias **2, 4 e 6** depois do vencimento.
+6. **"Débito recorrente" sai das vendas novas;** os contratos que têm esse meio são chamados para o Pix Automático.
+7. **Uma chave por unidade** na Central ("Pix Automático a partir de…"), separada da chave das mensalidades.
+8. **Nova ordem das entregas:** (1) **Empresarial**, (2) PPR+ e Ortodontia, (3) plano de tratamento, (4) cartão recorrente.
+   - Consequência: a **entrega 1 carrega a base inteira** (autorização, avisos, janela em dias úteis, novas tentativas, cancelamento, telas, prontidão) **e** a rotina mensal que o Empresarial não tem hoje (a geração da mensalidade com antecedência), além de uma autorização por pagador (por CNPJ e os dependentes cobrados à parte).
+   - A mensalidade do Empresarial sai pela **conta da franqueadora**: é essa conta que precisa estar elegível ao Pix Automático primeiro (pergunta 3).
+   - Depende da sessão do Empresarial (o schema `empresarial`, faixa 1000+).
+
+**O que não muda:** nada é construído antes das respostas do Asaas que travam a entrega 1 (perguntas 1 a 5, 7, 8, 11 e 13) e do "pode" do dono.
