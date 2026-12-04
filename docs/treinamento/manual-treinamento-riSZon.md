@@ -2624,6 +2624,12 @@ coisa, quem manda é este.
 > não têm aba: elas ficam no painel **Precisa de atenção**, no topo do
 > prontuário, acima das abas (seção 2.9).
 
+> **Aviso longo abre inteiro** (desde a 0.508.0). Quando o texto de um aviso
+> não cabe em duas linhas (como a mensagem que o Centro de Planejamento deixa
+> ao devolver um caso), aparece **Ver mensagem completa** logo abaixo: o
+> texto abre inteiro, com os parágrafos e os itens como foram escritos.
+> **Mostrar menos** fecha de novo.
+
 > **Avisos da assistente virtual** (desde a versão 0.408.0). Os avisos que
 > começam com **"Rita:"** são da assistente de atendimento pelo WhatsApp que
 > está sendo preparada, e ficam na categoria **Assistente virtual** das
@@ -3597,7 +3603,7 @@ do painel) e ela está no menu, logo abaixo do Início. De cima para baixo:
   | **Decisões do fim** | O dentista respondeu "Não sei" na pergunta da reavaliação | **Decidir** |
   | **Reavaliações** | Tratamentos terminados esperando a sua avaliação; as sem horário vêm primeiro | **Avaliar**, **Pedir à recepção** |
   | **Contatos a fazer** | Feedback do fim do tratamento e possível abandono | **Registrar contato** |
-  | **Centro de planejamento** | Casos que o planner devolveu para você | **Abrir avaliação** |
+  | **Centro de planejamento** | Casos que o planner devolveu para você, com a mensagem que ele deixou (desde a 0.508.0; a longa abre em **Ver mensagem completa**) | **Abrir avaliação** |
   | **Riscos a registrar** | Cancelamento com procedimento começado e não terminado | **Registrar riscos** |
 
 - **Clientes na jornada:** as sete fases com a contagem, cada uma na cor que

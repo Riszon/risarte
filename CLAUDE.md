@@ -400,6 +400,16 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
+
+- Bloco 0.508.0 no ESTADO. ⚠️ **A mensagem da devolução do Centro de
+  Planejamento = `journey_phase_history.return_reason`** (0442); o painel lê
+  em `coordinator_panel` (`motivo`). Ao recriar `coordinator_panel` ou
+  `notify_case_returned`, partir da 0442. Texto longo numa lista =
+  `MensagemLonga`.
+- ⏳ 0442 no treino; falta na produção (o dono roda). O código funciona sem
+  ela (a fila só fica sem a mensagem).
+
 **02/12/2026 (cockpit de avaliação, etapa 3: a aba Clínico vira resumo) — PC Administrador (core 0.506.0 → 0.507.0, sem migração; a 0.506.1 é de outra sessão)**
 
 - Bloco 0.507.0 no ESTADO. ⚠️ **A avaliação se registra só no cockpit**; na ficha a

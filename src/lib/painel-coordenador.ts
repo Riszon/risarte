@@ -31,6 +31,8 @@ export type ItemDaFila = {
   tentativas?: number;
   // planejamento
   fase?: JourneyPhase;
+  /** 0442 (OC-00034): a mensagem que o Centro de Planejamento deixou. */
+  motivo?: string | null;
   // riscos
   codigo?: string | null;
 };

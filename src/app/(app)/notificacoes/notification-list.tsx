@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { MensagemLonga } from "@/components/mensagem-longa";
 import { cn } from "@/lib/utils";
 import {
   NOTIFICATION_CATEGORY_CLASS,
@@ -218,9 +219,8 @@ export function NotificationList({
                       )}
                     </div>
                     {notification.body && (
-                      <p className="truncate text-sm text-muted-foreground">
-                        {notification.body}
-                      </p>
+                      // OC-00034: o aviso longo abre inteiro (antes, uma linha).
+                      <MensagemLonga texto={notification.body} />
                     )}
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {NOTIFICATION_CATEGORY_LABELS[cat]}
