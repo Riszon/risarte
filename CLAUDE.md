@@ -407,8 +407,9 @@ Syncthing se comportarem de forma estranha.**
   em `coordinator_panel` (`motivo`). Ao recriar `coordinator_panel` ou
   `notify_case_returned`, partir da 0442. Texto longo numa lista =
   `MensagemLonga`.
-- ⏳ 0442 no treino; falta na produção (o dono roda). O código funciona sem
-  ela (a fila só fica sem a mensagem).
+- ✅ 0442 nos dois bancos (produção pelo dono em 04/12/2026; conferido de
+  fora: a devolução em aberto de Londrina com a mensagem de 1.232
+  caracteres, sem login o painel recusa). Publicado; OC-00034 respondido.
 
 **02/12/2026 (cockpit de avaliação, etapa 3: a aba Clínico vira resumo) — PC Administrador (core 0.506.0 → 0.507.0, sem migração; a 0.506.1 é de outra sessão)**
 
