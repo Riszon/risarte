@@ -6443,7 +6443,18 @@ A entrega 1 é a maior, porque carrega a base. As outras reaproveitam.
 1. **Cartão recorrente: B1.** O riSZon cria cada cobrança com o token do cartão (o valor, o desconto e o split do dia, pelo caminho genérico da 4018). A assinatura do Asaas (B2, aprovada na 19.37) fica descartada para o cartão recorrente.
 2. **A primeira cobrança do Pix Automático** (o QR Code que autoriza, sem split): **a taxa da rede dela vira conta a pagar da unidade**, como a seção 5 previa.
 3. **Ortodontia: o débito sai com o desconto de pontualidade.** Ajuste do dono: **se o cliente não tiver saldo no dia, ele entra em atraso e perde o desconto.**
-   - ⚠️ **Conflito com as novas tentativas:** pela documentação do Asaas, a nova tentativa sai "sempre com o mesmo valor da cobrança original" (o valor com desconto). Então a perda do desconto não cabe na nova tentativa. Proposta, a confirmar com o dono e com o Asaas (pergunta 13): na mensalidade com desconto, **sem novas tentativas**; o débito que falhar fica vencido e é pago pela fatura, já com o valor cheio (o desconto do Asaas vale só até o vencimento). Sem desconto (PPR+ e as outras origens), as tentativas da decisão 5 continuam.
+   - ⚠️ **Conflito com as novas tentativas:** pela documentação do Asaas, a nova tentativa sai "sempre com o mesmo valor da cobrança original" (o valor com desconto).
+   - **Decisão do dono (04/12/2026, segunda resposta): fazer as 3 novas tentativas e, depois delas, gerar a fatura com o valor cheio, automaticamente.**
+   - **Como fica:**
+     1. Débito no vencimento, com desconto. Falhou: a cobrança fica vencida.
+     2. Novas tentativas nos dias 2, 4 e 6, **pelo valor com desconto** (regra do Asaas). Se uma passar, o cliente fica com o desconto.
+     3. Na recusa da 3ª tentativa (aviso do Asaas com `retryAttempt` 3), o riSZon põe o valor cheio na frente do cliente e manda o link pela régua e pelo WhatsApp, sem ninguém da unidade agir. A autorização continua para o mês seguinte.
+   - **Como o valor cheio aparece (depende da pergunta 13):**
+     - (a) Se a fatura da própria cobrança vencida já mostrar o valor cheio (o desconto do Asaas vale só até o vencimento), o riSZon só manda o link dela.
+     - (b) Se não mostrar, o riSZon cancela a cobrança vencida e emite uma nova, Pix ou boleto avulso, com o valor cheio, pelo caminho das mensalidades (4018), e manda o link.
+     - Nos dois casos é automático. Não está provado: depende do teste no sandbox.
+   - **Na janela das tentativas** (do vencimento ao 6º dia), se o cliente pagar pela fatura, paga o valor que a fatura mostrar (pelo caso (a), o cheio). O Asaas bloqueia o pagamento por outro meio das 22h da véspera até o dia de cada tentativa.
+   - Sem desconto (PPR+, Empresarial e as outras origens), as tentativas da decisão 5 seguem iguais, e depois da 3ª o link é o da própria cobrança.
 4. **Autorização recusada depois do pagamento:** oferecida de novo **2 vezes**; depois, o contrato fica no link.
 5. **Novas tentativas** nos dias **2, 4 e 6** depois do vencimento.
 6. **"Débito recorrente" sai das vendas novas;** os contratos que têm esse meio são chamados para o Pix Automático.
