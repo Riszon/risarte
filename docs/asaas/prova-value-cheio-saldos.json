@@ -1,0 +1,38 @@
+[
+ {
+  "rotulo": "antes de preparar",
+  "em": "2026-12-04T22:13:06.834Z",
+  "principal": 2586.22,
+  "londrina": 3792.99
+ },
+ {
+  "rotulo": "depois de preparar",
+  "em": "2026-12-04T22:13:21.794Z",
+  "principal": 2626.07,
+  "londrina": 3801.15
+ },
+ {
+  "rotulo": "antes do estorno do Pix",
+  "em": "2026-12-04T22:13:28.672Z",
+  "principal": 2626.07,
+  "londrina": 3801.15
+ },
+ {
+  "rotulo": "antes do estorno dos cartões",
+  "em": "2026-12-04T22:13:30.912Z",
+  "principal": 2576.07,
+  "londrina": 3801.15
+ },
+ {
+  "rotulo": "leitura",
+  "em": "2026-12-04T22:14:00.778Z",
+  "principal": 2576.07,
+  "londrina": 3801.15
+ },
+ {
+  "rotulo": "leitura",
+  "em": "2026-12-04T22:14:07.494Z",
+  "principal": 2576.07,
+  "londrina": 3801.15
+ }
+]
