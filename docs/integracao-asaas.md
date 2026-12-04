@@ -5121,13 +5121,13 @@ O mesmo mecanismo serve ao item 1: o riSZon deixa de depender de qual chamada fe
 3. **A unidade precisa ter o valor cheio no saldo** para o estorno total. Aceito, sabendo que a unidade sem saldo devolve pelo Pix da conta dela?
 4. **Ordem proposta:** primeiro os pequenos e independentes (3, 5, 4, 6), numa entrega só; depois a prova e a decisão do 1 e do 2 juntos; o 7 depois da pergunta 10.
 
-#### 19.41.8 A prova no sandbox do estorno com `value` cheio (04/12/2026, conta principal do sandbox) — EM ANDAMENTO
+#### 19.41.8 A prova no sandbox do estorno com `value` cheio (04/12/2026, conta principal do sandbox) — FEITA (o cartão já creditado fica para depois de 18/12)
 
 Script: `scripts/asaas-prova-estorno-value-cheio-sandbox.mjs` (saldos em `docs/asaas/prova-value-cheio-saldos.json`). Todas as cobranças com 17% de split para a carteira de Londrina; estorno com `value` igual ao valor pago e **sem `splitRefunds`**.
 
 | Caso | Cobrança | Antes do estorno | Resultado |
 |---|---|---|---|
-| **Pix** R$ 50,00 | `pay_0_qfhmwnevnvdvo4` | Recebido; split R$ 8,16 **liquidado** (`DONE`) | ⏳ Pedido aceito; **aguardando a autorização** do titular no painel. O saldo da conta principal **caiu R$ 50,00 na hora do pedido** (reservado); o de Londrina não mudou |
+| **Pix** R$ 50,00 | `pay_0_qfhmwnevnvdvo4` | Recebido; split R$ 8,16 **liquidado** (`DONE`) | ✅ Autorizado pelo dono no painel (04/12, 19h48). Cobrança **`REFUNDED`**; aviso **`PAYMENT_REFUNDED`**; split **`REFUNDED`**. **O split VOLTOU de Londrina:** no pedido, a conta principal reservou R$ 50,00 (2.626,07 → 2.576,07); na conclusão, Londrina perdeu **R$ 8,16** (3.801,15 → 3.792,99) e a principal recebeu os R$ 8,16 (→ 2.584,23). Saída líquida da principal: R$ 41,84 = 50,00 − 8,16 |
 | **Cartão à vista** R$ 50,00 | `pay_0_2yjygfsblun654` | Confirmado; split R$ 8,16 **aguardando o crédito** | ✅ Estornado **na hora, no mesmo dia da aprovação, sem pedir autorização**. Cobrança `REFUNDED`; aviso **`PAYMENT_REFUNDED`**; split **`CANCELLED`** (motivo `PAYMENT_REFUNDED`). Nenhum saldo mudou |
 | **Parcelado** 3× R$ 30,00 | parcelamento `f594245a…` | Confirmado; split R$ 4,89 por parcela, aguardando o crédito | ✅ Igual ao à vista: as 3 parcelas `REFUNDED`, 3 avisos **`PAYMENT_REFUNDED`**, split das 3 **`CANCELLED`**. Nenhum saldo mudou |
 | **Cartão já creditado** | — | — | ❌ **Não dá para provar agora:** o cartão do sandbox só é creditado cerca de 32 dias depois. O primeiro parcelado do sandbox com crédito previsto é o da prova de 16/11 (por volta de 18/12/2026) |
@@ -5138,7 +5138,18 @@ Script: `scripts/asaas-prova-estorno-value-cheio-sandbox.mjs` (saldos em `docs/a
 3. Fato novo: no cartão, o estorno com o valor cheio **é aceito no mesmo dia** da aprovação e **sem a autorização** do titular no sandbox (o parcial não era aceito no mesmo dia, 19.38).
 4. **Consequência para o desenho:** o riSZon não pode decidir pela chamada que fez. Tem de **ler a situação do split no Asaas** (`split[].status`: `CANCELLED`, `REFUNDED` ou `DONE`) e decidir por ela, que é a proposta do item 2 (19.41.6).
 
-**Falta:** a autorização do Pix no painel e a leitura (`--ler`): o aviso que chega, a situação final da cobrança e do split, e se o saldo de Londrina muda.
+**O Pix (o caso que importava, o split já liquidado) contradiz a resposta do Asaas:**
+- A resposta de 04/12 diz que o estorno com `value`, mesmo cheio e sem `splitRefunds`, "é tratado como parcial e sai só da conta que emitiu", sem mexer no split.
+- **No sandbox, com o valor cheio, o Asaas tratou como estorno TOTAL:** a cobrança ficou `REFUNDED`, o aviso foi o `PAYMENT_REFUNDED` e **o split foi devolvido pela carteira que o recebeu**, exatamente como o estorno sem `value` de hoje.
+- O estorno **parcial** (valor menor que o pago) continua como a prova da 4020a mostrou (16/11, 19.35): sai só da conta que emitiu, e o split fica.
+
+**Conclusão: o pedido 1 (19.41.4) não funciona como foi descrito.**
+- Mandar `value` cheio sem `splitRefunds` **não** deixa a parte da franqueadora com ela, nem no Pix já liquidado, nem no cartão ainda não creditado.
+- **O que o riSZon faz hoje está certo para o estorno total:** o split volta, e a taxa vai "a cobrar" da unidade.
+- Não há o que construir no item 1 enquanto o Asaas não explicar a diferença (pergunta 11 da lista do débito). **Não proponho** o contorno de mandar o valor menos um centavo: o paciente não receberia tudo, e a regra do Asaas pode mudar.
+- **Continua valendo o item 2** (ler a situação do split no Asaas depois do estorno, em vez de supor): é o que protege o riSZon tanto na contestação quanto numa eventual mudança de comportamento do Asaas.
+- **As decisões 2 e 3 de 19.41.7** (a dispensa vira crédito; a unidade precisa do saldo cheio) **perdem o objeto**: com o split voltando, a dispensa continua sendo "não cobrar", e a franqueadora continua precisando de saldo para o estorno total.
+- **Falta:** o cartão já creditado (a partir de 18/12, com o parcelado da prova de 16/11) e a resposta do Asaas à pergunta 11.
 
 ## 20. ASA6 — Cobrança mensal às unidades e conciliação: 4021 e 4021a CONSTRUÍDAS (16/11/2026; ver 20.15 a 20.17.10)
 

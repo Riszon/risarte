@@ -45,4 +45,10 @@ Perguntas: no estorno de uma cobrança paga no débito, podemos mandar value sem
 Contexto: o atendente ficou de confirmar o que acontece quando o boleto é apagado (DELETE) e mesmo assim pago pelo código de barras.
 Pergunta: há regra definida? Quando o valor cai na conta, a cobrança volta a existir no Asaas e recebemos o aviso de pagamento, ou chega algum outro aviso?
 
+11. Estorno com value igual ao valor pago: o split é devolvido
+Contexto: a resposta de vocês diz que, mandando o estorno com value (mesmo o valor cheio) e sem splitRefunds, ele é tratado como parcial e sai só da conta que emitiu, sem mexer no split. Testamos no sandbox em 04/12/2026, pela conta principal, com 17% de split para outra carteira:
+- Pix de R$ 50,00 com o split de R$ 8,16 já liquidado (cobrança pay_0_qfhmwnevnvdvo4): pedimos POST /v3/payments/{id}/refund com value 50 e sem splitRefunds. A cobrança ficou REFUNDED, recebemos PAYMENT_REFUNDED, o split ficou REFUNDED e os R$ 8,16 saíram da carteira que recebeu o split.
+- Cartão à vista de R$ 50,00 e parcelado 3x de R$ 30,00, ainda não creditados: com value cheio, as cobranças ficaram REFUNDED e o split CANCELLED.
+Perguntas: o comportamento correto é o do sandbox (value igual ao valor pago = estorno total, o split volta) ou o da resposta (o split fica)? Existe forma de estornar o valor total ao pagador mantendo o split com quem o recebeu? Na produção o comportamento é o mesmo do sandbox?
+
 Obrigado!
