@@ -4931,7 +4931,7 @@ Também da 19.39: **a repartição do estorno do parcelado entre as parcelas** e
 
 #### 19.41.4 O que o dono pediu (04/12/2026): A ANALISAR antes de construir
 
-O dono pediu a análise de cada ponto e o que muda, antes de qualquer construção. **Nenhum ponto abaixo foi analisado ainda.**
+O dono pediu a análise de cada ponto e o que muda, antes de qualquer construção. **Analisados em 04/12/2026: ver 19.41.6 e 19.41.7.**
 
 1. **Estorno sempre com `value` e sem `splitRefunds`** (total ou parcial, Pix ou cartão).
    - A parte da franqueadora fica com ela: cumpre a regra travada (a taxa continua devida no estorno) direto no Asaas, sem a linha "a cobrar" que hoje recupera a taxa.
@@ -4951,6 +4951,175 @@ O dono pediu a análise de cada ponto e o que muda, antes de qualquer construç�
 
 - **Comercial (o dono envia):** a tarifa do parcelado no dia da criação ou da aprovação; a unidade como pagadora do boleto de depósito (F2, trava a 1C); a tarifa da recusa do cartão; o limite diário.
 - **Equipe de integrações:** o boleto depois do `DELETE` (o atendente vai confirmar), a contradição da contestação e o estorno com `value` no débito (perguntas 8 a 10 da lista do débito).
+
+#### 19.41.6 A análise (04/12/2026): o que muda em cada pedido — PROPOSTA, nada construído
+
+Conferido no código, nas migrações e nas funções do banco de treino em 04/12/2026.
+
+##### 1. Estorno sempre com `value` e sem `splitRefunds`
+
+**Como é hoje:**
+
+| Caminho | Chamada ao Asaas | O que acontece com o split |
+|---|---|---|
+| Estorno total (4009), Pix ou cartão à vista | `POST /v3/payments/{id}/refund` **sem `value`** | O Asaas tira a parte do split de quem recebeu. No riSZon, o aviso `PAYMENT_REFUNDED` chama `_gateway_split_refunded`: a taxa deixa de ser "retida" (lança a contrapartida no razão e zera `retained_cents`) e **vira "a cobrar" da unidade** (`refresh_network_fee_payable`, com `kept_after_refund`). |
+| Estorno total do cartão parcelado (4014) | `POST /v3/installments/{id}/refund` **sem `value`** | Igual, parcela por parcela. |
+| Estorno parcial (4020a), cobrança ou parcelado | `POST /v3/payments/{id}/refund` ou `/installments/{id}/refund` **com `value`, sem `splitRefunds`** | Já é o caminho pedido: sai só da conta da unidade, e a taxa continua "retida". A parcela continua paga. |
+| Distrato (4020) pelo Asaas | O estorno parcial (4020a) | Igual ao parcial. |
+| Estorno no débito (4030) | `bankSlip/refund` e, recusado, `refund` **sem `value`** | O split é revertido (resposta de 01/12). |
+| Boleto (4009) | `bankSlip/refund` (link ao pagador) | O split é revertido. |
+
+Antes do estorno total, o riSZon lê o **saldo da franqueadora** e a parte dela na cobrança; sem saldo, não pede, e a unidade vê "temporariamente indisponível" (19.37, F).
+
+**A conta, numa cobrança Pix de R$ 1.000,00** (tarifa R$ 1,99; líquido R$ 998,01; as quatro taxas de 17% sobre o líquido, cada uma arredondada para baixo: 59,88 + 19,96 + 29,94 + 59,88 = **R$ 169,66**; a unidade recebe **R$ 828,35**):
+
+| | Hoje (sem `value`) | Proposto (`value` = 1.000,00, sem `splitRefunds`) |
+|---|---|---|
+| Sai da conta da unidade no Asaas | R$ 830,34 | **R$ 1.000,00** |
+| Sai da conta da franqueadora | R$ 169,66 | **nada** |
+| Taxa da rede no riSZon depois do estorno | **"a cobrar"** R$ 169,66 (conta a pagar da unidade, ou a cobrança mensal) | **"retida"** R$ 169,66; nada a cobrar |
+| Resultado final da unidade | −R$ 171,65 (depois de pagar a conta a pagar) | −R$ 171,65 (na hora) |
+| Resultado final da franqueadora | +R$ 169,66 (depois de receber) | +R$ 169,66 (na hora) |
+| Saldo que precisa existir | unidade R$ 830,34 **e** franqueadora R$ 169,66 | **só a unidade, R$ 1.000,00** |
+
+O dinheiro final é o mesmo. Muda **quando** e **quem adianta**: a franqueadora deixa de devolver e cobrar depois; a unidade precisa ter o valor cheio no saldo.
+
+**No Painel de repasses e na Conferência das taxas** (a mesma cobrança, depois do estorno):
+
+| Coluna | Hoje | Proposto |
+|---|---|---|
+| Taxa devida | 169,66 | 169,66 |
+| Paga no split | 0,00 (estornada) | **169,66** |
+| A cobrar / foi para a conta a pagar | 169,66 | **0,00** |
+| Conferência: devido × liquidado | 169,66 × 0,00 (diferença coberta pela conta a pagar) | **169,66 × 169,66** |
+
+**O que muda no riSZon:**
+- **4009 (estorno total):**
+  - o pedido passa a mandar `value` com o valor pago, sem `splitRefunds`;
+  - **deixa de ser preciso:** ler o saldo da franqueadora antes do estorno, o "temporariamente indisponível" na tela da unidade, o aviso a quem pediu quando o saldo da franqueadora volta ao mínimo, e a marca de "saldo a conferir" na conta da franqueadora depois do estorno;
+  - **passa a ser preciso:** ler o **saldo da unidade** antes de pedir (o que a 4020a já faz no parcial) e traduzir a recusa do Asaas ("Para cancelar esta venda, é necessário ter saldo disponível em conta para realizar o estorno.") em "A conta Asaas da unidade não tem saldo para devolver R$ X agora. Devolva pelo Pix da conta da unidade ou espere o saldo.";
+  - o aviso do estorno deixa de chamar `_gateway_split_refunded` quando o split não foi mexido: a taxa fica "retida", sem conta a pagar.
+- **4014 (parcelado):** o estorno total passa a `/installments/{id}/refund` com `value` cheio. O Asaas abate da 1ª parcela em diante.
+- **4020a (os pedidos de estorno, `src/lib/asaas/estorno-parcial.ts`) e 4020 (distrato):**
+  - o **parcial** já está no formato pedido e já lê o saldo da unidade antes de pedir: nada muda;
+  - o **total pelo pedido** (sem valor) hoje lê o **saldo da franqueadora** (`decidirSaldo`, a parte da rede) e chama a rota sem `value`. Passa a mandar `value` cheio e a ler só o saldo da unidade, como o parcial. A situação "Parado: temporariamente indisponível" (`sem_saldo` pela franqueadora) deixa de existir; a falta de saldo passa a ser só a da unidade.
+- **O ponto crítico — o aviso que volta.** O Asaas diz que o estorno com `value` cheio é "tratado como parcial". Se o aviso for `PAYMENT_PARTIALLY_REFUNDED`, o riSZon hoje mantém a parcela **paga** (é a regra do parcial). Para o estorno total com `value`, a baixa tem de ser desfeita (a parcela volta a ficar em aberto, ou é cancelada, como hoje). **Só a prova no sandbox mostra qual aviso chega e com que status a cobrança fica** (`REFUNDED` ou não). O desenho do aviso depende disso.
+- **A dispensa da taxa pelo Financeiro.** Hoje, depois do estorno, o Financeiro pode dispensar a taxa "a cobrar": basta não cobrar. Com a taxa retida, **a franqueadora já está com o dinheiro**: dispensar passa a significar **devolver** à unidade. Proposta: a dispensa vira um crédito da unidade na cobrança mensal (o mesmo mecanismo do excesso do débito, 4026: contas 6.4.01 e 6.4.02).
+- **Exceções:**
+  - **Boleto:** o estorno é pelo link ao pagador, que não aceita `value`; continua revertendo o split. Fica como hoje (a taxa vai "a cobrar").
+  - **Débito:** a confirmar (pergunta 9). Até a resposta, como hoje.
+- **O token de ações críticas** (19.39) continua aberto: vale igual com ou sem `value`.
+
+**Prova no sandbox, antes de construir:**
+1. Pix de valor baixo, split liquidado, estorno com `value` cheio e sem `splitRefunds`: conferir o saldo das duas contas antes e depois, o aviso que chega (`PAYMENT_REFUNDED` ou `PAYMENT_PARTIALLY_REFUNDED`), o status final da cobrança e o status do split na cobrança.
+2. O mesmo num cartão à vista **já creditado** e num **ainda não creditado** (o cartão só cai cerca de 32 dias depois: não se sabe de onde o Asaas tira o valor antes do crédito).
+3. O mesmo no parcelado, com uma parcela creditada e outras não.
+4. A conta da unidade sem saldo: conferir a mensagem de recusa.
+
+##### 2. A contestação perdida, nos dois cenários
+
+**Como é hoje:** a contestação marca a cobrança "em contestação" e avisa. Perdida, o Asaas estorna a cobrança, e o riSZon trata como o estorno total: desfaz a baixa e **supõe que o split voltou** (`_gateway_split_refunded`: a taxa vira "a cobrar" da unidade).
+
+**Os dois cenários:**
+
+| | A: o split volta das carteiras (resposta de 16/11) | B: tudo sai da conta da unidade (resposta nova, item 1) |
+|---|---|---|
+| Quem perde a parte do split | A franqueadora devolve; a unidade paga depois, como "a cobrar" | A unidade, na hora; a franqueadora fica com a parte |
+| O riSZon hoje | **Certo** | **Errado:** cria "a cobrar" de uma taxa que a franqueadora não devolveu. A unidade pagaria a taxa duas vezes |
+
+**Proposta: decidir pelo que o Asaas fez, e não por suposição.** Quando chega o estorno de uma cobrança com split (por contestação ou não), o riSZon lê a cobrança no Asaas e olha a situação de cada split:
+- split **estornado/cancelado** → cenário A, como hoje (a taxa vai "a cobrar");
+- split **mantido** → cenário B, como no estorno com `value` (a taxa fica "retida");
+- sem resposta do Asaas → a cobrança fica marcada "split a conferir", e o Financeiro é avisado; nada é lançado até conferir.
+
+O mesmo mecanismo serve ao item 1: o riSZon deixa de depender de qual chamada fez e passa a seguir o que o Asaas registrou. Falta confirmar, no sandbox, **qual campo da cobrança traz a situação do split** depois do estorno, e a resposta da pergunta 8.
+
+**No parcelado ("o split das parcelas é cancelado"):** se valer só para as parcelas ainda não liquidadas, a taxa delas nunca foi "retida": nada a cobrar. As já liquidadas seguem a regra acima. Pergunta 8.
+
+**A conta da unidade pode ficar negativa** (resposta nova, item 1). O riSZon já avisa o saldo negativo da conta que recebe o split (18.7.4); a proposta estende o aviso à **conta da unidade**, lida na rotina de saldos.
+
+
+##### 3. Mensageria no parcelado
+
+**Como é hoje:** a regra aprovada **já está construída**, até mais segura que a especificação:
+- cada parcelamento usa um **cadastro próprio no Asaas, sem avisos e sem e-mail nem celular** (referência `riszon-parcelado:<parcelamento>`, `src/lib/asaas/parcelamento.ts` e `api.ts`). A especificação falava em usar o cadastro do carnê, mas desde a 4015 o do carnê recebe a régua; o cadastro à parte evita isso;
+- não há caminho em que o parcelado saia com avisos ligados;
+- o link vai uma vez, por "Cobranças da venda", e o comprovante na ficha é o `transactionReceiptUrl` do Asaas ("Ver comprovante" e envio pelo WhatsApp).
+
+**O que falta (pequeno, sem migração de dinheiro):**
+1. **A tela de custo da régua** (Central › Cobrança e comunicação) **conta cada parcela paga do parcelado como se pagasse mensageria** (`paid_30d` conta todas as cobranças pagas). Passa a tirar da conta as cobranças de cadastros sem avisos (o parcelado e o cadastro sem avisos em geral).
+2. **O texto da tela** passa a dizer: "A mensageria é cobrada uma vez por cobrança, à parte, quando ela é recebida. No cartão parcelado ela seria cobrada em cada parcela: por isso o parcelado vai sem avisos." Sai "descontada na compensação", que contradiz a 19.37 (a mensageria não entra no líquido).
+3. **O Painel de repasses** ainda chama de "provável mensageria" a falta pequena no split (4018c), partindo da ideia de que a mensageria sai do líquido. Pela 19.37 ela não sai. Proposta: a falta pequena passa a se chamar "diferença de arredondamento ou de antecipação". O dinheiro não muda (ela já vai para a conta a pagar acima da tolerância).
+4. **Na especificação**, a 19.19.3 e a 19.37 ainda dão a pergunta como aberta e guardam a alternativa "se sair uma vez, volta ao cadastro normal". A alternativa cai.
+
+##### 4. Prazo de 365 dias no estorno de cartão
+
+**Como é hoje:** **não há trava de prazo** em nenhum pedido de estorno (estorno total, parcial, parcelado, distrato, devolução do parcelado). A cobrança guarda `paid_on`, que vem da data de pagamento do cliente e só cai na data de confirmação do Asaas (`confirmedDate`) em último caso; a data de confirmação **não é guardada à parte**.
+
+**Proposta:**
+1. **Guardar a data da confirmação** (`charges.confirmed_on`, gravada pelo aviso `PAYMENT_CONFIRMED`; para as antigas, preenchida com `paid_on`). No cartão, as duas costumam ser o mesmo dia, mas o prazo do Asaas conta da confirmação.
+2. **Recusar** o pedido de estorno de cartão (à vista, parcelado, débito) quando passar de 365 dias da confirmação, nas checagens do banco (`charge_refund_check`, `refund_request_create`, `card_block_refund_check`), com a explicação: "O Asaas só estorna cartão até 365 dias depois da confirmação (confirmado em dd/mm/aaaa). Devolva pelo Pix da conta da unidade."
+3. **Avisar antes:** a partir de 335 dias, a ficha mostra "estorno pelo Asaas até dd/mm/aaaa".
+4. **No distrato,** a cobrança de cartão fora do prazo não aparece na lista do estorno pelo Asaas, e o banco recusa, como já faz com o débito (`DEBITO_USE_O_PIX`): a devolução vai pelo Pix da conta da unidade.
+
+##### 5. Antecipação
+
+**Como é hoje (já atende ao pedido):**
+- A taxa da cobrança com split já nasce "retida" na baixa; o "a reter" (split ainda não liquidado) passa a "retida liquidada" **pelo aviso `PAYMENT_SPLIT_DONE`** do Asaas, que grava o valor e a data da liquidação. **Não é pela data prevista.** Na parcela antecipada, o aviso chega quando a antecipação é processada, e o riSZon segue o aviso.
+- **A diferença de taxa já vira "a cobrar da unidade":** se o split liquidado for menor que o devido além da tolerância de R$ 0,10, a parte retida é reduzida e a diferença vai para a conta a pagar da unidade (4018a e 4018c), em qualquer ordem dos avisos.
+- A 4024 transformou a antecipação automática ligada num alerta da Central (com exemplo da diferença); não mexe em dinheiro.
+
+**O que falta (pequeno):**
+1. O aviso `PAYMENT_ANTICIPATED` é assinado, mas não tem efeito. Proposta: marcar a cobrança como antecipada, para o Painel de repasses chamar a falta de "antecipação" (hoje pode aparecer como "provável mensageria", item 3).
+2. O alerta da Central acrescenta: "Na parcela antecipada, o split é liquidado na data da antecipação, sobre o valor que sobra depois dela."
+3. Atualizar a 19.19.6 da especificação, que ainda dá a pergunta como aberta.
+
+
+##### 6. Cartão recusado no link: o aviso com o limite
+
+**Como é hoje:** o riSZon **não recebe** a recusa do cartão. Os avisos `PAYMENT_CREDIT_CARD_CAPTURE_REFUSED` e `PAYMENT_REPROVED_BY_RISK_ANALYSIS` não estão na lista que o riSZon assina no Asaas (`src/lib/asaas/api.ts`), e `_gateway_apply_event` não tem caso para eles (cairiam em "sem efeito"). Ninguém é avisado, e as recusas não são contadas. As telas da venda direta e do parcelado não falam de recusa. A especificação (seção 5) diz que, no cartão recusado, o Gerente é avisado: **não foi construído.**
+
+**Proposta:**
+1. Assinar os dois avisos (a rotina de 10 minutos atualiza o webhook de cada conta sozinha, subindo a versão da lista).
+2. No aviso de recusa, a cobrança continua aberta; o riSZon **conta a recusa** (pelos avisos já gravados em `gateway_webhook_events`, sem tabela nova).
+3. **Na 2ª recusa da mesma cobrança**, avisar quem fechou a venda (`_sale_closer`: o consultor, ou a recepção na venda direta) e o Gerente, uma vez por cobrança a cada 2 horas:
+   > "O cartão do paciente foi recusado de novo na fatura de [cobrança]. O Asaas aceita até 2 tentativas por hora com o mesmo cartão e até 3 cartões diferentes a cada 2 horas. Se o limite acabar, o paciente espera ou paga por Pix ou boleto, se a unidade trocar o meio."
+4. Na tela da venda direta (caixa) e do parcelado, a faixa da cobrança mostra "Cartão recusado N vezes" com o mesmo texto do limite.
+5. **Pequeno.** Sem migração grande: a lista de avisos, um caso na função dos avisos e as duas telas.
+
+##### 7. Boleto apagado e pago mesmo assim
+
+**Como é hoje (boa parte já existe):**
+- Pago depois de apagado, o valor vai para "pagamento em duplicidade" (`gateway_payment_surpluses`), **sem baixa**, e o Gerente e o Financeiro são avisados (4005 e o gatilho da 4015). Saem **dois avisos** para o mesmo fato, e o da 4015 diz "boleto" mesmo quando a cobrança era Pix ou cartão.
+- **A tela existe**, na ficha do paciente (Financeiro › pagamento em duplicidade), para o Gerente, o Financeiro e o Admin Master:
+  - **"Abater em outra parcela"**: só oferece parcelas em aberto do mesmo paciente e dá a baixa na conta Asaas da unidade. **Já atende ao pedido**, com uma trava: a parcela não pode ter cobrança viva no Asaas.
+  - **"Devolvido"**: **só registra uma anotação** ("Faça a devolução no painel do Asaas e registre aqui como foi devolvido"). Não pede estorno nenhum ao Asaas.
+
+**Proposta:**
+1. **"Devolver" passa a pedir o estorno do boleto pelo link ao pagador** (`POST /v3/payments/{id}/bankSlip/refund`), com as mesmas exigências do estorno de boleto de hoje (celular válido, e-mail e o termo de privacidade). O link aparece na ficha para copiar e enviar pelo WhatsApp; a duplicidade fica "devolução pedida" e fecha sozinha com o aviso do estorno.
+   - Precisa de uma checagem própria, porque a de hoje (`charge_refund_check`) só aceita cobrança paga, e a apagada está "cancelada".
+   - **Não confirmado:** se o Asaas aceita o estorno de uma cobrança apagada e paga depois (pergunta 10). Até a resposta, fica também a saída de hoje (devolver pelo painel ou pelo Pix da conta da unidade e registrar).
+2. Juntar os dois avisos num só, com o texto certo para cada meio.
+3. Os textos da tela e dos avisos trocam "devolução no painel" por "estorno pelo link ao pagador, com celular válido".
+
+
+##### 19.41.7 Resumo e decisões para o dono
+
+| # | Pedido | Situação hoje | Tamanho da mudança |
+|---|---|---|---|
+| 1 | Estorno sempre com `value` | O parcial já é assim; o total reverte o split e cria "a cobrar" | **Grande**: muda o estorno em uso (4009, 4014, pedidos da 4020a), o aviso do estorno e a dispensa da taxa. **Prova no sandbox antes** |
+| 2 | Contestação nos dois cenários | Supõe que o split volta (certo só no cenário A) | **Média**: ler a situação do split no Asaas no estorno; serve também ao item 1 |
+| 3 | Mensageria no parcelado | **Já construída**; a tela de custo conta errado | Pequena (tela, texto, nome no Painel) |
+| 4 | 365 dias | Sem trava | Pequena/média (uma coluna, três checagens, o distrato) |
+| 5 | Antecipação | **Já atende** pelo aviso | Pequena (marca da antecipação, texto) |
+| 6 | Limite de tentativas no link | O riSZon nem recebe a recusa | Pequena/média (dois avisos, contagem, aviso a quem vendeu, duas telas) |
+| 7 | Boleto apagado e pago | Tela e "abater" existem; "Devolvido" é só anotação | Média (o estorno pelo link numa cobrança cancelada; depende da pergunta 10) |
+
+**Decisões:**
+1. **Estorno total com `value`:** fazer a prova no sandbox agora (quatro casos de 19.41.6, item 1, em valor baixo), antes de decidir construir?
+2. **A dispensa da taxa depois do estorno** passa a ser um crédito da unidade na cobrança mensal (o dinheiro já está com a franqueadora)?
+3. **A unidade precisa ter o valor cheio no saldo** para o estorno total. Aceito, sabendo que a unidade sem saldo devolve pelo Pix da conta dela?
+4. **Ordem proposta:** primeiro os pequenos e independentes (3, 5, 4, 6), numa entrega só; depois a prova e a decisão do 1 e do 2 juntos; o 7 depois da pergunta 10.
 
 ## 20. ASA6 — Cobrança mensal às unidades e conciliação: 4021 e 4021a CONSTRUÍDAS (16/11/2026; ver 20.15 a 20.17.10)
 
