@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { MensagemLonga } from "@/components/mensagem-longa";
 import { JOURNEY_PHASES, PHASE_COLORS, type JourneyPhase } from "@/lib/journey";
 import {
   acoesDaLista,
@@ -369,6 +370,10 @@ export function PainelDoCoordenador({
                       <Pessoa key={`${fila}:${i.ref}`} nome={i.nome} acoes={l.acoes} podeAgendar={podeAgendar}>
                         <span className="min-w-0 text-muted-foreground">{l.detalhe}</span>
                         {l.selo && <Selo texto={l.selo} urgente={l.urgente} />}
+                        {fila === "planejamento" && i.motivo && (
+                          // OC-00034: a mensagem do Centro de Planejamento, inteira ao abrir.
+                          <MensagemLonga texto={i.motivo} className="basis-full" />
+                        )}
                       </Pessoa>
                     );
                   })}

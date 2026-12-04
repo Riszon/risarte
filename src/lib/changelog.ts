@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.508.0",
+    data: "2026-12-04",
+    migracao: "0442",
+    titulo: "A mensagem do Centro de Planejamento inteira, nas Notificações e no Painel do Coordenador",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na tela de Notificações, o aviso com texto longo mostrava só a primeira linha. Agora ele mostra duas linhas e o botão \"Ver mensagem completa\", que abre o texto inteiro, com os parágrafos e os itens como foram escritos.",
+        papeis: "todos",
+        manual: "A barra de cima",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No Painel do Coordenador, a fila \"Centro de planejamento\" passou a mostrar, em cada cliente devolvido, a mensagem que o planner deixou ao devolver o caso. A longa abre em \"Ver mensagem completa\".",
+        papeis: ["clinical_coordinator", "unit_manager"],
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.507.1",
     data: "2026-12-02",
     migracao: null,
