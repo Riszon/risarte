@@ -4883,6 +4883,75 @@ A resposta confirma o que já estava registrado sobre a mensageria (17.4), o Wha
   - Quebrado (sem o gatilho), ele reprova 8.
 - **O ensaio da 4010:** 59/59, conferindo o painel de hoje (com a 4018c). As quebras antigas (rateio e resumo) continuam reprovando.
 
+### 19.41 Terceira resposta da equipe de integrações às perguntas de 16/11 (registrada em 04/12/2026) — só registro; nada construído
+
+Trazida pelo dono em 04/12/2026. Até esta data ela não estava registrada em lugar nenhum (conferido na especificação, nas branches e nas pastas de trabalho). **Nada é construído antes da análise de 19.41.4 e do "pode" do dono.**
+
+#### 19.41.1 O que o Asaas respondeu
+
+1. **Estorno.**
+   - No estorno **com `value`**, o valor sai **só da conta que emitiu**, e o split não é mexido. A falta de saldo de quem recebeu o split não trava.
+   - Com `value` (mesmo o valor cheio) e **sem `splitRefunds`**, o estorno é tratado como **parcial** e sai só da conta que emitiu. Sem saldo nessa conta, a API devolve: "Para cancelar esta venda, é necessário ter saldo disponível em conta para realizar o estorno."
+   - Para reverter parte do split, usa-se `splitRefunds`.
+   - No **chargeback perdido**, o valor é debitado da conta que emitiu, que pode ficar negativa.
+2. **Parcelado:** o estorno é abatido **da 1ª parcela em diante**.
+3. **Prazo do estorno no cartão:** até **365 dias** da confirmação, à vista ou parcelado.
+4. **Mensageria no parcelado:** cada parcela é uma cobrança, então a mensageria é cobrada **em cada parcela**, quando ela é recebida.
+5. **Antecipação:** o split é calculado sobre o valor líquido, depois das taxas e da antecipação, e é **liquidado quando a antecipação é processada**.
+6. **Contestação no parcelado:** vem pelo **parcelamento inteiro**. Perdida, a cobrança é estornada e o split das parcelas é cancelado.
+7. **Nova tentativa no link:** a cobrança continua em aberto e o pagador pode tentar de novo. Limite: **até 2 tentativas por hora com o mesmo cartão** e **até 3 cartões diferentes a cada 2 horas** por pagador.
+8. **Boleto apagado (`DELETE`) e pago mesmo assim:** o QR Code Pix passa a ser recusado. Pelo código de barras, não há regra fixa: às vezes o valor cai na conta e é preciso estornar; às vezes o pagamento não se conclui e o valor volta ao pagador. O atendente disse que vai confirmar.
+
+#### 19.41.2 As perguntas de 16/11 (19.37.2) depois desta resposta
+
+| # | Pergunta | Antes | Agora |
+|---|---|---|---|
+| 2 | Mensageria no parcelamento no cartão | ⏳ Aberta | ✅ **Respondida**: em cada parcela, quando recebida (item 4) |
+| 3 | Split na antecipação do cartão parcelado | ⏳ Aberta | ✅ **Respondida**: sobre o líquido depois da antecipação, liquidado quando ela é processada (item 5) |
+| 4 | Contestação no parcelamento | ⏳ Aberta | ✅ **Respondida**: pelo parcelamento inteiro (item 6) |
+| 5 | Split na contestação | ✅ Respondida em 16/11 | ⚠️ **Contradição** (19.41.3) |
+| 6 | Estorno de parcelamento com parcelas creditadas | 🟡 Em parte | ✅ **Respondida**: com `value`, sai só da conta que emitiu; prazo de 365 dias; abatido da 1ª parcela em diante (itens 1 a 3) |
+| 7 | Novas tentativas no link | ⏳ Aberta | ✅ **Respondida**: 2 por hora com o mesmo cartão, 3 cartões a cada 2 horas (item 7) |
+| 8 | Tarifa do parcelado: dia da criação ou da aprovação | ⏳ Aberta | ⏳ **Com o comercial** (o dono envia) |
+| 9 | Boleto removido e pago mesmo assim | ⏳ Aberta | 🟡 **Em parte**: o Pix é recusado; o código de barras não tem regra fixa; o atendente vai confirmar (item 8) |
+| 11 | A unidade como pagadora do próprio boleto | ⏳ Aberta | ⏳ **Com o comercial** (o dono envia; trava a 1C) |
+| 12 | Limite diário de criação de cobranças | ⏳ Aberta | ⏳ **Com o comercial** (o dono envia) |
+
+Também da 19.39: **a repartição do estorno do parcelado entre as parcelas** está respondida (da 1ª parcela em diante). **O token de ações críticas no estorno de cartão pela API, na produção,** continua aberto.
+
+#### 19.41.3 O que não fecha
+
+1. **A contestação perdida.** Três versões:
+   - 16/11 (19.37.1, item 7): a cobrança é estornada por inteiro, e **o split é estornado de todas as contas**;
+   - agora, item 1: **o valor é debitado da conta que emitiu**, que pode ficar negativa;
+   - agora, item 6 (parcelado): **o split das parcelas é cancelado**.
+   Pergunta à equipe de integrações (8, em `docs/asaas/perguntas-debito-asaas.txt`). Até a resposta, o riSZon trata os dois cenários (19.41.4, item 2).
+2. **O estorno com `value` no cartão de débito.** A resposta de 01/12 (23.4) diz que no débito o split é revertido. Não se sabe se o estorno com `value` e sem `splitRefunds` também vale para o débito (o estorno no débito vai pelo link do pagador). Pergunta 9.
+3. **O estorno total de hoje e o saldo de quem recebeu o split.** Em 16/11 (19.37.1, item 4), "no estorno total com split, o valor do split é descontado de quem recebeu; sem saldo, o estorno é recusado". A resposta nova explica a diferença: sem `value`, é o estorno total, que reverte o split; com `value`, é parcial e não mexe no split. Não é contradição, mas é o que sustenta a proposta 1 abaixo e precisa da prova no sandbox.
+
+#### 19.41.4 O que o dono pediu (04/12/2026): A ANALISAR antes de construir
+
+O dono pediu a análise de cada ponto e o que muda, antes de qualquer construção. **Nenhum ponto abaixo foi analisado ainda.**
+
+1. **Estorno sempre com `value` e sem `splitRefunds`** (total ou parcial, Pix ou cartão).
+   - A parte da franqueadora fica com ela: cumpre a regra travada (a taxa continua devida no estorno) direto no Asaas, sem a linha "a cobrar" que hoje recupera a taxa.
+   - O saldo que importa passa a ser só o da unidade: conferir antes de pedir e traduzir a mensagem de falta de saldo da API.
+   - A analisar: o que muda na **4009** (estorno total), na **4020** (distrato) e na **4020a** (estorno parcial); o que é simplificado e o que deixa de ser preciso (por exemplo, a conferência do saldo da franqueadora antes do estorno total).
+   - O **Painel de repasses** e a **Conferência das taxas** passam a mostrar a taxa como "retida" depois do estorno, e não como "a cobrar", com a conta mostrada ao dono.
+   - **Exceção a confirmar:** o débito (19.41.3, item 2).
+   - **Prova no sandbox:** estorno com `value` cheio, sem `splitRefunds`, numa cobrança Pix e numa de cartão, com o split já liquidado; a franqueadora mantém a parte dela.
+2. **Contestação:** tratar no riSZon os dois cenários (o split revertido das carteiras, ou o valor inteiro debitado da conta que emitiu).
+3. **Mensageria no parcelado:** conferir que a regra aprovada (19.19: o parcelado sempre no cadastro sem avisos, o link uma vez só por quem fechou a venda, o comprovante do riSZon e o `transactionReceiptUrl`) já está assim, ou dizer o que falta; atualizar a tabela de custo.
+4. **365 dias:** o riSZon recusa, com a explicação, o pedido de estorno de cartão depois de 365 dias da confirmação; no distrato, o pagamento no cartão fora do prazo é devolvido pelo Pix da conta da unidade.
+5. **Antecipação:** conferir que o "a reter" passa a "retida" pelo aviso, e não pela data prevista, e que a diferença de taxa vira "a cobrar da unidade", como aprovado.
+6. **Nova tentativa no link:** quando o cartão é recusado várias vezes, o aviso a quem fechou a venda explica o limite (2 tentativas por hora com o mesmo cartão, 3 cartões a cada 2 horas).
+7. **Boleto apagado e pago mesmo assim:** o alerta ao Gerente e ao Financeiro já existe (4015). Completar com o caminho: quando o valor cai na conta, a tela oferece dar baixa numa parcela em aberto do mesmo paciente ou devolver (o estorno de boleto é pelo link ao pagador, com celular válido).
+
+#### 19.41.5 Ainda com o Asaas
+
+- **Comercial (o dono envia):** a tarifa do parcelado no dia da criação ou da aprovação; a unidade como pagadora do boleto de depósito (F2, trava a 1C); a tarifa da recusa do cartão; o limite diário.
+- **Equipe de integrações:** o boleto depois do `DELETE` (o atendente vai confirmar), a contradição da contestação e o estorno com `value` no débito (perguntas 8 a 10 da lista do débito).
+
 ## 20. ASA6 — Cobrança mensal às unidades e conciliação: 4021 e 4021a CONSTRUÍDAS (16/11/2026; ver 20.15 a 20.17.10)
 
 ### 20.1 O que já existe (levantado no código em 16/11/2026)

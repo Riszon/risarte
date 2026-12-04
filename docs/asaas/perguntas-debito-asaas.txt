@@ -31,4 +31,18 @@ Perguntas: qual chamada da API pede esse estorno (POST /v3/payments/{id}/refund,
 Contexto: a resposta diz que o estorno de uma cobrança paga no débito custa R$ 5,00.
 Perguntas: a tarifa do recebimento (1,89% + a parte fixa) é devolvida à conta no estorno, ou fica cobrada além dos R$ 5,00? Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
 
+Outras perguntas à equipe de integrações (a partir da resposta às perguntas técnicas de 16/11)
+
+8. Contestação perdida: de quem sai o valor
+Contexto: recebemos três respostas diferentes. Em 16/11: "perdida ou não contestada, a cobrança é estornada por inteiro, e o split é estornado de todas as contas". Na resposta mais recente: "no chargeback perdido, o valor é debitado da conta que emitiu, que pode ficar negativa" e, no parcelado, "perdida, a cobrança é estornada e o split das parcelas é cancelado".
+Perguntas: numa cobrança com split já liquidado para outra carteira, quando a contestação é perdida, o valor do split é devolvido pela carteira que o recebeu, ou o valor inteiro (inclusive a parte do split) é debitado da conta que emitiu? No parcelado, "o split das parcelas é cancelado" vale só para as parcelas ainda não liquidadas, ou também para as já liquidadas? Recebemos algum aviso (webhook) informando quanto foi debitado de cada conta?
+
+9. Estorno com value no cartão de débito
+Contexto: a resposta mais recente diz que o estorno com value, sem splitRefunds, é tratado como parcial e sai só da conta que emitiu, sem mexer no split. Em 01/12 o suporte nos disse que o estorno de cobrança paga no cartão de débito gera um link para o pagador e que, nele, o split é revertido.
+Perguntas: no estorno de uma cobrança paga no débito, podemos mandar value sem splitRefunds para que a parte do split fique com quem a recebeu? Ou o débito sempre reverte o split?
+
+10. Boleto apagado e pago mesmo assim
+Contexto: o atendente ficou de confirmar o que acontece quando o boleto é apagado (DELETE) e mesmo assim pago pelo código de barras.
+Pergunta: há regra definida? Quando o valor cai na conta, a cobrança volta a existir no Asaas e recebemos o aviso de pagamento, ou chega algum outro aviso?
+
 Obrigado!
