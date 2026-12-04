@@ -6275,3 +6275,148 @@ Aprovado pelo dono em 01/12/2026 ("pode construir o estorno do débito com custo
 - **A tarifa do recebimento no estorno.** A documentação do Asaas (Estornar cobrança) diz que as taxas da cobrança não são devolvidas no estorno. O riSZon, desde a 0204, desfaz o lançamento da tarifa do recebimento junto com a baixa. Se a documentação valer, em TODO estorno pelo Asaas (qualquer meio) o riSZon mostra a tarifa do recebimento a menos na despesa. Fora do escopo desta entrega: decisão do dono.
 - O prazo em dias úteis (23.4.4-B) não foi construído: espera a resposta do Asaas.
 - A tela não foi aberta no navegador: só as regras foram testadas.
+
+
+## 24. ASA4B — A recorrência automática (Pix Automático e cartão recorrente): PLANO (04/12/2026; nada construído; a construção espera as respostas do Asaas e o "pode" do dono)
+
+Pedido do dono em 04/12/2026 ("monte o plano"), depois de perguntar se o Empresarial e as mensalidades já cobram por recorrência. Este plano substitui o que a seção 5 (D20) e a 19.37 diziam sobre a ASA4B onde houver diferença; as diferenças estão marcadas em 24.2.
+
+### 24.1 Como é hoje (conferido no código em 04/12/2026)
+
+**A recorrência existe só como opção registrada na venda.** O riSZon guarda o meio combinado, mas não debita nem cobra sozinho. Não há autorização de Pix Automático, token de cartão nem chamada ao Asaas para isso (as tabelas `payment_authorizations` e `card_tokens` da seção 9 nunca foram criadas). `charges.billing_type` já aceita `PIX_AUTOMATIC` e `CREDIT_CARD_RECURRING`, sem uso.
+
+| Produto | O meio "recorrente" que a venda aceita | O que acontece de fato |
+|---|---|---|
+| Mensalidade do PPR+ (`ppr_memberships.payment_method`) | `credito_recorrente`, `debito_recorrente`, `pix_recorrente` | Cobrada por fora do riSZon. A tela da adesão avisa e oferece passar para boleto ou Pix pelo Asaas, um por mês, com a concordância do cliente (4018). |
+| Mensalidade da Ortodontia (`ortho_case_terms.billing_method`) | Os mesmos três | Na unidade que ligou "Mensalidades pelo Asaas": `pix_recorrente` sai como Pix avulso, `credito_recorrente` como cartão à vista pelo link (o paciente digita o cartão todo mês) e `debito_recorrente` como boleto (19.32.5). Na unidade que não ligou: por fora. |
+| Plano de tratamento (`payment_installments.payment_method`) | `credito_recorrente` | A parcela não é cobrada pelo Asaas (`METODOS_SEM_COBRANCA_NA_ASA1`); a tela avisa. |
+| Empresarial (`empresarial.adhesion_billing`) | Não há meio recorrente | Mensalidade e implantação saem avulsas pelo Asaas (link, boleto e Pix), geradas à mão na ficha ou no lote, sem rotina mensal (seção 22). |
+
+**O que já serve à ASA4B:** o caminho genérico das mensalidades (4018: origem, lista, emissão, baixa pelo aviso, travas, cancelamento), a rotina diária das cobranças automáticas com a janela de 15 dias, a chave da unidade "Mensalidades pelo Asaas a partir de…", o split por cobrança com a taxa do dia, a régua e a prontidão da Central.
+
+### 24.2 O que o Asaas oferece (documentação lida em 04/12/2026) e o que diverge da especificação
+
+**Pix Automático** (docs.asaas.com: `pix-automatico`, `pix-automatico-implementacao`, `faq-2`, retentativas, fluxos de webhook):
+- **A API usa a "Jornada 3":** `POST /v3/pix/automatic/authorizations` com `immediateQrCode`. O pagador lê **um QR Code que junta o primeiro pagamento e a autorização**. Depois do pagamento, o banco do pagador confirma a autorização e ela fica `ACTIVE` (`PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED`).
+- **Pode pagar e não autorizar:** se o banco do pagador não mandar a confirmação, chega `…AUTHORIZATION_REFUSED` depois do `PAYMENT_RECEIVED`. O pagamento vale; o débito automático não liga. Saída indicada: nova autorização no ciclo seguinte, com o valor do ciclo no `immediateQrCode`.
+- **Quem cria as cobranças:** modo `MANUAL` (a aplicação cria cada cobrança com `pixAutomaticAuthorizationId`, `billingType: PIX`) ou `SUBSCRIPTION` (o Asaas gera, com valor fixo obrigatório).
+- **Prazo:** no modo `MANUAL`, cada cobrança é criada **entre 2 e 10 dias úteis antes do vencimento**.
+- **Valor:** sem valor fixo na autorização, o modo `MANUAL` aceita valor diferente a cada cobrança, "conforme as condições autorizadas pelo pagador".
+- **Split:** vale nas cobranças do modo `MANUAL`. **No QR Code inicial, não.**
+- **Falha no débito:** o banco tenta de novo no mesmo dia. Com `retryPolicy = ALLOW_THREE_IN_SEVEN_DAYS` (**só na criação da autorização**), a aplicação pode pedir até 3 novas tentativas em 7 dias corridos, com o mesmo valor (`POST /v3/pix/automatic/paymentInstructions/{id}/retries`). Esgotadas, a cobrança fica vencida e pode ser paga pela fatura; a autorização continua.
+- **Pagar por outro meio:** permitido até a véspera; bloqueado das 22h da véspera até o dia do débito.
+- **Elegibilidade:** conta PJ aprovada, sem pendência, CNPJ ativo há pelo menos 6 meses, sem restrição no Pix. Pode mudar (`PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED`); a conta que perde a elegibilidade pode ter autorizações canceladas.
+- **Oferta automática em assinaturas** (liberada em produção em 29/10/2026): a assinatura do Asaas com Pix ou boleto oferece o Pix Automático na cobrança vigente, sem autorização obrigatória. Não vale para assinatura com desconto.
+
+**Cartão recorrente** (docs: assinatura com cartão, split em assinaturas; resposta do Asaas, 19.37):
+- A assinatura (`POST /v3/subscriptions`, `CREDIT_CARD`) cobra o cartão sozinha em cada vencimento, com `creditCardToken` no lugar do cartão e `remoteIp` do pagador (nunca o do servidor).
+- O split da assinatura é um molde copiado para cada cobrança nova; mudar o molde não muda as cobranças já geradas.
+- O token vem pela consulta da cobrança depois que o paciente paga a fatura (19.37). Na produção, depende da **tokenização habilitada em cada conta** pelo comercial do Asaas.
+
+**As divergências com a especificação:**
+
+| Ponto | O que a especificação registra | O que a documentação diz hoje |
+|---|---|---|
+| Primeiro pagamento | "O Asaas confirmou (11/11/2026) que há jornada de autorização sem pagamento inicial" (seção 5 e 13) | A API usa a Jornada 3: o QR Code inicial reúne o primeiro pagamento e a autorização. Não achei a jornada sem pagamento na documentação. |
+| Split no primeiro pagamento | "A primeira parcela também sai com split" | "No QR Code inicial, o Split não pode ser utilizado." |
+| Débito recorrente | Não existe no Asaas (D20) | Confirma: o Pix Automático é o débito em conta; não há débito recorrente no cartão. |
+
+Enquanto o Asaas não responder (24.7), o plano assume a documentação: **há primeiro pagamento e ele sai sem split.** A seção 5 já previa a consequência: a taxa da rede dessa primeira cobrança vira conta a pagar da unidade.
+
+### 24.3 O desenho proposto
+
+**A. Pix Automático, no modo em que o riSZon cria cada cobrança (`MANUAL`).** Mantém a D20: o split com a taxa do dia, o desconto e o valor de cada mês continuam com o riSZon, e a cobrança passa pelo caminho genérico que já existe.
+
+1. **A autorização nasce com a primeira cobrança do contrato.** Uma autorização por contrato (a adesão do PPR+, o caso de Ortodontia, a negociação do plano, a empresa do Empresarial) e por conta Asaas. Sem valor fixo e com as retentativas ligadas.
+   - **PPR+:** a 1ª mensalidade já nasce na assinatura da adesão e o pagamento dela ativa a adesão (4018). Ela passa a ser o QR Code inicial.
+   - **Ortodontia:** a 1ª mensalidade do caso.
+   - **Plano de tratamento:** a entrada ou a 1ª parcela do crediário.
+   - **Empresarial:** a 1ª mensalidade. A implantação não serve de primeiro pagamento, porque sai na conta Asaas da RisLife e a mensalidade sai na conta da franqueadora (24.7, pergunta 6).
+2. **Quem já é cliente** (adesão, caso ou contrato em andamento): a autorização é oferecida na próxima cobrança, que sai com o QR Code composto. Um a um, com a concordância do cliente, como a passagem para boleto ou Pix de hoje.
+3. **Enquanto a autorização não fica ativa,** a cobrança do mês sai como hoje (Pix avulso pelo link). Recusada depois do pagamento: o pagamento vale e a oferta se repete no ciclo seguinte, até o limite de tentativas que o dono definir (24.5, decisão 4).
+4. **Com a autorização ativa,** a rotina diária cria a cobrança do mês ligada à autorização **7 dias úteis antes do vencimento** (dentro da faixa de 2 a 10). A janela de 15 dias corridos de hoje pode passar de 10 dias úteis, por isso o Pix Automático ganha a própria janela, contada em dias úteis.
+5. **O valor de cada mês** é o da mensalidade ou parcela. Na Ortodontia, o desconto de pontualidade (24.5, decisão 3).
+6. **Falhou o débito:** o riSZon pede as novas tentativas (proposta: no 2º, no 4º e no 6º dia depois do vencimento). Esgotadas, a cobrança segue vencida, o pagador recebe o link pela régua e o Gerente é avisado (regra da seção 5). A autorização continua para o mês seguinte.
+7. **Cancelou a autorização no banco:** o riSZon recebe o aviso, marca o contrato, volta a cobrar por link e avisa a unidade.
+8. **Cancelou, suspendeu ou finalizou o contrato no riSZon:** o riSZon cancela a autorização no Asaas na mesma operação, junto com as cobranças vivas (regra da 4018).
+9. **A conta perdeu a elegibilidade:** a Central mostra o alerta, e os contratos da conta voltam ao link.
+
+**B. Cartão de crédito recorrente.** Dois caminhos; a escolha é do dono (24.5, decisão 1).
+
+| | B1. Token + cobrança criada pelo riSZon | B2. Assinatura do Asaas |
+|---|---|---|
+| Como funciona | O paciente paga a 1ª cobrança digitando o cartão na fatura do Asaas. O riSZon lê o token e, todo mês, cria a cobrança com o token e o split do dia. | O riSZon cria a assinatura com o token; o Asaas gera e cobra todo mês. |
+| Valor e desconto | Livres a cada mês | Fixos; mudar exige atualizar a assinatura |
+| Split | O do dia, por cobrança (como hoje) | Molde na assinatura; a troca de taxa da rede exige atualizar cada assinatura e cada cobrança pendente |
+| Caminho no riSZon | O genérico da 4018, sem mudar | Novo: a cobrança nasce no Asaas e o riSZon precisa reconhecê-la pelo aviso |
+| O que a especificação diz | D20: "o riSZon cria cada cobrança" | 19.37: "o indicado é a assinatura do Asaas" (aprovado em 16/11/2026) |
+
+Nos dois, o cartão nunca passa pelo riSZon, e os dois dependem da tokenização habilitada nas contas e de saber qual IP mandar (24.7, perguntas 9 e 10). **Recomendação: B1**, pelo valor e pelo split livres e por não abrir um segundo caminho de cobrança; mas a 19.37 aprovou a assinatura, então fica como decisão.
+
+**C. "Débito recorrente".** Não existe no Asaas. Proposta: a opção sai das vendas novas; quem tem contrato com esse meio é chamado a autorizar o Pix Automático (que é o débito em conta) ou continua no boleto, como a 4018 já faz na Ortodontia.
+
+**D. Os nomes na venda.** "PIX recorrente" passa a se chamar **"Pix Automático"** nas telas. No Pix, "recorrente" é outra coisa: a transferência agendada pelo próprio pagador, que o riSZon não controla.
+
+**E. As telas.**
+- **Venda** (adesão do PPR+, caso de Ortodontia, negociação do plano): ao escolher Pix Automático, a janela da 1ª cobrança mostra o QR Code composto e explica ao cliente que ele está autorizando os débitos seguintes.
+- **Ficha do cliente / da adesão / do caso / da empresa:** a situação da autorização (aguardando, ativa, recusada, cancelada, com o motivo), a data do próximo débito e os botões "Oferecer de novo" e "Cancelar a autorização".
+- **Painel de cobranças:** os débitos recusados e as retentativas (o quadro "débitos recorrentes recusados" previsto na seção 10).
+- **Central:** em Conta e tarifas, o item de prontidão "Pix Automático: conta elegível" (lido do Asaas) e a tarifa do meio; em Cobrança e comunicação, os dias das retentativas.
+
+**F. Os dados (migração 4031, e uma do Empresarial na faixa 1000+).**
+- `payment_authorizations`: conta, pagador, contrato de origem, situação, motivo, datas, a política de retentativa.
+- `card_tokens`: só o token, o cliente do Asaas e o IP guardado na contratação.
+- `charges`: a ligação com a autorização e a instrução de pagamento (situação, tentativa).
+- Os avisos novos do Asaas (`PIX_AUTOMATIC_RECURRING_*`) na fila de avisos, com a assinatura do webhook de cada conta atualizada pela API.
+- A tarifa do Pix Automático em `acquirer_rates`, porque a compensação do split depende dela.
+
+### 24.4 As entregas, em ordem
+
+| Entrega | O que entra | Depende de |
+|---|---|---|
+| **1. Pix Automático nas mensalidades do PPR+ e da Ortodontia** | A base inteira (autorização, avisos, janela em dias úteis, retentativas, cancelamento, telas, prontidão) sobre o caminho genérico da 4018 | Elegibilidade de Cambé e Londrina; perguntas 1 a 5, 7 e 8; teste no sandbox |
+| **2. Pix Automático no plano de tratamento (crediário)** | A parcela ligada à autorização; a renegociação e o distrato cancelam ou trocam a autorização | Entrega 1 |
+| **3. Pix Automático na mensalidade do Empresarial** | A rotina mensal que o Empresarial não tem hoje (a geração com antecedência), uma autorização por pagador (por CNPJ e dependentes à parte), a conta da franqueadora | Entrega 1; perguntas 6 e 11; a sessão do Empresarial |
+| **4. Cartão de crédito recorrente** | O token, o IP, a cobrança mensal (B1) ou a assinatura (B2), a falha e a troca de cartão | Tokenização habilitada nas contas; perguntas 9 e 10; decisão 1 |
+
+A entrega 1 é a maior, porque carrega a base. As outras reaproveitam.
+
+### 24.5 Decisões para o dono
+
+1. **Cartão recorrente: B1 (token + cobrança do riSZon) ou B2 (assinatura do Asaas)?** Recomendo B1.
+2. **A taxa da rede da primeira cobrança** (sem split no QR Code inicial): vira conta a pagar da unidade, como a seção 5 já previa? Ou a unidade prefere que a 1ª cobrança saia por Pix comum com split e a autorização seja oferecida só na 2ª?
+3. **Desconto de pontualidade da Ortodontia no Pix Automático:** o débito cai no vencimento, então o paciente sempre paga em dia. O valor debitado é o já descontado?
+4. **Autorização recusada depois do pagamento:** oferecer de novo quantas vezes antes de deixar o contrato no link? Proposta: 2.
+5. **As retentativas:** nos dias 2, 4 e 6 depois do vencimento, ou outra cadência?
+6. **"Débito recorrente":** tirar das vendas novas e chamar os contratos existentes para o Pix Automático (proposta C)?
+7. **Quem liga:** uma chave por unidade na Central ("Pix Automático a partir de…"), separada da chave das mensalidades, como foi na 4018?
+8. **A ordem das entregas** (24.4): o Empresarial em 3º, ou antes do plano de tratamento?
+
+### 24.6 Provas previstas
+
+- **Sandbox, de ponta a ponta:** autorização criada, QR Code pago, autorização ativa, cobrança do mês seguinte debitada com split, valor diferente no 3º mês.
+- **Os desvios:** pagou e o banco não autorizou; débito recusado e retentativa; autorização cancelada pelo pagador; cobrança paga por outro meio antes do débito; contrato cancelado no riSZon.
+- **O ensaio no treino,** em transação desfeita, provado quebrando, como nas outras entregas; a migração aplica, roda de novo, desfaz e reaplica, também em CRLF.
+- **Na produção,** uma prova de valor baixo com a conta do dono, como a do débito.
+
+### 24.7 O que depende do Asaas (perguntas em `docs/asaas/perguntas-recorrencia-asaas.txt`)
+
+1. A jornada sem pagamento inicial existe na API?
+2. O split no primeiro pagamento.
+3. A elegibilidade das contas (Cambé, Londrina, franqueadora, RisLife) e a permissão da chave de API mínima.
+4. A tarifa do Pix Automático e o que o `netValue` traz.
+5. O valor variável: existe teto por débito ou condição que o pagador define?
+6. Uma autorização vale só na conta que a criou?
+7. Os campos da autorização (periodicidade, fim, contrato) e o cancelamento pela API.
+8. O Pix Automático no sandbox: dá para simular a ativação, a recusa e o débito?
+9. A tokenização do cartão nas contas de produção.
+10. O IP na cobrança com token quando o paciente digitou o cartão na fatura do Asaas.
+11. Empresa (CNPJ) como pagadora no Pix Automático.
+12. Estorno e contestação de um débito do Pix Automático.
+
+### 24.8 O que não sei
+
+- Se os bancos das empresas do Empresarial oferecem a autorização do Pix Automático em conta PJ.
+- Quantos contratos existem hoje, na produção, em cada meio "recorrente": não medi.
+- A página de referência dos campos da autorização não abriu (404 em 04/12/2026); os campos de periodicidade, fim e teto estão na pergunta 7.
+- A documentação do Asaas muda: as páginas lidas tinham de 1 a 4 meses.

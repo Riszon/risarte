@@ -1,0 +1,49 @@
+Perguntas ao Asaas sobre a recorrência (Pix Automático e cartão recorrente)
+
+Contexto geral: somos uma rede de franquias de odontologia. Cada unidade tem a própria conta Asaas (PJ), vinculada ao nosso sistema por chave de API com permissões mínimas. As cobranças saem com split para a conta da franqueadora. Queremos cobrar mensalidades e parcelas por Pix Automático e por cartão de crédito recorrente.
+
+1. Pix Automático: jornada sem pagamento inicial
+Contexto: em 11/11/2026 o suporte nos informou que existe jornada de autorização sem pagamento inicial. A documentação atual (Pix Automático › Implementação) descreve só a Jornada 3, em que o QR Code reúne o primeiro pagamento e a autorização (immediateQrCode).
+Pergunta: existe hoje, pela API, alguma forma de criar a autorização sem pagamento inicial? Se sim, qual chamada e quais campos?
+
+2. Split no primeiro pagamento
+Contexto: a FAQ do Pix Automático diz que no QR Code inicial o split não pode ser utilizado.
+Perguntas: isso vale sempre? Depois de pago, é possível incluir o split nessa primeira cobrança (PUT /v3/payments/{id}) antes do crédito? Existe previsão de aceitar split no QR Code inicial?
+
+3. Elegibilidade das contas e permissão da chave
+Perguntas: as nossas contas estão elegíveis ao Pix Automático hoje (as duas unidades, a franqueadora e a parceira)? Como consultar a elegibilidade pela API, além do evento PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED? Quais permissões a chave de API precisa ter para criar autorizações, criar retentativas e receber os eventos do Pix Automático?
+
+4. Tarifa
+Perguntas: qual a tarifa do Pix Automático (primeiro pagamento e débitos seguintes)? Ela aparece em GET /v3/myAccount/fees? O netValue da cobrança já vem com essa tarifa descontada? Há tarifa por autorização criada, por retentativa ou por débito recusado?
+
+5. Valor variável
+Contexto: vamos usar paymentCreationMode MANUAL, sem value na autorização, porque o valor muda de um mês para outro (número de vidas, desconto, renegociação).
+Perguntas: o pagador vê ou define algum teto por débito ao autorizar? O que acontece se criarmos uma cobrança acima do que ele autorizou? Há limite de variação entre um mês e outro?
+
+6. Autorização e conta
+Contexto: a primeira cobrança de um contrato pode sair numa conta Asaas e as mensalidades em outra (CNPJs diferentes).
+Pergunta: a autorização vale só na conta que a criou, certo? Não é possível usar pixAutomaticAuthorizationId em cobrança de outra conta?
+
+7. Campos da autorização e cancelamento
+Contexto: a página de referência "Criar uma autorização" não abriu para nós (404).
+Perguntas: quais os campos obrigatórios e opcionais (periodicidade, data de início, data de fim, identificador do contrato, descrição que o pagador vê)? A periodicidade mensal aceita dia de vencimento diferente a cada mês? Qual chamada cancela a autorização pela API, e o que acontece com as cobranças já criadas e ainda não debitadas?
+
+8. Sandbox
+Perguntas: no sandbox dá para simular o pagamento do QR Code inicial, a ativação da autorização, a recusa da autorização depois do pagamento, o débito do ciclo seguinte e a recusa do débito? Como?
+
+9. Tokenização de cartão nas contas de produção
+Contexto: a equipe de integrações nos respondeu (16/11/2026) que o creditCardToken vem pelo GET /v3/payments/{id} depois que o pagador paga a fatura, e que na produção depende da tokenização habilitada na conta.
+Perguntas: como pedimos a habilitação para cada conta? Ela vale para contas vinculadas por chave de API, de CNPJs diferentes? O token obtido assim pode ser usado em POST /v3/payments (cobrança avulsa com split) todo mês, além de em assinatura?
+
+10. IP na cobrança com token
+Contexto: o pagador digita o cartão na fatura do Asaas, não numa página nossa. Não temos o IP do dispositivo dele nesse momento.
+Perguntas: nas cobranças seguintes com o token, o remoteIp é obrigatório? Qual IP devemos enviar nesse caso? O Asaas guarda o IP usado no pagamento da fatura e devolve em alguma consulta?
+
+11. Empresa como pagadora
+Contexto: parte das nossas cobranças tem uma empresa (CNPJ) como pagadora.
+Pergunta: uma empresa pode autorizar o Pix Automático como pagadora? Há restrição conhecida nos bancos para conta PJ?
+
+12. Estorno e contestação
+Perguntas: o estorno de um débito do Pix Automático segue as regras do estorno de Pix (POST /v3/payments/{id}/refund, parcial permitido)? O pagador pode contestar ou pedir a devolução de um débito no banco dele? Se sim, que aviso recebemos e o que acontece com o split?
+
+Obrigado!
