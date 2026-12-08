@@ -427,10 +427,16 @@ Syncthing se comportarem de forma estranha.**
   `backlog`): ao recriar, partir dela.
 - ✅ **0443 aplicada nos dois bancos** (o dono rodou na produção e no treino
   em 08/12/2026 e informou a conferência 2 · 0 · 11 · 0 · 0 nos dois; não
-  conferido de fora). ⏳ **Com o dono:** gerar os dois crachás, cadastrar no
-  ambiente da nuvem, `npm run agente:conferir`.
-  Ensaiado só num Postgres local com o Supabase simulado: o cabeçalho chegando
-  em `request.headers` no Supabase de verdade não foi provado.
+  conferido de fora).
+- ✅ **Acesso ligado e provado no Supabase de verdade (08/12/2026):** o dono
+  gerou os dois crachás; a nuvem usa o ambiente pessoal **"riszon"** (os dois
+  crachás como network secret, as chaves públicas em
+  `RISZON_PRODUCAO_CHAVE_PUBLICA` / `RISZON_TREINO_CHAVE_PUBLICA`).
+  `npm run agente:conferir` sem falha nos dois bancos: o cabeçalho chega ao
+  banco, as tabelas não abrem, o treino recusa o backlog. 1 ponto não medido
+  na produção (recusa por escopo: o crachá de lá tem todos). ⚠️ **Sessão na
+  nuvem tem de ser aberta no ambiente "riszon"**; no Default o acesso não
+  existe. Achado da sessão: AP200 (aviso de Disk IO na produção).
 - ⚠️ **Versão não bumpada de propósito** (entrega sem efeito na tela; a
   `LATEST_MIGRATION` fica 0442 até alguém bumpar junto com a próxima entrega
   do core — a 0443 já está tomada). ⚠️ **A 0443 já está nos dois bancos: não

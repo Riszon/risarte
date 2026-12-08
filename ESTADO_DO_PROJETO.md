@@ -22,7 +22,11 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   recusas sem crachá / crachá errado / sem escopo / cancelado, tabelas
 >   fechadas, scripts de ponta a ponta por um imitador da API. Régua
 >   `acesso-do-agente.test.ts` provada quebrando (guarda arrancada; tabela
->   aberta). **Não testado contra o Supabase de verdade.**
+>   aberta). **Provado no Supabase de verdade em 08/12/2026:**
+>   0443 nos dois bancos, crachás gerados pelo dono, ambiente da nuvem
+>   "riszon"; `agente:conferir` sem falha na produção (backlog 199 itens, 42
+>   relatos) e no treino (130 relatos, backlog recusado); 1 ponto não medido
+>   (recusa por escopo na produção). AP200 registrado pelo agente.
 
 > ## 🧭 0.508.0 — A MENSAGEM DO CENTRO DE PLANEJAMENTO INTEIRA (04/12/2026; migração 0442; relato OC-00034)
 >

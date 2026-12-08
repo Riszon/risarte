@@ -230,7 +230,9 @@ de serviço (`--agente` força o caminho novo, para testar).
 - Ensaio feito em 08/12/2026 num Postgres 16 local com o mínimo do Supabase
   simulado: migração aplicada duas vezes (idempotente), recusas sem crachá e com
   crachá errado, escopos, tabelas fechadas, crachá cancelado, e os três scripts
-  de ponta a ponta por um imitador da API. **Não testado contra o Supabase de
-  verdade** (o acesso não existia): em especial, que o cabeçalho chega em
-  `request.headers`. Se `agente:conferir` disser `NOT_ALLOWED` com tudo
-  cadastrado, é o primeiro ponto a conferir.
+  de ponta a ponta por um imitador da API. **Provado no Supabase de verdade no mesmo dia**, depois de o
+  dono rodar a 0443 e gerar os crachás: `agente:conferir` sem falha nos dois
+  bancos (o cabeçalho chega em `request.headers`). Ficou sem medir só a recusa
+  por escopo na produção, porque o crachá de lá tem os três escopos. Se um dia
+  `agente:conferir` disser `NOT_ALLOWED` com tudo cadastrado, confira primeiro
+  se a sessão está no ambiente "riszon".
