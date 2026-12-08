@@ -417,7 +417,7 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**08/12/2026 (acesso da nuvem ao backlog) — sessão na nuvem (sem versão nova; migração 0443, aplicada só na PRODUÇÃO; branch `claude/riszon-backlog-levantamento-f1q2is`, PR aberto)**
+**08/12/2026 (acesso da nuvem ao backlog) — sessão na nuvem (sem versão nova; migração 0443, aplicada nos dois bancos; branch `claude/riszon-backlog-levantamento-f1q2is`, PR aberto)**
 
 - **Acesso restrito das sessões na nuvem ao backlog e aos relatos** (pedido do
   dono; desenho, riscos aceitos e passo a passo em
@@ -425,15 +425,15 @@ Syncthing se comportarem de forma estranha.**
   por `_agent_require`** (régua `acesso-do-agente.test.ts`, provada quebrando).
   ⚠️ `_backlog_can_write()` recriada na 0443 (aceita o crachá com escopo
   `backlog`): ao recriar, partir dela.
-- ✅ **0443 aplicada na PRODUÇÃO** (o dono rodou em 08/12/2026 e informou a
-  conferência 2 · 0 · 11 · 0 · 0; não conferido de fora). ⏳ **Com o dono:**
-  rodar a 0443 no TREINO, gerar os dois crachás, cadastrar no ambiente da
-  nuvem, `npm run agente:conferir`.
+- ✅ **0443 aplicada nos dois bancos** (o dono rodou na produção e no treino
+  em 08/12/2026 e informou a conferência 2 · 0 · 11 · 0 · 0 nos dois; não
+  conferido de fora). ⏳ **Com o dono:** gerar os dois crachás, cadastrar no
+  ambiente da nuvem, `npm run agente:conferir`.
   Ensaiado só num Postgres local com o Supabase simulado: o cabeçalho chegando
   em `request.headers` no Supabase de verdade não foi provado.
 - ⚠️ **Versão não bumpada de propósito** (entrega sem efeito na tela; a
   `LATEST_MIGRATION` fica 0442 até alguém bumpar junto com a próxima entrega
-  do core — a 0443 já está tomada). ⚠️ **A 0443 já está na produção: não
+  do core — a 0443 já está tomada). ⚠️ **A 0443 já está nos dois bancos: não
   renumerar.** Se outra sessão criar outra 0443, as duas convivem (como as
   duas 0411).
 - ⚠️ Nesta nuvem o `npm ci` falha (o `xlsx` vem de `cdn.sheetjs.com`,

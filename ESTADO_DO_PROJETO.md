@@ -2,7 +2,7 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
-> ## 🔑 0443 — ACESSO RESTRITO DAS SESSÕES NA NUVEM AO BACKLOG E AOS RELATOS (08/12/2026; sem versão nova; aplicada na PRODUÇÃO pelo dono em 08/12/2026, conferência 2 · 0 · 11 · 0 · 0; falta o TREINO)
+> ## 🔑 0443 — ACESSO RESTRITO DAS SESSÕES NA NUVEM AO BACKLOG E AOS RELATOS (08/12/2026; sem versão nova; aplicada na PRODUÇÃO e no TREINO pelo dono em 08/12/2026, conferência 2 · 0 · 11 · 0 · 0 nos dois)
 >
 > Pedido do dono: as sessões na nuvem leem e atualizam o backlog (AP) e os
 > relatos (OC) sem a chave de serviço. Desenho, riscos aceitos e o passo a
