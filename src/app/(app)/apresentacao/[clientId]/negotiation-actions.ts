@@ -1,5 +1,6 @@
 "use server";
 
+import { RECUSA_MAQUININHA } from "@/lib/fechamento-do-contrato";
 import { lerComplemento } from "@/lib/complemento-comercial";
 import { todayInBrazil } from "@/lib/dates";
 import { revalidatePath } from "next/cache";
@@ -209,6 +210,8 @@ export async function savePlanNegotiation(
     .select("id")
     .single();
   if (error || !saved) {
+    // AP201 (4032): contrato novo não aceita o parcelado na maquininha.
+    if (error?.message.includes("METHOD_NOT_ALLOWED")) return { ok: false, error: RECUSA_MAQUININHA };
     console.error("savePlanNegotiation failed:", error?.message);
     return { ok: false, error: "Não foi possível salvar a negociação." };
   }

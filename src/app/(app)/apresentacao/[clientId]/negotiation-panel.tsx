@@ -1,5 +1,6 @@
 "use client";
 
+import { meiosDoContrato } from "@/lib/fechamento-do-contrato";
 import { comConfirmacaoDeBoletos } from "@/lib/confirmar-boletos";
 import { dinheiroNoTexto } from "@/lib/dinheiro-no-texto";
 import { useMemo, useState, useTransition } from "react";
@@ -189,7 +190,10 @@ export function NegotiationPanel({
   ehComplemento = false,
   presente = null,
   clinicId = null,
+  regraNovaDoContrato = false,
 }: {
+  /** AP201 (4032): contrato na regra nova — sem "cartão parcelado na maquininha". */
+  regraNovaDoContrato?: boolean;
   /** ASA4 (4013): a unidade do cliente (tabela de custo do cartão parcelado pelo Asaas). */
   clinicId?: string | null;
   /** AP24 (0363/2011): o presente de boas-vindas do Indica (nulo = não indicado). */
@@ -472,14 +476,17 @@ export function NegotiationPanel({
   const methodOptions = useMemo(() => {
     const regra = rule.allowedMethods ?? [...PAYMENT_METHODS];
     // ASA4 (4013): a regra que libera o cartão parcelado libera também o pelo Asaas.
-    const allowed =
+    // AP201 (4032): no contrato novo a maquininha sai; fica só o parcelado pelo Asaas.
+    const allowed = meiosDoContrato(
       regra.includes("cartao_parcelado") && !regra.includes("cartao_parcelado_asaas")
         ? [...regra, "cartao_parcelado_asaas" as const]
-        : regra;
+        : regra,
+      regraNovaDoContrato
+    );
     return isCash
       ? allowed.filter((m) => m === "pix" || m === "deposito_avista")
       : allowed;
-  }, [isCash, rule.allowedMethods]);
+  }, [isCash, rule.allowedMethods, regraNovaDoContrato]);
   // Sem efeito colateral: a forma escolhida que não vale para o parcelamento
   // atual simplesmente "não conta" (o seletor volta para "Escolher...").
   const effectiveMethod: PaymentMethod | "" =

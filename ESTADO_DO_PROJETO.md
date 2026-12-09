@@ -37,6 +37,15 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.509.0 — O CARTÃO DO CONTRATO PELO ASAAS (09/12/2026; migração 4032; AP201, relatos OC-00045 e OC-00046)
+>
+> 🟡 **Num ramo (`claude/riszon-backlog-levantamento-f1q2is`), fora do `main`; a 4032 não está em
+> banco nenhum.** No contrato novo o cartão é cobrado pelo link do Asaas, o parcelado
+> na maquininha sai, e quando quem confirma é o Asaas os dois passos do pagamento no
+> Fechamento ficam sem botão. Detalhe, o que foi provado e o que falta em
+> `docs/asaas/ESTADO.md` (bloco AP201). Arquivos do núcleo tocados (aditivo): painel de
+> negociação e de fechamento, `cobrancas-da-venda`, manual 6.5.
+
 > ## 🧭 0.508.0 — A MENSAGEM DO CENTRO DE PLANEJAMENTO INTEIRA (04/12/2026; migração 0442; relato OC-00034)
 >
 > - **Defeito (OC-00034, produção, Londrina):** a mensagem que o Planner deixa ao devolver um caso (1.255 caracteres no relato) existia só no corpo do aviso, e a lista de Notificações cortava em uma linha (`truncate`). Agora `MensagemLonga` (`src/components/mensagem-longa.tsx`) fecha em duas linhas e abre com "Ver mensagem completa"; regra em `mensagemPrecisaAbrir` (`src/lib/mensagem-longa.ts`).
