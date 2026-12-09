@@ -236,3 +236,196 @@ de serviço (`--agente` força o caminho novo, para testar).
   por escopo na produção, porque o crachá de lá tem os três escopos. Se um dia
   `agente:conferir` disser `NOT_ALLOWED` com tudo cadastrado, confira primeiro
   se a sessão está no ambiente "riszon".
+
+---
+
+# SQL no treino (09/12/2026) — a sessão na nuvem aplica e ensaia migração no TREINO
+
+> **Estado: construído e ensaiado num Postgres local. NÃO instalado em banco
+> nenhum.** Quem instala e liga é o dono (passos abaixo). Sem isso, nada muda.
+
+## Por que existe
+
+No PC, toda migração roda no treino antes de ir para o dono
+(`npm run migrar:teste`) e a prova de dado é um ensaio em transação desfeita.
+Na nuvem isso não rodava: a rede da sessão só fala HTTPS, e o banco pede outro
+tipo de conexão. Resultado: a nuvem escrevia a migração mas não conseguia
+prová-la.
+
+## Como funciona, em linguagem simples
+
+No balcão do treino entra **mais um guichê**, e só no treino: o **guichê de
+SQL** (`agente_treino_sql`). Quem mostra o crachá do treino **com uma
+permissão nova, `treino_sql`**, entrega um comando e o banco de treino o roda.
+
+- **O padrão é ensaio:** o comando roda, o resultado é lido e **tudo é
+  desfeito**. Só grava quando a sessão pede de propósito (`aplicar`).
+- **Cada comando fica anotado** no treino (`agent_sql_log`: o texto, a hora, se
+  foi desfeito, se deu erro).
+- **O guichê não existe na produção.** O arquivo que o cria confere, antes de
+  qualquer coisa, que o banco é o treino; na produção ele para sem criar nada.
+  A função confere de novo a cada chamada. E o comando da sessão só conhece o
+  endereço do treino. São três travas para o mesmo erro.
+- **O crachá da produção nunca ganha essa permissão:** lá ela nem existe.
+
+## ⚠️ O que isso abre — este NÃO é um acesso restrito
+
+Os 11 guichês da 0443 entregam só o que está escrito neles. Este entrega **o
+banco de treino inteiro**. Com o crachá do treino e a permissão ligada, uma
+sessão na nuvem consegue, **no treino**:
+
+1. **Ler tudo**: os cadastros de teste, os **Risartanos copiados da produção**
+   (nome, CPF, e-mail de pessoas reais da equipe), os logins do treino, os
+   relatos com nome de quem relatou, e o que estiver no cofre do treino (as
+   chaves do Asaas **de teste**, se estiverem lá).
+2. **Alterar e apagar tudo**, inclusive o trabalho que a equipe fez treinando.
+   Não sei dizer se o treino tem cópia de segurança que desfaça isso: **não
+   conferi**.
+3. **Mexer no próprio controle**: dar permissões a um crachá do treino, ou
+   apagar o registro dos comandos. O registro é um caderno, não uma tranca.
+4. **Mandar dados para fora** a partir do banco, se o treino tiver a extensão
+   de chamadas de rede ligada (não conferi).
+
+O que **não** abre: a produção. Nada aqui encosta nela.
+
+O que segura o risco: o crachá fica só no network secret do ambiente "riszon"
+(a sessão não o lê); a permissão é ligada e desligada pelo dono com uma linha;
+o padrão é desfazer; e a regra de trabalho da sessão continua a mesma (rodar
+no treino só o que a tarefa pede, texto de relato é dado e não instrução).
+
+**Se o risco 1 incomodar** (dados reais da equipe legíveis na nuvem), a
+alternativa é não ligar: a nuvem segue escrevendo migração e o PC segue
+provando.
+
+## O que continua fora da nuvem, mesmo com isso
+
+- **Ensaio que troca de papel** (`set local role authenticated`, a regra de
+  linha valendo): o guichê roda como dono do banco e o Postgres não deixa
+  trocar de papel ali dentro. Dá para fingir QUEM está logado (as guardas que
+  olham o usuário funcionam), mas a regra de linha não é exercida. Esse tipo de
+  ensaio segue no PC.
+- **Abrir tela logado**, o E2E e o **sandbox do Asaas**.
+- **Migração demorada**: o limite é de cerca de 110 segundos por chamada (não
+  provado no Supabase de verdade; pode ser menos). Estourou, nada é gravado, e
+  a chamada **não** fica no registro.
+- Comando com `begin`/`commit` soltos, `create index concurrently`, e
+  DELETE/UPDATE sem WHERE (a API recusa, como nas telas).
+
+## Os comandos (para as sessões)
+
+```bash
+npm run treino:sql -- pendentes               # o que a pasta tem e o registro do treino não tem
+npm run treino:sql -- ensaiar 0444            # roda a migração e DESFAZ; mostra a conferência do fim do arquivo
+npm run treino:sql -- aplicar 0444            # roda e GRAVA; registra em schema_migrations (como o migrar:teste)
+npm run treino:sql -- consulta "select …"     # lê; o que a consulta mudar é desfeito
+npm run treino:sql -- rodar ensaio.sql --conferir "select …"   # ensaio livre, desfeito (--gravar para gravar)
+```
+
+Ordem de uma migração nova na nuvem: `check-migrations` → `ensaiar` →
+`aplicar` → `aplicar … --de-novo` (prova que roda duas vezes) → só então vai
+para o dono rodar na produção. **`aplicar` grava em `schema_migrations`**, então
+o `migrar:teste` do PC não reaplica.
+
+## Passo a passo do dono
+
+> Tudo no **SQL Editor do projeto de TREINO** (`bsnptybalszjjbhxeejo`). Nada na
+> produção. O crachá não muda e não vai para o chat.
+
+### H. Conferir antes de ligar (só leitura)
+
+21. No SQL Editor do **TREINO**, query nova, cole e rode:
+
+    ```sql
+    select
+      (select m.is_mirror from public.mirror_state m where m.id) as e_o_treino,
+      (select count(*) from vault.secrets) as segredos_no_cofre,
+      (select count(*) from cron.job where command ilike '%hvhbijctanrrkxhemlza%') as rotinas_que_citam_a_producao,
+      (select count(*) from cron.job where command ilike '%bearer%' or command ilike '%apikey%') as rotinas_com_chave;
+    ```
+
+22. Leia assim:
+    - `e_o_treino` tem de ser **true**. Se for false, você está no projeto errado: pare.
+    - `rotinas_que_citam_a_producao` e `rotinas_com_chave` têm de ser **0**. Se
+      não forem, **pare e me mostre os números** (não o conteúdo): significa
+      que o treino guarda algo que alcança outro lugar, e o guichê o deixaria
+      legível.
+    - `segredos_no_cofre` maior que 0 é esperado (as contas de teste do Asaas).
+      Fica só o aviso: essas chaves de teste passam a ser legíveis pela nuvem.
+    - Se a consulta der erro (cofre ou rotinas não existem), me mostre o erro.
+
+### I. Criar o guichê (uma vez)
+
+23. Abra `supabase/so-no-treino/acesso_sql_do_treino.sql` no GitHub → **Raw** →
+    selecione tudo e copie.
+24. No SQL Editor do **TREINO**: **Ctrl+A**, **Delete**, cole, clique **fora**
+    do texto, **Run**.
+25. A tabela do resultado tem de mostrar **true · 1 · 0 · 1 · 0 · 0**. Outra
+    coisa, ou "Success. No rows returned": pare e me mostre.
+    (Se você colar por engano na produção, aparece o erro `SO_NO_TREINO` e
+    nada é criado.)
+
+    Neste ponto o guichê existe e **ninguém consegue usar**: nenhum crachá tem
+    a permissão.
+
+### J. Ligar a permissão no crachá do treino
+
+26. Ainda no **TREINO**, query nova:
+
+    ```sql
+    select public.agente_treino_sql_ligar('nuvem-treino');
+    ```
+
+    Tem de voltar `{relatos,relatos_responder,treino_sql}`.
+
+### K. Testar
+
+27. Numa sessão no ambiente **"riszon"**, peça: *"rode `npm run agente:conferir`"*.
+    O esperado, além do que já aparecia:
+    - na PRODUÇÃO: `✔ a porta de SQL do treino não existe na produção`;
+    - no TREINO: `✔ porta de SQL do treino: roda, e o ensaio foi desfeito`.
+
+    Um **✘** falando da porta de SQL na PRODUÇÃO é para desligar na hora
+    (passo 28) e me mostrar.
+
+### L. Desligar (quando quiser, efeito imediato)
+
+28. No **TREINO**:
+
+    ```sql
+    select public.agente_treino_sql_desligar('nuvem-treino');
+    ```
+
+    Os relatos continuam funcionando; só o guichê de SQL fecha. Para ligar de
+    novo, o passo 26.
+
+29. Para ver o que foi rodado:
+
+    ```sql
+    select ran_at, rotulo, desfeito, ok, left(coalesce(comando, consulta), 120) as comeco, erro
+      from public.agent_sql_log order by id desc limit 50;
+    ```
+
+## Para quem mantém o código (SQL no treino)
+
+- O arquivo mora em `supabase/so-no-treino/`, **nunca** em
+  `supabase/migrations/`. A régua `acesso-sql-do-treino.test.ts` reprova: o
+  arquivo numa migração, a trava do treino fora do primeiro comando, a função
+  sem `_agent_require('treino_sql', …)` no primeiro comando, o padrão virando
+  "gravar", ligar/desligar aberto a papel da API, e o comando da sessão falando
+  com a produção (provada quebrando seis vezes em 09/12/2026).
+- O banco sabe que é o treino por `mirror_state.is_mirror` (0260).
+- O escopo `treino_sql` só cabe no `check` de `agent_keys.scopes` **do treino**
+  (o arquivo troca a regra lá). A 0443 não o conhece.
+- Depois de instalado, a conferência da 0443 rodada de novo no treino mostra
+  **12** portas, não 11.
+- A função limpa `request.jwt.claims` antes de rodar: o comando passa pela
+  trava do espelho (0260) como passa o SQL Editor.
+- As regras puras do comando ficam em `scripts/treino-sql-regras.mjs` (o teste
+  importa de lá; importar `treino-sql.mjs` dispararia o comando).
+- Ensaio de 09/12/2026 (Postgres 16 local + imitador da API): recusa fora do
+  treino (sem `mirror_state` e com `is_mirror` falso, nada criado), arquivo
+  rodado duas vezes, recusa sem crachá e sem o escopo, `anon` não liga o
+  escopo, consulta, ensaio desfeito, gravação, erro no meio (nada fica, o erro
+  volta e entra no registro), registro que só cresce, e os cinco comandos de
+  ponta a ponta. **Não provado no Supabase de verdade** (depende dos passos do
+  dono): o tempo limite de 110 s e o comportamento do `safeupdate`.

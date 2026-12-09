@@ -8,7 +8,10 @@
 //   3. o que ela NÃO LÊ: as tabelas, direto. Clientes, backlog, relatos,
 //      perfis e as próprias chaves têm de voltar recusadas ou vazias;
 //   4. escopo: chave sem 'backlog' (a do treino) tem de ser recusada no
-//      backlog.
+//      backlog;
+//   5. a porta de SQL (`agente_treino_sql`): não pode existir na produção;
+//      no treino, recusa sem o escopo `treino_sql` e, com ele, roda um ensaio
+//      que é desfeito (a tabela de prova não fica).
 // Não muda nada de negócio. Cada chamada aceita deixa uma linha no registro
 // de chamadas (`agent_calls`), que é o rastro do próprio acesso.
 //
@@ -110,6 +113,48 @@ for (const banco of Object.keys(BANCOS)) {
   }
   if (tem("relatos") && !totalRelatos) {
     naoMedi("sem relatos pela porta, o '0 linhas' de system_reports não prova a trava");
+  }
+
+  // 3b. A porta de SQL (supabase/so-no-treino): só pode existir no TREINO.
+  if (banco === "producao") {
+    try {
+      await c.rpc("agente_treino_sql", { p_consulta: "select 1 as um" });
+      ruim("a porta de SQL do treino EXISTE e RESPONDEU na PRODUÇÃO — desligar o crachá e avisar o dono");
+    } catch (e) {
+      if (e.pg === "PGRST202") ok("a porta de SQL do treino não existe na produção");
+      else if (e.codigo === "NOT_ALLOWED" || e.codigo === "SO_NO_TREINO") ruim("a porta de SQL do treino EXISTE na produção (recusou, mas não devia estar lá)");
+      else naoMedi(`se a porta de SQL existe na produção: ${e.message}`);
+    }
+  } else if (tem("treino_sql")) {
+    try {
+      const r = await c.rpc("agente_treino_sql", {
+        p_sql: "create table public.zz_conferencia_do_agente (a int)",
+        p_consulta: "select (select m.is_mirror from public.mirror_state m where m.id) as treino, to_regclass('public.zz_conferencia_do_agente') is not null as criou",
+        p_rotulo: "agente:conferir",
+      });
+      if (!r.ok) ruim(`a porta de SQL devolveu erro: ${r.erro?.mensagem}`);
+      else if (r.linhas?.[0]?.treino !== true) ruim("a porta de SQL respondeu num banco que NÃO se diz treino");
+      else if (!r.linhas[0].criou || !r.desfeito) naoMedi("o ensaio da porta de SQL não criou a tabela de prova ou não disse que desfez");
+      else {
+        const d = await c.rpc("agente_treino_sql", {
+          p_consulta: "select to_regclass('public.zz_conferencia_do_agente') is null as sumiu",
+          p_rotulo: "agente:conferir",
+        });
+        if (d.ok && d.linhas?.[0]?.sumiu === true) ok("porta de SQL do treino: roda, e o ensaio foi desfeito (a tabela de prova sumiu)");
+        else ruim("porta de SQL do treino: o ensaio NÃO foi desfeito (a tabela zz_conferencia_do_agente ficou)");
+      }
+    } catch (e) {
+      ruim(e.message);
+    }
+  } else {
+    try {
+      await c.rpc("agente_treino_sql", { p_consulta: "select 1 as um" });
+      ruim("a porta de SQL do treino respondeu a um crachá SEM o escopo treino_sql");
+    } catch (e) {
+      if (e.codigo === "NOT_ALLOWED") ok("porta de SQL do treino: existe e recusou (o crachá não tem o escopo treino_sql)");
+      else if (e.pg === "PGRST202") ok("porta de SQL do treino: não instalada neste banco");
+      else naoMedi(`a porta de SQL do treino: ${e.message}`);
+    }
   }
 
   // 4. Escopo: sem 'backlog', a porta do backlog tem de recusar.
