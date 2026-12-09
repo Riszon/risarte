@@ -442,9 +442,14 @@ Syncthing se comportarem de forma estranha.**
   do core — a 0443 já está tomada). ⚠️ **A 0443 já está nos dois bancos: não
   renumerar.** Se outra sessão criar outra 0443, as duas convivem (como as
   duas 0411).
-- ⚠️ Nesta nuvem o `npm ci` falha (o `xlsx` vem de `cdn.sheetjs.com`,
-  bloqueado); 31 arquivos de teste não carregam por falta de pacote. Os
-  scripts do agente usam `fetch` puro por isso.
+- ✅ **Build e testes rodam na nuvem desde 09/12/2026:** o ambiente "riszon"
+  libera `cdn.sheetjs.com` (o `xlsx`) e instala os pacotes ao abrir a sessão
+  (roteiro de preparo; não provado numa sessão nova). Provado nesta: `npm ci`,
+  `npm test` (5.225) e `npm run verificar`. ⚠️ **Continua fora da nuvem:** o
+  banco de treino (`migrar:teste`, ensaio de migração), abrir tela logado e o
+  sandbox do Asaas. Os scripts do agente seguem em `fetch` puro.
+- Relatos OC-00045/OC-00046 (produção): decisões do dono e plano em
+  `docs/asaas/PLANO-OC-00045-00046.md`; AP201; a construir.
 
 **04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
 
