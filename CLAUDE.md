@@ -448,7 +448,7 @@ Syncthing se comportarem de forma estranha.**
   `npm test` (5.225) e `npm run verificar`. ⚠️ **Continua fora da nuvem:** o
   banco de treino (`migrar:teste`, ensaio de migração), abrir tela logado e o
   sandbox do Asaas. Os scripts do agente seguem em `fetch` puro.
-- 🟡 **SQL no treino pela nuvem (09/12/2026): construído, NÃO instalado.**
+- ✅ **SQL no treino pela nuvem (09/12/2026): instalado e ligado pelo dono.**
   `supabase/so-no-treino/acesso_sql_do_treino.sql` (fora de `migrations/` de
   propósito: recusa rodar fora do treino) cria a porta `agente_treino_sql`,
   que só abre com o crachá do treino + o escopo `treino_sql`, ligado à mão
@@ -456,7 +456,10 @@ Syncthing se comportarem de forma estranha.**
   consulta | rodar` (o padrão é DESFAZER). ⚠️ **Não é acesso restrito: é o
   treino inteiro** (riscos e passos H a L em `docs/backlog/ACESSO-DA-NUVEM.md`).
   ⚠️ Ensaio que troca de papel (`set local role`) não roda por ela: segue no
-  PC. Ensaiado só num Postgres local; no Supabase depende dos passos do dono.
+  PC. Provado no Supabase (`agente:conferir`: a porta roda e o ensaio é
+  desfeito; ela não existe na produção). Não medidos: o limite de 110 s e o
+  `safeupdate` por dentro dela. ⚠️ `treino:sql -- pendentes` mostra a 0443
+  e a 4030 sem registro no treino (aplicadas por fora dele).
 - Relatos OC-00045/OC-00046 (produção): decisões do dono e plano em
   `docs/asaas/PLANO-OC-00045-00046.md`; AP201; a construir.
 

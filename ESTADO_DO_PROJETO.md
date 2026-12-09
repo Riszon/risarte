@@ -27,14 +27,15 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   "riszon"; `agente:conferir` sem falha na produção (backlog 199 itens, 42
 >   relatos) e no treino (130 relatos, backlog recusado); 1 ponto não medido
 >   (recusa por escopo na produção). AP200 registrado pelo agente.
-> - 🟡 **SQL no treino (09/12/2026), construído e NÃO instalado:**
+> - ✅ **SQL no treino (09/12/2026), instalado e ligado pelo dono:**
 >   `supabase/so-no-treino/acesso_sql_do_treino.sql` (só roda no treino; fora
 >   de `migrations/`) + `npm run treino:sql` + régua
 >   `acesso-sql-do-treino.test.ts` (provada quebrando 6×). Deixa a sessão na
 >   nuvem ensaiar e aplicar migração no TREINO. Abre o treino inteiro a quem
 >   tem o crachá do treino com o escopo `treino_sql`; riscos e passos do dono
->   em `docs/backlog/ACESSO-DA-NUVEM.md`. Ensaiado num Postgres local; não
->   provado no Supabase.
+>   em `docs/backlog/ACESSO-DA-NUVEM.md`. Provado no Supabase pelo
+>   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
+>   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
 > ## 🧭 0.508.0 — A MENSAGEM DO CENTRO DE PLANEJAMENTO INTEIRA (04/12/2026; migração 0442; relato OC-00034)
 >
