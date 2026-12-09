@@ -138,7 +138,9 @@ function traduzir(nome, rotulo, error, chaveNaVariavel, banco) {
     );
   }
   if (error?.code === "PGRST202" || /Could not find the function/.test(msg)) {
-    return `${rotulo}: a função ${nome} não existe neste banco — a migração 0443 foi aplicada?`;
+    return nome === "agente_treino_sql"
+      ? `${rotulo}: a função ${nome} não existe neste banco (ela é só do treino: supabase/so-no-treino/).`
+      : `${rotulo}: a função ${nome} não existe neste banco — a migração 0443 foi aplicada?`;
   }
   if (/fetch failed|ENOTFOUND|ECONNREFUSED|403/.test(msg)) {
     return (
@@ -155,6 +157,8 @@ function traduzir(nome, rotulo, error, chaveNaVariavel, banco) {
     NOTHING_TO_SAVE: "nada a gravar: mesma situação e sem texto",
     STATUS_NOT_FOR_NEW_ITEM: "item novo não nasce resolvido nem descartado",
     AMBIENTE_INVALIDO: "ambiente do relato tem de ser sistema ou treino",
+    SO_NO_TREINO: "esta porta só roda no banco de treino",
+    NOTHING_TO_RUN: "nada a rodar: faltou o comando ou a consulta",
   };
   return `${rotulo}: ${nome} — ${conhecidos[msg] ?? msg}`;
 }

@@ -31,6 +31,7 @@
     "backlog": "node scripts/backlog.mjs",
     "relatos": "node scripts/relatos.mjs",
     "agente:conferir": "node scripts/agente-conferir.mjs",
+    "treino:sql": "node scripts/treino-sql.mjs",
     "manual:docx": "node scripts/gerar-manual-docx.mjs docs/treinamento/manual-treinamento-riSZon.md docs/treinamento/Manual-de-Treinamento-riSZon.docx",
     "manual:empresarial": "node scripts/gerar-manual-docx.mjs docs/treinamento/manual-empresarial.md docs/treinamento/Manual-Risarte-Empresarial.docx",
     "marca:svg": "node scripts/ai-para-svg.mjs",
