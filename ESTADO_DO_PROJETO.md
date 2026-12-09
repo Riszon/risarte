@@ -2,6 +2,32 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🔑 0443 — ACESSO RESTRITO DAS SESSÕES NA NUVEM AO BACKLOG E AOS RELATOS (08/12/2026; sem versão nova; aplicada na PRODUÇÃO e no TREINO pelo dono em 08/12/2026, conferência 2 · 0 · 11 · 0 · 0 nos dois)
+>
+> Pedido do dono: as sessões na nuvem leem e atualizam o backlog (AP) e os
+> relatos (OC) sem a chave de serviço. Desenho, riscos aceitos e o passo a
+> passo do dono em `docs/backlog/ACESSO-DA-NUVEM.md`.
+> - ⚠️ **Crachá do agente** (`agent_keys`, só o sha256; escopos `backlog`,
+>   `relatos`, `relatos_responder`): a chave pública + o cabeçalho
+>   `x-riszon-agente-key` abrem SÓ as 11 funções `agente_*`, cada uma começando
+>   por `_agent_require`. Nenhuma tabela para `anon`. Quem relatou vem sem nome;
+>   anexos não vêm. Cada chamada aceita em `agent_calls` (só cresce, fora da
+>   auditoria). Criar/cancelar crachá: só o SQL Editor
+>   (`agente_criar_chave`, `agente_desligar_chave`).
+> - ⚠️ **`_backlog_can_write()` recriada** (aceita o crachá com `backlog`).
+> - Scripts: `npm run backlog` (sem `.env.local` usa o agente), `npm run
+>   relatos`, `npm run agente:conferir` (só leitura). `fetch` puro, sem
+>   dependência (o `npm ci` falha na nuvem por causa do `xlsx`).
+> - Ensaio num Postgres 16 local com o Supabase simulado: migração 2× ok,
+>   recusas sem crachá / crachá errado / sem escopo / cancelado, tabelas
+>   fechadas, scripts de ponta a ponta por um imitador da API. Régua
+>   `acesso-do-agente.test.ts` provada quebrando (guarda arrancada; tabela
+>   aberta). **Provado no Supabase de verdade em 08/12/2026:**
+>   0443 nos dois bancos, crachás gerados pelo dono, ambiente da nuvem
+>   "riszon"; `agente:conferir` sem falha na produção (backlog 199 itens, 42
+>   relatos) e no treino (130 relatos, backlog recusado); 1 ponto não medido
+>   (recusa por escopo na produção). AP200 registrado pelo agente.
+
 > ## 🧭 0.508.0 — A MENSAGEM DO CENTRO DE PLANEJAMENTO INTEIRA (04/12/2026; migração 0442; relato OC-00034)
 >
 > - **Defeito (OC-00034, produção, Londrina):** a mensagem que o Planner deixa ao devolver um caso (1.255 caracteres no relato) existia só no corpo do aviso, e a lista de Notificações cortava em uma linha (`truncate`). Agora `MensagemLonga` (`src/components/mensagem-longa.tsx`) fecha em duas linhas e abre com "Ver mensagem completa"; regra em `mensagemPrecisaAbrir` (`src/lib/mensagem-longa.ts`).

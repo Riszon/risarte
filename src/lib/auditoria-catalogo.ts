@@ -35,6 +35,7 @@ export const TABELAS: Record<string, string> = {
   "public.asset_categories": "Categoria de bem",
   "public.asset_depreciations": "Depreciação de bem",
   "public.attendance_session_outcomes": "Resultado da sessão no atendimento",
+  "public.agent_keys": "Chave de acesso das sessões na nuvem",
   "public.backlog_categories": "Categoria do backlog",
   "public.debt_attachments": "Anexo de dívida",
   "public.debt_extrajudicial_notices": "Notificação extrajudicial de dívida",
