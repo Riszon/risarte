@@ -241,8 +241,12 @@ de serviço (`--agente` força o caminho novo, para testar).
 
 # SQL no treino (09/12/2026) — a sessão na nuvem aplica e ensaia migração no TREINO
 
-> **Estado: construído e ensaiado num Postgres local. NÃO instalado em banco
-> nenhum.** Quem instala e liga é o dono (passos abaixo). Sem isso, nada muda.
+> **Estado (09/12/2026): instalado no TREINO e ligado no crachá "nuvem-treino"
+> pelo dono** (passos H, I e J; conferências: `true · 9 · 0 · 0`,
+> `true · 1 · 0 · 1 · 0 · 0` e `relatos, relatos_responder, treino_sql`).
+> Provado de fora pelo `npm run agente:conferir`: a porta roda, o ensaio é
+> desfeito, e ela não existe na produção. Não medidos: o limite de 110 s e o
+> `safeupdate` por dentro da porta. Para desligar: passo L.
 
 ## Por que existe
 
