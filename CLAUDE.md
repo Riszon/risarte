@@ -464,9 +464,9 @@ Syncthing se comportarem de forma estranha.**
   `docs/asaas/PLANO-OC-00045-00046.md`; AP201.
 - 🟡 **AP201 CONSTRUÍDO NUM RAMO, FORA DO `main`** (09/12/2026, nuvem; ramo
   `claude/riszon-backlog-levantamento-f1q2is`; core 0.509.0, Asaas 0.32.0, migração
-  **4032**; bloco no `docs/asaas/ESTADO.md`). ⚠️ **A 4032 está SÓ NO TREINO** (aplicada pela nuvem em 11/12/2026, conferência
-  true·true·true·true·0; na produção NÃO): lá, aplicar junto com o código.
-  ⚠️ Até o merge, a tela do treino (código antigo) ainda oferece a maquininha
+  **4032**; bloco no `docs/asaas/ESTADO.md`). ✅ **4032 nos dois bancos** (treino pela nuvem e produção pelo dono em
+  11/12/2026; conferência true·true·true·true·0 nos dois; não conferido de fora).
+  ⚠️ Até o merge do PR #5, a tela (código antigo) ainda oferece a maquininha
   no contrato novo e o banco recusa ao salvar. ⚠️ **A sessão do
   Asaas no PC tem uma 4031 aplicada no treino e sem push**: a 4032 não depende
   dela nem recria `sale_charges_read`; a 4031, ao ir para a produção, tem de
