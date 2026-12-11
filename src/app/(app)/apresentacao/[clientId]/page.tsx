@@ -100,6 +100,7 @@ export default async function PresentationPage(
           ortho={negotiationBlock.ortho}
           presente={negotiationBlock.presente}
           regraNovaDoContrato={negotiationBlock.regraNovaDoContrato}
+          passagemParaARegraNova={negotiationBlock.passagemParaARegraNova}
         />
       )}
       {/* COM4: fechamento (regra de ouro) quando o cliente aceitou. */}

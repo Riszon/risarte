@@ -1,6 +1,14 @@
 "use client";
 
-import { meiosDoContrato } from "@/lib/fechamento-do-contrato";
+import {
+  AVISO_MEIO_DA_ENTRADA,
+  MEIOS_DA_ENTRADA,
+  aplicarMeioDaEntrada,
+  faltaMeioDaEntrada,
+  meioDaEntradaSalva,
+  meiosDoContrato,
+  type PassagemParaARegraNova,
+} from "@/lib/fechamento-do-contrato";
 import { comConfirmacaoDeBoletos } from "@/lib/confirmar-boletos";
 import { dinheiroNoTexto } from "@/lib/dinheiro-no-texto";
 import { useMemo, useState, useTransition } from "react";
@@ -66,6 +74,7 @@ import {
   returnToPlanning,
   reviewNegotiationAction,
   savePlanNegotiation,
+  passarParaARegraNova,
 } from "./negotiation-actions";
 import { formatBrDate, todayInBrazil } from "@/lib/dates";
 import {
@@ -191,7 +200,10 @@ export function NegotiationPanel({
   presente = null,
   clinicId = null,
   regraNovaDoContrato = false,
+  passagemParaARegraNova = null,
 }: {
+  /** 4033: o contrato antigo pode passar para a regra nova (nulo = não é com esta pessoa). */
+  passagemParaARegraNova?: PassagemParaARegraNova | null;
   /** AP201 (4032): contrato na regra nova — sem "cartão parcelado na maquininha". */
   regraNovaDoContrato?: boolean;
   /** ASA4 (4013): a unidade do cliente (tabela de custo do cartão parcelado pelo Asaas). */
@@ -298,6 +310,9 @@ export function NegotiationPanel({
     initialDownCents ? centsToInput(initialDownCents) : ""
   );
   const [firstDue, setFirstDue] = useState(initialFirstDue);
+  // 4033: como a ENTRADA é paga (contrato novo). Vazio = o mesmo da venda.
+  const [downMethod, setDownMethod] = useState<string>(meioDaEntradaSalva(negotiation?.schedule));
+  const [confirmandoPassagem, setConfirmandoPassagem] = useState(false);
   const downCents =
     payMode === "entrada" ? (parseBRLToCents(downReais) ?? 0) : 0;
   // J4b: as cobranças vivem NA TELA (antes de salvar), igual à venda direta —
@@ -599,7 +614,13 @@ export function NegotiationPanel({
         : [],
     [finalCents, downCents, payMode, installmentsNum, firstDue]
   );
-  const schedule = custom?.sig === sig ? custom.entries : autoSchedule;
+  const scheduleDaTela = custom?.sig === sig ? custom.entries : autoSchedule;
+  // 4033: no contrato novo a entrada leva o meio escolhido; o resto segue a venda.
+  const schedule = useMemo(
+    // No contrato antigo nenhuma parcela tem meio próprio (como sempre foi).
+    () => aplicarMeioDaEntrada(scheduleDaTela, regraNovaDoContrato ? downMethod : null),
+    [regraNovaDoContrato, scheduleDaTela, downMethod]
+  );
 
   /**
    * Rodapé do resumo: parcelamento **e meio de pagamento**, igual à venda
@@ -625,8 +646,33 @@ export function NegotiationPanel({
       .filter(Boolean)
       .join(" · ") || null;
 
+  const semMeioDaEntrada = faltaMeioDaEntrada({
+    regraNova: regraNovaDoContrato,
+    meioDaVenda: effectiveMethod || null,
+    entradaCents: downCents,
+    meioDaEntrada: downMethod,
+  });
+
+  function passarContrato() {
+    if (!negotiation) return;
+    startTransition(async () => {
+      const r = await passarParaARegraNova(clientId, negotiation.id);
+      setConfirmandoPassagem(false);
+      if (!r.ok) {
+        toast.error(r.error ?? "Algo deu errado.");
+        return;
+      }
+      toast.success("Contrato na regra nova. Confira o pagamento, salve e registre o aceite de novo.");
+      router.refresh();
+    });
+  }
+
   function save() {
     if (!option) return;
+    if (semMeioDaEntrada) {
+      toast.error(AVISO_MEIO_DA_ENTRADA);
+      return;
+    }
     startTransition(async () => {
       const r = await savePlanNegotiation(clientId, {
         planId,
@@ -863,6 +909,44 @@ export function NegotiationPanel({
                   </Button>
                 </div>
               </div>
+            )}
+          </div>
+        )}
+
+        {/* 4033: contrato ANTIGO, sem assinatura e sem recebimento — pode ir
+            para a regra nova (cartão pelo Asaas). */}
+        {negotiation && canEdit && !regraNovaDoContrato && passagemParaARegraNova?.pode && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+            <p>
+              <strong>Contrato na regra antiga.</strong>{" "}
+              {paymentMethod === "cartao_parcelado"
+                ? "O cartão deste contrato está na maquininha (fora do Asaas)."
+                : "O cartão deste contrato não é cobrado pelo Asaas."}{" "}
+              Como ele ainda não foi assinado nem recebeu nada, dá para passá-lo para a regra nova: o cartão
+              passa a ser cobrado pelo link do Asaas.
+            </p>
+            {confirmandoPassagem ? (
+              <div className="mt-2 space-y-2">
+                <p>
+                  Ao confirmar: {status === "aceita" ? "a negociação volta a ficar aberta; " : ""}
+                  {paymentMethod === "cartao_parcelado"
+                    ? "o cartão parcelado vira \"Cartão parcelado pelo Asaas\" e a entrada, se houver, fica no cartão à vista (você pode trocar para Pix ou boleto); "
+                    : ""}
+                  você confere o pagamento, salva e clica em <strong>Cliente aceitou</strong> de novo. Não dá para voltar à regra antiga.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" disabled={isPending} onClick={passarContrato}>
+                    {isPending ? "Passando…" : "Confirmar"}
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={isPending} onClick={() => setConfirmandoPassagem(false)}>
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button size="sm" variant="outline" className="mt-2" disabled={isPending} onClick={() => setConfirmandoPassagem(true)}>
+                Passar para a regra nova (cartão pelo Asaas)
+              </Button>
             )}
           </div>
         )}
@@ -1300,6 +1384,32 @@ export function NegotiationPanel({
               <strong>renegociação</strong> na aba Financeiro da ficha do
               cliente.
             </p>
+          )}
+
+          {/* 4033: a entrada do contrato novo tem meio próprio. */}
+          {regraNovaDoContrato && payMode === "entrada" && downCents > 0 && (
+            <label className="block text-xs">
+              <span className="font-medium">Como a entrada é paga</span>
+              <select
+                aria-label="Como a entrada é paga"
+                className={cn(inputClass, "mt-1 w-full")}
+                value={downMethod}
+                disabled={locked || scheduleLocked}
+                onChange={(e) => setDownMethod(e.target.value)}
+              >
+                <option value="">
+                  {effectiveMethod === "cartao_parcelado_asaas" ? "Escolha…" : "Do mesmo jeito das parcelas"}
+                </option>
+                {MEIOS_DA_ENTRADA.map((m) => (
+                  <option key={m.valor} value={m.valor}>
+                    {m.rotulo}
+                  </option>
+                ))}
+              </select>
+              {semMeioDaEntrada && !locked && (
+                <span className="mt-1 block text-amber-700 dark:text-amber-300">{AVISO_MEIO_DA_ENTRADA}</span>
+              )}
+            </label>
           )}
 
           {/* Cobranças AO VIVO (antes de salvar), em leitura compacta —

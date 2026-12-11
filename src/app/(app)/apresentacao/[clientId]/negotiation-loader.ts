@@ -1,4 +1,4 @@
-import { lerModoDoFechamento, type ModoDoFechamento } from "@/lib/fechamento-do-contrato";
+import { lerModoDoFechamento, type ModoDoFechamento, lerPassagem, type PassagemParaARegraNova } from "@/lib/fechamento-do-contrato";
 import "server-only";
 import { lerApresentacao } from "@/lib/complemento-comercial";
 import { createClient } from "@/lib/supabase/server";
@@ -101,6 +101,8 @@ export type NegotiationBlock = {
   sale: SaleData | null;
   /** AP201 (4032): contrato na regra nova (sem parcelado na maquininha). */
   regraNovaDoContrato: boolean;
+  /** 4033: o contrato antigo pode passar para a regra nova? (nulo = não é com esta pessoa, ou sem a 4033) */
+  passagemParaARegraNova: PassagemParaARegraNova | null;
   /** AP201 (4032): quem confirma o pagamento (nulo = sem a 4032 ou sem permissão). */
   modoDoFechamento: ModoDoFechamento | null;
   /**
@@ -421,7 +423,7 @@ export async function loadNegotiationBlock(
     const [{ data: instRows }, { data: propRow }] = await Promise.all([
       supabase
         .from("payment_installments")
-        .select("seq, kind, due_date, amount_cents, status")
+        .select("seq, kind, due_date, amount_cents, status, payment_method")
         .eq("negotiation_id", n.id)
         .order("seq")
         .returns<LinhaDeCobranca[]>(),
@@ -431,7 +433,8 @@ export async function loadNegotiationBlock(
         .eq("id", n.id)
         .maybeSingle<{ proposed_schedule: unknown }>(),
     ]);
-    schedule = parcelamentoDaNegociacao(instRows ?? [], propRow?.proposed_schedule ?? null);
+    // 4033: o meio próprio da parcela (a entrada do contrato novo).
+    schedule = parcelamentoDaNegociacao(instRows ?? [], propRow?.proposed_schedule ?? null, n.payment_method);
   }
   const negotiation: NegotiationData | null = n
     ? {
@@ -597,6 +600,7 @@ export async function loadNegotiationBlock(
   // caladas e a tela segue como antes (regra antiga, marcação à mão).
   let regraNovaDoContrato = false;
   let modoDoFechamento: ModoDoFechamento | null = null;
+  let passagemParaARegraNova: PassagemParaARegraNova | null = null;
   {
     const marca = n
       ? await supabase.from("plan_negotiations").select("method_rule").eq("id", n.id).maybeSingle<{ method_rule: string | null }>()
@@ -606,6 +610,11 @@ export async function loadNegotiationBlock(
     if (n && n.status === "aceita") {
       const { data: modo } = await supabase.rpc("commercial_closing_mode", { p_negotiation_id: n.id });
       modoDoFechamento = lerModoDoFechamento(modo);
+    }
+    // 4033: só se pergunta pelo contrato ANTIGO (a marca foi lida sem erro).
+    if (n && !marca.error && !regraNovaDoContrato) {
+      const { data: passagem } = await supabase.rpc("negotiation_can_go_to_new_rule", { p_negotiation_id: n.id });
+      passagemParaARegraNova = lerPassagem(passagem);
     }
   }
 
@@ -731,6 +740,7 @@ export async function loadNegotiationBlock(
     options,
     negotiation,
     regraNovaDoContrato,
+    passagemParaARegraNova,
     modoDoFechamento,
     odonto,
     payoutByOption,

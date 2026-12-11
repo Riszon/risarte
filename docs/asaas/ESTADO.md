@@ -94,6 +94,62 @@ resposta escrita do Asaas (11/11/2026) e o que ficou para cada fase.
 - **ASA8:** a nota do paciente no primeiro de `PAYMENT_CONFIRMED` /
   `PAYMENT_RECEIVED` é proposta, a validar com o contador.
 
+## AP201, 2ª parte — o contrato antigo passa para a regra nova e a entrada tem meio próprio (Asaas 0.33.0, core 0.510.0, 11/12/2026; migração 4033)
+
+**Por quê.** O dono testou a 0.509.0 na produção com o contrato dos relatos OC-00045/46
+(Cambé, aceito em 09/12/2026, cartão parcelado na maquininha, entrada R$ 3.000,00 + 6×,
+sem assinatura e sem recebimento) e ele continuava "Fora do Asaas (balcão)". Conferido por
+ele no banco: `payment_method = cartao_parcelado`, `method_rule` nulo, unidade pronta. É o
+que a 4032 fazia de propósito (contrato antigo fica como está); o dono pediu o caminho
+para trazê-lo.
+
+**Dois achados ao construir**
+
+- A negociação **aceita fica travada na tela**; o banco já sabia reabrir (0374:
+  aceita → em negociação devolve as cobranças à proposta).
+- **Contrato com entrada + "Cartão parcelado pelo Asaas" não fechava**: a entrada herdava
+  o meio da venda, entrava no parcelamento e o aceite era recusado
+  (`PARCELADO_ASAAS_VALORES`, provado no ensaio), com a frase genérica "não foi possível
+  registrar o aceite".
+
+**O que a 4033 faz** (não mexe em dado ao rodar; roda duas vezes)
+
+- `negotiation_to_new_rule(negociação)`: só regra antiga, aceita ou aberta, e sem nada do
+  que `_negotiation_new_rule_block` lista (contrato assinado ou pagamento marcado, venda
+  fechada, recebimento, cobrança viva no Asaas, documento em assinatura). Quem pode: quem
+  negocia (`_negotiation_can_negotiate`: Consultor com alcance, Gerente, Admin Master).
+  Reabre a aceita, põe a marca `asa4`, troca `cartao_parcelado` por
+  `cartao_parcelado_asaas` na negociação e na proposta, e a ENTRADA da maquininha vira
+  `cartao` (à vista, link do Asaas). Grava em `audit_logs` (`plan_negotiation_new_rule`).
+- `negotiation_can_go_to_new_rule(negociação)`: a tela pergunta se mostra o botão.
+- A linha da 4033 na lista da Central (ordem 39, por âncora na linha da 4032).
+
+**Na tela**
+
+- Aba Negociação: quadro amarelo com **Passar para a regra nova (cartão pelo Asaas)**, com
+  confirmação. Aba Fechamento: aviso que aponta para lá.
+- Contrato novo, "Entrada + parcelas": campo **Como a entrada é paga** (Pix, boleto,
+  cartão à vista). Obrigatório no cartão parcelado pelo Asaas (`faltaMeioDaEntrada`).
+  ⚠️ **No contrato só a ENTRADA tem meio próprio** (`aplicarMeioDaEntrada`; o servidor
+  recusa o resto em `savePaymentSchedule`). A proposta guarda o meio sempre preenchido;
+  só é "próprio" o que difere do meio da venda (`parcelamentoDaNegociacao(…, meioDaVenda)`).
+- O aceite traduz `PARCELADO_ASAAS_*`.
+
+**Provado**
+
+- `check-migrations 4033` sem problemas; ensaio no treino em transação desfeita
+  (`docs/asaas/ensaio-4033.sql`) **19/19**, e a migração rodada duas vezes seguidas.
+- `contrato-antigo-para-a-regra-nova.test.ts`: provado com 9 quebras, 9 reprovadas.
+- 4033 aplicada no TREINO em 11/12/2026 (porta da nuvem; conferência 2 · 0 · 0 · true).
+  Na produção, falta o dono rodar.
+
+**NÃO provado**
+
+- **Nada visto na tela.** A chamada pela API como usuário logado não foi exercitada.
+- O contrato impresso (`envio-dados.ts`) escreve o meio da VENDA; o meio próprio da
+  entrada não aparece no texto do contrato (item no backlog).
+- Sandbox: pagar o link do cartão da entrada e o parcelamento de um contrato.
+
 ## AP201 — o cartão do contrato pelo Asaas e quem confirma o pagamento (Asaas 0.32.0, core 0.509.0, 09/12/2026; migração 4032)
 
 🟡 **Construído num ramo (`claude/riszon-backlog-levantamento-f1q2is`), fora do `main`.** Feito
@@ -146,8 +202,7 @@ até a última parcela); a criação automática de Cambé **não** é ligada.
 - **A gravação como usuário logado** (`current_user = authenticated`): a porta do treino
   roda como dono do banco; o ramo "a tela não muda a marca" do gatilho não foi exercitado.
 - A 4032 está aplicada NOS DOIS BANCOS (11/12/2026: treino pela porta da nuvem, produção
-  pelo dono; conferência true · true · true · true · 0 nos dois; as âncoras casaram na produção). Até o merge, as duas telas (treino e produção) rodam o código antigo: o
-  contrato novo ainda mostra "Cartão parcelado na maquininha" e o banco recusa ao salvar.
+  pelo dono; conferência true · true · true · true · 0 nos dois; as âncoras casaram na produção). PR #5 unido ao `main` em 11/12/2026 (0.509.0 no ar nos dois sites).
 
 **Pontas para a sessão do Asaas (PC)**
 
