@@ -477,8 +477,9 @@ Syncthing se comportarem de forma estranha.**
   cartão parcelado pelo Asaas ela é obrigatória (a entrada dentro do parcelamento
   faz o aceite ser recusado, `PARCELADO_ASAAS_VALORES`). ⚠️ A proposta guarda o
   meio sempre preenchido: "próprio" é só o que difere do meio da venda. Ensaio no
-  treino 19/19, desfeito. Falta: aplicar a 4033 nos dois bancos, o merge, o dono
-  testar na tela e a prova no sandbox.
+  treino 19/19, desfeito. ✅ 4033 aplicada no TREINO (11/12/2026, pela nuvem;
+  conferência 2·0·0·true). Falta: a 4033 na produção (o dono), o PR e o merge, o
+  dono testar na tela e a prova no sandbox.
 
 **04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
 

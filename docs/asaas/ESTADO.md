@@ -140,6 +140,8 @@ para trazê-lo.
 - `check-migrations 4033` sem problemas; ensaio no treino em transação desfeita
   (`docs/asaas/ensaio-4033.sql`) **19/19**, e a migração rodada duas vezes seguidas.
 - `contrato-antigo-para-a-regra-nova.test.ts`: provado com 9 quebras, 9 reprovadas.
+- 4033 aplicada no TREINO em 11/12/2026 (porta da nuvem; conferência 2 · 0 · 0 · true).
+  Na produção, falta o dono rodar.
 
 **NÃO provado**
 
