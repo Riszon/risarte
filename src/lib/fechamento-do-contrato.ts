@@ -1,4 +1,5 @@
 import type { PaymentMethod } from "@/lib/commercial";
+import type { ScheduleEntry } from "@/lib/payments";
 
 /**
  * AP201 (4032; relatos OC-00045 e OC-00046) — o contrato de tratamento na
@@ -91,3 +92,70 @@ export const RECUSA_ASAAS_CONFIRMA =
 /** A recusa do banco (METHOD_NOT_ALLOWED) ao salvar a negociação. */
 export const RECUSA_MAQUININHA =
   "O cartão parcelado na maquininha não vale mais para contrato novo. Escolha \"Cartão parcelado pelo Asaas\".";
+
+/**
+ * 4033 (AP201): A ENTRADA DO CONTRATO NOVO TEM MEIO PRÓPRIO.
+ *
+ * O parcelamento do cartão pelo Asaas só aceita parcelas iguais, mês a mês
+ * (`_card_block_check`, 4013). A entrada tem outro valor: dentro do
+ * parcelamento, o aceite é recusado. Por isso ela é paga à parte, por um dos
+ * meios que o Asaas cobra sozinho.
+ */
+export const MEIOS_DA_ENTRADA = [
+  { valor: "pix", rotulo: "Pix" },
+  { valor: "boleto", rotulo: "Boleto" },
+  { valor: "cartao", rotulo: "Cartão de crédito à vista (link do Asaas)" },
+] as const;
+
+export type MeioDaEntrada = (typeof MEIOS_DA_ENTRADA)[number]["valor"];
+
+export function ehMeioDaEntrada(m: string | null | undefined): m is MeioDaEntrada {
+  return MEIOS_DA_ENTRADA.some((x) => x.valor === m);
+}
+
+/** A entrada leva o meio escolhido; as outras parcelas seguem o meio da venda. */
+export function aplicarMeioDaEntrada(entradas: readonly ScheduleEntry[], meio: string | null | undefined): ScheduleEntry[] {
+  const daEntrada = ehMeioDaEntrada(meio) ? meio : null;
+  return entradas.map((e) => ({ ...e, paymentMethod: e.kind === "entrada" ? daEntrada : null }));
+}
+
+/** O meio próprio da entrada já salva (nulo = o mesmo da venda). */
+export function meioDaEntradaSalva(entradas: readonly ScheduleEntry[] | null | undefined): MeioDaEntrada | "" {
+  const m = (entradas ?? []).find((e) => e.kind === "entrada")?.paymentMethod;
+  return ehMeioDaEntrada(m) ? m : "";
+}
+
+/** No cartão parcelado pelo Asaas a entrada PRECISA de meio próprio. */
+export function faltaMeioDaEntrada(p: {
+  regraNova: boolean;
+  meioDaVenda: string | null | undefined;
+  entradaCents: number;
+  meioDaEntrada: string | null | undefined;
+}): boolean {
+  return p.regraNova && p.meioDaVenda === "cartao_parcelado_asaas" && p.entradaCents > 0 && !ehMeioDaEntrada(p.meioDaEntrada);
+}
+
+export const AVISO_MEIO_DA_ENTRADA =
+  "Escolha como a entrada é paga: no cartão parcelado pelo Asaas as parcelas são iguais, e a entrada é cobrada à parte.";
+
+/** O que o banco responde em negotiation_can_go_to_new_rule (4033). */
+export type PassagemParaARegraNova = { pode: boolean; motivo: string | null };
+
+export function lerPassagem(bruto: unknown): PassagemParaARegraNova | null {
+  if (!bruto || typeof bruto !== "object") return null;
+  const b = bruto as Record<string, unknown>;
+  return { pode: b.pode === true, motivo: typeof b.motivo === "string" ? b.motivo : null };
+}
+
+/** A recusa do banco ao passar o contrato antigo para a regra nova, na voz de quem opera. */
+export function recusaDaPassagem(mensagem: string): string {
+  if (mensagem.includes("ALREADY_NEW_RULE")) return "Este contrato já está na regra nova.";
+  if (mensagem.includes("SALE_IN_PROGRESS")) return "O contrato já foi assinado ou o pagamento já foi marcado: ele segue como está até a última parcela.";
+  if (mensagem.includes("HAS_PAYMENTS")) return "Este contrato já tem recebimento: ele segue como está. Para mudar, use a renegociação na aba Financeiro da ficha.";
+  if (mensagem.includes("CHARGE_ACTIVE")) return "Há cobrança criada no Asaas para este contrato. Cancele a cobrança antes.";
+  if (mensagem.includes("SIGNATURE_IN_PROGRESS")) return "O contrato já foi enviado para assinatura com o pagamento antigo. Cancele o envio em Assinaturas antes.";
+  if (mensagem.includes("NEGOTIATION_CLOSED")) return "Esta negociação está encerrada ou devolvida ao planejamento.";
+  if (mensagem.includes("NOT_ALLOWED")) return "Só quem negocia (Consultor, Gerente da unidade ou Admin) pode passar o contrato para a regra nova.";
+  if (mensagem.includes("NOT_FOUND")) return "Negociação não encontrada.";
+  return "Não foi possível passar o contrato para a regra nova.";
+}

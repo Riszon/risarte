@@ -4748,6 +4748,33 @@ parcelado na maquininha** saiu da lista do contrato novo: use **Cartão
 parcelado pelo Asaas**. Contrato assinado antes, na maquininha, continua igual
 até a última parcela. À vista (1×) o contrato segue só com Pix ou depósito.
 
+**A entrada do contrato** *(desde a 0.510.0)*. No contrato novo, em **Entrada +
+parcelas**, o campo **Como a entrada é paga** deixa escolher **Pix**, **Boleto**
+ou **Cartão de crédito à vista (link do Asaas)**. Sem escolher, a entrada é paga
+do mesmo jeito das parcelas. No **Cartão parcelado pelo Asaas** a escolha é
+**obrigatória**: o parcelamento do cartão só aceita parcelas iguais, mês a mês,
+e a entrada tem outro valor, então ela é cobrada à parte. Sem a escolha, o
+**Salvar negociação** avisa e não salva.
+
+**Contrato antigo que ainda não foi assinado** *(desde a 0.510.0)*. O contrato
+aceito antes da 0.509.0 com o cartão na maquininha mostra, em **Cobranças da
+venda**, *"Fora do Asaas (balcão)"*. Se ele **ainda não foi assinado, não
+recebeu nada, não tem cobrança no Asaas e não está em assinatura**, a aba
+**Fechamento** mostra um aviso amarelo e a aba **Negociação** mostra o botão
+**Passar para a regra nova (cartão pelo Asaas)**. Ao confirmar:
+
+1. a negociação aceita **volta a ficar aberta** (as cobranças voltam a ser só a
+   proposta);
+2. o **Cartão de crédito parcelado** (maquininha) vira **Cartão parcelado pelo
+   Asaas**, e a entrada, se houver, fica em **cartão à vista**; você pode
+   trocá-la para Pix ou boleto;
+3. você confere o pagamento, clica em **Salvar negociação** e depois em
+   **Cliente aceitou** de novo.
+
+Não dá para voltar à regra antiga. Quem pode: o Consultor, o Gerente da unidade
+e o Admin. Contrato já assinado ou com recebimento **não** tem o botão: ele
+segue como está até a última parcela.
+
 **Salvar a negociação não é vender** *(desde a 0.407.0; cobrança no aceite desde a 0.409.0)*.
 O **Salvar negociação** guarda o parcelamento **proposto** (o que aparece em
 **Cobranças**, no painel) **dentro da negociação**. Enquanto ela está aberta —

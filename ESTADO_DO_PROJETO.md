@@ -37,10 +37,20 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.510.0 — O CONTRATO ANTIGO PASSA PARA A REGRA NOVA; A ENTRADA TEM MEIO PRÓPRIO (11/12/2026; migração 4033; AP201, relatos OC-00045 e OC-00046)
+>
+> O dono testou a 0.509.0 na produção e o contrato dos relatos seguia "Fora do Asaas (balcão)":
+> era contrato antigo (cartão na maquininha), que a 4032 deixa como está. A 4033 cria a porta
+> `negotiation_to_new_rule` (contrato sem assinatura, sem recebimento, sem cobrança viva e sem
+> documento em assinatura) e a tela ganhou o botão na aba Negociação, o aviso na aba Fechamento
+> e o campo "Como a entrada é paga" (obrigatório no cartão parcelado pelo Asaas). Detalhe, o
+> provado e o não provado em `docs/asaas/ESTADO.md` (bloco "AP201, 2ª parte"). Arquivos do
+> núcleo tocados (aditivo): painel de negociação, carregador, `proposta-de-pagamento.ts`,
+> `payment-schedule-actions.ts`, cockpit do Comercial, manual 6.5. Não visto na tela.
+
 > ## 🧭 0.509.0 — O CARTÃO DO CONTRATO PELO ASAAS (09/12/2026; migração 4032; AP201, relatos OC-00045 e OC-00046)
 >
-> 🟡 **Num ramo (`claude/riszon-backlog-levantamento-f1q2is`), fora do `main`; a 4032 está nos dois
-> bancos (11/12/2026).** No contrato novo o cartão é cobrado pelo link do Asaas, o parcelado
+> ✅ **No `main` desde 11/12/2026 (PR #5); a 4032 está nos dois bancos.** No contrato novo o cartão é cobrado pelo link do Asaas, o parcelado
 > na maquininha sai, e quando quem confirma é o Asaas os dois passos do pagamento no
 > Fechamento ficam sem botão. Detalhe, o que foi provado e o que falta em
 > `docs/asaas/ESTADO.md` (bloco AP201). Arquivos do núcleo tocados (aditivo): painel de

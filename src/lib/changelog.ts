@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.510.0",
+    data: "2026-12-11",
+    migracao: null,
+    titulo: "Contrato antigo ainda não assinado pode passar para o cartão pelo Asaas, e a entrada tem meio próprio",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Contrato aceito antes da mudança, com o cartão na maquininha, que ainda não foi assinado nem recebeu nada: na aba Negociação apareceu o botão \"Passar para a regra nova (cartão pelo Asaas)\". A negociação reabre, o cartão passa a ser o do Asaas, você confere, salva e registra o aceite de novo.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No contrato novo com \"Entrada + parcelas\", a tela pergunta como a entrada é paga: Pix, boleto ou cartão à vista pelo link do Asaas. No \"Cartão parcelado pelo Asaas\" essa escolha é obrigatória, porque as parcelas do cartão são iguais e a entrada é cobrada à parte.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Quando o parcelamento do cartão pelo Asaas não fechava, o \"Cliente aceitou\" respondia só \"não foi possível registrar o aceite\". Agora a tela diz o motivo e o que fazer.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.509.0",
     data: "2026-12-09",
     migracao: null,

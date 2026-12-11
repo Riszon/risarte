@@ -1,6 +1,7 @@
 "use server";
 
-import { RECUSA_MAQUININHA } from "@/lib/fechamento-do-contrato";
+import { RECUSA_MAQUININHA, recusaDaPassagem } from "@/lib/fechamento-do-contrato";
+import { mensagemDoErroDeMeio } from "@/lib/venda-direta-meios";
 import { lerComplemento } from "@/lib/complemento-comercial";
 import { todayInBrazil } from "@/lib/dates";
 import { revalidatePath } from "next/cache";
@@ -332,12 +333,45 @@ export async function acceptNegotiation(
       };
     if (m.includes("NOT_ALLOWED"))
       return { ok: false, error: "Apenas o Consultor Comercial pode aceitar." };
+    // 4033: o parcelamento do cartão pelo Asaas recusado no aceite (parcelas
+    // iguais, mês a mês). Antes saía só "não foi possível registrar o aceite".
+    if (m.includes("PARCELADO_ASAAS_")) {
+      const doMeio = mensagemDoErroDeMeio(m);
+      return {
+        ok: false,
+        error: `${doMeio ?? "O parcelamento do cartão pelo Asaas não fecha."} Se o contrato tem entrada, escolha como ela é paga e salve a negociação de novo.`,
+      };
+    }
     console.error("accept_negotiation failed:", m);
     return { ok: false, error: "Não foi possível registrar o aceite." };
   }
   revalidatePath(`/apresentacao/${clientId}`);
   revalidatePath(`/comercial/${clientId}`);
   revalidatePath("/notificacoes");
+  return { ok: true };
+}
+
+/**
+ * 4033 (AP201): o contrato ANTIGO, ainda sem assinatura e sem recebimento,
+ * passa para a regra nova (cartão pelo Asaas). O banco confere tudo
+ * (`negotiation_to_new_rule`): reabre a negociação aceita, troca o cartão da
+ * maquininha pelo do Asaas e deixa a entrada no cartão à vista. O Consultor
+ * confere, salva e registra o aceite de novo.
+ */
+export async function passarParaARegraNova(
+  clientId: string,
+  negotiationId: string
+): Promise<NegotiationActionResult> {
+  await getSessionContext();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("negotiation_to_new_rule", { p_negotiation_id: negotiationId });
+  if (error) {
+    const texto = recusaDaPassagem(error.message);
+    if (texto.startsWith("Não foi possível")) console.error("negotiation_to_new_rule failed:", error.message);
+    return { ok: false, error: texto };
+  }
+  revalidatePath(`/apresentacao/${clientId}`);
+  revalidatePath(`/comercial/${clientId}`);
   return { ok: true };
 }
 
