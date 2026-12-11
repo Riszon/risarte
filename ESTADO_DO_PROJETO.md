@@ -37,6 +37,29 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.511.0 — O ACEITE DA NEGOCIAÇÃO ENCERRA A APRESENTAÇÃO (11/12/2026; migração 0444; AP206)
+>
+> Relato do dono (produção, Cambé): uma apresentação comercial iniciada em 09/12 seguia
+> "Em atendimento há 49h", com a negociação aceita. O atendimento só era encerrado pelo
+> cartão (apresentado, follow-up, cancelado, perdido) ou pela venda concluída (0293); o
+> aceite não mexia nele, e a etapa gravada do cartão continua "acontecendo agora" (a coluna
+> Fechamento é calculada).
+>
+> - **0444:** gatilho `plan_negotiations_accept_ends_presentation` (função
+>   `negotiation_accept_ends_presentation`): quando a negociação PASSA a `aceita`, conclui a
+>   apresentação comercial em atendimento do cliente, também quando quem aceita não chamou
+>   (ramo NOT_CALLER, como na 0293). Nunca derruba o aceite. Voltar a "em negociação" não
+>   reabre o atendimento (decisão do dono). Não mexe em dado ao rodar.
+> - ⚠️ Ao recriar `update_attendance`, lembrar que três caminhos dependem do erro
+>   `NOT_CALLER`: a venda concluída (0293), o aceite (0444) e o funil.
+> - **Provado:** `check-migrations 0444`; ensaio no treino em transação desfeita
+>   (`docs/comercial/ensaio-0444.sql`) 10/10, e 5 falham sem a migração; régua
+>   `aceite-encerra-a-apresentacao.test.ts`, 6 quebras, 6 reprovadas; 0444 aplicada no
+>   TREINO (conferência 1 · 1 · false). **Não provado:** nada visto na tela; o aceite pela
+>   tela não foi exercitado; não lido no banco da produção.
+> - Atendimento já preso se encerra pelo botão Concluir do quadro. A `LATEST_MIGRATION`
+>   passou de 0442 para 0444 (a 0443, do acesso da nuvem, não tinha bumpado).
+
 > ## 🧭 0.510.0 — O CONTRATO ANTIGO PASSA PARA A REGRA NOVA; A ENTRADA TEM MEIO PRÓPRIO (11/12/2026; migração 4033; AP201, relatos OC-00045 e OC-00046)
 >
 > O dono testou a 0.509.0 na produção e o contrato dos relatos seguia "Fora do Asaas (balcão)":
