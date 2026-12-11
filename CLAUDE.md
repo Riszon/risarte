@@ -487,8 +487,8 @@ Syncthing se comportarem de forma estranha.**
   (`plan_negotiations_accept_ends_presentation`); voltar a negociar não reabre. Ao
   recriar `update_attendance`, manter o erro `NOT_CALLER` (0293 e 0444 dependem dele).
   Ensaio no treino 10/10, desfeito; ✅ 0444 no TREINO (1·1·false). A
-  `LATEST_MIGRATION` passou a 0444. Falta: a 0444 na produção (o dono; sem
-  ela nada muda lá). Não visto na tela.
+  `LATEST_MIGRATION` passou a 0444. ✅ 0444 na PRODUÇÃO (o dono, 11/12/2026,
+  1·1·false; não conferido de fora). Falta o dono testar na tela. Não visto na tela.
 
 **04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
 

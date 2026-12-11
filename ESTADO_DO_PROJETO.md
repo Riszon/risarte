@@ -55,7 +55,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - **Provado:** `check-migrations 0444`; ensaio no treino em transação desfeita
 >   (`docs/comercial/ensaio-0444.sql`) 10/10, e 5 falham sem a migração; régua
 >   `aceite-encerra-a-apresentacao.test.ts`, 6 quebras, 6 reprovadas; 0444 aplicada no
->   TREINO (conferência 1 · 1 · false). **Não provado:** nada visto na tela; o aceite pela
+>   TREINO (conferência 1 · 1 · false) e na PRODUÇÃO (o dono, 11/12/2026, 1 · 1 · false;
+>   não conferido de fora); no `main` pelo PR #7. **Não provado:** nada visto na tela; o aceite pela
 >   tela não foi exercitado; não lido no banco da produção.
 > - Atendimento já preso se encerra pelo botão Concluir do quadro. A `LATEST_MIGRATION`
 >   passou de 0442 para 0444 (a 0443, do acesso da nuvem, não tinha bumpado).
