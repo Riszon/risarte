@@ -659,6 +659,7 @@ export default async function CommercialCockpitPage(
                 odonto={negotiationBlock.odonto}
                 ortho={negotiationBlock.ortho}
                 presente={negotiationBlock.presente}
+                regraNovaDoContrato={negotiationBlock.regraNovaDoContrato}
                 ehComplemento={modoComplemento != null}
               />
             </>
@@ -680,6 +681,8 @@ export default async function CommercialCockpitPage(
                   clientId={clientId}
                   negotiationId={negotiationBlock.negotiation.id}
                   sale={negotiationBlock.sale}
+                  modo={negotiationBlock.modoDoFechamento}
+                  ehAdmin={session.isAdminMaster}
                   assinatura={podeEnviarAssinatura ? { clinicId } : null}
                   contrato={contratoDoFechamento}
                   resumoFaltando={!temResumo}
@@ -696,7 +699,7 @@ export default async function CommercialCockpitPage(
                   }}
                 />
                 {/* ASA4 (4012): as cobranças da venda, com envio e reenvio. */}
-                <CobrancasDaVenda negotiationId={negotiationBlock.negotiation.id} />
+                <CobrancasDaVenda negotiationId={negotiationBlock.negotiation.id} clientId={clientId} />
                 {!veAssinaturas && (
                   <p className="text-xs text-muted-foreground">
                     A situação da assinatura digital não aparece para a sua função

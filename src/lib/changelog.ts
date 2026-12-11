@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.509.0",
+    data: "2026-12-09",
+    migracao: null,
+    titulo: "No contrato de tratamento, o cartão vai pelo link do Asaas e o Asaas confirma o pagamento",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No contrato de tratamento, a parcela no cartão aparecia como \"Fora do Asaas (balcão)\" e não tinha link. Agora o cartão do contrato novo é cobrado pelo link do Asaas, como já era na venda direta.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager", "finance_franchisor"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O \"Cartão parcelado na maquininha\" saiu da lista de formas de pagamento do contrato novo. Fica o \"Cartão parcelado pelo Asaas\". Contrato já assinado na maquininha continua igual até a última parcela.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No Fechamento, quando quem confirma o pagamento é o Asaas, \"Cobrança emitida\" e \"Pagamento confirmado\" marcam sozinhos e não têm mais botão. Se a unidade ainda não cria a cobrança sozinha, a tela diz onde gerar: na ficha do cliente, aba Financeiro, botão \"Gerar cobrança no Asaas\".",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.508.0",
     data: "2026-12-04",
     migracao: "0442",

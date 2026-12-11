@@ -461,7 +461,19 @@ Syncthing se comportarem de forma estranha.**
   `safeupdate` por dentro dela. ⚠️ `treino:sql -- pendentes` mostra a 0443
   e a 4030 sem registro no treino (aplicadas por fora dele).
 - Relatos OC-00045/OC-00046 (produção): decisões do dono e plano em
-  `docs/asaas/PLANO-OC-00045-00046.md`; AP201; a construir.
+  `docs/asaas/PLANO-OC-00045-00046.md`; AP201.
+- 🟡 **AP201 CONSTRUÍDO NUM RAMO, FORA DO `main`** (09/12/2026, nuvem; ramo
+  `claude/riszon-backlog-levantamento-f1q2is`; core 0.509.0, Asaas 0.32.0, migração
+  **4032**; bloco no `docs/asaas/ESTADO.md`). ✅ **4032 nos dois bancos** (treino pela nuvem e produção pelo dono em
+  11/12/2026; conferência true·true·true·true·0 nos dois; não conferido de fora).
+  ⚠️ Até o merge do PR #5, a tela (código antigo) ainda oferece a maquininha
+  no contrato novo e o banco recusa ao salvar. ⚠️ **A sessão do
+  Asaas no PC tem uma 4031 aplicada no treino e sem push**: a 4032 não depende
+  dela nem recria `sale_charges_read`; a 4031, ao ir para a produção, tem de
+  manter a linha da 4032 em `gateway_asaas_migrations`. ⚠️ **Contrato novo =
+  `plan_negotiations.method_rule = 'asa4'`**; ao recriar `_auto_charge_billing`
+  ou `_commercial_close_step_raw`, partir da 4032. Falta: o dono testar na
+  tela, a prova no sandbox (pagar o link do cartão) e o merge.
 
 **04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
 

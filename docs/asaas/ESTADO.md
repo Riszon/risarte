@@ -94,6 +94,72 @@ resposta escrita do Asaas (11/11/2026) e o que ficou para cada fase.
 - **ASA8:** a nota do paciente no primeiro de `PAYMENT_CONFIRMED` /
   `PAYMENT_RECEIVED` é proposta, a validar com o contador.
 
+## AP201 — o cartão do contrato pelo Asaas e quem confirma o pagamento (Asaas 0.32.0, core 0.509.0, 09/12/2026; migração 4032)
+
+🟡 **Construído num ramo (`claude/riszon-backlog-levantamento-f1q2is`), fora do `main`.** Feito
+numa sessão na nuvem, a pedido do dono. Relatos OC-00045 e OC-00046 (produção, Cambé);
+plano e decisões em `docs/asaas/PLANO-OC-00045-00046.md`.
+
+**Decisões do dono (09/12/2026):** cartão no contrato vai pelo link do Asaas, sem opção
+de maquininha; o "Cartão parcelado na maquininha" sai do contrato novo (o antigo segue
+até a última parcela); a criação automática de Cambé **não** é ligada.
+
+**O que mudou**
+
+- **A marca do contrato novo:** `plan_negotiations.method_rule` (`asa4`; padrão da
+  coluna). Na 4032, ficam na regra antiga (nulo) as negociações com contrato assinado,
+  com algo recebido ou com `cartao_parcelado`. No treino: 2 na regra nova, 31 na antiga.
+- **`_auto_charge_billing`** (troca por âncora): parcela `cartao` de negociação com a
+  marca devolve `CREDIT_CARD`. Some o "Fora do Asaas (balcão)" do cartão do contrato; a
+  criação automática (onde ligada) e o "Gerar cobrança no Asaas" passam a tratar o cartão.
+- **`plan_negotiations_method_rule`** (gatilho): negociação com a marca recusa
+  `cartao_parcelado` (METHOD_NOT_ALLOWED). A tela grava por `insert … on conflict
+  (plan_id)`: havendo negociação antiga do mesmo plano, a linha proposta segue a regra
+  antiga. A tela não muda a marca.
+- **`_commercial_close_step_raw`** (troca por âncora): marcar "pagamento confirmado" à
+  mão é recusado (ASAAS_CONFIRMS) quando `_negotiation_asaas_confirms` é verdadeiro:
+  marca `asa4`, valor > 0, unidade pronta (`central_is_ready`), nada recebido, nenhuma
+  cobrança `externa`, e a parcela da vez é do Asaas. O Admin Master passa. É a regra da
+  venda direta (4029), aqui no banco.
+- **`commercial_closing_mode(uuid)`**: a tela pergunta quem confirma (nulo sem login ou
+  sem permissão).
+- **Tela:** `src/lib/fechamento-do-contrato.ts` (`meiosDoContrato`, `passosDoPagamento`);
+  painel de fechamento sem botão nos dois passos do pagamento quando o Asaas confirma;
+  "Cobranças da venda" diz "Sem cobrança: gere na ficha" e mostra o aviso com o link
+  quando a criação automática está desligada (antes dizia "Agendada para…" mesmo sem
+  agendamento nenhum).
+
+**Provado**
+
+- `node scripts/check-migrations.mjs 4032`: sem problemas.
+- Treino, pela porta de SQL, em transação desfeita: a migração roda duas vezes; ensaio
+  `docs/asaas/ensaio-4032.sql` **21/21**; ida e volta com `docs/asaas/desfazer-4032.sql`
+  deixa `_auto_charge_billing` e `_commercial_close_step_raw` iguais ao que eram.
+- `fechamento-do-contrato.test.ts` (18 testes), provado quebrando 6 vezes.
+- `npm test`, `npm run lint` (os 10 avisos já existiam) e `npm run verificar`.
+
+**NÃO provado**
+
+- **Nada visto na tela** (a nuvem não abre tela logada).
+- **Sandbox:** pagar o link do cartão de uma parcela de contrato e ver a baixa fechar a
+  venda. A baixa do Asaas (4005) não foi tocada.
+- **A gravação como usuário logado** (`current_user = authenticated`): a porta do treino
+  roda como dono do banco; o ramo "a tela não muda a marca" do gatilho não foi exercitado.
+- A 4032 está aplicada NOS DOIS BANCOS (11/12/2026: treino pela porta da nuvem, produção
+  pelo dono; conferência true · true · true · true · 0 nos dois; as âncoras casaram na produção). Até o merge, as duas telas (treino e produção) rodam o código antigo: o
+  contrato novo ainda mostra "Cartão parcelado na maquininha" e o banco recusa ao salvar.
+
+**Pontas para a sessão do Asaas (PC)**
+
+- A **4031** dela (aplicada no treino, sem push) recria a lista
+  `gateway_asaas_migrations`: precisa levar a linha da 4032 (ordem 38).
+- A 4032 não recria nada que a 4031 tocou (`sale_charges_read` fica como está).
+- `sale_charges_read` devolve `agendada_para` mesmo com a criação automática desligada;
+  a tela passou a olhar `automatica`. Corrigir na função fica para a sessão do Asaas (AP202).
+- O treino tem migrações aplicadas fora do registro: 0443, 4030 e 4031 (AP203).
+- Pergunta aberta ao dono: oferecer cartão também em 1× (à vista) no contrato. Hoje o
+  1× do contrato é só Pix ou depósito (regra de 26/07/2026); não mexi (AP204).
+
 ## ASA3, entrega 3 — Repasses da franquia (Asaas 0.9.0, core 0.446.0, 13/11/2026)
 
 ### O que existe

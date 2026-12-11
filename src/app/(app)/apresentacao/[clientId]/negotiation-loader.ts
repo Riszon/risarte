@@ -1,3 +1,4 @@
+import { lerModoDoFechamento, type ModoDoFechamento } from "@/lib/fechamento-do-contrato";
 import "server-only";
 import { lerApresentacao } from "@/lib/complemento-comercial";
 import { createClient } from "@/lib/supabase/server";
@@ -98,6 +99,10 @@ export type NegotiationBlock = {
   planEvents: PlanEvent[];
   /** Fechamento (COM4) — existe quando a negociação foi aceita. */
   sale: SaleData | null;
+  /** AP201 (4032): contrato na regra nova (sem parcelado na maquininha). */
+  regraNovaDoContrato: boolean;
+  /** AP201 (4032): quem confirma o pagamento (nulo = sem a 4032 ou sem permissão). */
+  modoDoFechamento: ModoDoFechamento | null;
   /**
    * As cobranças desta venda já receberam (ou foram renegociadas): o plano de
    * cobrança não pode mais ser reescrito. A tela precisa DIZER isso — antes o
@@ -588,6 +593,22 @@ export async function loadNegotiationBlock(
     }
   }
 
+  // AP201 (4032): lidos À PARTE — sem a migração no banco as leituras falham
+  // caladas e a tela segue como antes (regra antiga, marcação à mão).
+  let regraNovaDoContrato = false;
+  let modoDoFechamento: ModoDoFechamento | null = null;
+  {
+    const marca = n
+      ? await supabase.from("plan_negotiations").select("method_rule").eq("id", n.id).maybeSingle<{ method_rule: string | null }>()
+      : await supabase.from("plan_negotiations").select("method_rule").limit(1).maybeSingle<{ method_rule: string | null }>();
+    // Negociação ainda não gravada nasce na regra nova (padrão da coluna).
+    if (!marca.error) regraNovaDoContrato = n ? marca.data?.method_rule === "asa4" : true;
+    if (n && n.status === "aceita") {
+      const { data: modo } = await supabase.rpc("commercial_closing_mode", { p_negotiation_id: n.id });
+      modoDoFechamento = lerModoDoFechamento(modo);
+    }
+  }
+
   // A cobrança já andou? Mesma condição do SCHEDULE_LOCKED no banco.
   let scheduleLocked = false;
   if (n) {
@@ -709,6 +730,8 @@ export async function loadNegotiationBlock(
     planId: planoNegociado,
     options,
     negotiation,
+    regraNovaDoContrato,
+    modoDoFechamento,
     odonto,
     payoutByOption,
     payoutByItem,

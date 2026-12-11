@@ -4707,8 +4707,8 @@ pacotes e documentos* vê um aviso no lugar das listas.
 3. Aba **Negociação**: escolha a **forma de pagamento** → **Salvar
    negociação** → **Cliente aceitou** (o botão só habilita depois de salvar).
 4. Aba **Fechamento**: **Enviar para assinatura** (ou **Imprimir orçamento
-   para assinar**). Acompanhe quem assinou ali mesmo. Depois, marque
-   **Pagamento confirmado**. O contrato mandado pela aba Documentos da ficha,
+   para assinar**). Acompanhe quem assinou ali mesmo. Depois, o pagamento:
+   veja **O pagamento no Fechamento**, logo abaixo. O contrato mandado pela aba Documentos da ficha,
    com a negociação já aceita, também fecha a venda *(desde a 0.485.0)*. Se um
    contrato já foi assinado por um pacote que não marcou a venda, o aviso
    "Este documento já foi assinado por todos" traz **Usar este pacote no
@@ -4720,6 +4720,33 @@ pacotes e documentos* vê um aviso no lugar das listas.
 
 > **A regra de ouro:** só é venda com os dois. O banco recusa receber dinheiro
 > de venda não fechada.
+
+**O pagamento no Fechamento** *(desde a 0.509.0)*. Os passos **Cobrança
+emitida** e **Pagamento confirmado** funcionam de dois jeitos:
+
+- **Quando quem confirma é o Asaas** (contrato novo, unidade pronta para cobrar
+  pelo Asaas, parcela em Pix, boleto ou cartão): os dois passos **não têm
+  botão**. A cobrança criada no Asaas marca "Cobrança emitida", e o pagamento
+  que cai marca "Pagamento confirmado" e conclui a venda. Você envia o link em
+  **Cobranças da venda**, logo abaixo do Fechamento.
+- **Nos outros casos** (unidade sem Asaas, contrato antigo, depósito, valor
+  zerado): você marca à mão, como antes.
+
+Se a unidade **ainda não cria a cobrança sozinha**, o quadro **Cobranças da
+venda** mostra *"Sem cobrança: gere na ficha"* e um aviso azul com o link
+**Abrir a ficha**. Com o contrato assinado, abra a ficha do cliente, aba
+**Financeiro**, e clique em **Gerar cobrança no Asaas** na parcela. Depois a
+cobrança aparece no quadro, com os botões de enviar o link.
+
+Recebeu de outro jeito (o paciente pagou fora do link)? Na ficha, aba
+Financeiro, marque a parcela como **Já cobrada fora do riSZon**. O Admin Master
+ainda consegue marcar "Pagamento confirmado" à mão.
+
+**O cartão no contrato** *(desde a 0.509.0)*. No contrato novo, a parcela em
+**Cartão** é cobrada pelo **link do Asaas**, como na venda direta. O **Cartão
+parcelado na maquininha** saiu da lista do contrato novo: use **Cartão
+parcelado pelo Asaas**. Contrato assinado antes, na maquininha, continua igual
+até a última parcela. À vista (1×) o contrato segue só com Pix ou depósito.
 
 **Salvar a negociação não é vender** *(desde a 0.407.0; cobrança no aceite desde a 0.409.0)*.
 O **Salvar negociação** guarda o parcelamento **proposto** (o que aparece em
@@ -8008,7 +8035,7 @@ Admin Master; o Admin libera em **Administração → Permissões**.
 
 **Onde se escolhe:**
 - **Venda direta nova:** em **Personalizar**, na coluna **Como paga**. Pode haver uma entrada em Pix ou em dinheiro e o resto no cartão parcelado.
-- **Contrato:** no meio de pagamento, ao lado do "Cartão de crédito parcelado" (maquininha).
+- **Contrato:** no meio de pagamento. Desde a 0.509.0 o contrato novo não oferece mais o "Cartão de crédito parcelado" na maquininha.
 
 **As parcelas precisam ser como o Asaas faz:**
 - valores iguais, com a sobra dos centavos na **última**;

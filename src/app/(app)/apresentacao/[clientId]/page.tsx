@@ -99,6 +99,7 @@ export default async function PresentationPage(
           odonto={negotiationBlock.odonto}
           ortho={negotiationBlock.ortho}
           presente={negotiationBlock.presente}
+          regraNovaDoContrato={negotiationBlock.regraNovaDoContrato}
         />
       )}
       {/* COM4: fechamento (regra de ouro) quando o cliente aceitou. */}
@@ -107,6 +108,8 @@ export default async function PresentationPage(
           clientId={clientId}
           negotiationId={negotiationBlock.negotiation.id}
           sale={negotiationBlock.sale}
+          modo={negotiationBlock.modoDoFechamento}
+          ehAdmin={session.isAdminMaster}
                   assinatura={podeEnviarAssinatura ? { clinicId } : null}
           // OC-00158 (0348): sem o resumo, o contrato não é enviado.
           resumoFaltando={!negotiationBlock.presentationSummary?.trim()}

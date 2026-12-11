@@ -13,6 +13,7 @@ import {
   linhasDeEnvio,
   mensagemDoWhatsApp,
   situacaoDaParcela,
+  faltaGerarNaFicha,
   type CobrancasDaVenda as Dados,
   type ParcelaDaVenda,
 } from "@/lib/asaas/cobrancas-da-venda";
@@ -37,7 +38,16 @@ const fmt = (iso: string) => {
  * (Copiar link, WhatsApp, Copiar Pix, linha digitável), cada um registrado.
  * Quem não pode ver (ou banco sem a 4012): o bloco não aparece.
  */
-export function CobrancasDaVenda({ negotiationId, directSaleId }: { negotiationId?: string | null; directSaleId?: string | null }) {
+export function CobrancasDaVenda({
+  negotiationId,
+  directSaleId,
+  clientId,
+}: {
+  negotiationId?: string | null;
+  directSaleId?: string | null;
+  /** AP201: com o cliente, o aviso "gere na ficha" vira link para a aba Financeiro. */
+  clientId?: string | null;
+}) {
   const [dados, setDados] = useState<Dados | null>(null);
   const carregar = useCallback(() => {
     lerCobrancasDaVenda({ negotiationId, directSaleId }).then(setDados).catch(() => setDados(null));
@@ -86,9 +96,20 @@ export function CobrancasDaVenda({ negotiationId, directSaleId }: { negotiationI
       {dados.parcelamento && (
         <ParcelamentoDaVendaBloco p={dados.parcelamento} negotiationId={negotiationId} directSaleId={directSaleId} aoMudar={carregar} />
       )}
+      {negotiationId && faltaGerarNaFicha(dados) && (
+        <p className="rounded-md border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs text-sky-900 dark:border-sky-700 dark:bg-sky-500/15 dark:text-sky-200">
+          Nesta unidade a cobrança ainda não nasce sozinha. Com o contrato assinado, gere cada cobrança na ficha do
+          cliente, aba Financeiro (botão &quot;Gerar cobrança no Asaas&quot; na parcela). Depois ela aparece aqui para enviar o link.{" "}
+          {clientId && (
+            <a href={`/prontuarios/${clientId}?aba=financeiro`} className="font-medium underline">
+              Abrir a ficha
+            </a>
+          )}
+        </p>
+      )}
       <ul className="divide-y text-sm">
         {dados.parcelas.map((p) => {
-          const s = situacaoDaParcela(p);
+          const s = situacaoDaParcela(p, negotiationId ? dados.automatica : true);
           const c = p.cobranca;
           // A parcela do parcelado é enviada pelo link do parcelamento (acima), não sozinha.
           const podeEnviar = c && !p.parcelado && ["emitida", "vencida"].includes(c.status);

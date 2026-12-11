@@ -125,13 +125,19 @@ const dm = (iso: string) => {
 };
 
 /** A situação de cada parcela na linguagem da tela (19.3). */
-export function situacaoDaParcela(p: ParcelaDaVenda): { rotulo: string; tom: "neutro" | "aguardando" | "paga" | "vencida" | "erro" } {
+export function situacaoDaParcela(
+  p: ParcelaDaVenda,
+  /** AP201: a venda tem a criação automática? Sem ela, nada está "agendado". */
+  automatica = true
+): { rotulo: string; tom: "neutro" | "aguardando" | "paga" | "vencida" | "erro" } {
   if (p.situacao_parcela === "paga") return { rotulo: "Paga", tom: "paga" };
   if (p.situacao_parcela === "cancelada" || p.situacao_parcela === "renegociada") return { rotulo: "Cancelada", tom: "neutro" };
   const c = p.cobranca;
   if (!c) {
     if (p.parcelado) return { rotulo: "No parcelamento do cartão", tom: "neutro" };
     if (!p.pelo_asaas) return { rotulo: "Fora do Asaas (balcão)", tom: "neutro" };
+    // AP201: sem a criação automática a cobrança nasce pelo botão, na ficha.
+    if (!automatica) return { rotulo: "Sem cobrança: gere na ficha", tom: "aguardando" };
     return p.agendada_para ? { rotulo: `Agendada para ${dm(p.agendada_para)}`, tom: "neutro" } : { rotulo: "Sem cobrança", tom: "neutro" };
   }
   if (c.status === "paga" || c.status === "liquidada") return { rotulo: "Paga", tom: "paga" };
@@ -171,4 +177,17 @@ export function linhasDeEnvio(p: ParcelaDaVenda): string[] {
 export function mensagemDoWhatsApp(p: ParcelaDaVenda): string {
   const valor = ((p.cobranca?.valor ?? p.valor) / 100).toFixed(2).replace(".", ",");
   return `Olá! Segue o link da sua parcela de R$ ${valor}, com vencimento em ${dm(p.vencimento)}: ${p.cobranca?.link ?? ""}`;
+}
+
+/**
+ * AP201: a venda tem parcela do Asaas ainda sem cobrança e a criação automática
+ * está desligada — a tela precisa dizer onde gerar.
+ */
+export function faltaGerarNaFicha(d: Pick<CobrancasDaVenda, "automatica" | "parcelas">): boolean {
+  return (
+    !d.automatica &&
+    d.parcelas.some(
+      (p) => !p.cobranca && !p.parcelado && p.pelo_asaas && !["paga", "cancelada", "renegociada"].includes(p.situacao_parcela)
+    )
+  );
 }
