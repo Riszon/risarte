@@ -146,10 +146,8 @@ até a última parcela); a criação automática de Cambé **não** é ligada.
 - **A gravação como usuário logado** (`current_user = authenticated`): a porta do treino
   roda como dono do banco; o ramo "a tela não muda a marca" do gatilho não foi exercitado.
 - A 4032 está aplicada NOS DOIS BANCOS (11/12/2026: treino pela porta da nuvem, produção
-  pelo dono; conferência true · true · true · true · 0 nos dois; as âncoras casaram na produção). Até o merge, a tela do treino roda o código antigo: o
+  pelo dono; conferência true · true · true · true · 0 nos dois; as âncoras casaram na produção). Até o merge, as duas telas (treino e produção) rodam o código antigo: o
   contrato novo ainda mostra "Cartão parcelado na maquininha" e o banco recusa ao salvar.
-  Na produção, as funções têm quebra de linha
-  do Windows: as âncoras são de uma linha só, mas isso só se confirma rodando lá.
 
 **Pontas para a sessão do Asaas (PC)**
 
