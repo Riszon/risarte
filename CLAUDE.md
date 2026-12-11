@@ -468,7 +468,7 @@ Syncthing se comportarem de forma estranha.**
   `_auto_charge_billing` ou `_commercial_close_step_raw`, partir da 4032. ⚠️ **A sessão
   do Asaas no PC tem uma 4031 aplicada no treino e sem push**: ao ir para a produção,
   ela tem de manter as linhas da 4032 e da 4033 em `gateway_asaas_migrations`.
-- 🟡 **AP201, 2ª parte, NUM RAMO** (11/12/2026, nuvem; core 0.510.0, Asaas 0.33.0,
+- ✅ **AP201, 2ª parte, no `main`** (PR #6, 11/12/2026, nuvem; core 0.510.0, Asaas 0.33.0,
   migração **4033**; bloco no `docs/asaas/ESTADO.md`). O dono testou a 0.509.0 e o
   contrato dos relatos seguia "Fora do Asaas": era contrato ANTIGO (maquininha). A
   4033 cria `negotiation_to_new_rule` (contrato sem assinatura e sem recebimento
@@ -477,9 +477,18 @@ Syncthing se comportarem de forma estranha.**
   cartão parcelado pelo Asaas ela é obrigatória (a entrada dentro do parcelamento
   faz o aceite ser recusado, `PARCELADO_ASAAS_VALORES`). ⚠️ A proposta guarda o
   meio sempre preenchido: "próprio" é só o que difere do meio da venda. Ensaio no
-  treino 19/19, desfeito. ✅ 4033 aplicada no TREINO (11/12/2026, pela nuvem;
-  conferência 2·0·0·true). Falta: a 4033 na produção (o dono), o PR e o merge, o
-  dono testar na tela e a prova no sandbox.
+  treino 19/19, desfeito. ✅ 4033 nos dois bancos (treino pela nuvem; produção
+  pelo dono em 11/12/2026, conferência 2·0·0·true; não conferido de fora).
+  Falta: o dono testar na tela e a prova no sandbox. O botão de passar o contrato
+  funcionou na produção (o dono, 11/12/2026).
+- 🟡 **AP206, NUM RAMO** (11/12/2026, nuvem; core 0.511.0, migração **0444**; bloco
+  0.511.0 no ESTADO). ⚠️ **O aceite da negociação encerra o atendimento da
+  apresentação** por gatilho em `plan_negotiations`
+  (`plan_negotiations_accept_ends_presentation`); voltar a negociar não reabre. Ao
+  recriar `update_attendance`, manter o erro `NOT_CALLER` (0293 e 0444 dependem dele).
+  Ensaio no treino 10/10, desfeito; ✅ 0444 no TREINO (1·1·false). A
+  `LATEST_MIGRATION` passou a 0444. Falta: a 0444 na produção (o dono), o PR e o
+  merge. Não visto na tela.
 
 **04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
 

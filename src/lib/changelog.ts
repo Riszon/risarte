@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.511.0",
+    data: "2026-12-11",
+    migracao: "0444",
+    titulo: "O aceite do cliente na negociação encerra o atendimento da apresentação",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Depois que o cliente aceitava a negociação, a apresentação comercial continuava \"Em atendimento\" no quadro de Atendimento até o contrato ser assinado e pago, e o consultor aparecia como ocupado para chamar o próximo cliente. Agora o aceite conclui o atendimento sozinho. Atendimento que já estava preso: clique em Concluir no cartão.",
+        papeis: ["commercial_consultant", "commercial_assistant", "receptionist", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.510.0",
     data: "2026-12-11",
     migracao: null,
