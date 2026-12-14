@@ -489,8 +489,9 @@ Syncthing se comportarem de forma estranha.**
   (SUMMARY_REQUIRED na passagem do cartão para `apresentado`); caminho novo que
   mova o cartão para `apresentado` herda a trava e traduz com
   `recusaDaFinalizacao`. Ensaio 10/10, desfeito; ✅ 0445 no TREINO
-  (1·1·false·0). ⏳ Falta a 0445 na PRODUÇÃO e o dono testar. No branch, sem PR
-  ainda. Não visto na tela.
+  (1·1·false·0). ✅ No `main` (PR #8, 14/12/2026) e 0445 na PRODUÇÃO (o dono,
+  14/12/2026, "resultado esperado"; não conferido de fora). Falta o dono testar
+  na tela. Não visto na tela. Achado: AP207 (Iniciar follow-up não encerra).
 - 🟡 **AP206, no `main`** (PR #7, 11/12/2026, nuvem; core 0.511.0, migração **0444**; bloco
   0.511.0 no ESTADO). ⚠️ **O aceite da negociação encerra o atendimento da
   apresentação** por gatilho em `plan_negotiations`
