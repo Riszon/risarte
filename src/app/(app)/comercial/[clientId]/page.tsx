@@ -65,6 +65,7 @@ import { FunnelHistoryDialog, type FunnelEvent } from "./funnel-history";
 // `"use server"` e só pode exportar função assíncrona. Uma constante lá derruba
 // a montagem — e derrubou (07/09/2026).
 import { FAILED_ATTEMPT_KINDS, commercialColumnOf, type CardStage } from "@/lib/commercial";
+import { podeFinalizarApresentacao } from "@/lib/finalizar-apresentacao";
 import { PresentationTracker } from "../presentation-tracker";
 import { loadPprOffer } from "@/lib/ppr/offer-loader";
 import { carregarSugestoesDePpr } from "@/lib/ppr/sugestao-loader";
@@ -612,6 +613,7 @@ export default async function CommercialCockpitPage(
                 data={presentation}
                 canEdit={canNegotiate}
                 complementoId={modoComplemento?.id ?? null}
+                podeFinalizar={!modoComplemento && podeFinalizarApresentacao(colunaDoFunil, canNegotiate)}
               />
             </>
           ),

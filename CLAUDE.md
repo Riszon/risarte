@@ -481,6 +481,16 @@ Syncthing se comportarem de forma estranha.**
   pelo dono em 11/12/2026, conferência 2·0·0·true; não conferido de fora).
   Falta: o dono testar na tela e a prova no sandbox. O botão de passar o contrato
   funcionou na produção (o dono, 11/12/2026).
+- 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
+  0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
+  apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
+  Apresentação), não só no aceite. ⚠️ **Finalizar exige o resumo, sempre**
+  (decisão do dono): gatilho `commercial_cards_finish_requires_summary`
+  (SUMMARY_REQUIRED na passagem do cartão para `apresentado`); caminho novo que
+  mova o cartão para `apresentado` herda a trava e traduz com
+  `recusaDaFinalizacao`. Ensaio 10/10, desfeito; ✅ 0445 no TREINO
+  (1·1·false·0). ⏳ Falta a 0445 na PRODUÇÃO e o dono testar. No branch, sem PR
+  ainda. Não visto na tela.
 - 🟡 **AP206, no `main`** (PR #7, 11/12/2026, nuvem; core 0.511.0, migração **0444**; bloco
   0.511.0 no ESTADO). ⚠️ **O aceite da negociação encerra o atendimento da
   apresentação** por gatilho em `plan_negotiations`

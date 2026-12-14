@@ -5,6 +5,7 @@ import { getSessionContext, hasRoleWithScopeForClinic } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { logAudit } from "@/lib/audit";
 import { lerComplemento } from "@/lib/complemento-comercial";
+import { SEM_RESUMO, recusaDaFinalizacao, resumoPreenchido } from "@/lib/finalizar-apresentacao";
 
 export type PresentationSaveResult = { ok: boolean; error?: string };
 
@@ -132,5 +133,46 @@ export async function saveCommercialPresentation(
     clinicId: client.clinic_id,
   });
   revalidatePath(`/comercial/${clientId}`);
+  return { ok: true };
+}
+
+/**
+ * AP206 (0445): FINALIZAR A APRESENTAÇÃO pelo cockpit. Um clique: salva o que
+ * está na tela (o resumo é obrigatório) e leva o cartão para "Apresentados" —
+ * é isso que conclui o atendimento e libera o lugar (`commercial_set_stage`,
+ * 0293). Não depende do aceite do cliente.
+ */
+export async function finishPresentation(
+  clientId: string,
+  input: {
+    meetLink: string;
+    recordingUrl: string;
+    summary: string;
+    notes: string;
+  }
+): Promise<PresentationSaveResult> {
+  if (!resumoPreenchido(input.summary)) return { ok: false, error: SEM_RESUMO };
+
+  const salvo = await saveCommercialPresentation(clientId, input);
+  if (!salvo.ok) return salvo;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("commercial_set_stage", {
+    p_client_id: clientId,
+    p_stage: "apresentado",
+    p_reason: null,
+  });
+  if (error) {
+    console.error("finishPresentation failed:", error.message);
+    return {
+      ok: false,
+      error:
+        recusaDaFinalizacao(error.message) ??
+        "O resumo foi salvo, mas não foi possível finalizar a apresentação. Tente de novo.",
+    };
+  }
+  revalidatePath("/comercial");
+  revalidatePath(`/comercial/${clientId}`);
+  revalidatePath("/atendimento");
   return { ok: true };
 }

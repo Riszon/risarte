@@ -37,6 +37,33 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)
+>
+> **Pedido do dono (14/12/2026):** o cliente tem de sair de "Em atendimento"
+> quando a apresentação TERMINA, não só no aceite (o cliente pode demorar a
+> aceitar, e o lugar precisa ficar livre). E o resumo é exigido SEMPRE para
+> finalizar ("deixar para depois é fácil ninguém preencher mais o resumo").
+>
+> - **Tela:** botão **Finalizar apresentação** na aba Apresentação do cockpit
+>   (`presentation-workspace.tsx`), só com a apresentação acontecendo. A ação
+>   `finishPresentation` salva e chama `commercial_set_stage('apresentado')`,
+>   que já concluía o atendimento (0293). O item do quadro "Marcar como
+>   apresentado" virou "Finalizar apresentação". Regra pura em
+>   `src/lib/finalizar-apresentacao.ts`.
+> - **Banco (0445):** gatilho `commercial_cards_finish_requires_summary` em
+>   `commercial_cards` recusa a PASSAGEM para `apresentado` sem resumo
+>   (`SUMMARY_REQUIRED`). Follow-up, cancelado e perdido não exigem. Não mexe
+>   em dado. O gatilho do aceite (0444) continua, como rede de segurança.
+> - **Provas:** ensaio no treino em transação desfeita 10/10
+>   (`docs/comercial/ensaio-0445.sql`; sem a migração, 4 falham); régua
+>   `finalizar-apresentacao.test.ts`, provada quebrando (2 falham). ✅ 0445 no
+>   TREINO (1·1·false·0). ⏳ **Falta a 0445 na PRODUÇÃO** (o dono roda) e o
+>   dono testar na tela. **Não visto na tela.**
+> - ⚠️ Com o código no ar antes da 0445, o cockpit e o quadro já exigem o
+>   resumo pelo servidor do app; o banco passa a recusar quando a 0445 rodar.
+> - Não finaliza quem não chamou o cliente (regra "quem chamou conclui"): a
+>   tela diz isso. Complemento (AP64): o botão não aparece no modo complemento.
+
 > ## 🧭 0.511.0 — O ACEITE DA NEGOCIAÇÃO ENCERRA A APRESENTAÇÃO (11/12/2026; migração 0444; AP206)
 >
 > Relato do dono (produção, Cambé): uma apresentação comercial iniciada em 09/12 seguia

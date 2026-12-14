@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.512.0",
+    data: "2026-12-14",
+    migracao: "0445",
+    titulo: "Finalizar a apresentação libera o lugar no Atendimento, sem esperar o aceite do cliente",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "A aba Apresentação do cliente no Comercial ganhou o botão Finalizar apresentação, que aparece enquanto a apresentação está acontecendo. Um clique salva o resumo, leva o cartão para Apresentados e tira o cliente de \"Em atendimento\": o consultor fica livre para o próximo, mesmo que o cliente demore a dar o aceite.",
+        papeis: ["commercial_consultant", "commercial_assistant", "receptionist", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Finalizar a apresentação exige o resumo preenchido, sempre. Sem ele o sistema não finaliza, nem pelo quadro do Comercial (o item \"Marcar como apresentado\" agora se chama Finalizar apresentação).",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.511.0",
     data: "2026-12-11",
     migracao: "0444",
