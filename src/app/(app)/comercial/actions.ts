@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { CardStage } from "@/lib/commercial";
+import { SEM_RESUMO_NO_QUADRO, recusaDaFinalizacao, resumoPreenchido } from "@/lib/finalizar-apresentacao";
 
 export type CardActionResult = {
   ok: boolean;
@@ -12,6 +13,8 @@ export type CardActionResult = {
 };
 
 function mapError(m: string): string {
+  const finalizacao = recusaDaFinalizacao(m, "quadro");
+  if (finalizacao) return finalizacao;
   if (m.includes("NOT_ALLOWED"))
     return "Você não tem permissão para mover este cliente no funil.";
   if (m.includes("REASON_REQUIRED"))
@@ -42,6 +45,21 @@ export async function setCardStage(
 ): Promise<CardActionResult> {
   await getSessionContext();
   const supabase = await createClient();
+  // AP206 (0445): finalizar exige o resumo. O banco recusa (gatilho); a
+  // conferência aqui cobre o banco que ainda não recebeu a 0445. Leitura que
+  // falha não vira "sem resumo": segue, e o banco decide.
+  if (stage === "apresentado") {
+    const [daVenda, doComplemento] = await Promise.all([
+      supabase.from("commercial_presentations").select("summary").eq("client_id", clientId),
+      supabase.from("plan_complement_presentations").select("summary").eq("client_id", clientId),
+    ]);
+    if (!daVenda.error && !doComplemento.error) {
+      const resumos = [...(daVenda.data ?? []), ...(doComplemento.data ?? [])];
+      if (!resumos.some((r) => resumoPreenchido((r as { summary: string | null }).summary))) {
+        return { ok: false, error: SEM_RESUMO_NO_QUADRO };
+      }
+    }
+  }
   const { error } = await supabase.rpc("commercial_set_stage", {
     p_client_id: clientId,
     p_stage: stage,

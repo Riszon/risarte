@@ -481,14 +481,24 @@ Syncthing se comportarem de forma estranha.**
   pelo dono em 11/12/2026, conferência 2·0·0·true; não conferido de fora).
   Falta: o dono testar na tela e a prova no sandbox. O botão de passar o contrato
   funcionou na produção (o dono, 11/12/2026).
-- 🟡 **AP206, NUM RAMO** (11/12/2026, nuvem; core 0.511.0, migração **0444**; bloco
+- 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
+  0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
+  apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
+  Apresentação), não só no aceite. ⚠️ **Finalizar exige o resumo, sempre**
+  (decisão do dono): gatilho `commercial_cards_finish_requires_summary`
+  (SUMMARY_REQUIRED na passagem do cartão para `apresentado`); caminho novo que
+  mova o cartão para `apresentado` herda a trava e traduz com
+  `recusaDaFinalizacao`. Ensaio 10/10, desfeito; ✅ 0445 no TREINO
+  (1·1·false·0). ⏳ Falta a 0445 na PRODUÇÃO e o dono testar. No branch, sem PR
+  ainda. Não visto na tela.
+- 🟡 **AP206, no `main`** (PR #7, 11/12/2026, nuvem; core 0.511.0, migração **0444**; bloco
   0.511.0 no ESTADO). ⚠️ **O aceite da negociação encerra o atendimento da
   apresentação** por gatilho em `plan_negotiations`
   (`plan_negotiations_accept_ends_presentation`); voltar a negociar não reabre. Ao
   recriar `update_attendance`, manter o erro `NOT_CALLER` (0293 e 0444 dependem dele).
   Ensaio no treino 10/10, desfeito; ✅ 0444 no TREINO (1·1·false). A
-  `LATEST_MIGRATION` passou a 0444. Falta: a 0444 na produção (o dono), o PR e o
-  merge. Não visto na tela.
+  `LATEST_MIGRATION` passou a 0444. ✅ 0444 na PRODUÇÃO (o dono, 11/12/2026,
+  1·1·false; não conferido de fora). Falta o dono testar na tela. Não visto na tela.
 
 **04/12/2026 (relato OC-00034) — PC Administrador (core 0.507.1 → 0.508.0, migração 0442)**
 
