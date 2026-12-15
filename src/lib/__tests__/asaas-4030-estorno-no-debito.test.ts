@@ -53,11 +53,11 @@ describe("a tela da ficha", () => {
     expect(janela.indexOf("avisoDoEstornoNoDebito(debito.custoCents).custo")).toBeLessThan(janela.indexOf("Pedir estorno"));
   });
   it("antes de recebida o botão fica travado, com a explicação", () => {
-    expect(TELA).toMatch(/const boletoBloqueado = .*\|\| !!debitoEspera;/);
+    expect(TELA).toMatch(/const boletoBloqueado =[\s\S]{0,160}\|\| !!debitoEspera/); // 4031 quebrou a linha (o prazo do cartão)
     expect(TELA).toContain("{debitoEspera && <span");
   });
   it("no débito não oferece o estorno com valor (parcial)", () => {
-    expect(TELA).toContain("{!peloLink && <EstornoComValor");
+    expect(TELA).toContain("{!peloLink && prazo.situacao !== \"vencido\" && <EstornoComValor"); // 4031: fora do prazo, também não
   });
   it("mostra a tarifa lançada quando o estorno conclui", () => {
     expect(TELA).toContain("dados.refund.fee_cents");

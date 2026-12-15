@@ -13,7 +13,11 @@ import { FilterForm } from "@/components/filter-form";
 import { CampoDeBusca } from "@/components/campo-de-busca";
 import { podeVerPainelDeCobrancas } from "@/lib/finance/selo-atraso";
 import { ROTULO_DA_SITUACAO } from "@/lib/cobrancas";
+import { SeloDoMed } from "@/components/financeiro/selo-do-med";
+import { lerMedDasCobrancas } from "@/lib/asaas/med-leitura";
+import { TIPO_DO_BLOQUEIO } from "@/lib/asaas/med";
 import {
+  FILTRO_DO_MED,
   MEIOS_DO_PAINEL,
   agendaDoAReceber,
   argumentosDaLista,
@@ -118,6 +122,7 @@ export default async function PainelDeCobrancas(props: PageProps<"/financeiro/co
                     {r}
                   </option>
                 ))}
+                <option value={FILTRO_DO_MED}>Bloqueadas pelo MED</option>
               </select>
             </label>
             <label className="text-sm">
@@ -341,6 +346,8 @@ async function Emitidas({
   const { data, error } = await supabase.rpc("gateway_charges_list", argumentosDaLista(filtros, false));
   if (error) return <Erro />;
   const linhas = (data ?? []) as LinhaEmitida[];
+  // 4034: o MED do Pix das cobranças da lista (só as que tiveram).
+  const medDe = await lerMedDasCobrancas(supabase, linhas.map((l) => l.charge_id));
   const p = new URLSearchParams(params);
   p.delete("aba");
 
@@ -397,6 +404,11 @@ async function Emitidas({
                   <td className="px-2 py-1.5">
                     {rotuloDaSituacao(l.status)}
                     {l.is_overdue_reissue && <span className="ml-1 text-[11px] text-muted-foreground">(nova data)</span>}
+                    {medDe.has(l.charge_id) && (
+                      <span className="ml-1">
+                        <SeloDoMed med={medDe.get(l.charge_id)} compacto />
+                      </span>
+                    )}
                   </td>
                   <td className="px-2 py-1.5">{fmtData(l.due_date)}</td>
                   <td className="px-2 py-1.5 text-right tabular-nums">{l.value_cents == null ? "—" : formatBRL(Number(l.value_cents))}</td>
@@ -415,6 +427,61 @@ async function Emitidas({
 /** ASA7 (4022): as divergências entre o riSZon e o Asaas, da conferência da noite. */
 async function Divergencias({ unidade }: { unidade: string | null }) {
   const leitura = await lerDivergenciasComOAsaas(unidade);
-  if (!leitura) return <p className="text-sm text-muted-foreground">A conferência com o Asaas ainda não está disponível neste banco.</p>;
-  return <DivergenciasComOAsaas leitura={leitura} />;
+  const saldo = <SaldoBloqueadoNoAsaas unidade={unidade} />;
+  if (!leitura)
+    return (
+      <div className="space-y-4">
+        {saldo}
+        <p className="text-sm text-muted-foreground">A conferência com o Asaas ainda não está disponível neste banco.</p>
+      </div>
+    );
+  return (
+    <div className="space-y-4">
+      {saldo}
+      <DivergenciasComOAsaas leitura={leitura} />
+    </div>
+  );
+}
+
+/** 4034 (25.3, item 6): o saldo bloqueado no Asaas (o MED do Pix e os outros bloqueios). */
+async function SaldoBloqueadoNoAsaas({ unidade }: { unidade: string | null }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("gateway_balance_blocks_read", { p_clinic_id: unidade });
+  if (error || !Array.isArray(data) || data.length === 0) return null;
+  const linhas = data as {
+    id: string; conta: string; kind: string; value_cents: number; block_date: string | null; description: string | null;
+    charge_id: string | null; client_id: string | null; blocked_at: string; unblocked_at: string | null;
+  }[];
+  const abertos = linhas.filter((l) => !l.unblocked_at);
+  const total = abertos.reduce((s, l) => s + Number(l.value_cents ?? 0), 0);
+  return (
+    <section className="space-y-2 rounded-lg border border-red-300 bg-red-50/50 p-3 text-sm dark:border-red-500/40 dark:bg-red-500/10">
+      <h3 className="font-medium">Saldo bloqueado no Asaas{abertos.length > 0 ? `: ${formatBRL(total)}` : ""}</h3>
+      <p className="text-xs text-muted-foreground">
+        O Asaas avisa quando bloqueia parte do saldo de uma conta: contestação de Pix pelo pagador (MED), processo judicial,
+        bloqueio administrativo ou reserva de recebíveis. O valor bloqueado não pode ser usado até o Asaas liberar. Confira e
+        acompanhe pelo painel do Asaas. Aparecem os bloqueios abertos e os liberados nos últimos 30 dias.
+      </p>
+      <ul className="space-y-1">
+        {linhas.map((l) => (
+          <li key={l.id} className="flex flex-wrap items-center gap-2 text-xs">
+            <strong>{TIPO_DO_BLOQUEIO[l.kind] ?? l.kind}</strong>
+            <span className="tabular-nums">{formatBRL(Number(l.value_cents ?? 0))}</span>
+            <span className="text-muted-foreground">· {l.conta} · bloqueado em {fmtData(l.block_date ?? l.blocked_at.slice(0, 10))}</span>
+            {l.unblocked_at ? (
+              <span className="rounded-full border px-1.5 text-muted-foreground">liberado em {fmtData(l.unblocked_at.slice(0, 10))}</span>
+            ) : (
+              <span className="rounded-full border border-red-300 px-1.5 text-red-800 dark:text-red-200">bloqueado</span>
+            )}
+            {l.client_id && (
+              <Link href={`/prontuarios/${l.client_id}?aba=financeiro`} className="underline">
+                Ver a ficha
+              </Link>
+            )}
+            {l.description && <span className="w-full pl-2 text-muted-foreground">{l.description}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

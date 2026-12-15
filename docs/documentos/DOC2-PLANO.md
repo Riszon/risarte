@@ -14,7 +14,7 @@ Junta também as três decisões do dono sobre o levantamento de 08/12
 (`ANALISE-LEVANTAMENTO-08-12.md`): os 8 tipos novos, os itens de contabilidade
 fora e o FRA-13 separado em dois.
 
-**Migração 5002. Documentos 0.2.0; core 0.515.0** (há tela nova, então entra
+**Migração 5002. Documentos 0.2.0; core 0.517.0** (há tela nova, então entra
 nas novidades e no manual 13h).
 
 ---

@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.515.0 — DOCUMENTOS, DOC2: VALIDADE E ALERTAS (15/12/2026; migração 5002; Documentos 0.2.0)
+> ## 🧭 0.517.0 — DOCUMENTOS, DOC2: VALIDADE E ALERTAS (15/12/2026; migração 5002; Documentos 0.2.0)
 >
 > Plano aprovado com E1–E7 (`docs/documentos/DOC2-PLANO.md`); estado no
 > `docs/documentos/ESTADO.md`. Situações novas no checklist (em dia, a vencer, em

@@ -1,5 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
+import type { MedDaCobranca } from "@/lib/asaas/med";
+import { lerMedDasCobrancas } from "@/lib/asaas/med-leitura";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { credencialDaConta, opcoesDaConta } from "./account";
@@ -313,6 +315,8 @@ export type CobrancaDoAsaasNaTela = {
   due_date: string | null;
   emissor: string;
   report_code: string | null;
+  /** 4034: o MED do Pix, quando houve. */
+  med?: MedDaCobranca | null;
 };
 
 /** As cobranças do Asaas das linhas de uma empresa (a aba Cobranças). */
@@ -324,6 +328,9 @@ export async function cobrancasDoAsaasDaEmpresa(companyId: string): Promise<{ po
   ]);
   if (error) return { porLinha: {}, ligado: false };
   const porLinha: Record<string, CobrancaDoAsaasNaTela> = {};
-  for (const r of (data ?? []) as CobrancaDoAsaasNaTela[]) porLinha[r.billing_id] = r;
+  const linhas = (data ?? []) as CobrancaDoAsaasNaTela[];
+  // 4034: o MED do Pix das cobranças (só as que tiveram).
+  const medDe = await lerMedDasCobrancas(supabase, linhas.map((r) => r.charge_id));
+  for (const r of linhas) porLinha[r.billing_id] = { ...r, med: medDe.get(r.charge_id) ?? null };
   return { porLinha, ligado: Boolean((cfg as { ligado?: boolean } | null)?.ligado) };
 }

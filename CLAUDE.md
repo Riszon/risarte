@@ -420,7 +420,7 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15/12/2026 (módulo Documentos, DOC0 a DOC2) — sessão na nuvem (core 0.515.0; Documentos 0.2.0, migrações 5000 a 5002; branch `claude/beautiful-thompson-7gp8zd`)**
+**15/12/2026 (módulo Documentos, DOC0 a DOC2) — sessão na nuvem (core 0.517.0; Documentos 0.2.0, migrações 5000 a 5002; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - **DOC2 (validade e alertas) no branch** (`docs/documentos/DOC2-PLANO.md`, E1–E7;
   bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
@@ -485,9 +485,20 @@ Syncthing se comportarem de forma estranha.**
 - ✅ **AP201, 1ª parte, no `main`** (PR #5, 11/12/2026; core 0.509.0, Asaas 0.32.0,
   migração **4032** nos dois bancos, conferência true·true·true·true·0; não conferido
   de fora). ⚠️ **Contrato novo = `plan_negotiations.method_rule = 'asa4'`**; ao recriar
-  `_auto_charge_billing` ou `_commercial_close_step_raw`, partir da 4032. ⚠️ **A sessão
-  do Asaas no PC tem uma 4031 aplicada no treino e sem push**: ao ir para a produção,
-  ela tem de manter as linhas da 4032 e da 4033 em `gateway_asaas_migrations`.
+  `_auto_charge_billing` ou `_commercial_close_step_raw`, partir da 4032. ✅ **A 4031** (sessão do Asaas no PC: prazo de 365 dias do
+  estorno de cartão, cartão recusado, antecipação, conta da mensageria) **está nos dois bancos
+  (produção em 15/12/2026) e no `main` (0.515.0, Asaas 0.34.0)**. Ela acrescenta só a própria
+  linha (posição 37) em `gateway_asaas_migrations`; a próxima migração do Asaas parte da 4033
+  e tem de manter as linhas 4031 a 4033. ⚠️ A 4031 mexe em `sale_charges_read`,
+  `_gateway_apply_event`, `charge_refund_check`, `card_block_refund_check`,
+  `card_block_refund_preview`, `refund_request_create`, `distrato_refund_request`,
+  `charge_split_history` e `gateway_regua_unit_overview`: ao recriar uma delas, partir da 4031.
+  ✅ **A 4034** (o MED do Pix; sessão do Asaas no PC; spec seção 25) **está nos dois bancos
+  (produção em 15/12/2026) e no `main` (0.516.0, Asaas 0.35.0)**. A próxima migração do Asaas
+  usa a **4035** e mantém na lista `gateway_asaas_migrations` as linhas da 4031 à 4034
+  (posições 37 a 40). ⚠️ A 4034 mexe em `_gateway_apply_event` (ramo dos avisos de saldo),
+  `_gateway_event_refund`, `sale_charges_read`, `corporate_live_charge` e
+  `gateway_charges_list`: ao recriar uma delas, partir da 4034.
 - ✅ **AP201, 2ª parte, no `main`** (PR #6, 11/12/2026, nuvem; core 0.510.0, Asaas 0.33.0,
   migração **4033**; bloco no `docs/asaas/ESTADO.md`). O dono testou a 0.509.0 e o
   contrato dos relatos seguia "Fora do Asaas": era contrato ANTIGO (maquininha). A

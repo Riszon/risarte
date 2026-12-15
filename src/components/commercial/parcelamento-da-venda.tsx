@@ -18,6 +18,8 @@ import {
 } from "@/app/(app)/comercial/parcelado-actions";
 import { mensagemDoParcelamento, ROTULO_DO_PARCELAMENTO, type ParcelamentoDaVenda } from "@/lib/asaas/cobrancas-da-venda";
 import { DevolucaoDoParcelamento } from "@/components/commercial/devolucao-do-parcelamento";
+import { prazoDoEstornoNoCartao, textoDasRecusas } from "@/lib/asaas/prazo-do-cartao";
+import { todayInBrazil } from "@/lib/dates";
 
 const TOM: Record<string, string> = {
   pago: "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200",
@@ -39,11 +41,14 @@ export function ParcelamentoDaVendaBloco({
   negotiationId,
   directSaleId,
   aoMudar,
+  recusas = 0,
 }: {
   p: ParcelamentoDaVenda;
   negotiationId?: string | null;
   directSaleId?: string | null;
   aoMudar: () => void;
+  /** 4031: quantas vezes o cartão foi recusado na fatura do parcelamento. */
+  recusas?: number;
 }) {
   const [ocupado, start] = useTransition();
   const [modo, setModo] = useState<null | "cancelar" | "estornar">(null);
@@ -93,6 +98,9 @@ export function ParcelamentoDaVendaBloco({
   }
 
   const podeEnviar = p.link && (p.situacao === "aguardando" || p.situacao === "vencido");
+  // 4031: o estorno pelo Asaas só até 365 dias depois do pagamento.
+  const prazoDoEstorno = previa ? prazoDoEstornoNoCartao(previa.estorno_ate, todayInBrazil()) : null;
+
   return (
     <div className="space-y-2 rounded-lg border p-2">
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -122,6 +130,11 @@ export function ParcelamentoDaVendaBloco({
         <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
           Este parcelamento foi cancelado à mão e não é emitido de novo. Para cobrar de outro jeito, troque o meio de cada parcela{" "}
           (<strong>Trocar meio</strong>, nas parcelas da ficha do cliente — Pix, boleto…) e emita a nova cobrança.
+        </p>
+      )}
+      {recusas > 0 && (p.situacao === "aguardando" || p.situacao === "vencido") && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+          {textoDasRecusas(recusas)}
         </p>
       )}
       <p className="text-[11px] text-muted-foreground">
@@ -204,6 +217,9 @@ export function ParcelamentoDaVendaBloco({
                 Valor devolvido ao paciente: <strong className="tabular-nums">{formatBRL(previa.devolvido_cents)}</strong> ({previa.parcelas} parcelas;{" "}
                 {previa.creditadas} já creditada(s), {previa.a_creditar} a creditar)
               </li>
+              {prazoDoEstorno && (prazoDoEstorno.situacao === "perto" || prazoDoEstorno.situacao === "vencido") && (
+                <li className="text-destructive">{prazoDoEstorno.texto}</li>
+              )}
               <li>
                 Tarifa do Asaas que não volta: <strong className="tabular-nums">{formatBRL(previa.tarifa_que_nao_volta_cents)}</strong>
               </li>
@@ -219,7 +235,7 @@ export function ParcelamentoDaVendaBloco({
               size="sm"
               variant="destructive"
               className="h-7 text-[11px]"
-              disabled={ocupado || !previa || !previa.estornavel || motivo.trim().length < 5}
+              disabled={ocupado || !previa || !previa.estornavel || prazoDoEstorno?.situacao === "vencido" || motivo.trim().length < 5}
               onClick={() => rodar(() => estornarParcelamento({ blockId: p.block!, reason: motivo.trim() }), "Estorno pedido ao Asaas.")}
             >
               Confirmar estorno

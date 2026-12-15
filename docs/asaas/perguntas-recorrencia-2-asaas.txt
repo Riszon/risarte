@@ -1,0 +1,29 @@
+Perguntas ao Asaas sobre o Pix Automático (segunda rodada, 15/12/2026)
+
+Obrigado pela resposta sobre o Pix Automático e a tokenização. Ficaram estas dúvidas.
+
+13. Desconto até o vencimento e a nova tentativa (da primeira lista, ainda sem resposta)
+Contexto: algumas mensalidades têm desconto de pontualidade (discount até o vencimento). Vamos usar a autorização com paymentCreationMode MANUAL e criar cada cobrança vinculada (pixAutomaticAuthorizationId). O débito acontece no vencimento, e a nova tentativa sai sempre com o mesmo valor da cobrança original.
+Perguntas: uma cobrança com desconto até o vencimento pode ser vinculada à autorização? O débito do vencimento é feito pelo valor com desconto? Se o débito falhar, a nova tentativa (depois do vencimento) é feita pelo valor com desconto ou pelo valor cheio? Se o pagador pagar pela fatura depois do vencimento, vale o valor cheio?
+
+14. O split na primeira cobrança da assinatura com oferta automática
+Contexto: a resposta diz que o split não pode ser usado no QR Code inicial da autorização, e que a assinatura também aceita split. Na oferta automática em assinaturas, a primeira cobrança da assinatura carrega o QR Code composto.
+Perguntas: se criarmos a assinatura (POST /v3/subscriptions, billingType PIX, sem desconto) com o array split, a PRIMEIRA cobrança, a que carrega o QR Code composto e a oferta, sai com o split? E as cobranças seguintes, debitadas pela autorização, também? Se o split da assinatura for alterado (PUT /v3/subscriptions/{id} com split novo), a autorização continua ativa?
+
+15. O aviso de elegibilidade nas contas vinculadas por chave de API
+Contexto: a documentação diz que o evento PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED é "utilizado em operações com subcontas". Nossas contas não são subcontas: cada unidade tem a própria conta, vinculada ao nosso sistema por chave de API.
+Perguntas: esse aviso chega ao webhook de uma conta que não é subconta, quando ela fica elegível ou deixa de ser? Se não, existe alguma forma de saber pela API que a conta está elegível (por exemplo, o erro que a criação da autorização devolve quando a conta não é elegível)?
+
+16. O valor máximo definido pelo pagador
+Contexto: a resposta diz que o pagador pode definir no banco um valor máximo, e que a cobrança acima dele é recusada com MAXIMUM_AMOUNT_EXCEEDED.
+Perguntas: conseguimos saber pela API o valor máximo que o pagador definiu (em algum campo da autorização ou da instrução de pagamento)? Quando o pagador muda esse valor depois, recebemos algum aviso? O minLimitValue que definimos na autorização impede o pagador de pôr um teto abaixo dele também nas mudanças posteriores?
+
+17. O split na devolução pelo MED
+Contexto: a resposta diz que a contestação do Pix é pelo MED, com o bloqueio (BALANCE_VALUE_BLOCKED, type PIX_INFRACTION) e, se a devolução for efetivada, a cobrança estornada (PAYMENT_REFUNDED). Nossas cobranças têm split para a conta da franqueadora.
+Perguntas: quando a devolução pelo MED é efetivada numa cobrança com split já liquidado, o valor do split é devolvido pela conta que o recebeu, ou o valor inteiro sai da conta que emitiu? O bloqueio do MED atinge só a conta que emitiu, ou também a que recebeu o split? O paymentId vem sempre preenchido no bloqueio do tipo PIX_INFRACTION?
+
+18. A permissão da chave de API
+Contexto: usamos chaves de API com as permissões mínimas. A referência de "Criar uma autorização" pede a permissão PIX_AUTOMATIC:WRITE.
+Perguntas: quais permissões a chave precisa para criar e cancelar a autorização, ler as instruções de pagamento e pedir as novas tentativas? A permissão PIX_AUTOMATIC:WRITE permite alguma movimentação de saldo (transferência, Pix enviado)?
+
+Obrigado!

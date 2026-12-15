@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { SeloDoMed } from "@/components/financeiro/selo-do-med";
 import { formatBRL } from "@/lib/pricing";
 import { linkDoWhatsApp } from "@/lib/empresarial/envio";
 import type { InstallmentView } from "@/lib/finance/receivables";
@@ -175,6 +176,8 @@ export function CobrancaDaParcela({
           </p>
         )
       )}
+      {/* 4034: o MED do Pix (contestação do pagador), em qualquer cobrança da parcela que teve. */}
+      {permissoes.ver && cobrancas.filter((c) => c.med).map((c) => <SeloDoMed key={`med-${c.id}`} med={c.med} />)}
       {permissoes.ver &&
         (() => {
           const paga = cobrancas.find((c) => c.status === "paga" || c.status === "liquidada");

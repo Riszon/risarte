@@ -7,6 +7,8 @@
  */
 import { toast } from "sonner";
 import { Copy, MessageCircle } from "lucide-react";
+import { SeloDoMed } from "@/components/financeiro/selo-do-med";
+import type { MedDaCobranca } from "@/lib/asaas/med";
 
 export type CobrancaDaMensalidadeDados = {
   status: string;
@@ -14,6 +16,9 @@ export type CobrancaDaMensalidadeDados = {
   link: string | null;
   linha: string | null;
   pix: string | null;
+  /** 4034: a cobrança no Asaas e o MED do Pix, quando houve. */
+  charge_id?: string;
+  med?: MedDaCobranca | null;
 };
 
 const SITUACAO: Record<string, string> = {
@@ -39,6 +44,7 @@ export function CobrancaDaMensalidade({ c, telefone, nome }: { c: CobrancaDaMens
       <span className="rounded-full border px-1.5 py-0.5">
         {MEIO[c.billing_type] ?? c.billing_type} · {SITUACAO[c.status] ?? c.status}
       </span>
+      <SeloDoMed med={c.med} compacto />
       {viva && c.link && (
         <>
           <button

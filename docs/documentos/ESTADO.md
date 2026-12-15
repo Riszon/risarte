@@ -4,7 +4,7 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
-## DOC2 — validade e alertas (Documentos 0.2.0, core 0.515.0, migração 5002)
+## DOC2 — validade e alertas (Documentos 0.2.0, core 0.517.0, migração 5002)
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano
 `DOC2-PLANO.md` (E1–E7 aprovadas pelo dono em 15/12/2026). **5002 aplicada no

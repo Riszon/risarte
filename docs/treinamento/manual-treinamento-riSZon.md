@@ -8731,7 +8731,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 ## 13h. Documentos da unidade
 
 *(desde a versão 0.514.0; validade, avisos, conferência e protocolo desde a
-0.515.0; por enquanto só o Admin Master vê)*
+0.517.0; por enquanto só o Admin Master vê)*
 
 **Para que serve:** guardar num lugar só os documentos que cada unidade
 precisa ter (alvará, licença sanitária, CRO, bombeiros, laudos, contratos...),

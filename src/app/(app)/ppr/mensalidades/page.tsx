@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CobrancaDaMensalidade, type CobrancaDaMensalidadeDados } from "@/components/financeiro/cobranca-da-mensalidade";
+import { lerMedDasCobrancas } from "@/lib/asaas/med-leitura";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, HeartPulse, Wallet } from "lucide-react";
@@ -99,7 +100,10 @@ export default async function PprChargesPage(
   const { data: cobrancas } = charges.length
     ? await supabase.rpc("fee_charges_read", { p_source_type: "ppr_charge", p_source_ids: charges.map((c) => c.id) })
     : { data: [] };
-  const cobrancaDe = new Map(((cobrancas ?? []) as (CobrancaDaMensalidadeDados & { source_id: string })[]).map((x) => [x.source_id, x]));
+  // 4034: o MED do Pix de cada cobrança (só as que tiveram).
+  const linhasDaCobranca = (cobrancas ?? []) as (CobrancaDaMensalidadeDados & { source_id: string; charge_id: string })[];
+  const medDe = await lerMedDasCobrancas(supabase, linhasDaCobranca.map((x) => x.charge_id));
+  const cobrancaDe = new Map(linhasDaCobranca.map((x) => [x.source_id, { ...x, med: medDe.get(x.charge_id) ?? null }]));
 
   const totals = {
     aberto: charges

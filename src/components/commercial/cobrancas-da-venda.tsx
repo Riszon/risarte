@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SeloDoMed } from "@/components/financeiro/selo-do-med";
 import { toast } from "sonner";
 import { Copy, ExternalLink, MessageCircle, QrCode, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -94,7 +95,13 @@ export function CobrancasDaVenda({
         <FormaDosBoletosBloco b={dados.boletos} negotiationId={negotiationId} directSaleId={directSaleId} aoMudar={carregar} />
       )}
       {dados.parcelamento && (
-        <ParcelamentoDaVendaBloco p={dados.parcelamento} negotiationId={negotiationId} directSaleId={directSaleId} aoMudar={carregar} />
+        <ParcelamentoDaVendaBloco
+          p={dados.parcelamento}
+          negotiationId={negotiationId}
+          directSaleId={directSaleId}
+          aoMudar={carregar}
+          recusas={dados.parcelas.filter((x) => x.parcelado).reduce((s, x) => s + Number(x.cobranca?.recusas_cartao ?? 0), 0)}
+        />
       )}
       {negotiationId && faltaGerarNaFicha(dados) && (
         <p className="rounded-md border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs text-sky-900 dark:border-sky-700 dark:bg-sky-500/15 dark:text-sky-200">
@@ -160,6 +167,11 @@ export function CobrancasDaVenda({
                   {l}
                 </p>
               ))}
+              {c?.med && (
+                <div className="pl-8">
+                  <SeloDoMed med={c.med} />
+                </div>
+              )}
             </li>
           );
         })}
