@@ -113,6 +113,9 @@ export const WEBHOOK_EVENTS = [
   // 4031: o cartão recusado na fatura (o aviso com o limite de tentativas).
   "PAYMENT_CREDIT_CARD_CAPTURE_REFUSED",
   "PAYMENT_REPROVED_BY_RISK_ANALYSIS",
+  // 4034: os bloqueios de saldo (o MED do Pix e os outros).
+  "BALANCE_VALUE_BLOCKED",
+  "BALANCE_VALUE_UNBLOCKED",
   "PAYMENT_SPLIT_DONE",
   "PAYMENT_SPLIT_CANCELLED",
   "PAYMENT_SPLIT_DIVERGENCE_BLOCK",
@@ -133,9 +136,9 @@ export const WEBHOOK_EVENTS = [
  * A VERSÃO da lista acima. Mudou a lista → sobe a versão: a rotina de 10 em 10
  * minutos confere cada conta e corrige o webhook pela API (18.7.5).
  * 1 = ASA0 a ASA3 entrega 1; 2 = + PAYMENT_REFUND_DENIED (4009).
- * 4 = + o cartão recusado (4031).
+ * 4 = + o cartão recusado (4031); 5 = + os bloqueios de saldo (4034).
  */
-export const WEBHOOK_EVENTS_VERSION = 4;
+export const WEBHOOK_EVENTS_VERSION = 5;
 
 /** `PUT /v3/webhooks/{id}` — troca os avisos assinados, sem recriar o webhook. */
 export function updateWebhookEvents(cred: AsaasCredential, id: string, events: readonly string[], opts?: Opts): Promise<AsaasWebhook> {

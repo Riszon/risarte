@@ -6958,7 +6958,7 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 As perguntas 13 a 18 estão em `docs/asaas/perguntas-recorrencia-2-asaas.txt`.
 - O que acontece com as cobranças já geradas de uma assinatura quando o split do molde muda (a documentação diz que não mudam; o riSZon precisaria atualizar cada uma, como na troca das taxas da rede).
 
-## 25. O MED do Pix (contestação pelo Mecanismo Especial de Devolução): PLANO APROVADO (15/12/2026; migração 4034 reservada; nada construído, a construção espera o "pode")
+## 25. O MED do Pix (contestação pelo Mecanismo Especial de Devolução): CONSTRUÍDO (15/12/2026; core 0.516.0, Asaas 0.35.0, migração 4034; ver 25.9)
 
 Decidido pelo dono em 15/12/2026 (24.10.9): entrega própria, antes do piloto, para **todo Pix** que o riSZon emite.
 
@@ -7047,3 +7047,24 @@ Média: a tabela, três colunas na cobrança, dois ramos nos avisos, a leitura d
 ### 25.8 Aprovação (Jeferson, 15/12/2026)
 
 **O plano foi aprovado inteiro, com as 4 decisões como propostas:** a marca na cobrança sem situação nova (a baixa continua durante o bloqueio); a leitura do split no Asaas só para o MED nesta entrega; os avisos ao Gerente, ao Financeiro e ao Admin Master (e só ao Financeiro e ao Admin Master nos bloqueios sem cobrança); a 4034 reservada no `CLAUDE.md` do `main`. **A construção espera o "pode".**
+
+### 25.9 A construção (15/12/2026; core 0.516.0, Asaas 0.35.0, migração 4034)
+
+Construída com o "pode" do dono (15/12/2026), como no plano aprovado (25.3 e 25.8).
+
+**O que ficou:**
+1. **Os avisos:** `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` assinados (versão 5 da lista). Tratados em `_gateway_balance_event`, chamada por `_gateway_apply_event` antes do filtro dos avisos de cobrança.
+2. **O registro:** `gateway_balance_blocks`, um bloqueio por aviso (`event_id` único). O desbloqueio fecha o bloqueio aberto da mesma conta, tipo, cobrança e valor (ou, sem valor igual, o mais antigo da mesma cobrança). Fora da auditoria de alterações, como o evento bruto do webhook.
+3. **A marca na cobrança:** `charges.med_blocked_at`, `med_blocked_cents`, `med_unblocked_at`, sem situação nova. A cobrança é achada pelo `paymentId` do aviso na mesma conta.
+4. **Os avisos às pessoas** (`_gateway_notify`): "Pix contestado pelo pagador (MED)" e "MED encerrado: valor liberado" ao Gerente (só na cobrança da unidade), ao Financeiro e ao Admin Master; "Asaas: saldo bloqueado na conta" e "saldo desbloqueado" (bloqueio sem cobrança ou de outro tipo) ao Financeiro e ao Admin Master.
+5. **A devolução efetivada:** o gatilho do estorno (`_gateway_event_refund`), na cobrança marcada, não chama `_gateway_split_refunded`: grava `med_split_check_since` e avisa "Devolução pelo MED efetivada". A rotina de 10 minutos (`conferirSplitsDoMed`, em `split-servidor.ts`) lê a cobrança no Asaas: algum split `REFUNDED`, `CANCELLED` ou `REFUSED` → "devolvido" (a taxa vai "a cobrar"); todos `DONE` → "mantido" (a taxa fica retida); senão espera. Com 24 horas sem decidir, o Financeiro é avisado uma vez (`_charge_med_split_late`). A devolução **sem** MED segue exatamente como antes.
+6. **As telas:** o selo (`src/components/financeiro/selo-do-med.tsx`, textos em `src/lib/asaas/med.ts`) na ficha, no Painel de cobranças, nas mensalidades do PPR+ e da Ortodontia, nas Cobranças da venda (e na venda direta) e no Empresarial. A leitura é `charges_med_read` (quem vê a cobrança). O filtro "Bloqueadas pelo MED" do Painel usa a situação de mentira `bloqueada_med` em `gateway_charges_list`. A aba Divergências com o Asaas mostra o quadro "Saldo bloqueado no Asaas" (`gateway_balance_blocks_read`, Admin Master, Financeiro e quem vê o financeiro da unidade), com os abertos e os liberados nos últimos 30 dias.
+7. **A homologação:** o item C19 do roteiro.
+
+**Provas:**
+- a 4034 no treino: aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo as linhas da 4031 a 4033;
+- ensaio `scripts/asaas-ensaio-4034-med-do-pix.mjs`: 26/26, em transação desfeita, processando os avisos como a rotina real (`_gateway_process_event`); provado quebrando (`sem`: falha);
+- os ensaios da 4030 (19/19) e da 4031 (23/23) continuam passando com a 4034 aplicada;
+- 15 testes novos; a bateria completa, os tipos, o lint e o build.
+
+**O que NÃO está provado:** o MED de verdade (C19); o que o Asaas faz com o split no MED (pergunta 17; o riSZon lê em vez de supor); as telas abertas no navegador (não há MED no treino).

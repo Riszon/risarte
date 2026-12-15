@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { SeloDoMed } from "@/components/financeiro/selo-do-med";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { formatBRL } from "@/lib/pricing";
@@ -130,6 +131,11 @@ function AsaasDaLinha({
         </strong>
         {" · "}emitida pela {c.emissor}
       </span>
+      {c.med && (
+        <span className="block">
+          <SeloDoMed med={c.med} compacto />
+        </span>
+      )}
       {c.invoice_url && viva && (
         <a href={c.invoice_url} target="_blank" rel="noreferrer" className="mr-2 underline">
           Abrir a fatura

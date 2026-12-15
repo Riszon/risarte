@@ -61,7 +61,11 @@ export function rotuloDoMeio(valor: string): string {
   return MEIOS_DO_PAINEL.find((m) => m.valor === valor)?.rotulo ?? valor;
 }
 
+/** 4034: o filtro "Bloqueadas pelo MED" do Painel (a função do banco o entende). */
+export const FILTRO_DO_MED = "bloqueada_med";
+
 export function rotuloDaSituacao(valor: string): string {
+  if (valor === FILTRO_DO_MED) return "Bloqueadas pelo MED";
   return ROTULO_DA_SITUACAO[valor as SituacaoDaCobranca] ?? valor;
 }
 
@@ -163,7 +167,8 @@ export function lerFiltros(sp: Record<string, string | string[] | undefined>): F
   const unidade = um("unidade");
   return {
     unidade: unidade && UUID.test(unidade) ? unidade : null,
-    situacoes: situacao && situacao in ROTULO_DA_SITUACAO ? [situacao] : null,
+    // 4034: "bloqueada_med" não é situação da cobrança: é o filtro do MED (a marca).
+    situacoes: situacao && (situacao in ROTULO_DA_SITUACAO || situacao === FILTRO_DO_MED) ? [situacao] : null,
     meios: meio && MEIOS_DO_PAINEL.some((m) => m.valor === meio) ? [meio] : null,
     data: data === "vencimento" || data === "pagamento" ? data : "emissao",
     de: de && ISO.test(de) ? de : null,

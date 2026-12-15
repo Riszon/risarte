@@ -61,7 +61,7 @@ describe("4031 — o cartão recusado na fatura", () => {
   it("o riSZon passa a assinar os dois avisos, e a versão da lista sobe", () => {
     expect(WEBHOOK_EVENTS).toContain("PAYMENT_CREDIT_CARD_CAPTURE_REFUSED");
     expect(WEBHOOK_EVENTS).toContain("PAYMENT_REPROVED_BY_RISK_ANALYSIS");
-    expect(WEBHOOK_EVENTS_VERSION).toBe(4);
+    expect(WEBHOOK_EVENTS_VERSION).toBeGreaterThanOrEqual(4); // a 4034 subiu para 5
   });
   it("a partir da 2ª recusa avisa o Gerente e quem fechou a venda, no máximo a cada 2 horas", () => {
     expect(SQL).toContain("if v_n < 2 then return 'cartao_recusado'; end if;");

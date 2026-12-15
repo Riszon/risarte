@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SeloDoMed } from "@/components/financeiro/selo-do-med";
 import { toast } from "sonner";
 import { Copy, ExternalLink, MessageCircle, QrCode, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -166,6 +167,11 @@ export function CobrancasDaVenda({
                   {l}
                 </p>
               ))}
+              {c?.med && (
+                <div className="pl-8">
+                  <SeloDoMed med={c.med} />
+                </div>
+              )}
             </li>
           );
         })}

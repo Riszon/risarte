@@ -1,6 +1,7 @@
 // 4012 (spec 19.3): as Cobranças da venda — tipos e textos puros.
 import type { BoletosDaVenda } from "@/lib/asaas/forma-dos-boletos";
 import { textoDasRecusas } from "@/lib/asaas/prazo-do-cartao";
+import type { MedDaCobranca } from "@/lib/asaas/med";
 
 export type CobrancaDaParcela = {
   id: string;
@@ -20,6 +21,8 @@ export type CobrancaDaParcela = {
   via_carne?: boolean;
   /** 4031: quantas vezes o cartão foi recusado na fatura. */
   recusas_cartao?: number;
+  /** 4034: o MED do Pix, quando houve. */
+  med?: MedDaCobranca | null;
 };
 
 export type ParcelaDaVenda = {

@@ -62,6 +62,33 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.516.0",
+    data: "2026-12-15",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4034, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "Pix contestado pelo pagador (MED): o bloqueio aparece na cobrança e no Painel de cobranças",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Quando o pagador contesta um Pix no banco dele (o MED do Pix), o Asaas bloqueia o valor na conta da unidade. Agora a cobrança aparece com o selo vermelho \"Bloqueada pelo MED\", com o valor e a data, na ficha do cliente, no Painel de cobranças, nas mensalidades, nas Cobranças da venda e no Empresarial. A baixa continua enquanto o Asaas analisa. O Gerente, o Financeiro da Franqueadora e o Admin Master recebem o aviso do bloqueio e da liberação.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Se a devolução pelo MED for confirmada, a baixa é desfeita, como num estorno. A taxa da rede só vai para a conta a pagar da unidade depois que o riSZon confere no Asaas se a parte da franqueadora voltou; se ela ficou com a franqueadora, a taxa continua retida e não é cobrada de novo.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Painel de cobranças: o filtro de situação ganhou \"Bloqueadas pelo MED\", e a aba Divergências com o Asaas mostra o saldo bloqueado no Asaas (MED, processo judicial, bloqueio administrativo ou reserva de recebíveis), com o valor de cada bloqueio.",
+        papeis: ["finance_franchisor"],
+      },
+    ],
+  },
+  {
     versao: "0.515.0",
     data: "2026-12-15",
     // Sem migração do CORE: a desta entrega é da integração Asaas (4031; a mais alta continua a 4033, ASAAS_MIGRATION).
