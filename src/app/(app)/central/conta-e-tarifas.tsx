@@ -251,7 +251,8 @@ export async function ContaETarifas({
                     antecipada, essa taxa sai ANTES do split, e a franqueadora recebe menos que o percentual da rede. A diferença
                     vira <strong>conta a pagar da unidade</strong> (a única exceção à regra de a taxa sair do split). Exemplo: uma parcela de R$ 250,00 do cartão parcelado, antecipada
                     6 meses a cerca de 1,15% ao mês, perde uns R$ 17,00 de base; a unidade paga cerca de R$ 3,00 a mais em taxa da rede,
-                    além da taxa da antecipação. O mesmo vale para a antecipação pedida à mão no painel do Asaas.
+                    além da taxa da antecipação. O mesmo vale para a antecipação pedida à mão no painel do Asaas. Na parcela
+                    antecipada, o split é liquidado na data da antecipação, sobre o valor que sobra depois dela.
                   </p>
                 )}
                 <Conferencia ok={conta.splitConfirmedAt !== null || conta.splitDeclaredAt !== null} pendente={false}>

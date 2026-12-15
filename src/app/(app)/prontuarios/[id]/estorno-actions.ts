@@ -8,6 +8,7 @@
 import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { MENSAGEM_DO_PRAZO_VENCIDO } from "@/lib/asaas/prazo-do-cartao";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,6 +31,8 @@ export type SplitDaCobranca = {
   boleto: { celular: string | null; email: string | null; termoDeclarado: boolean } | null;
   /** 4030: pago no cartão de débito — só depois de recebida, só o total, com o custo (pago pela unidade). */
   debito?: { recebida: boolean; creditoEm: string | null; custoCents: number | null } | null;
+  /** 4031: no cartão de crédito, a data limite do estorno pelo Asaas (o pagamento + 365 dias). */
+  cartaoEstornoAte?: string | null;
 };
 
 export async function lerSplitDaCobranca(chargeId: string): Promise<SplitDaCobranca | null> {
@@ -48,6 +51,7 @@ const MENSAGENS: Record<string, string> = {
   NO_MOBILE: "Falta o celular válido do pagador. Cadastre o celular na ficha antes de pedir o estorno do boleto.",
   NO_EMAIL: "Falta o e-mail válido do pagador. Cadastre o e-mail na ficha antes de pedir o estorno do boleto.",
   PRIVACY_NOT_DECLARED: "Falta o Admin Master declarar o termo de privacidade. Faça este estorno no painel do Asaas.",
+  CARD_REFUND_EXPIRED: MENSAGEM_DO_PRAZO_VENCIDO,
   DEBIT_NOT_RECEIVED: "Pago no cartão de débito: o Asaas só estorna depois de liberar o valor na conta da unidade (cobrança recebida). Tente de novo depois da data do crédito.",
 };
 
@@ -97,6 +101,7 @@ const MENSAGENS_4020A: [string, string][] = [
   ["NOTHING_TO_REFUND", "Não há mais nada a estornar nesta cobrança."],
   ["REFUND_PENDING", "Já há um estorno pendente nesta cobrança."],
   ["USE_O_PARCELAMENTO", "No cartão parcelado pelo Asaas, o estorno é pelo parcelamento."],
+  ["CARD_REFUND_EXPIRED", MENSAGEM_DO_PRAZO_VENCIDO],
   ["DEBITO_PELO_ESTORNO_TOTAL", "Pago no cartão de débito: só existe o estorno total, pelo link do pagador (o botão \"Pedir estorno\"). Para devolver uma parte, use o Pix da conta da unidade."],
   ["BOLETO_PELO_ESTORNO_TOTAL", "O boleto só tem o estorno total, pelo pagador (o botão \"Pedir estorno\")."],
   ["NOT_REFUNDABLE", "Esta cobrança não pode ser estornada."],

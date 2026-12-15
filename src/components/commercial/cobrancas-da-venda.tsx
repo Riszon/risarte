@@ -84,7 +84,13 @@ export function CobrancasDaVenda({ negotiationId, directSaleId }: { negotiationI
         <FormaDosBoletosBloco b={dados.boletos} negotiationId={negotiationId} directSaleId={directSaleId} aoMudar={carregar} />
       )}
       {dados.parcelamento && (
-        <ParcelamentoDaVendaBloco p={dados.parcelamento} negotiationId={negotiationId} directSaleId={directSaleId} aoMudar={carregar} />
+        <ParcelamentoDaVendaBloco
+          p={dados.parcelamento}
+          negotiationId={negotiationId}
+          directSaleId={directSaleId}
+          aoMudar={carregar}
+          recusas={dados.parcelas.filter((x) => x.parcelado).reduce((s, x) => s + Number(x.cobranca?.recusas_cartao ?? 0), 0)}
+        />
       )}
       <ul className="divide-y text-sm">
         {dados.parcelas.map((p) => {

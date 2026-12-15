@@ -10,6 +10,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { linkDoWhatsApp } from "@/lib/empresarial/envio";
 import { lerSplitDaCobranca, pedirEstorno, type SplitDaCobranca } from "./estorno-actions";
 import { avisoDoEstornoNoDebito, esperaDoEstornoNoDebito } from "@/lib/asaas/estorno-debito";
+import { prazoDoEstornoNoCartao } from "@/lib/asaas/prazo-do-cartao";
+import { todayInBrazil } from "@/lib/dates";
 
 /**
  * ASA3, entrega 2 (4009): na cobrança da ficha, QUANDO o split foi atualizado
@@ -85,7 +87,10 @@ export function SplitDaCobranca({
   const email = dados.boleto?.email ?? null;
   const celularFormatado = celular ? celular.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3") : null;
   // 18.7.7: no boleto, sem o termo declarado ou sem celular válido, não sai pelo riSZon.
-  const boletoBloqueado = (peloLink && (!dados.boleto?.termoDeclarado || !celular || !email)) || !!debitoEspera;
+  // 4031: o cartão só é estornado pelo Asaas até 365 dias depois do pagamento.
+  const prazo = prazoDoEstornoNoCartao(dados.cartaoEstornoAte, todayInBrazil());
+  const boletoBloqueado =
+    (peloLink && (!dados.boleto?.termoDeclarado || !celular || !email)) || !!debitoEspera || prazo.situacao === "vencido";
   const falta = !celular && !email ? "o celular e o e-mail válidos" : !celular ? "o celular válido" : "o e-mail válido";
   const link = dados.refund?.status === "pedido" ? dados.refund.request_url : null;
   const wa = link
@@ -157,7 +162,10 @@ export function SplitDaCobranca({
           <Button size="sm" variant="outline" className="h-7 text-xs" disabled={boletoBloqueado} onClick={() => setAbrir(true)}>
             <Undo2 className="mr-1 size-3" /> Pedir estorno
           </Button>
-          {!peloLink && <EstornoComValor clientId={clientId} chargeId={chargeId} />}
+          {!peloLink && prazo.situacao !== "vencido" && <EstornoComValor clientId={clientId} chargeId={chargeId} />}
+          {(prazo.situacao === "perto" || prazo.situacao === "vencido") && (
+            <span className={prazo.situacao === "vencido" ? "text-red-700 dark:text-red-400" : "text-amber-800 dark:text-amber-300"}>{prazo.texto}</span>
+          )}
           {debitoEspera && <span className="text-muted-foreground">{debitoEspera}</span>}
           {debito && !debitoEspera && (
             <span className="text-muted-foreground">

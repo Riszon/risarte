@@ -111,7 +111,8 @@ function ExplicacaoDoCusto() {
     <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
       <li>
         <strong>E-mail e SMS</strong> são cobrados pela <strong>mensageria</strong>: uma vez por cobrança, não por
-        aviso, e só quando a cobrança é paga (descontada na compensação).
+        aviso, à parte, quando a cobrança é recebida (não sai do valor líquido). No cartão parcelado ela seria cobrada
+        em cada parcela: por isso o parcelado vai sem avisos, e as parcelas dele não entram nesta conta.
       </li>
       <li>
         <strong>WhatsApp e ligação</strong> são cobrados <strong>a cada envio</strong>, paga ou não a cobrança.
@@ -361,7 +362,7 @@ export async function AbaCobrancaDaUnidade({
                 <div className="text-xl font-semibold">{reais(est.mensageria.totalCents)}</div>
                 <div className="text-xs text-muted-foreground">
                   {reais(est.mensageria.precoCents)} por cobrança paga × {est.mensageria.cobrancas} paga(s) em 30 dias.
-                  Uma vez por cobrança, descontada na compensação.
+                  Uma vez por cobrança, à parte, quando ela é recebida. O cartão parcelado vai sem avisos e não entra.
                 </div>
               </>
             ) : (

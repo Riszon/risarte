@@ -14,6 +14,8 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { logAudit } from "@/lib/audit";
+import { cartaoForaDoPrazo } from "@/lib/asaas/prazo-do-cartao";
+import { todayInBrazil } from "@/lib/dates";
 
 type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -63,6 +65,8 @@ const mensagem = (m: string): string => {
   if (m.includes("ALREADY_APPLIED")) return "Este distrato já foi efetivado.";
   if (m.includes("PENDING_FIRST"))
     return "Há um acordo de renegociação desta venda que ainda não vale (aguardando autorização ou assinatura). Cancele o acordo pendente antes.";
+  if (m.includes("CARTAO_FORA_DO_PRAZO_USE_O_PIX"))
+    return "O Asaas só estorna cartão até 365 dias depois do pagamento, e esse prazo já passou. No distrato, devolva pelo Pix da conta da unidade.";
   if (m.includes("DEBITO_USE_O_PIX"))
     return "Esta cobrança foi paga no cartão de débito: o Asaas só estorna o valor total, por um link do pagador, e cobra tarifa. No distrato, devolva pelo Pix da conta da unidade.";
   if (m.includes("TERM_REQUIRED")) return "Anexe o termo de distrato assinado. Sem o anexo, a devolução não é registrada.";
@@ -311,6 +315,8 @@ export async function cobrancasParaEstornoDoDistrato(cancellationId: string): Pr
     .order("paid_on", { ascending: false });
   return ((data ?? []) as { id: string; paid_cents: number | null; paid_on: string | null; billing_type: string; paid_billing_type: string | null }[])
     .filter((c) => c.paid_billing_type !== "DEBIT_CARD")
+    // 4031: o cartão pago há mais de 365 dias não vai pelo estorno do Asaas.
+    .filter((c) => !cartaoForaDoPrazo(c.paid_billing_type ?? c.billing_type, c.paid_on, todayInBrazil()))
     .map((c) => ({
     id: c.id,
     valor: Number(c.paid_cents ?? 0),

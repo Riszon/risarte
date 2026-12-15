@@ -216,7 +216,7 @@ export const SITUACAO: Record<Situacao, string> = {
   a_receber: "a receber",
   ok: "conferido",
   absorvida: "diferença absorvida",
-  mensageria: "provável mensageria",
+  mensageria: "diferença pequena",
   conta_a_pagar: "falta foi para a conta a pagar",
   a_maior: "repasse a maior",
   cancelado: "split cancelado",
@@ -234,7 +234,7 @@ export type TipoDeDivergencia =
   | "dispensa_taxa";
 export const DIVERGENCIA: Record<TipoDeDivergencia, string> = {
   conta_a_pagar: "Falta acima da tolerância (foi para a conta a pagar)",
-  mensageria: "Provável mensageria (nota, não divergência)",
+  mensageria: "Diferença pequena: arredondamento ou antecipação (nota, não divergência)",
   a_maior: "Repasse a maior",
   cancelado: "Split cancelado ou recusado",
   bloqueado: "Split bloqueado pelo Asaas",
