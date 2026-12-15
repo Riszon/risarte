@@ -1,6 +1,8 @@
 # Módulo Documentos — plano para aprovação
 
-**Situação:** plano. Nenhum código foi escrito. Nada começa sem a aprovação do dono.
+**Situação:** plano **aprovado pelo dono em 15/12/2026**, com as 14 decisões da seção 12.
+Etapa atual: **DOC0** (validação da lista, planilha `DOC0-lista-de-referencia.xlsx`).
+A DOC1 tem plano próprio em `DOC1-PLANO.md`, aguardando aprovação.
 **Pedido do dono:** 15/12/2026. **Absorve o item AP184 do backlog** (documentos da
 franqueadora e dos franqueados, 20/11/2026).
 
@@ -440,9 +442,11 @@ rede → unidade.
 
 ---
 
-## 12. Decisões que dependem do dono
+## 12. Decisões do dono (aprovadas em 15/12/2026)
 
-| # | Decisão | Recomendação |
+O dono aprovou as 14 recomendações como estavam.
+
+| # | Decisão | O que foi decidido |
 |---|---|---|
 | 1 | **Nome do módulo no menu** | "Documentos" |
 | 2 | **Faixa própria de migração e versão** (como Empresarial, Indica, Rita, Asaas) | Sim: faixa **5000+** e `DOCUMENTOS_VERSION`. O módulo é grande e vai conviver com outras sessões |
