@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.514.1",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Documentos: o botão \"Nova versão\" da ficha do documento voltou a aparecer",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na ficha de um documento, o botão \"Nova versão\" no alto da tela aparecia como uma caixa branca vazia. Agora ele aparece com o nome e o ícone, como os outros botões do cabeçalho.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O manual passou a dizer que o Admin Master pode aprovar o pedido de \"não se aplica\" que ele mesmo fez. Para as demais funções continua valendo: quem pediu não aprova o próprio pedido.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.514.0",
     data: "2026-12-15",
     migracao: null,

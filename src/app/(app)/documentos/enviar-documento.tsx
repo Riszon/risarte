@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { BOTAO_NO_CABECALHO } from "@/components/cabecalho-modulo";
 import {
   Dialog,
   DialogContent,
@@ -51,6 +52,7 @@ export function EnviarDocumento({
   hoje,
   versaoAtual,
   compacto = false,
+  noCabecalho = false,
 }: {
   clinicId: string;
   typeId: string;
@@ -61,6 +63,8 @@ export function EnviarDocumento({
   hoje: string;
   versaoAtual: number | null;
   compacto?: boolean;
+  /** O botão mora no cabeçalho escuro da tela: usa a tradução do contorno para fundo forte. */
+  noCabecalho?: boolean;
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
@@ -140,7 +144,12 @@ export function EnviarDocumento({
 
   return (
     <>
-      <Button size={compacto ? "xs" : "sm"} variant={versaoAtual ? "outline" : "default"} onClick={() => setAberto(true)}>
+      <Button
+        size={compacto ? "xs" : "sm"}
+        variant={noCabecalho || versaoAtual ? "outline" : "default"}
+        className={noCabecalho ? BOTAO_NO_CABECALHO : undefined}
+        onClick={() => setAberto(true)}
+      >
         <Upload className="size-3.5" />
         {versaoAtual ? "Nova versão" : "Enviar"}
       </Button>

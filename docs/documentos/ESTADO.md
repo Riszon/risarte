@@ -10,8 +10,20 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 **aplicadas no TREINO** (15/12/2026, pela nuvem, `treino:sql -- aplicar`, e de
 novo para provar que roda duas vezes) e **na PRODUÇÃO** (o dono, 15/12/2026,
 5000 antes da 5001; conferido de fora: sem login `doc_visible_clinics` recusa
-com "permission denied" e `doc_types` existe e não entrega nada). **Falta:** o
-PR ser juntado ao `main` e o teste na tela. **Não visto na
+com "permission denied" e `doc_types` existe e não entrega nada). PR #10 juntado ao `main` (15/12/2026).
+**Testado na tela do treino pela nuvem (15/12/2026, 0.514.0):** checklist,
+característica raio X = Não (RAD-05 e PES-08 vão para "Não exigidos"), envio do
+alvará e nova versão (DOC-000005, versões 1 e 2, ficha com histórico), "Voltar a
+exigir", pedido de "não se aplica" aprovado por OUTRA conta, busca sem acento e as
+telas de tipos e características. Sem erro de página. **Achado: AP223** — o Admin
+Master aprova o próprio pedido de "não se aplica". **Decisão do dono (15/12/2026,
+opção B): fica assim**; só o manual 13h mudou (0.514.1). Para as outras funções a
+recusa `OWN_REQUEST` continua. Contas `agente-consultor` e `agente-admin2@example.com` usadas e deixadas
+DESATIVADAS e sem Admin Master. Resíduo no treino (Unidade Teste): DOC-000005
+(alvará de teste, não se apaga) e o ECAD em "Não se aplica"; a resposta do raio X
+voltou para "não respondido". **Achado 2, corrigido na 0.514.1:** o botão "Nova
+versão" da ficha do documento aparecia como caixa branca vazia no cabeçalho
+escuro (`EnviarDocumento noCabecalho` → `BOTAO_NO_CABECALHO`). **Não visto na
 tela** (a sessão na nuvem não abre tela logada fora do site do treino, que
 publica o `main`).
 

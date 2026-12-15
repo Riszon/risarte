@@ -37,6 +37,14 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.514.1 — DOCUMENTOS: O BOTÃO "NOVA VERSÃO" DA FICHA (15/12/2026; sem migração)
+>
+> Achado no teste da DOC1 na tela do treino: na ficha do documento o botão
+> "Nova versão" ficava no cabeçalho escuro com `variant="outline"` e aparecia como
+> uma caixa branca vazia (a mesma armadilha do botão "Painel" de 10/09/2026).
+> `EnviarDocumento` ganhou `noCabecalho`, que usa `BOTAO_NO_CABECALHO`. O resto
+> do teste passou (bloco no `docs/documentos/ESTADO.md`); achado AP223 no backlog.
+
 > ## 🧭 0.514.0 — MÓDULO DOCUMENTOS, DOC1: O ALICERCE (15/12/2026; migrações 5000 e 5001; Documentos 0.1.0)
 >
 > O módulo de gestão de documentos da rede, primeira etapa (planos aprovados:

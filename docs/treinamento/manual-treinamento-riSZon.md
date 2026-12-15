@@ -8789,7 +8789,8 @@ aparece. Estado e cidade vêm do cadastro da unidade.
 motivo, que ele deixe de ser exigido. **Até a franqueadora aprovar, ele
 continua pendente.** Quem aprova vê os pedidos no alto da tela, com
 **Aprovar** e **Recusar** (recusar pede o motivo). Quem pediu não aprova o
-próprio pedido. Uma dispensa aprovada pode ser desfeita em **Voltar a exigir**.
+próprio pedido; a exceção é o **Admin Master**, que pode aprovar o pedido que
+ele mesmo fez. Uma dispensa aprovada pode ser desfeita em **Voltar a exigir**.
 
 **Procurar.** O campo de busca no alto procura nos documentos enviados de
 todas as unidades que você vê: nome, código, número, órgão ou unidade, sem
