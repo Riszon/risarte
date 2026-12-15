@@ -6957,3 +6957,89 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 
 As perguntas 13 a 18 estão em `docs/asaas/perguntas-recorrencia-2-asaas.txt`.
 - O que acontece com as cobranças já geradas de uma assinatura quando o split do molde muda (a documentação diz que não mudam; o riSZon precisaria atualizar cada uma, como na troca das taxas da rede).
+
+## 25. O MED do Pix (contestação pelo Mecanismo Especial de Devolução): PLANO (15/12/2026; migração 4034; nada construído, espera a aprovação e o "pode")
+
+Decidido pelo dono em 15/12/2026 (24.10.9): entrega própria, antes do piloto, para **todo Pix** que o riSZon emite.
+
+### 25.1 Como é hoje (conferido no código em 15/12/2026)
+
+- **O riSZon não recebe o MED.** Os avisos `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` não estão na lista que ele assina no Asaas (`src/lib/asaas/api.ts`).
+- **A rota dos avisos aceita qualquer aviso** (`src/app/api/webhooks/asaas/[ref]/route.ts` grava o evento bruto). Mas `_gateway_apply_event` ignora o que não começa com `PAYMENT_` ("sem efeito"). Hoje, um bloqueio que chegasse seria gravado e esquecido.
+- **Se a devolução do MED for efetivada,** chega `PAYMENT_REFUNDED` e o riSZon trata como estorno comum:
+  - desfaz a baixa;
+  - **supõe que o split voltou** e põe a taxa da rede "a cobrar" da unidade (`_gateway_split_refunded`).
+  - Se no MED o Asaas tirar tudo da conta da unidade e deixar o split com a franqueadora (pergunta 17), a unidade pagaria a taxa duas vezes.
+- **A contestação do cartão** é o modelo: a cobrança fica "Em contestação", a baixa continua, e o Gerente, o Financeiro e o Admin Master são avisados (4005, 4014).
+
+### 25.2 O que o Asaas manda (documentação, 15/12/2026)
+
+- `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED`, com:
+  - `account.id`;
+  - `balanceData.value` e `balanceData.date`;
+  - `balanceData.description`;
+  - `balanceData.type`: `PIX_INFRACTION` é o MED; os outros tipos são `JUDICIAL`, `ADMINISTRATIVE` e `CONTRACTUAL_EFFECT`;
+  - `balanceData.paymentId`: a cobrança, que pode vir vazia (sempre vazia no judicial e no administrativo).
+- Devolução efetivada: `PAYMENT_REFUNDED` na cobrança (resposta do Asaas, 15/12/2026).
+- **O sandbox não tem ação para simular o MED** (há para o chargeback do cartão, não para o MED).
+
+### 25.3 O desenho
+
+**1. Os avisos.** O riSZon passa a assinar `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` (versão 5 da lista). A rotina de 10 minutos atualiza o webhook de cada conta sozinha.
+
+**2. O registro de cada bloqueio** (tabela nova `gateway_balance_blocks`): conta, tipo, valor, data, descrição, a cobrança (quando houver), bloqueado em e desbloqueado em. Um bloqueio por aviso; o desbloqueio fecha o bloqueio aberto da mesma conta, tipo, valor e cobrança.
+
+**3. A cobrança bloqueada pelo MED** (`PIX_INFRACTION` com a cobrança achada pelo `paymentId`):
+- **marca na cobrança, sem mudar a situação** (colunas `med_blocked_at` e `med_blocked_cents`). A cobrança continua "Paga" ou "Liquidada", e a baixa continua, como na contestação do cartão. Assim nenhum relatório, baixa ou conta a pagar muda por causa do bloqueio: o dinheiro está retido, não devolvido.
+  - *Alternativa descartada:* uma situação nova "bloqueada_med". Ela obrigaria a mexer em todas as telas e regras que conhecem as situações (estorno, conciliação, painéis, Empresarial) e a guardar a situação anterior para voltar no desbloqueio.
+- **onde aparece:**
+  - na ficha (Financeiro, a parcela e a cobrança): um selo vermelho "**Bloqueada pelo MED**", com o valor bloqueado, a data e a explicação: "O pagador contestou este Pix no banco dele (MED). O Asaas reteve R$ X na conta da unidade enquanto analisa. Se a devolução for confirmada, o valor volta ao pagador e a baixa é desfeita; se não, o valor é liberado.";
+  - no **Painel de cobranças**, aba Cobranças emitidas: o mesmo selo na linha e um filtro novo "Bloqueadas pelo MED";
+  - nas telas das mensalidades (PPR+ e Ortodontia), nas Cobranças da venda e na cobrança do Empresarial: o mesmo selo.
+- **o aviso:** ao Gerente da unidade e ao Financeiro da Franqueadora (e ao Admin Master): "**Pix contestado pelo pagador (MED)** — O Asaas bloqueou R$ X da cobrança de [paciente], paga em dd/mm. Acompanhe pelo painel do Asaas. A baixa continua até a decisão."
+  - Na cobrança mensal da rede (a unidade é a pagadora) e no Empresarial: o mesmo aviso, ao Financeiro e ao Admin Master.
+
+**4. O desbloqueio** (`BALANCE_VALUE_UNBLOCKED` da mesma cobrança):
+- a marca sai (`med_unblocked_at`) e o selo vira "MED encerrado: valor liberado em dd/mm" (fica no histórico da cobrança);
+- aviso aos mesmos: "O Asaas liberou os R$ X que estavam bloqueados pelo MED. Nada muda na baixa."
+
+**5. A devolução efetivada** (`PAYMENT_REFUNDED` numa cobrança marcada):
+- o caminho do estorno de hoje: a baixa é desfeita, a cobrança vira "Estornada" e o aviso diz "**Devolução pelo MED efetivada**";
+- **a taxa da rede: o riSZon passa a ler no Asaas o que aconteceu com o split**, em vez de supor:
+  - na cobrança marcada pelo MED, o aviso do estorno **não** põe a taxa "a cobrar" na hora: a cobrança fica "**split a conferir**";
+  - a rotina de 10 minutos lê a cobrança no Asaas (`GET /v3/payments/{id}`, o `split[].status`):
+    - **split devolvido ou cancelado** → como hoje: a taxa vai "a cobrar" da unidade;
+    - **split mantido** com a franqueadora → a taxa fica "retida": nada a cobrar;
+  - sem resposta do Asaas em 24 horas → aviso ao Financeiro para conferir à mão, e nada é lançado.
+- O mesmo mecanismo serve depois à contestação do cartão (19.41.6, item 2), **fora desta entrega**: ali o comportamento de hoje continua.
+
+**6. Os bloqueios sem cobrança, ou de outro tipo** (`JUDICIAL`, `ADMINISTRATIVE`, `CONTRACTUAL_EFFECT`, ou `PIX_INFRACTION` sem `paymentId` achado):
+- aviso ao Admin Master e ao Financeiro: "**Asaas: saldo bloqueado na conta [unidade]** — R$ X, motivo: [tipo e descrição]. Confira no painel do Asaas.";
+- a **Conciliação** (Central › Peças do piloto, 4022) ganha a linha "Saldo bloqueado no Asaas", por conta, com os bloqueios abertos;
+- nada muda no razão.
+
+**7. A permissão.** Ver e filtrar o MED: quem já vê as cobranças. Não há botão de ação: a defesa no MED é feita no painel do Asaas.
+
+### 25.4 Os números
+
+- **Migração 4034** (a próxima livre da faixa do Asaas; a 4031, a 4032 e a 4033 estão nos dois bancos). Ao aprovar, a reserva vai para o `CLAUDE.md` do `main`, para as sessões da nuvem não usarem o mesmo número.
+- A 4034 acrescenta só a própria linha à lista das migrações (posição 40), como a 4031, a 4032 e a 4033.
+- Funções alteradas por trecho, com âncora (`ANCORA_FALTANDO` se a produção estiver diferente): `_gateway_apply_event` (o ramo dos dois avisos, antes do filtro dos `PAYMENT_`), `_gateway_event_refund` (o "split a conferir" na cobrança marcada) e as leituras das telas (a ficha, o Painel de cobranças, as Cobranças da venda). As leituras do Painel e da conciliação recebem os campos novos.
+
+### 25.5 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: aviso de bloqueio com e sem cobrança; o selo e o aviso; o desbloqueio; a devolução efetivada com o split devolvido (taxa "a cobrar") e com o split mantido (taxa "retida"); o aviso repetido não duplica; um bloqueio judicial.
+- **A migração** no treino: aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha; mantém as linhas da 4031 a 4033.
+- **Testes** da tela e das regras puras.
+- **O MED de verdade não dá para provar** (nem no sandbox): entra no roteiro da homologação como C19 ("um Pix de R$ 10,00 contestado pelo dono no banco dele"), a fazer só com o "pode" do dono na hora.
+
+### 25.6 Tamanho
+
+Média: a tabela, três colunas na cobrança, dois ramos nos avisos, a leitura do split pela rotina, o selo em cinco telas, o filtro no Painel e a linha na Conciliação.
+
+### 25.7 Decisões para o dono
+
+1. **Marca na cobrança, sem situação nova** (25.3, item 3): aprova? A baixa continua durante o bloqueio, como na contestação do cartão.
+2. **A leitura do split no Asaas** (25.3, item 5) só para o MED nesta entrega, com a contestação do cartão depois?
+3. **Quem é avisado:** o Gerente, o Financeiro da Franqueadora e o Admin Master no MED de cobrança da unidade; o Financeiro e o Admin Master nos bloqueios sem cobrança. Aprova?
+4. **Reservar a 4034** no `CLAUDE.md` do `main` agora (só documento, sem código), para as sessões da nuvem não usarem o número?
