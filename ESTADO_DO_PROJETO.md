@@ -53,7 +53,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - **Provas:** ensaio no treino em transação desfeita 11/11
 >   (`docs/comercial/ensaio-0446.sql`; sem a migração, 2 falham); régua
 >   `follow-up-encerra-a-apresentacao.test.ts`, provada quebrando. ✅ 0446 no
->   TREINO (1·true·false·true·0). ⏳ Falta a PRODUÇÃO (o dono roda). **Não
+>   TREINO (1·true·false·true·0). ✅ No `main` pelo PR #9 (15/12/2026).
+>   ⏳ Falta a PRODUÇÃO (o dono roda). **Não
 >   visto na tela.**
 >
 > ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)

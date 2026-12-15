@@ -497,8 +497,8 @@ Syncthing se comportarem de forma estranha.**
   no ESTADO).** "Iniciar follow-up" encerra a apresentação em atendimento.
   ⚠️ **Ao recriar `commercial_start_followup`, partir da 0446** (a chamada a
   `update_attendance`; régua `follow-up-encerra-a-apresentacao.test.ts`).
-  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). Só no branch:
-  falta o PR, a PRODUÇÃO (o dono roda) e o teste na tela. Não visto na tela.
+  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). ✅ No `main` (PR #9, 15/12/2026).
+  Falta a PRODUÇÃO (o dono roda) e o teste na tela. Não visto na tela.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
