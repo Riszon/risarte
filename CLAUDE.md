@@ -486,10 +486,12 @@ Syncthing se comportarem de forma estranha.**
   `_gateway_apply_event`, `charge_refund_check`, `card_block_refund_check`,
   `card_block_refund_preview`, `refund_request_create`, `distrato_refund_request`,
   `charge_split_history` e `gateway_regua_unit_overview`: ao recriar uma delas, partir da 4031.
-  🔒 **A 4034 está RESERVADA** para o MED do Pix (sessão do Asaas no PC; plano aprovado
-  pelo dono em 15/12/2026, `docs/integracao-asaas.md` seção 25). A próxima migração do
-  Asaas de outra sessão usa a **4035**, e mantém na lista `gateway_asaas_migrations` as
-  linhas da 4031 em diante (a 4034 entra na posição 40).
+  ✅ **A 4034** (o MED do Pix; sessão do Asaas no PC; spec seção 25) **está nos dois bancos
+  (produção em 15/12/2026) e no `main` (0.516.0, Asaas 0.35.0)**. A próxima migração do Asaas
+  usa a **4035** e mantém na lista `gateway_asaas_migrations` as linhas da 4031 à 4034
+  (posições 37 a 40). ⚠️ A 4034 mexe em `_gateway_apply_event` (ramo dos avisos de saldo),
+  `_gateway_event_refund`, `sale_charges_read`, `corporate_live_charge` e
+  `gateway_charges_list`: ao recriar uma delas, partir da 4034.
 - ✅ **AP201, 2ª parte, no `main`** (PR #6, 11/12/2026, nuvem; core 0.510.0, Asaas 0.33.0,
   migração **4033**; bloco no `docs/asaas/ESTADO.md`). O dono testou a 0.509.0 e o
   contrato dos relatos seguia "Fora do Asaas": era contrato ANTIGO (maquininha). A
