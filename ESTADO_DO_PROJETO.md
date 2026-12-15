@@ -37,6 +37,25 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.513.0 — INICIAR FOLLOW-UP ENCERRA A APRESENTAÇÃO (15/12/2026; migração 0446; AP207)
+>
+> **Defeito (achado no AP206):** `commercial_start_followup` (0155), o item
+> "Iniciar follow-up" do menu do cartão, levava o cartão para Follow-up sem
+> encerrar o atendimento. Arrastar para Follow-up (`commercial_set_stage`,
+> 0293) já encerrava.
+>
+> - **Banco (0446):** a função foi recriada a partir do corpo em vigor, com a
+>   mesma regra do `commercial_set_stage`: acha a apresentação comercial do
+>   cliente "em atendimento" e chama `update_attendance(…, 'done')`. A espera
+>   não é tocada; "quem chamou conclui" vale (NOT_CALLER desfaz tudo); não
+>   exige resumo. Assinatura e permissões iguais. Não mexe em dado.
+> - **Tela:** nada muda; `startFollowup` já traduz a recusa (`mapError`).
+> - **Provas:** ensaio no treino em transação desfeita 11/11
+>   (`docs/comercial/ensaio-0446.sql`; sem a migração, 2 falham); régua
+>   `follow-up-encerra-a-apresentacao.test.ts`, provada quebrando. ✅ 0446 no
+>   TREINO (1·true·false·true·0). ⏳ Falta a PRODUÇÃO (o dono roda). **Não
+>   visto na tela.**
+>
 > ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)
 >
 > **Pedido do dono (14/12/2026):** o cliente tem de sair de "Em atendimento"

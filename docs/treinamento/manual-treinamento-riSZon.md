@@ -4950,12 +4950,14 @@ a data e o motivo.
 > |---|---|
 > | Recebe o cliente e coloca **em espera** | O cartão mostra **Em espera** e há quantos minutos |
 > | — | Você move o cartão para **Acontecendo agora** → o cliente vira **Em atendimento** na tela dela |
-> | — | Você clica em **Finalizar apresentação** (na aba Apresentação do cliente ou no menu do cartão; exige o resumo) ou marca **Follow-up**, **Cancelado** ou **Perdido** → o atendimento é **concluído** sozinho |
+> | — | Você clica em **Finalizar apresentação** (na aba Apresentação do cliente ou no menu do cartão; exige o resumo) ou marca **Follow-up** (arrastando o cartão ou pelo item **Iniciar follow-up** do menu dele), **Cancelado** ou **Perdido** → o atendimento é **concluído** sozinho |
 > | — | Você registra o **aceite do cliente** sem ter finalizado antes → o atendimento é **concluído** sozinho (rede de segurança, desde a v0.511.0). Se a negociação for reaberta depois, o atendimento não volta |
 > | — | A **venda é concluída** (contrato + pagamento confirmados, por você ou pela Assistente) → o atendimento é **concluído** sozinho |
 >
 > **Follow-up só encerra o que estava acontecendo:** mandar para follow-up um
-> cliente que nem foi apresentado não marca a apresentação como feita.
+> cliente que nem foi apresentado não marca a apresentação como feita. E quem
+> encerra é **quem chamou o cliente** (ou o Admin): se outra pessoa tentar, o
+> sistema avisa e o cartão não muda.
 >
 > **Um atendimento aberto de cada vez.** Enquanto você tiver um atendimento
 > sem concluir, o sistema não deixa chamar outro cliente — é o que mantém a
