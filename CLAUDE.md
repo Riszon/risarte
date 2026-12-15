@@ -505,6 +505,12 @@ Syncthing se comportarem de forma estranha.**
   chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
   recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
   em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
+- ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.513.1, sem migração; bloco
+  0.513.1 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
+  aberto/análise de propósito (defeitos com AP e o OC-00038). Novos AP209–AP222.
+  ⚠️ **`backlog -- ligar` liga o relato do TREINO por padrão**: relato da
+  produção leva `--banco-do-relato producao`. ⚠️ **0.513.1 (OC-00038) só no
+  branch:** falta PR e merge; depois, fechar o OC-00038 com a versão.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba

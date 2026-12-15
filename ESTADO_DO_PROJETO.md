@@ -37,6 +37,22 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.513.1 — A OBSERVAÇÃO DA CONTA A PAGAR APARECE + VARREDURA DOS RELATOS (15/12/2026; sem migração)
+>
+> **OC-00038:** a observação gravada ao lançar a conta a pagar (`payables.notes`,
+> já lida em `PayableView.notes`) não aparecia em tela nenhuma; agora sai na
+> linha da conta, abaixo de "lançada por" (`payables-board.tsx`). Manual 2.3,
+> EV-416. Não visto na tela. ⏳ No branch, aguarda PR/merge; o OC-00038 fica
+> aberto até ir ao ar.
+>
+> **Varredura dos relatos (pedido do dono), produção e treino:** dos 37 em
+> aberto/em análise ficaram 6 — os defeitos reais OC-00051 (AP209), OC-00050
+> (AP220), OC-00035 (AP213), OC-00178 treino (AP189), OC-00199 treino (AP200) e
+> o OC-00038. Itens novos AP209–AP222 (AP218, AP221 e AP222 são tarefas do
+> dono). ⚠️ `backlog -- ligar` sem `--banco-do-relato` liga o relato do TREINO:
+> para relato da produção, `--banco-do-relato producao` (o OC-00047 do treino
+> ficou ligado ao AP218 por engano, anotado no item).
+
 > ## 🧭 0.513.0 — INICIAR FOLLOW-UP ENCERRA A APRESENTAÇÃO (15/12/2026; migração 0446; AP207)
 >
 > **Defeito (achado no AP206):** `commercial_start_followup` (0155), o item
