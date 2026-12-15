@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.513.0",
+    data: "2026-12-15",
+    migracao: "0446",
+    titulo: "Iniciar follow-up também tira o cliente de \"Em atendimento\"",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No quadro do Comercial, o item Iniciar follow-up do menu do cartão levava o cliente para Follow-up mas deixava a apresentação como \"Em atendimento\" na recepção, e o consultor não conseguia chamar o próximo. Agora ele conclui o atendimento sozinho, como já acontecia ao arrastar o cartão para Follow-up.",
+        papeis: ["commercial_consultant", "commercial_assistant", "receptionist", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.512.0",
     data: "2026-12-14",
     migracao: "0445",
