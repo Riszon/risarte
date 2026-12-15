@@ -499,7 +499,12 @@ Syncthing se comportarem de forma estranha.**
   `update_attendance`; régua `follow-up-encerra-a-apresentacao.test.ts`).
   Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). ✅ No `main` (PR #9, 15/12/2026).
   ✅ 0446 na PRODUÇÃO (o dono, 15/12/2026, "resultado esperado"; não
-  conferido de fora). Falta o teste na tela. Não visto na tela.
+  conferido de fora). ✅ Testado na tela do treino pela nuvem (15/12/2026,
+  conta `agente-consultor@example.com`, reativada e desativada de novo):
+  "Follow-up iniciado.", cartão em Follow-up e atendimento concluído por quem
+  chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
+  recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
+  em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba

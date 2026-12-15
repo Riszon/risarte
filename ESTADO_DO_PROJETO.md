@@ -55,8 +55,10 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `follow-up-encerra-a-apresentacao.test.ts`, provada quebrando. ✅ 0446 no
 >   TREINO (1·true·false·true·0). ✅ No `main` pelo PR #9 (15/12/2026).
 >   ✅ **0446 na PRODUÇÃO** (o dono, 15/12/2026, "resultado esperado"; não
->   conferido de fora). **Não
->   visto na tela.**
+>   conferido de fora). ✅ **Visto na tela do treino** (15/12/2026, Consultor
+>   de teste): iniciar a apresentação e clicar em Iniciar follow-up → "Follow-up
+>   iniciado.", cartão em Follow-up, atendimento `done` por quem chamou. Não
+>   visto: a tela de Atendimento da recepção.
 >
 > ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)
 >
