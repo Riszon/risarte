@@ -1,6 +1,6 @@
 # Módulo Documentos — plano para aprovação
 
-**Situação:** plano **aprovado pelo dono em 15/12/2026**, com as 14 decisões da seção 12.
+**Situação:** plano **aprovado pelo dono em 15/12/2026**, com as 14 decisões da seção 12. **DOC1 entregue no branch** (estado em `ESTADO.md`).
 Etapa atual: **DOC0** (validação da lista, planilha `DOC0-lista-de-referencia.xlsx`).
 A DOC1 tem plano próprio em `DOC1-PLANO.md`, aguardando aprovação.
 **Pedido do dono:** 15/12/2026. **Absorve o item AP184 do backlog** (documentos da

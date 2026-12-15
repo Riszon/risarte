@@ -62,6 +62,9 @@ resultado como se fosse o banco inteiro.
    `gateway_*` e `central_*` no `public`; estado em `docs/asaas/ESTADO.md`,
    especificação em `docs/integracao-asaas.md`; `ASAAS_VERSION`/`ASAAS_MIGRATION`
    no `version.ts`; branch `feat/asaas-integration`, worktree `wt-asaas`).
+   **O módulo Documentos usa 5000+** (tabelas `doc_*` no `public`; estado em
+   `docs/documentos/ESTADO.md`; `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION`
+   no `version.ts`).
 2. **Documentos de estado separados:** cada projeto atualiza só os SEUS documentos
    (acima). Nunca mexer no documento de estado do outro projeto.
 3. **Versão separada** (`src/lib/version.ts`): o core edita `APP_VERSION`/
@@ -416,6 +419,16 @@ Syncthing se comportarem de forma estranha.**
 
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
+
+**15/12/2026 (módulo Documentos, DOC0 e DOC1) — sessão na nuvem (core 0.514.0; Documentos 0.1.0, migrações 5000 e 5001; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- **Plano do módulo Documentos aprovado** (14 decisões; `docs/documentos/DOCUMENTOS-PLANO.md`,
+  com a lista de referência pesquisada nas normas e a planilha da DOC0) e **DOC1 entregue
+  no branch** (`docs/documentos/ESTADO.md`). ⚠️ **Faixa 5000+ = Documentos.** ⚠️ Só o
+  Admin Master vê até o dono liberar (D2). ⚠️ A função `quality_franchisor` fica fora de
+  `user_full_access_clinic_ids` (não vê pacientes): ao recriar, partir da 5001.
+- ✅ 5000 e 5001 no TREINO (ensaio 31/31, desfeito). **Falta:** PR, produção (o dono, 5000
+  antes da 5001) e o teste na tela. Não visto na tela. AP208 (RDC 1.002 com o RT) com o dono.
 
 **08/12/2026 (acesso da nuvem ao backlog) — sessão na nuvem (sem versão nova; migração 0443, aplicada nos dois bancos; branch `claude/riszon-backlog-levantamento-f1q2is`, PR aberto)**
 

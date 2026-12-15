@@ -39,6 +39,7 @@
 13c. [Para o Admin Master: a Auditoria](#13c-para-o-admin-master-a-auditoria)
 13f. [A assistente virtual (Rita)](#13f-a-assistente-virtual-rita)
 13g. [A Central de Configuração](#13g-a-central-de-configuração)
+13h. [Documentos da unidade](#13h-documentos-da-unidade)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -8726,6 +8727,91 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 **O atraso:** quem marca a empresa em atraso e suspende continua sendo a rotina do Empresarial. Se o Asaas disser outra coisa, a divergência aparece na aba Empresarial da Central.
 
 **Os percentuais:** a implantação é sempre 100% da RisLife (o campo em Empresarial › Configurações não muda mais). A mensalidade continua configurável, com exceção por empresa.
+
+## 13h. Documentos da unidade
+
+*(desde a versão 0.514.0; por enquanto só o Admin Master vê)*
+
+**Para que serve:** guardar num lugar só os documentos que cada unidade
+precisa ter (alvará, licença sanitária, CRO, bombeiros, laudos, contratos...),
+mostrar o que já foi enviado, o que falta e o que venceu.
+
+**Onde:** **Documentos**, no menu principal.
+
+**Quem vê:** hoje, só o Admin Master. As permissões do módulo (grupo
+**Documentos** em Administração → Permissões) nascem sem nenhuma função
+marcada; o Admin Master libera quando quiser. A função nova **Qualidade e
+Conformidade (Franqueadora)** existe para cuidar disso na rede. Ela **não vê
+pacientes**: o alcance dela é só nos documentos.
+
+**O checklist se monta sozinho.** A tela mostra, para a unidade escolhida no
+alto, os documentos que ela precisa ter, separados por categoria (Societário
+e fiscal, Sanitário, Radiologia, CRO, Bombeiros e prédio, Pessoas e saúde
+ocupacional, LGPD, Franquia, Contratos, POPs, Orientações). Ninguém monta a
+lista à mão: ela vem dos **tipos de documento** cruzados com as
+**características da unidade**.
+
+| Situação | O que quer dizer |
+|---|---|
+| **Pendente** | A unidade precisa ter e ainda não enviou |
+| **Enviado** | Tem versão enviada e dentro da validade |
+| **Vencido** | A validade da versão atual já passou |
+| **Não se aplica** | A franqueadora aprovou que este documento não vale para a unidade |
+| **Não exigido aqui** | A regra do lugar ou uma característica da unidade tira o documento (aparece no fim da tela, com o motivo) |
+
+**Enviar um documento.** Clique em **Enviar** na linha (ou **Nova versão**,
+quando já existe uma). Escolha o arquivo (PDF, imagem ou Word, até 20 MB) e
+preencha a **emissão**, a **validade**, o **número** e o **órgão**. A janela
+mostra até quando o documento vale antes de enviar:
+
+- documento **sem validade** não pede data;
+- documento com **validade escrita** exige a data que está no papel;
+- documento com **prazo padrão** calcula a validade pela emissão (por exemplo,
+  a licença sanitária de Londrina vale 2 anos; no restante do Paraná, 1 ano).
+  Se o papel tiver outra data escrita, preencha: ela vale.
+
+**Nada se apaga.** Cada envio vira uma versão nova; a anterior fica no
+histórico, marcada como substituída. Cada documento ganha um código que não
+muda nunca (`DOC-000123`): clique nele para abrir a **ficha**, com o arquivo
+de cada versão, quem enviou e quando, e a linha do tempo.
+
+**Quem envia:** quem tem **Enviar documentos** envia todos. Quem tem só
+**Enviar documentos clínicos** envia os de Sanitário, Radiologia e CRO (é a
+permissão pensada para o Coordenador Clínico).
+
+**Características da unidade.** Botão **Características**, no alto. São
+perguntas como "Tem aparelho de raio X?" e "Tem empregados com carteira
+assinada?". Responder **Não** tira do checklist os documentos que dependem
+daquilo. **Pergunta sem resposta mantém o documento exigido:** na dúvida, ele
+aparece. Estado e cidade vêm do cadastro da unidade.
+
+**"Não se aplica".** Num documento pendente, **Não se aplica** pede, com o
+motivo, que ele deixe de ser exigido. **Até a franqueadora aprovar, ele
+continua pendente.** Quem aprova vê os pedidos no alto da tela, com
+**Aprovar** e **Recusar** (recusar pede o motivo). Quem pediu não aprova o
+próprio pedido. Uma dispensa aprovada pode ser desfeita em **Voltar a exigir**.
+
+**Procurar.** O campo de busca no alto procura nos documentos enviados de
+todas as unidades que você vê: nome, código, número, órgão ou unidade, sem
+precisar de acento.
+
+**Tipos de documento (franqueadora).** Botão **Tipos de documento**. Cada tipo
+é cadastrado uma vez e vale para a rede inteira: nome, categoria, validade,
+peso (impede funcionar, autuação provável, boa prática), quem vê (equipe,
+gestão da unidade, restrito, pessoal, só franqueadora), base legal e o texto
+"como conseguir este documento". Em **Onde vale e por quanto tempo** ficam as
+regras por estado, município ou unidade (por exemplo, "Londrina: 2 anos"). A
+regra mais específica ganha.
+
+O cadastro inicial veio da pesquisa nas normas e aparece como **proposta**
+até ser revisado. Ao salvar um tipo pela tela, ele deixa de ser proposta.
+
+**Ainda não existe nesta versão:** avisos de vencimento, "a vencer", a
+conferência do documento pela franqueadora, a nota de conformidade e o painel
+da rede. Documentos de cada profissional, trabalhador e equipamento também
+chegam depois. Fazem parte das próximas etapas do módulo.
+
+---
 
 ## 14. Checklists
 

@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.514.0",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Novo módulo Documentos: o checklist de documentos de cada unidade (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Chegou o menu Documentos: para cada unidade, a lista dos documentos que ela precisa ter (alvará, licença sanitária, CRO, bombeiros...), com o que já foi enviado, o que falta e o que venceu. Enviar de novo cria uma versão nova, e a anterior fica guardada. Por enquanto só o Admin Master vê; a equipe passa a ver quando ele liberar em Permissões.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Nova função na Franqueadora: Qualidade e Conformidade. Ela cuida dos documentos da rede e não vê pacientes.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.513.0",
     data: "2026-12-15",
     migracao: "0446",

@@ -1,6 +1,6 @@
 # DOC1 — Alicerce do módulo Documentos (plano para aprovação)
 
-**Situação:** plano. Nenhum código foi escrito.
+**Situação:** aprovado pelo dono em 15/12/2026 (D1–D5) e **entregue no branch** (Documentos 0.1.0, migrações 5000 e 5001; estado em `ESTADO.md`).
 **Base:** `DOCUMENTOS-PLANO.md`, aprovado pelo dono em 15/12/2026 (14 decisões).
 
 ## 1. O que o dono passa a poder fazer ao fim da DOC1
