@@ -6885,7 +6885,7 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 - **A oferta automática na assinatura (Jornada 4) não é usada.** O riSZon cria as assinaturas sempre com `pixAutomaticAuthorizationMode = DISABLED`, se um dia criar alguma, para o Asaas não oferecer um segundo caminho ao paciente.
 - **Caem:** a decisão 24.10.5-2 (PPR+ sem novas tentativas) e o aviso do reajuste que cancelaria a autorização da assinatura (24.10.3, item 2). Fica o aviso do teto antes de qualquer reajuste.
 - **A pergunta 14 continua na lista:** se um dia o Asaas aceitar o split no QR Code inicial, a opção A fica com split desde o 1º pagamento, sem mudar o caminho.
-- **Continuam para o dono:** 24.10.5, itens 4 (a entrega do MED antes do piloto) e 5 (a ordem, com o Empresarial primeiro). O item 3 foi decidido em 24.10.8.
+- **Continua para o dono:** 24.10.5, item 5 (a ordem, com o Empresarial primeiro). O item 3 foi decidido em 24.10.8 e o item 4 em 24.10.9.
 
 #### 24.10.8 Decisão do dono: o piso do teto, uma margem por produto (15/12/2026)
 
@@ -6916,6 +6916,21 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 > **Como escolher:** margem maior deixa espaço para reajustes e variações (menos recusas), mas mostra ao paciente um valor máximo mais alto na hora de autorizar. Margem menor assusta menos, mas um reajuste pode passar do teto.
 >
 > **Quando a mudança vale:** só para as autorizações feitas depois. Quem já autorizou fica com o piso de quando autorizou. Antes de um reajuste, a tela avisa quantos pacientes pagam por Pix Automático, para a unidade orientar cada um a rever o valor máximo no banco.
+
+#### 24.10.9 Decisão do dono: o MED antes do piloto, em entrega própria (15/12/2026)
+
+**Decisão:** a contestação do Pix pelo MED vira **uma entrega própria, antes do piloto**, separada da ASA4B. Vale para **todo Pix** emitido pelo riSZon (parcela, venda direta, mensalidade, Empresarial, cobrança mensal da rede), não só para o Pix Automático.
+
+**O que entra** (o desenho de 24.10.3, item 5):
+1. assinar `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` (a versão da lista de avisos sobe; a rotina de 10 minutos atualiza o webhook de cada conta);
+2. bloqueio `PIX_INFRACTION` com a cobrança identificada: a cobrança fica **"Bloqueada pelo MED"**, com o valor e a data, na ficha e no Painel de cobranças, com aviso ao Gerente e ao Financeiro;
+3. desbloqueio: a cobrança volta ao normal, com aviso de que o MED foi encerrado a favor da unidade;
+4. devolução efetivada (`PAYMENT_REFUNDED`): o caminho do estorno de hoje, com a taxa da rede devida; ela vai "a cobrar" se o split tiver sido revertido, lido no Asaas (19.41.6, item 2);
+5. bloqueio sem cobrança identificada, ou judicial, administrativo ou de efeito contratual: aviso ao Admin Master e ao Financeiro, com o valor; a Conciliação mostra o saldo bloqueado.
+
+**Antes de construir:** o plano da entrega (migração, telas, provas) vai ao dono para aprovação, como as outras. A pergunta 17 (o split no MED) não trava a entrega: o item 4 lê no Asaas o que aconteceu com o split.
+
+**O que não dá para provar no sandbox:** o MED de verdade. Entra no roteiro da homologação (item a acrescentar quando o plano for aprovado).
 
 #### 24.10.6 O que não sei
 
