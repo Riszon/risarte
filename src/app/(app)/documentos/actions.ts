@@ -292,3 +292,116 @@ export async function salvarSubcategoria(id: string | null, mae: string | null, 
   revalidatePath("/documentos", "layout");
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// DOC2 (5002): CONFERÊNCIA, PROTOCOLO DE RENOVAÇÃO E RESPONSÁVEL
+// ---------------------------------------------------------------------------
+
+/** Aceitar ou devolver uma versão (só os tipos de peso 5 passam por aqui). */
+export async function conferirVersao(versionId: string, aceitar: boolean, nota: string): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(versionId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_review_version", {
+    p_version_id: versionId,
+    p_accept: aceitar,
+    p_note: texto(nota),
+  });
+  if (error) return erro(error, "Não foi possível registrar a conferência.");
+  await logAudit({ action: "update", entityType: "doc_version", entityId: versionId });
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/**
+ * Passo 1 do protocolo: autoriza o navegador a mandar o arquivo para a pasta
+ * do documento. A regra de leitura do documento (RLS) diz se a pessoa o vê;
+ * quem pode anexar o banco decide no passo 2.
+ */
+export async function prepararProtocolo(input: {
+  documentId: string;
+  arquivo: { tipo: string; tamanho: number };
+}): Promise<Resultado<{ path: string; token: string }>> {
+  await getSessionContext();
+  if (!UUID.test(input.documentId)) return { ok: false, error: "Pedido inválido." };
+  const recusa = recusaDoArquivo({ size: input.arquivo.tamanho, type: input.arquivo.tipo });
+  if (recusa) return { ok: false, error: recusa };
+  const supabase = await createClient();
+  const { data: doc } = await supabase
+    .from("doc_documents")
+    .select("id, clinic_id")
+    .eq("id", input.documentId)
+    .maybeSingle<{ id: string; clinic_id: string }>();
+  if (!doc) return { ok: false, error: "Documento não encontrado." };
+  const path = caminhoDoArquivo(doc.clinic_id, doc.id, randomUUID(), input.arquivo.tipo);
+  const { data: assinado, error } = await createAdminClient().storage.from(BUCKET).createSignedUploadUrl(path);
+  if (error || !assinado?.token) {
+    console.error("documentos: upload url (protocolo) failed:", error?.message);
+    return { ok: false, error: "Não foi possível preparar o envio do arquivo. Tente de novo em instantes." };
+  }
+  return { ok: true, path, token: assinado.token };
+}
+
+/** Passo 2: com o arquivo na pasta, o banco registra o protocolo (para os avisos por até 90 dias). */
+export async function registrarProtocolo(input: {
+  documentId: string;
+  path: string;
+  nomeDoArquivo: string | null;
+  tipoDoArquivo: string | null;
+  tamanho: number | null;
+  numero: string;
+  orgao: string | null;
+  dataDoPedido: string;
+}): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(input.documentId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { data: id, error } = await supabase.rpc("doc_attach_renewal", {
+    p_document_id: input.documentId,
+    p_number: texto(input.numero, 80),
+    p_issuer: texto(input.orgao, 120),
+    p_requested_on: data(input.dataDoPedido),
+    p_file_path: input.path,
+    p_file_name: texto(input.nomeDoArquivo, 200),
+    p_file_mime: input.tipoDoArquivo,
+    p_file_size: input.tamanho,
+  });
+  if (error || !id) return erro(error, "Não foi possível registrar o protocolo.");
+  await logAudit({ action: "create", entityType: "doc_renewal", entityId: id as string });
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** O link temporário (5 minutos) do arquivo do protocolo. */
+export async function abrirProtocolo(renewalId: string): Promise<Resultado<{ url: string }>> {
+  await getSessionContext();
+  if (!UUID.test(renewalId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { data: r } = await supabase
+    .from("doc_renewals")
+    .select("id, file_path, clinic_id")
+    .eq("id", renewalId)
+    .maybeSingle<{ id: string; file_path: string; clinic_id: string }>();
+  if (!r?.file_path) return { ok: false, error: "Arquivo não encontrado." };
+  const { data: link, error } = await supabase.storage.from(BUCKET).createSignedUrl(r.file_path, 300);
+  if (error || !link?.signedUrl) return { ok: false, error: "Você não tem acesso a este arquivo." };
+  await logAudit({ action: "view", entityType: "doc_renewal", entityId: r.id, clinicId: r.clinic_id });
+  return { ok: true, url: link.signedUrl };
+}
+
+/** Define (ou tira, com `userId` nulo) a pessoa que recebe os avisos do item. */
+export async function definirResponsavel(clinicId: string, typeId: string, userId: string | null): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(clinicId) || !UUID.test(typeId) || (userId !== null && !UUID.test(userId))) {
+    return { ok: false, error: "Pedido inválido." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_set_assignee", {
+    p_clinic_id: clinicId,
+    p_type_id: typeId,
+    p_user_id: userId,
+  });
+  if (error) return erro(error, "Não foi possível definir o responsável.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}

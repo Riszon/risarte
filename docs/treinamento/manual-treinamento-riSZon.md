@@ -8730,7 +8730,8 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 
 ## 13h. Documentos da unidade
 
-*(desde a versão 0.514.0; por enquanto só o Admin Master vê)*
+*(desde a versão 0.514.0; validade, avisos, conferência e protocolo desde a
+0.515.0; por enquanto só o Admin Master vê)*
 
 **Para que serve:** guardar num lugar só os documentos que cada unidade
 precisa ter (alvará, licença sanitária, CRO, bombeiros, laudos, contratos...),
@@ -8754,8 +8755,12 @@ lista à mão: ela vem dos **tipos de documento** cruzados com as
 | Situação | O que quer dizer |
 |---|---|
 | **Pendente** | A unidade precisa ter e ainda não enviou |
-| **Enviado** | Tem versão enviada e dentro da validade |
-| **Vencido** | A validade da versão atual já passou |
+| **Em conferência** | Foi enviado e espera a franqueadora conferir (só os documentos que impedem funcionar) |
+| **Devolvido** | A franqueadora devolveu, com o motivo: envie de novo |
+| **Em dia** | Tem versão valendo, fora do prazo de aviso |
+| **A vencer** | Tem versão valendo, mas já está no prazo de aviso (por exemplo, faltam menos de 90 dias) |
+| **Em renovação** | Está a vencer ou vencido, mas o protocolo de renovação foi anexado |
+| **Vencido** | A validade da versão atual já passou e não há protocolo |
 | **Não se aplica** | A franqueadora aprovou que este documento não vale para a unidade |
 | **Não exigido aqui** | A regra do lugar ou uma característica da unidade tira o documento (aparece no fim da tela, com o motivo) |
 
@@ -8771,9 +8776,58 @@ mostra até quando o documento vale antes de enviar:
   Se o papel tiver outra data escrita, preencha: ela vale.
 
 **Nada se apaga.** Cada envio vira uma versão nova; a anterior fica no
-histórico, marcada como substituída. Cada documento ganha um código que não
+histórico, marcada como substituída (ou como devolvida, quando a franqueadora
+recusou). Cada documento ganha um código que não
 muda nunca (`DOC-000123`): clique nele para abrir a **ficha**, com o arquivo
 de cada versão, quem enviou e quando, e a linha do tempo.
+
+**Conferência pela franqueadora.** Os documentos que **impedem a unidade de
+funcionar** (alvará, licença sanitária, bombeiros, CRO, responsável técnico,
+levantamento radiométrico, Série de Boas Práticas e os principais da
+franquia) passam pela conferência. Ao enviar, a versão fica **Em conferência**.
+**Enquanto isso, continua valendo a versão anterior**, se houver: o alvará
+vigente não some do checklist por causa da conferência. Quem tem **Conferir
+documentos** vê a fila **Para conferir** no alto da tela, abre o arquivo e
+clica em **Aceitar** ou **Devolver** (devolver pede o motivo). A versão
+devolvida avisa na hora quem enviou e o Gerente. Quem enviou não confere a
+própria versão; a exceção é o Admin Master. Os outros documentos entram direto,
+sem conferência.
+
+**Protocolo de renovação.** Num documento **a vencer** ou **vencido**, o botão
+**Anexar protocolo** pede o comprovante, o número, a data do pedido e o órgão.
+Use quando a renovação já foi pedida e o documento novo ainda não chegou. O
+documento passa a **Em renovação** e **os avisos param por até 90 dias**.
+Quando o documento renovado chegar, envie como versão nova: o protocolo se
+encerra sozinho. Se passarem 90 dias sem o documento novo, o protocolo
+**caduca**, o documento volta a vencido (ou a vencer) e os avisos voltam.
+
+**Avisos.** Todo dia, por volta das 8h, o sistema confere os prazos e manda
+**um aviso por documento em cada marco**, sem repetir:
+
+| Quando | Quem recebe |
+|---|---|
+| Cada antecedência do documento (em geral 90, 60 e 30 dias antes) | O Gerente da unidade; no último marco, também o Franqueado |
+| No dia em que vence | O Gerente e o Franqueado |
+| Protocolo que caducou | O Gerente e o Franqueado |
+| Documento que impede funcionar e venceu | Também quem confere na franqueadora |
+| Versões esperando conferência | Quem confere, num resumo por dia |
+| Toda segunda-feira | Quem confere recebe o resumo da rede: vencidos, a vencer em 30 dias e pendentes que impedem funcionar, por unidade |
+
+A antecedência muda conforme o documento: a licença sanitária e os bombeiros
+avisam com 120 dias; as certidões, com 30 e 10; o FGTS (que vale 30 dias),
+com 10 e 3. Na tela de cada tipo dá para mudar. Os avisos chegam no sino, na
+aba **Documentos**, e levam à ficha do documento. **Só recebe quem vê o módulo
+naquela unidade.** Enquanto o acesso não for liberado, os Gerentes não recebem
+nada; o Admin Master recebe só a parte da franqueadora.
+
+**Responsável pelo documento.** Em cada linha, **Responsável** escolhe uma
+pessoa da unidade que recebe todos os avisos daquele documento, além do
+Gerente. Só aparecem pessoas com acesso ao módulo.
+
+**Vencimentos.** O botão **Vencimentos**, no alto, mostra o que vence nos
+próximos 12 meses, mês a mês, com os vencidos em cima. Dá para filtrar por
+unidade, categoria e situação. No checklist, o filtro **Vencimento** mostra só
+os vencidos, os que vencem este mês ou os que vencem em 90 dias.
 
 **Quem envia:** quem tem **Enviar documentos** envia todos. Quem tem só
 **Enviar documentos clínicos** envia os de Sanitário, Radiologia e CRO (é a
@@ -8785,7 +8839,7 @@ assinada?". Responder **Não** tira do checklist os documentos que dependem
 daquilo. **Pergunta sem resposta mantém o documento exigido:** na dúvida, ele
 aparece. Estado e cidade vêm do cadastro da unidade.
 
-**"Não se aplica".** Num documento pendente, **Não se aplica** pede, com o
+**"Não se aplica".** Num documento pendente (ou devolvido), **Não se aplica** pede, com o
 motivo, que ele deixe de ser exigido. **Até a franqueadora aprovar, ele
 continua pendente.** Quem aprova vê os pedidos no alto da tela, com
 **Aprovar** e **Recusar** (recusar pede o motivo). Quem pediu não aprova o

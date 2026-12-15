@@ -62,6 +62,42 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.515.0",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Documentos: avisos de vencimento, conferência pela franqueadora e protocolo de renovação (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "O checklist passou a mostrar quando um documento está a vencer, em renovação, em conferência ou devolvido. Todo dia o sistema avisa no sino, na aba Documentos, quem cuida de cada documento antes de ele vencer (em geral 90, 60 e 30 dias antes) e no dia em que vence.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Os documentos que impedem a unidade de funcionar passam pela conferência da franqueadora: ela aceita ou devolve com o motivo. Enquanto a versão nova é conferida, continua valendo a anterior.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Num documento a vencer ou vencido dá para anexar o protocolo de renovação: os avisos param por até 90 dias. Cada documento pode ter um responsável, que recebe os avisos junto com o Gerente. E a tela Vencimentos mostra o que vence nos próximos 12 meses.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Oito tipos de documento novos no catálogo (por exemplo, a comunicação de troca do responsável técnico à vigilância e o laudo de insalubridade). O projeto de blindagem do raio X passou a ser pedido só de quem tem raio X panorâmico ou tomógrafo.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.514.1",
     data: "2026-12-15",
     migracao: null,

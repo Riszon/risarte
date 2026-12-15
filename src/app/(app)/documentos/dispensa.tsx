@@ -18,7 +18,7 @@ import { decidirDispensa, desfazerDispensa, pedirDispensa } from "./actions";
  * "NÃO SE APLICA" — nunca é ausência: é um pedido com motivo, que só vale
  * depois de aprovado pela franqueadora (plano, seção 3.3).
  */
-function DialogoDeMotivo({
+export function DialogoDeMotivo({
   titulo,
   descricao,
   rotulo,

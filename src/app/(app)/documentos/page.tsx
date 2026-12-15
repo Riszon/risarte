@@ -1,29 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FolderCheck, ListChecks, Settings2 } from "lucide-react";
+import { CalendarClock, FolderCheck, ListChecks, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
 import { CampoDeBusca } from "@/components/campo-de-busca";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
-import { formatIsoDateBr, todayInBrazil } from "@/lib/dates";
+import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
 import { canViewDocumentos } from "@/lib/documentos/access";
-import { checklist, escolherUnidade, poderesNaUnidade, unidadesVisiveis, type ItemDoChecklist } from "@/lib/documentos/dados";
-import { PESO_ROTULO, SITUACAO_ROTULO, SITUACAO_TOM, resumoDoChecklist, type Situacao } from "@/lib/documentos/regras";
+import {
+  candidatosAResponsavel,
+  checklist,
+  escolherUnidade,
+  filaDeConferencia,
+  poderesNaUnidade,
+  unidadesVisiveis,
+  type ItemDoChecklist,
+} from "@/lib/documentos/dados";
+import {
+  FILTRO_DE_VENCIMENTO_ROTULO,
+  PESO_ROTULO,
+  SITUACAO_ROTULO,
+  SITUACAO_TOM,
+  lerFiltroDeVencimento,
+  noFiltroDeVencimento,
+  resumoDoChecklist,
+  type Situacao,
+} from "@/lib/documentos/regras";
 import { createClient } from "@/lib/supabase/server";
+import { AbrirArquivo } from "./abrir-arquivo";
+import { ConferirVersao } from "./conferencia";
 import { DecidirDispensa, DesfazerDispensa, PedirDispensa } from "./dispensa";
 import { EnviarDocumento } from "./enviar-documento";
+import { AnexarProtocolo } from "./protocolo";
+import { DefinirResponsavel } from "./responsavel";
 
 export const metadata: Metadata = { title: "Documentos" };
 export const dynamic = "force-dynamic";
 
 /**
- * DOCUMENTOS (DOC1) — o checklist da unidade. Ele é CALCULADO pelo banco a
- * cada abertura (`doc_checklist`, 5001): os tipos que valem para a unidade,
- * cruzados com as características dela e com o que já foi enviado. Ninguém
- * monta checklist à mão.
+ * DOCUMENTOS — o checklist da unidade. Ele é CALCULADO pelo banco a cada
+ * abertura (`doc_checklist`, 5001 e 5002): os tipos que valem para a unidade,
+ * cruzados com as características dela, com o que já foi enviado, com a
+ * conferência da franqueadora e com o protocolo de renovação. Ninguém monta
+ * checklist à mão.
  */
 
 function Selo({ situacao }: { situacao: Situacao }) {
@@ -60,13 +82,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
   if (!canViewDocumentos(session)) redirect("/");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
+  const venc = lerFiltroDeVencimento(sp.venc);
   const hoje = todayInBrazil();
 
   const { unidades, erro: erroUnidades } = await unidadesVisiveis();
   const unidade = escolherUnidade(unidades, sp.unidade, session.activeClinic?.id);
   const supabase = await createClient();
 
-  const [lista, poderes, tipos, pedidos, achados] = await Promise.all([
+  const [lista, poderes, tipos, pedidos, achados, fila, candidatos] = await Promise.all([
     unidade ? checklist(unidade.id) : Promise.resolve({ itens: [] as ItemDoChecklist[], erro: false }),
     poderesNaUnidade(unidade?.id ?? null),
     supabase.from("doc_types").select("id, requires_file").returns<{ id: string; requires_file: boolean }[]>(),
@@ -80,12 +103,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
     q
       ? supabase.rpc("doc_search", { p_query: q, p_limit: 50 }).then((r) => ({ data: (r.data ?? []) as Busca[], error: r.error }))
       : Promise.resolve(null),
+    filaDeConferencia(),
+    unidade ? candidatosAResponsavel(unidade.id) : Promise.resolve([]),
   ]);
 
   const exigeArquivo = new Map((tipos.data ?? []).map((t) => [t.id, t.requires_file]));
   const itens = lista.itens;
   const resumo = resumoDoChecklist(itens);
-  const exigidos = itens.filter((i) => i.situacao !== "fora");
+  const exigidos = itens.filter((i) => i.situacao !== "fora" && (!venc || noFiltroDeVencimento(i, venc, hoje)));
   const fora = itens.filter((i) => i.situacao === "fora");
   const porCategoria = new Map<string, { nome: string; itens: ItemDoChecklist[] }>();
   for (const i of exigidos) {
@@ -110,6 +135,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
               <ListChecks className="size-4" /> Características
             </Button>
           )}
+          <Button
+            size="sm"
+            variant="secondary"
+            nativeButton={false}
+            render={<Link href={`/documentos/vencimentos${unidade ? qs(unidade.id) : ""}`} />}
+          >
+            <CalendarClock className="size-4" /> Vencimentos
+          </Button>
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/tipos" />}>
             <Settings2 className="size-4" /> Tipos de documento
           </Button>
@@ -129,6 +162,17 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
             </select>
           </label>
         )}
+        <label className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Vencimento</span>
+          <select name="venc" defaultValue={venc ?? ""} className="rounded-md border bg-background px-2 py-1.5">
+            <option value="">Todos</option>
+            {(Object.keys(FILTRO_DE_VENCIMENTO_ROTULO) as (keyof typeof FILTRO_DE_VENCIMENTO_ROTULO)[]).map((k) => (
+              <option key={k} value={k}>
+                {FILTRO_DE_VENCIMENTO_ROTULO[k]}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="flex min-w-56 flex-1 flex-col gap-1">
           <span className="text-xs text-muted-foreground">Procurar documento (nome, código, número, órgão, unidade) — Enter</span>
           <CampoDeBusca name="q" valorDoEndereco={q} placeholder="Ex.: alvará, DOC-000012, licença sanitária" />
@@ -169,6 +213,50 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
         </Card>
       )}
 
+      {poderes.conferir && fila.erro && (
+        <p className="text-sm text-destructive">Não foi possível ler a fila de conferência. Tente de novo em instantes.</p>
+      )}
+      {poderes.conferir && fila.itens.length > 0 && (
+        <Card className="border-sky-300 dark:border-sky-500/40">
+          <CardHeader>
+            <CardTitle className="text-base">Para conferir ({fila.itens.length})</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="mb-2 text-xs text-muted-foreground">
+              Documentos que impedem a unidade de funcionar. Até a conferência, vale a versão anterior de cada um (se houver).
+            </p>
+            <ul className="divide-y text-sm">
+              {fila.itens.map((v) => (
+                <li key={v.version_id} className="flex flex-wrap items-start justify-between gap-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="font-medium">
+                      {v.type_name}{" "}
+                      <Link href={`/documentos/${v.document_code}`} className="font-mono text-xs text-primary hover:underline">
+                        {v.document_code}
+                      </Link>{" "}
+                      <span className="text-xs text-muted-foreground">versão {v.version_no}</span>
+                    </p>
+                    <p className="text-muted-foreground">{v.clinic_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Enviada por {v.sent_by_name ?? "—"} em {formatBrDateTime(v.sent_at)}
+                      {v.issued_on ? ` · emissão ${formatIsoDateBr(v.issued_on)}` : ""}
+                      {v.valid_until ? ` · vale até ${formatIsoDateBr(v.valid_until)}` : " · sem vencimento"}
+                      {v.number ? ` · nº ${v.number}` : ""}
+                      {v.issuer ? ` · ${v.issuer}` : ""}
+                    </p>
+                    {v.change_note && <p className="text-xs">O que mudou: {v.change_note}</p>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {v.has_file && <AbrirArquivo versionId={v.version_id} />}
+                    <ConferirVersao versionId={v.version_id} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {poderes.aprovarDispensa && (pedidos.data ?? []).length > 0 && (
         <Card className="border-amber-300 dark:border-amber-500/40">
           <CardHeader>
@@ -199,12 +287,15 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
         <p className="text-sm text-destructive">Não foi possível montar o checklist de {unidade.name}. Tente de novo em instantes.</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(
               [
                 ["Exigidos", resumo.exigidos, ""],
-                ["Enviados", resumo.enviado, "text-emerald-700 dark:text-emerald-300"],
-                ["Pendentes", resumo.pendente, "text-amber-700 dark:text-amber-300"],
+                ["Em dia", resumo.em_dia, "text-emerald-700 dark:text-emerald-300"],
+                ["A vencer", resumo.a_vencer, "text-yellow-700 dark:text-yellow-300"],
+                ["Em renovação", resumo.em_renovacao, "text-violet-700 dark:text-violet-300"],
+                ["Em conferência", resumo.em_conferencia, "text-sky-700 dark:text-sky-300"],
+                ["Pendentes ou devolvidos", resumo.pendente + resumo.devolvido, "text-amber-700 dark:text-amber-300"],
                 ["Vencidos", resumo.vencido, "text-red-700 dark:text-red-300"],
                 ["Não se aplica", resumo.nao_se_aplica, "text-muted-foreground"],
               ] as const
@@ -227,6 +318,10 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
             </p>
           )}
 
+          {venc && exigidos.length === 0 && (
+            <p className="text-sm text-muted-foreground">Nenhum documento em &quot;{FILTRO_DE_VENCIMENTO_ROTULO[venc]}&quot; nesta unidade.</p>
+          )}
+
           {[...porCategoria.entries()].map(([id, grupo]) => {
             const r = resumoDoChecklist(grupo.itens);
             return (
@@ -234,7 +329,8 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                 <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <CardTitle className="text-base">{grupo.nome}</CardTitle>
                   <span className="text-xs text-muted-foreground">
-                    {r.enviado} de {r.exigidos} enviados{r.vencido ? ` · ${r.vencido} vencido${r.vencido > 1 ? "s" : ""}` : ""}
+                    {r.em_dia + r.a_vencer + r.em_renovacao} de {r.exigidos} valendo
+                    {r.vencido ? ` · ${r.vencido} vencido${r.vencido > 1 ? "s" : ""}` : ""}
                   </span>
                 </CardHeader>
                 <CardContent>
@@ -264,9 +360,30 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                             )}
                             {i.version_no ? ` · versão ${i.version_no}` : ""}
                             {i.valid_until ? ` · vale até ${formatIsoDateBr(i.valid_until)}` : ""}
+                            {i.days_left != null && i.days_left >= 0 && (i.situacao === "a_vencer" || i.situacao === "em_renovacao")
+                              ? ` · faltam ${i.days_left} dia${i.days_left === 1 ? "" : "s"}`
+                              : ""}
                             {i.waiver_status === "pedido" && " · \"não se aplica\" pedido, esperando a franqueadora"}
                             {i.situacao === "nao_se_aplica" && i.motivo && ` · ${i.motivo}`}
+                            {i.assignee_name && ` · responsável: ${i.assignee_name}`}
                           </p>
+                          {i.review_state === "em_conferencia" && i.situacao !== "em_conferencia" && (
+                            <p className="mt-0.5 text-xs text-sky-800 dark:text-sky-300">
+                              Versão {i.review_version_no} esperando a conferência da franqueadora; até lá vale a versão {i.version_no}.
+                            </p>
+                          )}
+                          {i.review_state === "devolvida" && (
+                            <p className="mt-0.5 text-xs text-orange-800 dark:text-orange-300">
+                              Versão {i.review_version_no} devolvida pela franqueadora: {i.review_note}
+                            </p>
+                          )}
+                          {i.renewal_id && (
+                            <p className="mt-0.5 text-xs text-violet-800 dark:text-violet-300">
+                              Protocolo {i.renewal_number}
+                              {i.renewal_requested_on ? ` pedido em ${formatIsoDateBr(i.renewal_requested_on)}` : ""}
+                              {i.renewal_expires_on ? `; segura os avisos até ${formatIsoDateBr(i.renewal_expires_on)}` : ""}.
+                            </p>
+                          )}
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {i.situacao === "nao_se_aplica" && i.waiver_id && poderes.aprovarDispensa && (
@@ -282,10 +399,24 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                               exigeArquivo={exigeArquivo.get(i.type_id) ?? true}
                               hoje={hoje}
                               versaoAtual={i.version_no}
+                              proximaVersao={i.review_version_no ? i.review_version_no + 1 : null}
+                              conferencia={i.criticality === 5}
                               compacto
                             />
                           )}
-                          {i.situacao === "pendente" && !i.waiver_status && poderes.pedirDispensa && (
+                          {(i.situacao === "a_vencer" || i.situacao === "vencido") && i.document_id && i.can_send && (
+                            <AnexarProtocolo documentId={i.document_id} nomeDoTipo={i.type_name} hoje={hoje} />
+                          )}
+                          {i.can_send && (
+                            <DefinirResponsavel
+                              clinicId={unidade.id}
+                              typeId={i.type_id}
+                              nomeDoTipo={i.type_name}
+                              atual={i.assignee_id ?? null}
+                              candidatos={candidatos}
+                            />
+                          )}
+                          {(i.situacao === "pendente" || i.situacao === "devolvido") && !i.waiver_status && poderes.pedirDispensa && (
                             <PedirDispensa clinicId={unidade.id} typeId={i.type_id} nomeDoTipo={i.type_name} />
                           )}
                         </div>

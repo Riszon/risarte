@@ -4,6 +4,70 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC2 — validade e alertas (Documentos 0.2.0, core 0.515.0, migração 5002)
+
+**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano
+`DOC2-PLANO.md` (E1–E7 aprovadas pelo dono em 15/12/2026). **5002 aplicada no
+TREINO** (15/12/2026, `treino:sql -- aplicar`, e de novo com `--de-novo`). ⏳
+Produção: o dono roda. **Não visto na tela.**
+
+### O que existe
+
+- **Checklist** (`_doc_checklist_raw`, uma conta só; `doc_checklist` é a porta
+  com o sigilo): pendente, em_conferencia, devolvido, em_dia, a_vencer
+  (dentro da maior antecedência do tipo), em_renovacao (protocolo aberto e não
+  caducado), vencido, nao_se_aplica, fora. Colunas novas: `alert_days`,
+  `days_left`, `review_*`, `renewal_*`, `assignee_*`.
+- **Conferência (decisão 6):** `doc_versions.needs_review` nasce `true` nos
+  tipos de peso 5. A decisão mora em `doc_version_reviews` (imutável). A versão
+  em conferência **não vira a atual** (E1). `doc_review_version` (quem enviou
+  não confere; o Admin Master pode, E2), `doc_review_queue`. Devolver avisa na
+  hora quem enviou e o Gerente.
+- **Protocolo (E4):** `doc_renewals` (arquivo na pasta do documento; um aberto
+  por documento; não se apaga). `doc_attach_renewal` só em documento a vencer
+  ou vencido; vale 90 dias a partir do anexo. Versão nova (ou aceita) conclui o
+  protocolo (`_doc_conclude_renewal`).
+- **Responsável (E6):** `doc_assignees` (unidade + tipo), `doc_set_assignee`,
+  `doc_assignee_candidates` (função na unidade e acesso ao módulo).
+- **Avisos (E3, E5, E7):** `doc_daily_run`, cron `risarte-docs-daily` às 11h05
+  UTC. Um aviso por fato em `doc_notices` (porta `_doc_notify`): marco de
+  antecedência (o menor já alcançado; no último, também o Franqueado), vencido
+  (peso 5 também quem confere), protocolo caducou, resumo da fila de conferência
+  (diário) e resumo semanal da rede (segunda). Destinatários:
+  `_doc_unit_recipients` e `_doc_conferers`.
+- **Calendário:** `doc_upcoming` e a tela `/documentos/vencimentos`.
+- **Catálogo:** SAN-22, SAN-23, PES-16, PES-17, SOC-14, SOC-15, LGP-08, LGP-09
+  (proposta); FRA-13 = seguro; FRA-15 inativo (DOC8); RAD-12 exige
+  `raio_x_extraoral` (RDC 1.002/2025, art. 16, lido no texto). Antecedência:
+  SAN-01/BOM-01/BOM-02 120·90·60·30; certidões 30·10; FGTS 10·3. Itens de
+  contabilidade fora do módulo (decisão do dono): `ANALISE-LEVANTAMENTO-08-12.md`.
+- **Permissão nova:** `acao.documentos.conferir`, sem papel (D2).
+
+### ⚠️ Regras para quem mexer
+
+- **A permissão do banco é uma conta POR PESSOA** (`_doc_user_clinic_ids`,
+  `_doc_user_can`, `_doc_user_sees_secrecy`); `doc_clinic_ids`, `doc_can` e
+  `doc_can_see_secrecy` são atalhos para `auth.uid()`. A rotina usa a mesma
+  conta para saber quem recebe. Ao recriar qualquer uma, partir da 5002.
+- **Aviso só pela porta `_doc_notify`** (régua `documentos-doc2.test.ts`).
+- **A tela, o calendário e a rotina leem `_doc_checklist_raw`** (régua).
+- **Situação nova** = o `case` da raw + `SITUACOES`/rótulo/cor em `regras.ts`
+  (régua). A tela aceita o nome antigo "enviado" (`normalizarSituacao`).
+- O marco de aviso tem espelho em `marcoDeAviso` (régua).
+
+### Provas
+
+- Ensaio no treino em transação desfeita, 39/39: sem login nada; a vencer e
+  vencido; peso 5 em conferência, devolver (com motivo, aviso na hora), aceitar,
+  versão já decidida, E1 (v3 em conferência mantém a v2), quem enviou não
+  confere; protocolo (data futura, documento em dia, em renovação 90 dias, um
+  por vez, caduca e volta a avisar, versão nova conclui); responsável só com o
+  módulo; vencimentos; rotina sem erro, marco avisa o gerente e o responsável,
+  franqueado só no último marco, protocolo segura o aviso, resumo da fila, não
+  repete no mesmo dia, resumo semanal; catálogo. Com a regra E1 quebrada de
+  propósito, 4 reprovam.
+- `documentos-doc2.test.ts` (21), provado quebrando o marco de aviso.
+
 ## DOC1 — alicerce (Documentos 0.1.0, core 0.514.0, migrações 5000 e 5001)
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. 5000 e 5001
