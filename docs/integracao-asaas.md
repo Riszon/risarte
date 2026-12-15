@@ -6885,7 +6885,7 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 - **A oferta automática na assinatura (Jornada 4) não é usada.** O riSZon cria as assinaturas sempre com `pixAutomaticAuthorizationMode = DISABLED`, se um dia criar alguma, para o Asaas não oferecer um segundo caminho ao paciente.
 - **Caem:** a decisão 24.10.5-2 (PPR+ sem novas tentativas) e o aviso do reajuste que cancelaria a autorização da assinatura (24.10.3, item 2). Fica o aviso do teto antes de qualquer reajuste.
 - **A pergunta 14 continua na lista:** se um dia o Asaas aceitar o split no QR Code inicial, a opção A fica com split desde o 1º pagamento, sem mudar o caminho.
-- **Continua para o dono:** 24.10.5, item 5 (a ordem, com o Empresarial primeiro). O item 3 foi decidido em 24.10.8 e o item 4 em 24.10.9.
+- Os itens 3, 4 e 5 de 24.10.5 foram decididos em 24.10.8, 24.10.9 e 24.10.10.
 
 #### 24.10.8 Decisão do dono: o piso do teto, uma margem por produto (15/12/2026)
 
@@ -6931,6 +6931,20 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 **Antes de construir:** o plano da entrega (migração, telas, provas) vai ao dono para aprovação, como as outras. A pergunta 17 (o split no MED) não trava a entrega: o item 4 lê no Asaas o que aconteceu com o split.
 
 **O que não dá para provar no sandbox:** o MED de verdade. Entra no roteiro da homologação (item a acrescentar quando o plano for aprovado).
+
+#### 24.10.10 Decisão do dono: a ordem continua, com o Empresarial primeiro (15/12/2026)
+
+**Decisão:** a ordem de 24.9, item 8, continua, agora com o caminho único (24.10.7):
+
+| Ordem | Entrega | O que carrega |
+|---|---|---|
+| — | **O MED do Pix** (24.10.9) | Entrega própria, **antes do piloto**; não depende da ASA4B |
+| 1 | **Empresarial** | A base inteira do Pix Automático (autorização, avisos, janela em dias úteis, novas tentativas, piso do teto, recusa por teto, cancelamento, telas, item da Central) e a rotina mensal que o Empresarial não tem hoje; uma autorização por pagador; pela **conta da franqueadora**, que tem de ser a primeira com o item "Pix Automático liberado" marcado |
+| 2 | **PPR+ e Ortodontia** | Reaproveita a base; a transferência de unidade (24.10.3, item 4) |
+| 3 | **Plano de tratamento** | A parcela ligada à autorização; renegociação e distrato |
+| 4 | **Cartão recorrente** | O token com a cobrança criada pelo riSZon (B1), sem IP; o item "Tokenização liberada" na Central |
+
+**Com isto, todas as decisões de 24.10.5 estão tomadas.** A construção da 1ª entrega espera: o plano detalhado aprovado pelo dono; as respostas às perguntas 13 a 18 que travam a base (13, o desconto; 16, o teto; 18, a permissão da chave); a conta da franqueadora com o Pix Automático liberado; e o "pode".
 
 #### 24.10.6 O que não sei
 
