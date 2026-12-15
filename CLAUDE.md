@@ -428,7 +428,7 @@ Syncthing se comportarem de forma estranha.**
   Admin Master vê até o dono liberar (D2). ⚠️ A função `quality_franchisor` fica fora de
   `user_full_access_clinic_ids` (não vê pacientes): ao recriar, partir da 5001.
 - ✅ 5000 e 5001 no TREINO (ensaio 31/31, desfeito) e na PRODUÇÃO (o dono, 15/12/2026;
-  conferido de fora: sem login as funções recusam). PR aberto. **Falta:** juntar e o teste na tela. Não visto na tela. AP208 (RDC 1.002 com o RT) com o dono.
+  conferido de fora: sem login as funções recusam). PR #10 no `main`. ✅ Testado na tela do treino pela nuvem (15/12/2026; contas `agente-*@example.com` deixadas desativadas). Achado AP223 (Admin Master aprova o próprio "não se aplica"; decisão do dono). AP208 (RDC 1.002 com o RT) com o dono.
 
 **08/12/2026 (acesso da nuvem ao backlog) — sessão na nuvem (sem versão nova; migração 0443, aplicada nos dois bancos; branch `claude/riszon-backlog-levantamento-f1q2is`, PR aberto)**
 
