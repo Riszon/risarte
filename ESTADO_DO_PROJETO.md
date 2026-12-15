@@ -2,6 +2,155 @@
 
 _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não teve migração do core; Rita 0.7.0 / **3006**, aplicada no treino e na produção em 10/11/2026 (o dono rodou; conferido de fora: funções respondem, anon barrado, `modulo.rita` semeada)) · Última migração: **0374** (0374 aplicada no treino e na produção — o dono informou em 10/11/2026, depois do push do código; não conferido de fora; 0373 aplicada no treino e na produção — o dono informou em 09/11/2026, não conferido de fora; 0372 aplicada na produção e no treino em 09/11/2026; 0371 aplicada na produção pelo dono em 09/11/2026; 0318 a 0352 aplicadas na produção e no treino; o dono informou 0351 e 0352 em 03/11/2026; 0354 aplicada na produção pelo dono em 03/11/2026; 0355 aplicada na produção pelo dono em 03/11/2026; 0357 aplicada na produção pelo dono em 03/11/2026; 0358 aplicada na produção pelo dono em 04/11/2026; 0360 aplicada na produção pelo dono em 04/11/2026; 0362 e 0364 aplicadas na produção pelo dono em 04/11/2026; 0353 e 0356 aplicadas na produção pelo dono em 03/11/2026) · Empresarial **0.96.0** / migração **1039** (aplicada na produção e no treino)_
 
+> ## 🔑 0443 — ACESSO RESTRITO DAS SESSÕES NA NUVEM AO BACKLOG E AOS RELATOS (08/12/2026; sem versão nova; aplicada na PRODUÇÃO e no TREINO pelo dono em 08/12/2026, conferência 2 · 0 · 11 · 0 · 0 nos dois)
+>
+> Pedido do dono: as sessões na nuvem leem e atualizam o backlog (AP) e os
+> relatos (OC) sem a chave de serviço. Desenho, riscos aceitos e o passo a
+> passo do dono em `docs/backlog/ACESSO-DA-NUVEM.md`.
+> - ⚠️ **Crachá do agente** (`agent_keys`, só o sha256; escopos `backlog`,
+>   `relatos`, `relatos_responder`): a chave pública + o cabeçalho
+>   `x-riszon-agente-key` abrem SÓ as 11 funções `agente_*`, cada uma começando
+>   por `_agent_require`. Nenhuma tabela para `anon`. Quem relatou vem sem nome;
+>   anexos não vêm. Cada chamada aceita em `agent_calls` (só cresce, fora da
+>   auditoria). Criar/cancelar crachá: só o SQL Editor
+>   (`agente_criar_chave`, `agente_desligar_chave`).
+> - ⚠️ **`_backlog_can_write()` recriada** (aceita o crachá com `backlog`).
+> - Scripts: `npm run backlog` (sem `.env.local` usa o agente), `npm run
+>   relatos`, `npm run agente:conferir` (só leitura). `fetch` puro, sem
+>   dependência (o `npm ci` falha na nuvem por causa do `xlsx`).
+> - Ensaio num Postgres 16 local com o Supabase simulado: migração 2× ok,
+>   recusas sem crachá / crachá errado / sem escopo / cancelado, tabelas
+>   fechadas, scripts de ponta a ponta por um imitador da API. Régua
+>   `acesso-do-agente.test.ts` provada quebrando (guarda arrancada; tabela
+>   aberta). **Provado no Supabase de verdade em 08/12/2026:**
+>   0443 nos dois bancos, crachás gerados pelo dono, ambiente da nuvem
+>   "riszon"; `agente:conferir` sem falha na produção (backlog 199 itens, 42
+>   relatos) e no treino (130 relatos, backlog recusado); 1 ponto não medido
+>   (recusa por escopo na produção). AP200 registrado pelo agente.
+> - ✅ **SQL no treino (09/12/2026), instalado e ligado pelo dono:**
+>   `supabase/so-no-treino/acesso_sql_do_treino.sql` (só roda no treino; fora
+>   de `migrations/`) + `npm run treino:sql` + régua
+>   `acesso-sql-do-treino.test.ts` (provada quebrando 6×). Deixa a sessão na
+>   nuvem ensaiar e aplicar migração no TREINO. Abre o treino inteiro a quem
+>   tem o crachá do treino com o escopo `treino_sql`; riscos e passos do dono
+>   em `docs/backlog/ACESSO-DA-NUVEM.md`. Provado no Supabase pelo
+>   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
+>   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
+
+> ## 🧭 0.514.1 — DOCUMENTOS: O BOTÃO "NOVA VERSÃO" DA FICHA (15/12/2026; sem migração)
+>
+> Achado no teste da DOC1 na tela do treino: na ficha do documento o botão
+> "Nova versão" ficava no cabeçalho escuro com `variant="outline"` e aparecia como
+> uma caixa branca vazia (a mesma armadilha do botão "Painel" de 10/09/2026).
+> `EnviarDocumento` ganhou `noCabecalho`, que usa `BOTAO_NO_CABECALHO`. O resto
+> do teste passou (bloco no `docs/documentos/ESTADO.md`); achado AP223 no backlog.
+
+> ## 🧭 0.514.0 — MÓDULO DOCUMENTOS, DOC1: O ALICERCE (15/12/2026; migrações 5000 e 5001; Documentos 0.1.0)
+>
+> O módulo de gestão de documentos da rede, primeira etapa (planos aprovados:
+> `docs/documentos/DOCUMENTOS-PLANO.md` e `DOC1-PLANO.md`; estado do módulo em
+> `docs/documentos/ESTADO.md`). Checklist da unidade calculado pelo banco,
+> envio com versões que nunca se apagam, ficha pelo código `DOC-`, tipos de
+> documento configuráveis pela tela (103 da pesquisa, como proposta),
+> características da unidade, "não se aplica" aprovado pela franqueadora e
+> busca. Função nova **Qualidade e Conformidade (Franqueadora)**, fora dos
+> pacientes. ⚠️ **A faixa 5000+ é do módulo** (regra 1 do CLAUDE.md).
+> ⚠️ **Nasce só com o Admin Master** (D2: nenhuma permissão com papel).
+> ⚠️ Ao recriar `user_full_access_clinic_ids` ou `role_allowed_for_clinic`,
+> partir da 5001. Ensaio no treino 31/31 (desfeito); 5000 e 5001 aplicadas no
+> TREINO e na PRODUÇÃO (o dono, 15/12/2026; conferido de fora). **Falta:**
+> juntar o PR e o teste na tela. Manual 13h. Não visto na tela.
+
+> ## 🧭 0.513.0 — INICIAR FOLLOW-UP ENCERRA A APRESENTAÇÃO (15/12/2026; migração 0446; AP207)
+>
+> **Defeito (achado no AP206):** `commercial_start_followup` (0155), o item
+> "Iniciar follow-up" do menu do cartão, levava o cartão para Follow-up sem
+> encerrar o atendimento. Arrastar para Follow-up (`commercial_set_stage`,
+> 0293) já encerrava.
+>
+> - **Banco (0446):** a função foi recriada a partir do corpo em vigor, com a
+>   mesma regra do `commercial_set_stage`: acha a apresentação comercial do
+>   cliente "em atendimento" e chama `update_attendance(…, 'done')`. A espera
+>   não é tocada; "quem chamou conclui" vale (NOT_CALLER desfaz tudo); não
+>   exige resumo. Assinatura e permissões iguais. Não mexe em dado.
+> - **Tela:** nada muda; `startFollowup` já traduz a recusa (`mapError`).
+> - **Provas:** ensaio no treino em transação desfeita 11/11
+>   (`docs/comercial/ensaio-0446.sql`; sem a migração, 2 falham); régua
+>   `follow-up-encerra-a-apresentacao.test.ts`, provada quebrando. ✅ 0446 no
+>   TREINO (1·true·false·true·0). ⏳ Falta a PRODUÇÃO (o dono roda). **Não
+>   visto na tela.**
+>
+> ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)
+>
+> **Pedido do dono (14/12/2026):** o cliente tem de sair de "Em atendimento"
+> quando a apresentação TERMINA, não só no aceite (o cliente pode demorar a
+> aceitar, e o lugar precisa ficar livre). E o resumo é exigido SEMPRE para
+> finalizar ("deixar para depois é fácil ninguém preencher mais o resumo").
+>
+> - **Tela:** botão **Finalizar apresentação** na aba Apresentação do cockpit
+>   (`presentation-workspace.tsx`), só com a apresentação acontecendo. A ação
+>   `finishPresentation` salva e chama `commercial_set_stage('apresentado')`,
+>   que já concluía o atendimento (0293). O item do quadro "Marcar como
+>   apresentado" virou "Finalizar apresentação". Regra pura em
+>   `src/lib/finalizar-apresentacao.ts`.
+> - **Banco (0445):** gatilho `commercial_cards_finish_requires_summary` em
+>   `commercial_cards` recusa a PASSAGEM para `apresentado` sem resumo
+>   (`SUMMARY_REQUIRED`). Follow-up, cancelado e perdido não exigem. Não mexe
+>   em dado. O gatilho do aceite (0444) continua, como rede de segurança.
+> - **Provas:** ensaio no treino em transação desfeita 10/10
+>   (`docs/comercial/ensaio-0445.sql`; sem a migração, 4 falham); régua
+>   `finalizar-apresentacao.test.ts`, provada quebrando (2 falham). ✅ 0445 no
+>   TREINO (1·1·false·0). ✅ No `main` pelo PR #8 e **0445 na PRODUÇÃO** (o
+>   dono, 14/12/2026, "resultado esperado"; não conferido de fora). Falta o
+>   dono testar na tela. **Não visto na tela.**
+> - ⚠️ Com o código no ar antes da 0445, o cockpit e o quadro já exigem o
+>   resumo pelo servidor do app; o banco passa a recusar quando a 0445 rodar.
+> - Não finaliza quem não chamou o cliente (regra "quem chamou conclui"): a
+>   tela diz isso. Complemento (AP64): o botão não aparece no modo complemento.
+
+> ## 🧭 0.511.0 — O ACEITE DA NEGOCIAÇÃO ENCERRA A APRESENTAÇÃO (11/12/2026; migração 0444; AP206)
+>
+> Relato do dono (produção, Cambé): uma apresentação comercial iniciada em 09/12 seguia
+> "Em atendimento há 49h", com a negociação aceita. O atendimento só era encerrado pelo
+> cartão (apresentado, follow-up, cancelado, perdido) ou pela venda concluída (0293); o
+> aceite não mexia nele, e a etapa gravada do cartão continua "acontecendo agora" (a coluna
+> Fechamento é calculada).
+>
+> - **0444:** gatilho `plan_negotiations_accept_ends_presentation` (função
+>   `negotiation_accept_ends_presentation`): quando a negociação PASSA a `aceita`, conclui a
+>   apresentação comercial em atendimento do cliente, também quando quem aceita não chamou
+>   (ramo NOT_CALLER, como na 0293). Nunca derruba o aceite. Voltar a "em negociação" não
+>   reabre o atendimento (decisão do dono). Não mexe em dado ao rodar.
+> - ⚠️ Ao recriar `update_attendance`, lembrar que três caminhos dependem do erro
+>   `NOT_CALLER`: a venda concluída (0293), o aceite (0444) e o funil.
+> - **Provado:** `check-migrations 0444`; ensaio no treino em transação desfeita
+>   (`docs/comercial/ensaio-0444.sql`) 10/10, e 5 falham sem a migração; régua
+>   `aceite-encerra-a-apresentacao.test.ts`, 6 quebras, 6 reprovadas; 0444 aplicada no
+>   TREINO (conferência 1 · 1 · false) e na PRODUÇÃO (o dono, 11/12/2026, 1 · 1 · false;
+>   não conferido de fora); no `main` pelo PR #7. **Não provado:** nada visto na tela; o aceite pela
+>   tela não foi exercitado; não lido no banco da produção.
+> - Atendimento já preso se encerra pelo botão Concluir do quadro. A `LATEST_MIGRATION`
+>   passou de 0442 para 0444 (a 0443, do acesso da nuvem, não tinha bumpado).
+
+> ## 🧭 0.510.0 — O CONTRATO ANTIGO PASSA PARA A REGRA NOVA; A ENTRADA TEM MEIO PRÓPRIO (11/12/2026; migração 4033; AP201, relatos OC-00045 e OC-00046)
+>
+> O dono testou a 0.509.0 na produção e o contrato dos relatos seguia "Fora do Asaas (balcão)":
+> era contrato antigo (cartão na maquininha), que a 4032 deixa como está. A 4033 cria a porta
+> `negotiation_to_new_rule` (contrato sem assinatura, sem recebimento, sem cobrança viva e sem
+> documento em assinatura) e a tela ganhou o botão na aba Negociação, o aviso na aba Fechamento
+> e o campo "Como a entrada é paga" (obrigatório no cartão parcelado pelo Asaas). Detalhe, o
+> provado e o não provado em `docs/asaas/ESTADO.md` (bloco "AP201, 2ª parte"). Arquivos do
+> núcleo tocados (aditivo): painel de negociação, carregador, `proposta-de-pagamento.ts`,
+> `payment-schedule-actions.ts`, cockpit do Comercial, manual 6.5. Não visto na tela.
+
+> ## 🧭 0.509.0 — O CARTÃO DO CONTRATO PELO ASAAS (09/12/2026; migração 4032; AP201, relatos OC-00045 e OC-00046)
+>
+> ✅ **No `main` desde 11/12/2026 (PR #5); a 4032 está nos dois bancos.** No contrato novo o cartão é cobrado pelo link do Asaas, o parcelado
+> na maquininha sai, e quando quem confirma é o Asaas os dois passos do pagamento no
+> Fechamento ficam sem botão. Detalhe, o que foi provado e o que falta em
+> `docs/asaas/ESTADO.md` (bloco AP201). Arquivos do núcleo tocados (aditivo): painel de
+> negociação e de fechamento, `cobrancas-da-venda`, manual 6.5.
+
 > ## 🧭 0.508.0 — A MENSAGEM DO CENTRO DE PLANEJAMENTO INTEIRA (04/12/2026; migração 0442; relato OC-00034)
 >
 > - **Defeito (OC-00034, produção, Londrina):** a mensagem que o Planner deixa ao devolver um caso (1.255 caracteres no relato) existia só no corpo do aviso, e a lista de Notificações cortava em uma linha (`truncate`). Agora `MensagemLonga` (`src/components/mensagem-longa.tsx`) fecha em duas linhas e abre com "Ver mensagem completa"; regra em `mensagemPrecisaAbrir` (`src/lib/mensagem-longa.ts`).

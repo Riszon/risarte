@@ -24,6 +24,7 @@ import {
   PAYMENT_METHOD_LABELS,
   type PaymentMethod,
 } from "@/lib/commercial";
+import { passosDoPagamento, type ModoDoFechamento } from "@/lib/fechamento-do-contrato";
 import { markClosingStep } from "./closing-actions";
 import { AnexarPapelDoContrato, VerPapelDoContrato } from "./papel-do-contrato";
 import { EnviarParaAssinaturaDialog } from "@/app/(app)/assinaturas/enviar-dialog";
@@ -63,7 +64,12 @@ export function ClosingPanel({
   assinatura = null,
   contrato = null,
   resumoFaltando = false,
+  modo = null,
+  ehAdmin = false,
 }: {
+  /** AP201 (4032): quem confirma o pagamento; nulo = marcação à mão, como antes. */
+  modo?: ModoDoFechamento | null;
+  ehAdmin?: boolean;
   clientId: string;
   negotiationId: string;
   sale: {
@@ -96,6 +102,9 @@ export function ClosingPanel({
   const issued = sale?.paymentIssued ?? false;
   const paid = sale?.paymentConfirmed ?? false;
   const closed = Boolean(sale?.closedAt);
+  // AP201 (4032): quando quem confirma é o Asaas, os dois passos do pagamento
+  // viram leitura (regra pura, com teste).
+  const passos = passosDoPagamento({ paymentIssued: issued, paymentConfirmed: paid }, modo, ehAdmin);
 
   function toggle(
     step: "contract" | "payment_issued" | "payment_confirmed",
@@ -276,16 +285,18 @@ export function ClosingPanel({
               <StepToggle
                 icon={<Receipt className="size-4" />}
                 label="Cobrança emitida"
-                hint="Boleto/link gerado e enviado — ainda não é pagamento"
-                done={issued}
+                hint={passos.emitida.texto}
+                done={passos.emitida.feito}
+                soLeitura={passos.emitida.soLeitura}
                 disabled={!canClose || isPending}
                 onToggle={(v) => toggle("payment_issued", v)}
               />
               <StepToggle
                 icon={<Wallet className="size-4" />}
                 label="Pagamento confirmado"
-                hint="Dinheiro na conta (marcação manual por enquanto)"
-                done={paid}
+                hint={passos.confirmado.texto}
+                done={passos.confirmado.feito}
+                soLeitura={passos.confirmado.soLeitura}
                 disabled={!canClose || isPending}
                 onToggle={(v) => toggle("payment_confirmed", v)}
               />
@@ -328,8 +339,11 @@ function StepToggle({
   hint,
   done,
   disabled,
+  soLeitura = false,
   onToggle,
 }: {
+  /** AP201: sem botão — quem marca este passo é o Asaas. */
+  soLeitura?: boolean;
   icon: React.ReactNode;
   label: string;
   hint: string;
@@ -354,15 +368,22 @@ function StepToggle({
         {label}
       </p>
       <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>
-      <Button
-        size="sm"
-        variant={done ? "outline" : "default"}
-        disabled={disabled}
-        className="mt-2 h-7 w-full text-xs"
-        onClick={() => onToggle(!done)}
-      >
-        {done ? "Desmarcar" : "Marcar como concluído"}
-      </Button>
+      {soLeitura ? (
+        <p className="mt-2 flex h-7 items-center gap-1 text-[11px] font-medium text-muted-foreground">
+          <Lock className="size-3" />
+          {done ? "Marcado pelo Asaas" : "O Asaas marca sozinho"}
+        </p>
+      ) : (
+        <Button
+          size="sm"
+          variant={done ? "outline" : "default"}
+          disabled={disabled}
+          className="mt-2 h-7 w-full text-xs"
+          onClick={() => onToggle(!done)}
+        >
+          {done ? "Desmarcar" : "Marcar como concluído"}
+        </Button>
+      )}
     </div>
   );
 }

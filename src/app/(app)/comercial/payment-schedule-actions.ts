@@ -1,5 +1,6 @@
 "use server";
 
+import { ehMeioDaEntrada } from "@/lib/fechamento-do-contrato";
 import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -26,6 +27,10 @@ export async function savePaymentSchedule(input: {
   const session = await getSessionContext();
   if (!input.negotiationId && !input.directSaleId) {
     return { ok: false, error: "Venda não informada." };
+  }
+  // 4033: no contrato, só a ENTRADA tem meio próprio, e só os que o Asaas cobra.
+  if (input.negotiationId && input.entries.some((e) => e.paymentMethod && !(e.kind === "entrada" && ehMeioDaEntrada(e.paymentMethod)))) {
+    return { ok: false, error: "No contrato, só a entrada pode ter um meio próprio: Pix, boleto ou cartão à vista." };
   }
   const supabase = await createClient();
   // 4015: trocar vencimento ou valor apaga e recria as parcelas. Com boletos vivos,

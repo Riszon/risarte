@@ -58,6 +58,7 @@ import {
   transferFollowup,
 } from "./actions";
 import { BRAZIL_TIME_ZONE } from "@/lib/dates";
+import { ROTULO_FINALIZAR } from "@/lib/finalizar-apresentacao";
 import {
   FILTROS_DA_FILA,
   ROTULO_DO_FILTRO,
@@ -751,7 +752,7 @@ function CardMenu({
           {card.column !== "apresentado" && (
             <DropdownMenuItem onClick={() => onMove(card, "apresentado")}>
               <Presentation className="mr-2 size-3.5" />
-              Marcar como apresentado
+              {ROTULO_FINALIZAR}
             </DropdownMenuItem>
           )}
           {!inFollowup ? (

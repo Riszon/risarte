@@ -65,6 +65,7 @@ import { FunnelHistoryDialog, type FunnelEvent } from "./funnel-history";
 // `"use server"` e só pode exportar função assíncrona. Uma constante lá derruba
 // a montagem — e derrubou (07/09/2026).
 import { FAILED_ATTEMPT_KINDS, commercialColumnOf, type CardStage } from "@/lib/commercial";
+import { podeFinalizarApresentacao } from "@/lib/finalizar-apresentacao";
 import { PresentationTracker } from "../presentation-tracker";
 import { loadPprOffer } from "@/lib/ppr/offer-loader";
 import { carregarSugestoesDePpr } from "@/lib/ppr/sugestao-loader";
@@ -612,6 +613,7 @@ export default async function CommercialCockpitPage(
                 data={presentation}
                 canEdit={canNegotiate}
                 complementoId={modoComplemento?.id ?? null}
+                podeFinalizar={!modoComplemento && podeFinalizarApresentacao(colunaDoFunil, canNegotiate)}
               />
             </>
           ),
@@ -659,6 +661,8 @@ export default async function CommercialCockpitPage(
                 odonto={negotiationBlock.odonto}
                 ortho={negotiationBlock.ortho}
                 presente={negotiationBlock.presente}
+                regraNovaDoContrato={negotiationBlock.regraNovaDoContrato}
+                passagemParaARegraNova={negotiationBlock.passagemParaARegraNova}
                 ehComplemento={modoComplemento != null}
               />
             </>
@@ -675,11 +679,28 @@ export default async function CommercialCockpitPage(
               negotiationBlock.negotiation.status === "cancelada") ? (
               <>
                 {contratoDoFechamento?.esperando && <AtualizaAoVivo clientId={clientId} />}
+                {/* 4033: contrato antigo que ainda pode ir para a regra nova. */}
+                {negotiationBlock.passagemParaARegraNova?.pode && canNegotiate && (
+                  <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+                    <TriangleAlert className="mt-0.5 size-4 shrink-0" />
+                    <span>
+                      <strong>Contrato na regra antiga:</strong> o cartão deste contrato não é cobrado pelo Asaas, por isso
+                      as cobranças aparecem como &quot;Fora do Asaas (balcão)&quot;. Como ele ainda não foi assinado nem
+                      recebeu nada, dá para mudar:{" "}
+                      <Link href={`/comercial/${clientId}?${modoComplemento ? `complemento=${modoComplemento.id}&` : ""}aba=negociacao`} className="font-medium underline">
+                        abra a aba Negociação
+                      </Link>{" "}
+                      e clique em <strong>Passar para a regra nova (cartão pelo Asaas)</strong>.
+                    </span>
+                  </div>
+                )}
                 {/* COM4: fechamento (regra de ouro) quando o cliente aceitou. */}
                 <ClosingPanel
                   clientId={clientId}
                   negotiationId={negotiationBlock.negotiation.id}
                   sale={negotiationBlock.sale}
+                  modo={negotiationBlock.modoDoFechamento}
+                  ehAdmin={session.isAdminMaster}
                   assinatura={podeEnviarAssinatura ? { clinicId } : null}
                   contrato={contratoDoFechamento}
                   resumoFaltando={!temResumo}
@@ -696,7 +717,7 @@ export default async function CommercialCockpitPage(
                   }}
                 />
                 {/* ASA4 (4012): as cobranças da venda, com envio e reenvio. */}
-                <CobrancasDaVenda negotiationId={negotiationBlock.negotiation.id} />
+                <CobrancasDaVenda negotiationId={negotiationBlock.negotiation.id} clientId={clientId} />
                 {!veAssinaturas && (
                   <p className="text-xs text-muted-foreground">
                     A situação da assinatura digital não aparece para a sua função

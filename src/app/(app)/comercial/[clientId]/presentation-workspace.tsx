@@ -3,10 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Mic, Save, Video } from "lucide-react";
+import { CheckCircle2, Mic, Save, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { saveCommercialPresentation } from "./actions";
+import { ROTULO_FINALIZAR, SEM_RESUMO, resumoPreenchido } from "@/lib/finalizar-apresentacao";
+import { finishPresentation, saveCommercialPresentation } from "./actions";
 
 export type PresentationData = {
   meetLink: string | null;
@@ -33,12 +34,18 @@ export function PresentationWorkspace({
   data,
   canEdit,
   complementoId = null,
+  podeFinalizar = false,
 }: {
   clientId: string;
   data: PresentationData | null;
   canEdit: boolean;
   /** AP64 (0357, C1): salva na apresentação PRÓPRIA do plano complementar. */
   complementoId?: string | null;
+  /**
+   * AP206 (0445): a apresentação está acontecendo agora. Mostra o botão que a
+   * finaliza (o cartão vai para "Apresentados" e o atendimento conclui).
+   */
+  podeFinalizar?: boolean;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -61,6 +68,22 @@ export function PresentationWorkspace({
       );
       if (r.ok) {
         toast.success("Apresentação salva.");
+        router.refresh();
+      } else {
+        toast.error(r.error ?? "Algo deu errado.");
+      }
+    });
+  }
+
+  function finalizar() {
+    if (!resumoPreenchido(summary)) {
+      toast.error(SEM_RESUMO);
+      return;
+    }
+    startTransition(async () => {
+      const r = await finishPresentation(clientId, { meetLink, recordingUrl, summary, notes });
+      if (r.ok) {
+        toast.success("Apresentação finalizada. O atendimento foi concluído.");
         router.refresh();
       } else {
         toast.error(r.error ?? "Algo deu errado.");
@@ -178,10 +201,30 @@ export function PresentationWorkspace({
         </label>
 
         {canEdit && (
-          <Button size="sm" disabled={isPending} onClick={save}>
-            <Save className="mr-1 size-3.5" />
-            {isPending ? "Salvando..." : "Salvar apresentação"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant={podeFinalizar ? "outline" : "default"}
+              disabled={isPending}
+              onClick={save}
+            >
+              <Save className="mr-1 size-3.5" />
+              {isPending ? "Salvando..." : "Salvar apresentação"}
+            </Button>
+            {podeFinalizar && (
+              <Button size="sm" disabled={isPending} onClick={finalizar}>
+                <CheckCircle2 className="mr-1 size-3.5" />
+                {ROTULO_FINALIZAR}
+              </Button>
+            )}
+          </div>
+        )}
+        {canEdit && podeFinalizar && (
+          <p className="text-xs text-muted-foreground">
+            Terminou de apresentar? Clique em <strong>{ROTULO_FINALIZAR}</strong>: o
+            resumo é salvo, o cliente sai de &quot;Em atendimento&quot; e você fica
+            livre para o próximo. Não precisa esperar o aceite do cliente.
+          </p>
         )}
       </CardContent>
     </Card>

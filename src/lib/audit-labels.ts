@@ -152,6 +152,8 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   clinical_progress_addendum: "Adendo da evolução clínica",
   clinical_record_export: "Prontuário completo gerado",
   clinical_request: "Pedido clínico",
+  doc_document: "Documento (módulo Documentos)",
+  doc_version: "Versão de documento",
   document_template: "Modelo de documento",
   // ------------------------------------------------------- plano e agenda
   treatment_plan: "Plano de tratamento",
@@ -191,6 +193,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   commercial_sale_paper: "Contrato assinado no papel",
   plan_negotiation: "Negociação",
   plan_negotiation_accept: "Negociação aceita",
+  plan_negotiation_new_rule: "Contrato antigo passado para a regra nova (cartão pelo Asaas)",
   plan_negotiation_review: "Negociação avaliada pela unidade",
   negotiation_cancel: "Negociação cancelada",
   plan_cancellation: "Cancelamento de plano",

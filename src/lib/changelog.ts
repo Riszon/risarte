@@ -62,6 +62,160 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.514.1",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Documentos: o botão \"Nova versão\" da ficha do documento voltou a aparecer",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na ficha de um documento, o botão \"Nova versão\" no alto da tela aparecia como uma caixa branca vazia. Agora ele aparece com o nome e o ícone, como os outros botões do cabeçalho.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O manual passou a dizer que o Admin Master pode aprovar o pedido de \"não se aplica\" que ele mesmo fez. Para as demais funções continua valendo: quem pediu não aprova o próprio pedido.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.514.0",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Novo módulo Documentos: o checklist de documentos de cada unidade (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Chegou o menu Documentos: para cada unidade, a lista dos documentos que ela precisa ter (alvará, licença sanitária, CRO, bombeiros...), com o que já foi enviado, o que falta e o que venceu. Enviar de novo cria uma versão nova, e a anterior fica guardada. Por enquanto só o Admin Master vê; a equipe passa a ver quando ele liberar em Permissões.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Nova função na Franqueadora: Qualidade e Conformidade. Ela cuida dos documentos da rede e não vê pacientes.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.513.0",
+    data: "2026-12-15",
+    migracao: "0446",
+    titulo: "Iniciar follow-up também tira o cliente de \"Em atendimento\"",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No quadro do Comercial, o item Iniciar follow-up do menu do cartão levava o cliente para Follow-up mas deixava a apresentação como \"Em atendimento\" na recepção, e o consultor não conseguia chamar o próximo. Agora ele conclui o atendimento sozinho, como já acontecia ao arrastar o cartão para Follow-up.",
+        papeis: ["commercial_consultant", "commercial_assistant", "receptionist", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
+    versao: "0.512.0",
+    data: "2026-12-14",
+    migracao: "0445",
+    titulo: "Finalizar a apresentação libera o lugar no Atendimento, sem esperar o aceite do cliente",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "A aba Apresentação do cliente no Comercial ganhou o botão Finalizar apresentação, que aparece enquanto a apresentação está acontecendo. Um clique salva o resumo, leva o cartão para Apresentados e tira o cliente de \"Em atendimento\": o consultor fica livre para o próximo, mesmo que o cliente demore a dar o aceite.",
+        papeis: ["commercial_consultant", "commercial_assistant", "receptionist", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Finalizar a apresentação exige o resumo preenchido, sempre. Sem ele o sistema não finaliza, nem pelo quadro do Comercial (o item \"Marcar como apresentado\" agora se chama Finalizar apresentação).",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
+    versao: "0.511.0",
+    data: "2026-12-11",
+    migracao: "0444",
+    titulo: "O aceite do cliente na negociação encerra o atendimento da apresentação",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Depois que o cliente aceitava a negociação, a apresentação comercial continuava \"Em atendimento\" no quadro de Atendimento até o contrato ser assinado e pago, e o consultor aparecia como ocupado para chamar o próximo cliente. Agora o aceite conclui o atendimento sozinho. Atendimento que já estava preso: clique em Concluir no cartão.",
+        papeis: ["commercial_consultant", "commercial_assistant", "receptionist", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
+    versao: "0.510.0",
+    data: "2026-12-11",
+    migracao: null,
+    titulo: "Contrato antigo ainda não assinado pode passar para o cartão pelo Asaas, e a entrada tem meio próprio",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Contrato aceito antes da mudança, com o cartão na maquininha, que ainda não foi assinado nem recebeu nada: na aba Negociação apareceu o botão \"Passar para a regra nova (cartão pelo Asaas)\". A negociação reabre, o cartão passa a ser o do Asaas, você confere, salva e registra o aceite de novo.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No contrato novo com \"Entrada + parcelas\", a tela pergunta como a entrada é paga: Pix, boleto ou cartão à vista pelo link do Asaas. No \"Cartão parcelado pelo Asaas\" essa escolha é obrigatória, porque as parcelas do cartão são iguais e a entrada é cobrada à parte.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Quando o parcelamento do cartão pelo Asaas não fechava, o \"Cliente aceitou\" respondia só \"não foi possível registrar o aceite\". Agora a tela diz o motivo e o que fazer.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
+    versao: "0.509.0",
+    data: "2026-12-09",
+    migracao: null,
+    titulo: "No contrato de tratamento, o cartão vai pelo link do Asaas e o Asaas confirma o pagamento",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No contrato de tratamento, a parcela no cartão aparecia como \"Fora do Asaas (balcão)\" e não tinha link. Agora o cartão do contrato novo é cobrado pelo link do Asaas, como já era na venda direta.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager", "finance_franchisor"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O \"Cartão parcelado na maquininha\" saiu da lista de formas de pagamento do contrato novo. Fica o \"Cartão parcelado pelo Asaas\". Contrato já assinado na maquininha continua igual até a última parcela.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No Fechamento, quando quem confirma o pagamento é o Asaas, \"Cobrança emitida\" e \"Pagamento confirmado\" marcam sozinhos e não têm mais botão. Se a unidade ainda não cria a cobrança sozinha, a tela diz onde gerar: na ficha do cliente, aba Financeiro, botão \"Gerar cobrança no Asaas\".",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.508.0",
     data: "2026-12-04",
     migracao: "0442",

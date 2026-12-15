@@ -208,6 +208,51 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seDesligado: "Somem “Nova meta” e editar nas metas da unidade (salvo para quem tem a permissão de criar meta da rede).",
   },
   // ------------------------------------------------------------ Assinaturas
+  "modulo.documentos": {
+    descricao: "Mostra o módulo Documentos: o checklist de documentos de cada unidade, com as fichas e as versões.",
+    seLigado: "Aparece o menu Documentos, com as unidades do alcance da pessoa. O banco lê esta mesma permissão: ligar aqui vale por completo.",
+    seDesligado: "O menu some e as telas de Documentos voltam para o Início. O banco também deixa de entregar os documentos.",
+  },
+  "acao.documentos.enviar": {
+    descricao: "Permite enviar o arquivo de qualquer documento da unidade.",
+    seLigado: "Aparece o botão Enviar em todos os documentos do checklist. Cada envio vira uma versão nova; a anterior fica no histórico.",
+    seDesligado: "A pessoa só consulta (ou envia os clínicos, se tiver a permissão própria deles).",
+  },
+  "acao.documentos.enviar_clinicos": {
+    descricao: "Permite enviar só os documentos das categorias clínicas (Sanitário, Radiologia e CRO).",
+    seLigado: "Aparece o botão Enviar nos documentos dessas três categorias.",
+    seDesligado: "Os documentos clínicos ficam só para consulta, salvo quem tem o envio geral.",
+  },
+  "acao.documentos.caracteristicas": {
+    descricao: "Permite responder as características da unidade (raio X, sedação, CLT...).",
+    seLigado: "A ficha de características fica editável. Responder \"não\" tira do checklist os documentos que dependem daquilo.",
+    seDesligado: "A ficha fica só para consulta.",
+  },
+  "acao.documentos.pedir_dispensa": {
+    descricao: "Permite pedir que um documento não seja exigido da unidade, com motivo.",
+    seLigado: "Aparece \"Não se aplica\" nos documentos pendentes. O pedido só vale depois de aprovado pela franqueadora.",
+    seDesligado: "O botão some.",
+  },
+  "acao.documentos.aprovar_dispensa": {
+    descricao: "Permite aprovar, recusar ou desfazer o \"não se aplica\" das unidades do alcance.",
+    seLigado: "Aparece a fila de pedidos de \"não se aplica\". Quem pediu não aprova o próprio pedido.",
+    seDesligado: "A pessoa vê o pedido, mas não decide.",
+  },
+  "acao.documentos.configurar": {
+    descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
+    seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",
+    seDesligado: "A pessoa vê os tipos, sem editar.",
+  },
+  "acao.documentos.ver_gestao": {
+    descricao: "Libera os documentos marcados com o sigilo \"Gestão da unidade\".",
+    seLigado: "Esses documentos aparecem no checklist e na busca.",
+    seDesligado: "Esses documentos não aparecem para a pessoa, nem pelo banco.",
+  },
+  "acao.documentos.ver_restrito": {
+    descricao: "Libera os documentos marcados com o sigilo \"Restrito\" ou \"Pessoal\"; para quem tem função na Franqueadora, também os \"Só franqueadora\".",
+    seLigado: "Esses documentos aparecem no checklist e na busca.",
+    seDesligado: "Esses documentos não aparecem para a pessoa, nem pelo banco.",
+  },
   "modulo.assinaturas": {
     descricao: "Mostra o módulo Assinaturas: documentos enviados para assinatura digital pela ZapSign.",
     seLigado: "Aparece o menu Assinaturas, com o Painel, a lista de Pacotes, o detalhe do pacote, Minhas pendentes e Relatórios. O banco lê esta mesma permissão: ligar aqui vale por completo.",

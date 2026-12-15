@@ -1,5 +1,6 @@
 "use server";
 
+import { RECUSA_ASAAS_CONFIRMA } from "@/lib/fechamento-do-contrato";
 import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -114,6 +115,8 @@ export async function markClosingStep(
         ok: false,
         error: "Para marcar o contrato à mão, anexe a foto ou o PDF do contrato assinado.",
       };
+    // AP201 (4032): quem confirma este pagamento é o Asaas.
+    if (m.includes("ASAAS_CONFIRMS")) return { ok: false, error: RECUSA_ASAAS_CONFIRMA };
     console.error("commercial_close_step failed:", m);
     return { ok: false, error: "Não foi possível registrar o fechamento." };
   }
