@@ -481,6 +481,24 @@ Syncthing se comportarem de forma estranha.**
   pelo dono em 11/12/2026, conferência 2·0·0·true; não conferido de fora).
   Falta: o dono testar na tela e a prova no sandbox. O botão de passar o contrato
   funcionou na produção (o dono, 11/12/2026).
+- ✅ **AP206 fechado: testado na tela do treino pela nuvem (14/12/2026).** Passou
+  (recusa sem resumo no quadro e no cockpit; com resumo vai a Apresentados e o
+  atendimento conclui, sem aceite). Não visto: a tela de Atendimento da
+  recepção e o consultor chamando o próximo. ⚠️ **Tela logada na nuvem = o
+  site do treino publicado** (`risarte-treino.vercel.app`, liberado no ambiente
+  "riszon"), com Playwright; o servidor local NÃO serve (o login não chega ao
+  Supabase pelo proxy da sessão). Conta de teste
+  `agente-consultor@example.com` (Consultor, Franqueadora Teste, alcance
+  "todas"), criada pelo `treino:sql` e deixada DESATIVADA (`profiles.is_active`);
+  a senha não foi guardada: para reusar, reativar e pôr senha nova. Resíduo no
+  treino: RUT-00037 com o plano aprovado, em Apresentados, resumo de teste, e
+  9 avisos a 8 pessoas.
+- 🟡 **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
+  no ESTADO).** "Iniciar follow-up" encerra a apresentação em atendimento.
+  ⚠️ **Ao recriar `commercial_start_followup`, partir da 0446** (a chamada a
+  `update_attendance`; régua `follow-up-encerra-a-apresentacao.test.ts`).
+  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). Só no branch:
+  falta o PR, a PRODUÇÃO (o dono roda) e o teste na tela. Não visto na tela.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
@@ -489,8 +507,9 @@ Syncthing se comportarem de forma estranha.**
   (SUMMARY_REQUIRED na passagem do cartão para `apresentado`); caminho novo que
   mova o cartão para `apresentado` herda a trava e traduz com
   `recusaDaFinalizacao`. Ensaio 10/10, desfeito; ✅ 0445 no TREINO
-  (1·1·false·0). ⏳ Falta a 0445 na PRODUÇÃO e o dono testar. No branch, sem PR
-  ainda. Não visto na tela.
+  (1·1·false·0). ✅ No `main` (PR #8, 14/12/2026) e 0445 na PRODUÇÃO (o dono,
+  14/12/2026, "resultado esperado"; não conferido de fora). Falta o dono testar
+  na tela. Não visto na tela. Achado: AP207 (Iniciar follow-up não encerra).
 - 🟡 **AP206, no `main`** (PR #7, 11/12/2026, nuvem; core 0.511.0, migração **0444**; bloco
   0.511.0 no ESTADO). ⚠️ **O aceite da negociação encerra o atendimento da
   apresentação** por gatilho em `plan_negotiations`
