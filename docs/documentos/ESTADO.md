@@ -20,7 +20,9 @@ Master aprova o próprio pedido de "não se aplica" (o manual diz que não; deci
 do dono). Contas `agente-consultor` e `agente-admin2@example.com` usadas e deixadas
 DESATIVADAS e sem Admin Master. Resíduo no treino (Unidade Teste): DOC-000005
 (alvará de teste, não se apaga) e o ECAD em "Não se aplica"; a resposta do raio X
-voltou para "não respondido". **Não visto na
+voltou para "não respondido". **Achado 2, corrigido na 0.514.1:** o botão "Nova
+versão" da ficha do documento aparecia como caixa branca vazia no cabeçalho
+escuro (`EnviarDocumento noCabecalho` → `BOTAO_NO_CABECALHO`). **Não visto na
 tela** (a sessão na nuvem não abre tela logada fora do site do treino, que
 publica o `main`).
 

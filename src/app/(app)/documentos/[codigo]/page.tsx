@@ -130,6 +130,7 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
             exigeArquivo={t.requires_file}
             hoje={todayInBrazil()}
             versaoAtual={item.version_no}
+            noCabecalho
           />
         )}
       </CabecalhoDeModulo>
