@@ -154,6 +154,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   clinical_request: "Pedido clínico",
   doc_document: "Documento (módulo Documentos)",
   doc_version: "Versão de documento",
+  doc_renewal: "Protocolo de renovação de documento",
   document_template: "Modelo de documento",
   // ------------------------------------------------------- plano e agenda
   treatment_plan: "Plano de tratamento",

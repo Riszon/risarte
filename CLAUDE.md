@@ -420,7 +420,14 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15/12/2026 (módulo Documentos, DOC0 e DOC1) — sessão na nuvem (core 0.514.0; Documentos 0.1.0, migrações 5000 e 5001; branch `claude/beautiful-thompson-7gp8zd`)**
+**15/12/2026 (módulo Documentos, DOC0 a DOC2) — sessão na nuvem (core 0.517.0; Documentos 0.2.0, migrações 5000 a 5002; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- **DOC2 (validade e alertas) no branch** (`docs/documentos/DOC2-PLANO.md`, E1–E7;
+  bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
+  é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,
+  calendário e rotina leem `_doc_checklist_raw`. ✅ 5002 no TREINO (ensaio 39/39) e na
+  PRODUÇÃO (o dono, 15/12/2026; conferido de fora). Não visto na tela. Levantamento de 08/12 comparado
+  (`ANALISE-LEVANTAMENTO-08-12.md`; itens de contabilidade fora, decisão do dono).
 
 - **Plano do módulo Documentos aprovado** (14 decisões; `docs/documentos/DOCUMENTOS-PLANO.md`,
   com a lista de referência pesquisada nas normas e a planilha da DOC0) e **DOC1 entregue

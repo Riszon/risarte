@@ -886,6 +886,14 @@ export const CAPACIDADES: Capability[] = [
         padrao: [],
       },
       {
+        id: "acao.documentos.conferir",
+        rotulo: "Conferir documentos",
+        grupo: GRUPO,
+        descricao: "Aceitar ou devolver os documentos que impedem a unidade de funcionar (peso 5), enviados pelas unidades do alcance da pessoa (decisão 6).",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
         id: "acao.documentos.ver_gestao",
         rotulo: "Ver documentos da gestão",
         grupo: GRUPO,

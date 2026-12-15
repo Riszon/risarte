@@ -238,6 +238,11 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Aparece a fila de pedidos de \"não se aplica\". Quem pediu não aprova o próprio pedido.",
     seDesligado: "A pessoa vê o pedido, mas não decide.",
   },
+  "acao.documentos.conferir": {
+    descricao: "Permite aceitar ou devolver, com o motivo, os documentos de peso 5 (os que impedem a unidade de funcionar) que as unidades enviam.",
+    seLigado: "Aparece a fila Para conferir no alto de Documentos. A pessoa recebe o resumo diário da fila, o aviso de documento de peso 5 vencido e o resumo semanal da rede. Ela não confere a versão que ela mesma enviou (o Admin Master pode).",
+    seDesligado: "A versão de peso 5 enviada fica esperando outra pessoa conferir; enquanto isso, vale a versão anterior.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",
