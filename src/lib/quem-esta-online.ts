@@ -193,6 +193,7 @@ export const NOME_DA_TELA: Record<string, string> = {
   assinaturas: "Assinaturas digitais",
   atendimento: "Atendimento",
   avaliacao: "Avaliação",
+  documentos: "Documentos",
   chat: "Chat Hub",
   comercial: "Comercial",
   compras: "Compras",

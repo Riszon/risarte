@@ -37,6 +37,22 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.514.0 — MÓDULO DOCUMENTOS, DOC1: O ALICERCE (15/12/2026; migrações 5000 e 5001; Documentos 0.1.0)
+>
+> O módulo de gestão de documentos da rede, primeira etapa (planos aprovados:
+> `docs/documentos/DOCUMENTOS-PLANO.md` e `DOC1-PLANO.md`; estado do módulo em
+> `docs/documentos/ESTADO.md`). Checklist da unidade calculado pelo banco,
+> envio com versões que nunca se apagam, ficha pelo código `DOC-`, tipos de
+> documento configuráveis pela tela (103 da pesquisa, como proposta),
+> características da unidade, "não se aplica" aprovado pela franqueadora e
+> busca. Função nova **Qualidade e Conformidade (Franqueadora)**, fora dos
+> pacientes. ⚠️ **A faixa 5000+ é do módulo** (regra 1 do CLAUDE.md).
+> ⚠️ **Nasce só com o Admin Master** (D2: nenhuma permissão com papel).
+> ⚠️ Ao recriar `user_full_access_clinic_ids` ou `role_allowed_for_clinic`,
+> partir da 5001. Ensaio no treino 31/31 (desfeito); 5000 e 5001 aplicadas no
+> TREINO e na PRODUÇÃO (o dono, 15/12/2026; conferido de fora). **Falta:**
+> juntar o PR e o teste na tela. Manual 13h. Não visto na tela.
+
 > ## 🧭 0.513.0 — INICIAR FOLLOW-UP ENCERRA A APRESENTAÇÃO (15/12/2026; migração 0446; AP207)
 >
 > **Defeito (achado no AP206):** `commercial_start_followup` (0155), o item
