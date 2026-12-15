@@ -493,12 +493,13 @@ Syncthing se comportarem de forma estranha.**
   a senha não foi guardada: para reusar, reativar e pôr senha nova. Resíduo no
   treino: RUT-00037 com o plano aprovado, em Apresentados, resumo de teste, e
   9 avisos a 8 pessoas.
-- 🟡 **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
+- ✅ **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
   no ESTADO).** "Iniciar follow-up" encerra a apresentação em atendimento.
   ⚠️ **Ao recriar `commercial_start_followup`, partir da 0446** (a chamada a
   `update_attendance`; régua `follow-up-encerra-a-apresentacao.test.ts`).
   Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). ✅ No `main` (PR #9, 15/12/2026).
-  Falta a PRODUÇÃO (o dono roda) e o teste na tela. Não visto na tela.
+  ✅ 0446 na PRODUÇÃO (o dono, 15/12/2026, "resultado esperado"; não
+  conferido de fora). Falta o teste na tela. Não visto na tela.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
