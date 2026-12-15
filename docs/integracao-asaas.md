@@ -7068,3 +7068,99 @@ Construída com o "pode" do dono (15/12/2026), como no plano aprovado (25.3 e 25
 - 15 testes novos; a bateria completa, os tipos, o lint e o build.
 
 **O que NÃO está provado:** o MED de verdade (C19); o que o Asaas faz com o split no MED (pergunta 17; o riSZon lê em vez de supor); as telas abertas no navegador (não há MED no treino).
+
+## 26. ASA4B, entrega 1 — O Pix Automático no Empresarial (e a base para os outros produtos): PLANO (15/12/2026; migrações 4035 e 4036; nada construído)
+
+Pedido do dono em 15/12/2026 ("monte o plano do Empresarial com Pix Automático"). Segue as decisões de 24.9 e 24.10.7 a 24.10.10: um caminho só (a autorização com pagamento imediato, `MANUAL`), o piso do teto por produto (Empresarial 50%), as 3 novas tentativas, o Empresarial como 1ª entrega.
+
+### 26.1 Como é hoje (levantado em 15/12/2026)
+
+- **A mensalidade nasce à mão:** alguém clica em "Gerar" na ficha da empresa (`generateBilling`) ou no lote (`gerarMensalidadesEmLote`). **Não há rotina mensal.** O valor é recalculado a cada geração (vidas, faixas, termos de inclusão): muda mês a mês. O vencimento é o `companies.due_day` (1 a 28, padrão 5). Um registro por empresa, documento, titular (dependentes à parte) e mês.
+- **Os pagadores de um mês:** o documento principal da empresa; com `billing_model = 'por_cnpj'`, um por documento que paga; e um por titular que paga os próprios dependentes (1049). O cliente do Asaas fica em `gateway_customers`, um por conta e documento.
+- **A cobrança pelo Asaas** (4023): se o Asaas do Empresarial estiver ligado, sai na hora da geração, **sempre boleto** (com o Pix do link), pela **conta da franqueadora**, com split de 50% do líquido para a RisLife; o link do relatório do mês vai na descrição.
+- **A baixa** pelo aviso (`_corporate_event`): `split_at_source = true` e a parte da RisLife nasce quitada no razão (1040). **Sem split**, o razão já cria a **conta a pagar à RisLife** (`split_at_source = false`).
+- **Atraso:** o pg_cron das 4h marca a mensalidade vencida e **suspende a empresa com mais de 5 dias de atraso** (a cobrança à parte suspende só os dependentes dela).
+- **Quem cuida:** a equipe de cobranças do Empresarial (`is_program_finance`) e o Admin Master; a configuração é do Admin Master e do Financeiro da Franqueadora (Central › Empresarial).
+- **Achado à parte** (fora deste plano): a especificação diz que a mensalidade usa a régua da rede (4007), mas o código não aplica a régua no Empresarial (`aplicarRegua: undefined`); ficam só os avisos padrão do Asaas.
+
+### 26.2 O que a documentação mostra do 1º pagamento (15/12/2026)
+
+`POST /v3/pix/automatic/authorizations` com `immediateQrCode` (`originalValue`, `expirationSeconds` obrigatórios; `description` opcional). A resposta traz o id da autorização, o **QR Code** (`payload` copia e cola e `encodedImage`) e o `conciliationIdentifier` do pagamento imediato. **Não há vencimento, referência externa nem split no 1º pagamento**, e não há link de fatura do Asaas: o riSZon tem de mostrar o QR Code ao pagador.
+
+**Ponto aberto que trava a construção:** como o riSZon reconhece o pagamento do QR Code inicial quando ele chega (o aviso `PAYMENT_RECEIVED` de uma cobrança que o riSZon não criou). Pergunta 19.
+
+### 26.3 O desenho
+
+**A. A base do Pix Automático (migração 4035; servirá ao PPR+, à Ortodontia e ao plano de tratamento)**
+
+1. **A autorização** (tabela `payment_authorizations`, a da seção 9): a conta, o cliente do Asaas, o pagador (empresa e documento, ou titular dos dependentes), a origem (o contrato), o id do Asaas, a situação (aguardando o pagador, ativa, recusada, cancelada, expirada, com o motivo), o piso do teto enviado, o QR Code e a validade, quantas vezes foi oferecida.
+2. **As chamadas ao Asaas:** criar e cancelar a autorização (`MANUAL`, sem `value`, `retryPolicy = ALLOW_THREE_IN_SEVEN_DAYS`, `frequency = MONTHLY`, `minLimitValue` = valor × (1 + margem do produto), arredondado para cima no real); criar a cobrança com `pixAutomaticAuthorizationId`; ler a instrução de pagamento; pedir a nova tentativa.
+3. **Os avisos** (assinados, versão 6 da lista): `PIX_AUTOMATIC_RECURRING_AUTHORIZATION_*` (criada, ativada, recusada, cancelada, expirada), `…_PAYMENT_INSTRUCTION_*` (criada, agendada, recusada, cancelada) e `…_ELIGIBILITY_UPDATED`. Tratados antes do filtro dos avisos de cobrança, como na 4034.
+4. **A Central:**
+   - **Rede › Cobrança e comunicação:** o quadro "Pix Automático: o teto do paciente", com a margem por produto (PPR+ 15%, Ortodontia 15%, Empresarial 50%, plano de tratamento 20%), editável só pelo Admin Master, com o texto aprovado (24.10.8);
+   - **na conta Asaas** (a da franqueadora primeiro): o item "**Pix Automático liberado no painel do Asaas**", marcado à mão pelo Admin Master, com quem e quando; inclui trocar a chave de API pela que tem a permissão do Pix Automático (pergunta 18). Sem a marca, nada oferece o Pix Automático. Se o aviso de elegibilidade chegar (pergunta 15) e disser "inelegível", a marca cai e o Admin Master é avisado.
+5. **A recusa do débito** (`PAYMENT_INSTRUCTION_REFUSED`):
+   - **sem saldo** (`PAYMENT_OVERDUE`): a rotina pede as novas tentativas nos dias 2, 4 e 6 depois do vencimento (o pedido vai até as 23h59 da véspera); esgotadas, a cobrança fica vencida e o pagador paga pelo link;
+   - **acima do teto** (`MAXIMUM_AMOUNT_EXCEEDED`): sem novas tentativas (repetiriam o mesmo valor); aviso com o valor e o motivo; a tela oferece "Mandar o Pix deste mês" e "Gerar boleto deste mês";
+   - **conta do pagador encerrada ou bloqueada:** aviso; a autorização é tratada como perdida e o pagador volta ao boleto;
+   - **erro de data ou valor do riSZon** (`DUE_DATE_MISMATCH`, `AMOUNT_MISMATCH`, `RECEIVED_TOO_EARLY`/`LATE`): aviso ao Admin Master; é defeito a corrigir.
+6. **A autorização cancelada pelo pagador:** aviso; o pagador volta ao boleto a partir da próxima mensalidade; a oferta pode ser feita de novo.
+
+**B. O Empresarial (migração 4036, faixa do Asaas; o Empresarial em si muda pouco)**
+
+1. **A escolha por pagador.** Na aba Cobranças da empresa, cada pagador (o documento, ou o titular dos dependentes) mostra "Boleto" ou "Pix Automático", com a situação da autorização. O botão "**Oferecer Pix Automático**" (só com a conta da franqueadora liberada) prepara a oferta.
+2. **O 1º pagamento é a mensalidade do mês da adesão.**
+   - Ao oferecer, o riSZon **cancela o boleto vivo** dessa mensalidade (se houver) e cria a autorização com o QR Code imediato no valor dela, válido até o fim do dia do vencimento (pergunta 20).
+   - **A página da autorização** (pública, por link seguro, como o relatório do mês): o QR Code, o copia e cola, o valor, a explicação ("ao pagar, o seu banco pede para autorizar os próximos débitos; você pode definir um valor máximo, que não pode ficar abaixo de R$ X") e o contato da Risarte. A equipe manda o link por WhatsApp ou e-mail (botões "Copiar link" e "Enviar pelo WhatsApp").
+   - **Pago e autorizado:** a baixa sai pelo aviso, como hoje, mas **sem split**: a parte da RisLife vai para a **conta a pagar à RisLife** pelo caminho que o razão já tem (1040). A tela mostra "1º pagamento do Pix Automático: o Asaas não permite o split aqui; a parte da RisLife foi para a conta a pagar".
+   - **Pago e não autorizado** (o banco não confirmou): a mensalidade fica paga; a oferta volta na mensalidade seguinte (no máximo 2 vezes, 24.9 item 4; depois, boleto).
+   - **Não pago até o fim do vencimento** (o QR Code expira): a autorização é recusada, e o riSZon emite o boleto da mensalidade na hora, pelo caminho de hoje. A oferta conta como uma das 2.
+3. **A rotina mensal** (nova, só para quem paga por Pix Automático): o Empresarial hoje não gera sozinho. Para cada pagador com autorização ativa, a rotina diária:
+   - **gera a mensalidade** (o mesmo cálculo de hoje, com o relatório do mês) **15 dias antes do vencimento**;
+   - **cria a cobrança vinculada à autorização** (Pix, com o split da RisLife) **7 dias úteis antes do vencimento** (o Asaas aceita de 2 a 10);
+   - se a mensalidade do mês **passar do piso do teto** que foi enviado na autorização, avisa a equipe ("pode ser recusada se o valor máximo que a empresa definiu for menor; oriente a empresa") antes de criar a cobrança.
+   - **Os outros pagadores** (boleto) continuam como hoje: gerados à mão (decisão 1).
+4. **O atraso e a suspensão.** Hoje a empresa é suspensa com mais de 5 dias de atraso, e as novas tentativas vão até o 6º dia. Proposta: para quem paga por Pix Automático, **a suspensão espera o fim das tentativas** (7º dia) (decisão 3).
+5. **Quem é avisado:** a equipe de cobranças do Empresarial, o Financeiro da Franqueadora e o Admin Master (no Empresarial não há Gerente de unidade nem vendedor da venda).
+6. **O fim do contrato, a suspensão definitiva ou a troca de pagador** (documento retirado, titular desligado): o riSZon cancela a autorização no Asaas na mesma operação, junto com as cobranças vivas.
+7. **Os dependentes cobrados à parte** (o CPF do titular): a mesma oferta, uma autorização por titular.
+
+### 26.4 Duas partes, para reduzir o risco
+
+| Parte | O que entra | Migração |
+|---|---|---|
+| **1a — a adesão** | A base (autorização, chamadas, avisos de autorização), a Central (margem e item da conta), a oferta, a página do QR Code, o 1º pagamento com a parte da RisLife a pagar, a recusa e a expiração | 4035 |
+| **1b — os débitos** | A rotina mensal, a cobrança vinculada, os avisos de instrução, as novas tentativas, a recusa por teto, o cancelamento pelo pagador, a suspensão que espera as tentativas | 4036 |
+
+A 1b só vai à produção depois de a 1a ter uma adesão de verdade (a da homologação, C15/C16).
+
+### 26.5 As provas
+
+- **Sandbox:** criar a autorização pela API e pagar o QR Code pela interface do sandbox, marcando "Autorizo o uso de Pix Automático" (a resposta do Asaas, 24.10.1, item 8): prova a adesão, o aviso de ativação e a baixa do 1º pagamento (com a pergunta 19 respondida). **O sandbox não simula** o débito do ciclo seguinte, a recusa nem a recusa por teto.
+- **Ensaio no treino**, em transação desfeita, provado quebrando: os avisos simulados no formato da documentação (ativada, recusada, cancelada, instrução recusada por saldo e por teto), as novas tentativas, a rotina mensal, a suspensão.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista da 4031 à 4034.
+- **Homologação:** C15 a C18 com uma empresa de teste paga pelo dono (R$ 10,00).
+
+### 26.6 O que trava a construção
+
+1. **Pergunta 19** (como reconhecer o pagamento do QR Code inicial) — sem ela, a baixa do 1º pagamento não tem como ser ligada à mensalidade.
+2. **Perguntas 16** (ler o teto), **18** (a permissão da chave) e **20** (a validade máxima do QR Code).
+3. **A conta da franqueadora com o Pix Automático liberado** e a chave nova.
+4. O "pode" do dono.
+
+A pergunta 13 (o desconto) não trava: a mensalidade do Empresarial não tem desconto.
+
+### 26.7 Os números e as outras frentes
+
+- **Migrações 4035 e 4036** (as próximas livres do Asaas). A reserva vai ao `CLAUDE.md` do `main` quando o plano for aprovado.
+- O código do Empresarial muda pouco (a aba Cobranças, a geração pela rotina, a suspensão). Não há sessão ativa no Empresarial hoje; a versão do Empresarial sobe junto (0.116.0).
+
+### 26.8 Decisões para o dono
+
+1. **A rotina mensal só para quem paga por Pix Automático**, e os de boleto continuam gerados à mão? (Ou a rotina para todas as empresas, aposentando o lote manual.)
+2. **As antecedências:** a mensalidade gerada 15 dias antes do vencimento, e a cobrança vinculada 7 dias úteis antes?
+3. **A suspensão espera o fim das novas tentativas** (7º dia) para quem paga por Pix Automático?
+4. **O 1º pagamento é a mensalidade do mês da adesão,** pelo QR Code (o boleto vivo dela é cancelado)?
+5. **A página pública do QR Code**, mandada pela equipe por WhatsApp ou e-mail?
+6. **Quem é avisado:** a equipe de cobranças do Empresarial, o Financeiro da Franqueadora e o Admin Master?
+7. **Em duas partes** (1a, a adesão; 1b, os débitos)?
