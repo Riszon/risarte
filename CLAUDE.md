@@ -481,6 +481,18 @@ Syncthing se comportarem de forma estranha.**
   pelo dono em 11/12/2026, conferência 2·0·0·true; não conferido de fora).
   Falta: o dono testar na tela e a prova no sandbox. O botão de passar o contrato
   funcionou na produção (o dono, 11/12/2026).
+- ✅ **AP206 fechado: testado na tela do treino pela nuvem (14/12/2026).** Passou
+  (recusa sem resumo no quadro e no cockpit; com resumo vai a Apresentados e o
+  atendimento conclui, sem aceite). Não visto: a tela de Atendimento da
+  recepção e o consultor chamando o próximo. ⚠️ **Tela logada na nuvem = o
+  site do treino publicado** (`risarte-treino.vercel.app`, liberado no ambiente
+  "riszon"), com Playwright; o servidor local NÃO serve (o login não chega ao
+  Supabase pelo proxy da sessão). Conta de teste
+  `agente-consultor@example.com` (Consultor, Franqueadora Teste, alcance
+  "todas"), criada pelo `treino:sql` e deixada DESATIVADA (`profiles.is_active`);
+  a senha não foi guardada: para reusar, reativar e pôr senha nova. Resíduo no
+  treino: RUT-00037 com o plano aprovado, em Apresentados, resumo de teste, e
+  9 avisos a 8 pessoas.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
