@@ -8,8 +8,10 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. 5000 e 5001
 **aplicadas no TREINO** (15/12/2026, pela nuvem, `treino:sql -- aplicar`, e de
-novo para provar que roda duas vezes). **Falta:** PR, o dono rodar as duas na
-PRODUÇÃO (nessa ordem: a 5000 antes, sozinha) e testar na tela. **Não visto na
+novo para provar que roda duas vezes) e **na PRODUÇÃO** (o dono, 15/12/2026,
+5000 antes da 5001; conferido de fora: sem login `doc_visible_clinics` recusa
+com "permission denied" e `doc_types` existe e não entrega nada). **Falta:** o
+PR ser juntado ao `main` e o teste na tela. **Não visto na
 tela** (a sessão na nuvem não abre tela logada fora do site do treino, que
 publica o `main`).
 

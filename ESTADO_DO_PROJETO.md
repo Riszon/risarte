@@ -50,8 +50,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > ⚠️ **Nasce só com o Admin Master** (D2: nenhuma permissão com papel).
 > ⚠️ Ao recriar `user_full_access_clinic_ids` ou `role_allowed_for_clinic`,
 > partir da 5001. Ensaio no treino 31/31 (desfeito); 5000 e 5001 aplicadas no
-> TREINO. **Falta:** PR, produção (o dono, 5000 antes da 5001) e o teste na
-> tela. Manual 13h. Não visto na tela.
+> TREINO e na PRODUÇÃO (o dono, 15/12/2026; conferido de fora). **Falta:**
+> juntar o PR e o teste na tela. Manual 13h. Não visto na tela.
 
 > ## 🧭 0.513.0 — INICIAR FOLLOW-UP ENCERRA A APRESENTAÇÃO (15/12/2026; migração 0446; AP207)
 >
