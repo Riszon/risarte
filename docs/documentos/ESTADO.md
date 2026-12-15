@@ -16,8 +16,9 @@ característica raio X = Não (RAD-05 e PES-08 vão para "Não exigidos"), envio
 alvará e nova versão (DOC-000005, versões 1 e 2, ficha com histórico), "Voltar a
 exigir", pedido de "não se aplica" aprovado por OUTRA conta, busca sem acento e as
 telas de tipos e características. Sem erro de página. **Achado: AP223** — o Admin
-Master aprova o próprio pedido de "não se aplica" (o manual diz que não; decisão
-do dono). Contas `agente-consultor` e `agente-admin2@example.com` usadas e deixadas
+Master aprova o próprio pedido de "não se aplica". **Decisão do dono (15/12/2026,
+opção B): fica assim**; só o manual 13h mudou (0.514.1). Para as outras funções a
+recusa `OWN_REQUEST` continua. Contas `agente-consultor` e `agente-admin2@example.com` usadas e deixadas
 DESATIVADAS e sem Admin Master. Resíduo no treino (Unidade Teste): DOC-000005
 (alvará de teste, não se apaga) e o ECAD em "Não se aplica"; a resposta do raio X
 voltou para "não respondido". **Achado 2, corrigido na 0.514.1:** o botão "Nova

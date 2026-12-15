@@ -74,6 +74,13 @@ export const CHANGELOG: Versao[] = [
         papeis: [],
         manual: "13h. Documentos da unidade",
       },
+      {
+        tipo: "aviso",
+        texto:
+          "O manual passou a dizer que o Admin Master pode aprovar o pedido de \"não se aplica\" que ele mesmo fez. Para as demais funções continua valendo: quem pediu não aprova o próprio pedido.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
     ],
   },
   {
