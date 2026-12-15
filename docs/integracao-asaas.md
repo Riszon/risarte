@@ -6885,7 +6885,37 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 - **A oferta automática na assinatura (Jornada 4) não é usada.** O riSZon cria as assinaturas sempre com `pixAutomaticAuthorizationMode = DISABLED`, se um dia criar alguma, para o Asaas não oferecer um segundo caminho ao paciente.
 - **Caem:** a decisão 24.10.5-2 (PPR+ sem novas tentativas) e o aviso do reajuste que cancelaria a autorização da assinatura (24.10.3, item 2). Fica o aviso do teto antes de qualquer reajuste.
 - **A pergunta 14 continua na lista:** se um dia o Asaas aceitar o split no QR Code inicial, a opção A fica com split desde o 1º pagamento, sem mudar o caminho.
-- **Continuam para o dono:** 24.10.5, itens 3 (o piso do teto em mensalidade + 20%), 4 (a entrega do MED antes do piloto) e 5 (a ordem, com o Empresarial primeiro).
+- **Continuam para o dono:** 24.10.5, itens 4 (a entrega do MED antes do piloto) e 5 (a ordem, com o Empresarial primeiro). O item 3 foi decidido em 24.10.8.
+
+#### 24.10.8 Decisão do dono: o piso do teto, uma margem por produto (15/12/2026)
+
+**Decisão:** uma margem por produto, editável na Central, com explicação detalhada de como funciona.
+
+**Os valores iniciais** (o dono escolheu "como na tabela"; nas faixas, ficou o valor de cima, que recusa menos):
+
+| Produto | Margem inicial | Por quê |
+|---|---|---|
+| PPR+ | **15%** | Cobre o reajuste anual do plano |
+| Ortodontia | **15%** | Cobre o reajuste do caso; o valor com desconto é menor e não pesa |
+| Empresarial | **50%** | As vidas: um dependente a mais pode aumentar bastante a mensalidade |
+| Plano de tratamento | **20%** | Cobre uma renegociação das parcelas |
+
+**Como funciona no riSZon:**
+- Ao criar a autorização do Pix Automático, o riSZon manda ao Asaas o **piso do teto** (`minLimitValue`) = valor da cobrança × (1 + margem do produto), arredondado para cima no real. Ex.: PPR+ de R$ 99,90 com 15% → piso de R$ 115,00.
+- O piso vale **para aquela autorização**. Mudar a margem na Central vale para as **autorizações novas**; as que já existem ficam com o piso de quando foram criadas (o Asaas não aceita mudar o piso de uma autorização ativa; a confirmar na pergunta 16).
+- **Onde fica:** Central › Rede › Cobrança e comunicação, quadro "Pix Automático: o teto do paciente". Lê quem configura a rede; **só o Admin Master altera**, com auditoria (quem, quando, de quanto para quanto). Limites: de 0% a 200%.
+
+**A explicação na tela** (texto a usar no quadro, revisto com o dono antes de construir):
+
+> **O teto do paciente no Pix Automático.** Quando o paciente autoriza o Pix Automático, o banco dele pode pedir um **valor máximo** por débito. Se uma mensalidade passar desse valor, o banco recusa o débito, e a unidade tem de cobrar aquele mês por Pix ou boleto.
+>
+> **O que esta margem faz:** ela define o **menor valor máximo** que o paciente consegue escolher. O riSZon calcula assim: valor da cobrança + a margem do produto. Exemplo: mensalidade do PPR+ de R$ 99,90 com margem de 15% → o paciente não consegue pôr um valor máximo abaixo de R$ 115,00.
+>
+> **O que ela não faz:** não obriga o paciente a ter valor máximo, não impede um valor máximo mais alto e não muda o valor cobrado. O riSZon **não fica sabendo** qual valor máximo o paciente escolheu: só sabe quando o banco recusa um débito.
+>
+> **Como escolher:** margem maior deixa espaço para reajustes e variações (menos recusas), mas mostra ao paciente um valor máximo mais alto na hora de autorizar. Margem menor assusta menos, mas um reajuste pode passar do teto.
+>
+> **Quando a mudança vale:** só para as autorizações feitas depois. Quem já autorizou fica com o piso de quando autorizou. Antes de um reajuste, a tela avisa quantos pacientes pagam por Pix Automático, para a unidade orientar cada um a rever o valor máximo no banco.
 
 #### 24.10.6 O que não sei
 
