@@ -425,8 +425,8 @@ Syncthing se comportarem de forma estranha.**
 - **DOC2 (validade e alertas) no branch** (`docs/documentos/DOC2-PLANO.md`, E1–E7;
   bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
   é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,
-  calendário e rotina leem `_doc_checklist_raw`. ✅ 5002 no TREINO (ensaio 39/39);
-  ⏳ produção: o dono roda. Não visto na tela. Levantamento de 08/12 comparado
+  calendário e rotina leem `_doc_checklist_raw`. ✅ 5002 no TREINO (ensaio 39/39) e na
+  PRODUÇÃO (o dono, 15/12/2026; conferido de fora). Não visto na tela. Levantamento de 08/12 comparado
   (`ANALISE-LEVANTAMENTO-08-12.md`; itens de contabilidade fora, decisão do dono).
 
 - **Plano do módulo Documentos aprovado** (14 decisões; `docs/documentos/DOCUMENTOS-PLANO.md`,

@@ -49,7 +49,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > com raio X extraoral (RDC 1.002/2025, art. 16). ⚠️ **A permissão do banco virou
 > conta por pessoa** (`_doc_user_can`, `_doc_user_clinic_ids`); `doc_can` e
 > companhia são atalhos para quem chama. Ao recriar, partir da 5002. Ensaio no
-> treino 39/39, desfeito; 5002 aplicada no treino. ⏳ Produção: o dono roda.
+> treino 39/39, desfeito; 5002 aplicada no treino e na produção (o dono, 15/12/2026; conferido de fora).
 > Não visto na tela.
 
 > ## 🧭 0.514.1 — DOCUMENTOS: O BOTÃO "NOVA VERSÃO" DA FICHA (15/12/2026; sem migração)

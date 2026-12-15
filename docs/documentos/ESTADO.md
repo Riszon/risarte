@@ -8,8 +8,8 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano
 `DOC2-PLANO.md` (E1–E7 aprovadas pelo dono em 15/12/2026). **5002 aplicada no
-TREINO** (15/12/2026, `treino:sql -- aplicar`, e de novo com `--de-novo`). ⏳
-Produção: o dono roda. **Não visto na tela.**
+TREINO** (15/12/2026, `treino:sql -- aplicar`, e de novo com `--de-novo`). ✅ **5002 na PRODUÇÃO** (o dono, 15/12/2026, conferência 13·112·111·raio_x_extraoral·1·0; conferido de fora: sem login `doc_review_queue` e `doc_daily_run` recusam com "permission denied" e `doc_renewals` existe e não entrega nada).
+**Não visto na tela.**
 
 ### O que existe
 
