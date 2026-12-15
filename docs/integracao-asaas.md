@@ -6877,6 +6877,16 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 4. **A entrega do MED antes do piloto** (24.10.3, item 5), separada da ASA4B?
 5. **A ordem das entregas** (24.9, item 8) continua: Empresarial primeiro. Com a resposta, o Empresarial vai pela Jornada 3 e tem a 1ª mensalidade "a cobrar".
 
+#### 24.10.7 Decisão do dono: um caminho só (15/12/2026)
+
+**Decisão: opção A — tudo pela autorização com pagamento imediato (Jornada 3, `MANUAL`).** Discutidas as três opções (A: um caminho só; B: tudo pela assinatura com oferta automática; C: o misto proposto em 24.10.3, item 1), o dono escolheu a A.
+- **Vale para todos os produtos** (Empresarial, PPR+, Ortodontia, plano de tratamento): o riSZon cria cada cobrança, com o valor e o split do dia; desconto de pontualidade; as 3 novas tentativas (24.9, itens 3 e 5); o piso do teto do paciente (`minLimitValue`).
+- **O 1º pagamento de cada contrato sai sem split** (regra do Asaas no QR Code inicial): a taxa da rede dele vira "a cobrar" da unidade, uma vez por contrato, e a tela mostra isso (24.10.3, item 1). O dinheiro não se perde: vai para a conta a pagar e a cobrança mensal da rede o recolhe.
+- **A oferta automática na assinatura (Jornada 4) não é usada.** O riSZon cria as assinaturas sempre com `pixAutomaticAuthorizationMode = DISABLED`, se um dia criar alguma, para o Asaas não oferecer um segundo caminho ao paciente.
+- **Caem:** a decisão 24.10.5-2 (PPR+ sem novas tentativas) e o aviso do reajuste que cancelaria a autorização da assinatura (24.10.3, item 2). Fica o aviso do teto antes de qualquer reajuste.
+- **A pergunta 14 continua na lista:** se um dia o Asaas aceitar o split no QR Code inicial, a opção A fica com split desde o 1º pagamento, sem mudar o caminho.
+- **Continuam para o dono:** 24.10.5, itens 3 (o piso do teto em mensalidade + 20%), 4 (a entrega do MED antes do piloto) e 5 (a ordem, com o Empresarial primeiro).
+
 #### 24.10.6 O que não sei
 
 - Se a 1ª cobrança da assinatura com oferta leva o split (pergunta 14).
