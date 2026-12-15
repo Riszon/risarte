@@ -5151,6 +5151,31 @@ Script: `scripts/asaas-prova-estorno-value-cheio-sandbox.mjs` (saldos em `docs/a
 - **As decisões 2 e 3 de 19.41.7** (a dispensa vira crédito; a unidade precisa do saldo cheio) **perdem o objeto**: com o split voltando, a dispensa continua sendo "não cobrar", e a franqueadora continua precisando de saldo para o estorno total.
 - **Falta:** o cartão já creditado (a partir de 18/12, com o parcelado da prova de 16/11) e a resposta do Asaas à pergunta 11.
 
+#### 19.41.9 Os itens 3 a 6 construídos (aprovados pelo dono em 04/12/2026; core 0.515.0, Asaas 0.34.0, migração 4031)
+
+**O que ficou:**
+1. **O prazo de 365 dias (item 4).**
+   - `_card_refund_deadline`: a data do pagamento no cartão de crédito + 365 dias. A data do pagamento (`paid_on`) é a da confirmação no cartão, por isso não foi criada a coluna `confirmed_on` que a análise propunha.
+   - Recusam com `CARD_REFUND_EXPIRED`: o estorno total (`charge_refund_check`), o estorno com valor (`refund_request_create`) e o do parcelado (`card_block_refund_check`). O distrato recusa com `CARTAO_FORA_DO_PRAZO_USE_O_PIX` e a lista do distrato tira essas cobranças.
+   - A ficha (`charge_split_history.cartaoEstornoAte`) e a prévia do parcelado (`estorno_ate`) leem a data. Nos 30 últimos dias a tela avisa "Estorno pelo Asaas só até dd/mm/aaaa"; depois, trava o botão e manda para o Pix da unidade.
+   - **O débito ficou de fora:** o Asaas não informou o prazo dele.
+2. **O cartão recusado (item 6).**
+   - O riSZon assina `PAYMENT_CREDIT_CARD_CAPTURE_REFUSED` e `PAYMENT_REPROVED_BY_RISK_ANALYSIS` (versão 4 da lista; a rotina de 10 minutos atualiza o webhook de cada conta).
+   - A recusa é contada pelos avisos já gravados (`gateway_webhook_events.charge_id`), sem tabela nova; índice novo por cobrança e evento.
+   - Da 2ª recusa em diante, o Gerente e quem fechou a venda (`_sale_closer`) recebem o aviso com o limite, no máximo um a cada 2 horas por cobrança. A cobrança continua aberta.
+   - As Cobranças da venda (e a venda direta, que usa a mesma lista) e o bloco do parcelado mostram "Cartão recusado N vezes" com o limite, enquanto a cobrança está aberta.
+3. **A antecipação (item 5).** O aviso `PAYMENT_ANTICIPATED` marca `charges.paid_anticipated`. O alerta da Central diz que, na parcela antecipada, o split é liquidado na data da antecipação.
+4. **A mensageria (item 3).** A estimativa da Central tira as parcelas do parcelado (`installment_block is null`). O texto troca "descontada na compensação" por "à parte, quando ela é recebida". O Painel de repasses chama a falta pequena de "diferença pequena" (arredondamento ou antecipação), e não mais "provável mensageria". A classificação no banco não mudou.
+
+**A ordem dos números.** Enquanto a 4031 era construída aqui, a sessão da nuvem fez a 4032 e a 4033 (AP201), já na produção, deixando a posição 37 da lista para a 4031. A 4031 **acrescenta só a própria linha** à lista das migrações (não reescreve a lista), e o desfazer tira só ela. Nenhuma das duas mexe nas funções da 4031.
+
+**Provas:**
+- a 4031 no treino: aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha (Unix e Windows, também uma aplicada e a outra desfazendo), mantendo as linhas da 4032 e da 4033;
+- ensaio `scripts/asaas-ensaio-4031-prazo-recusa-antecipacao.mjs`: 23/23, em transação desfeita (provado quebrando: `sem`, falha);
+- 15 testes novos; dois testes de texto da 4030 atualizados (a linha da tela mudou de formato).
+
+**O que NÃO está provado:** o aviso de recusa do Asaas de verdade (simulado no treino); o prazo de 365 dias no Asaas de verdade; as telas abertas no navegador.
+
 ## 20. ASA6 — Cobrança mensal às unidades e conciliação: 4021 e 4021a CONSTRUÍDAS (16/11/2026; ver 20.15 a 20.17.10)
 
 ### 20.1 O que já existe (levantado no código em 16/11/2026)

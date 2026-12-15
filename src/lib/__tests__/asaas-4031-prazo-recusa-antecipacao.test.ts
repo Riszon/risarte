@@ -105,12 +105,17 @@ describe("4031 — a antecipação e a mensageria", () => {
 
 describe("4031 — a migração e o desfazer", () => {
   it("é idempotente, para na âncora faltando e entra na lista", () => {
-    expect(SQL.match(/raise exception 'ANCORA_FALTANDO: /g)?.length).toBe(9);
+    expect(SQL.match(/raise exception 'ANCORA_FALTANDO: /g)?.length).toBe(10);
     expect(SQL).toContain("('4031', 'O prazo do cartão, o cartão recusado e a antecipação', 'fn', '_card_refund_deadline', 37)");
   });
-  it("o desfazer tira cada trecho (também com quebra de linha do Windows) e volta a lista para 36", () => {
+  it("a lista ganha só a linha da 4031: as da 4032 e da 4033 ficam (não reescreve a lista)", () => {
+    expect(SQL).not.toContain("create or replace function public.gateway_asaas_migrations()");
+    expect(SQL).toContain("ANCORA_FALTANDO: gateway_asaas_migrations (a linha da 4030)");
+    expect(SQL).toContain("as vizinhas_mantidas");
+  });
+  it("o desfazer tira cada trecho (também com quebra de linha do Windows) e só a linha da 4031", () => {
     expect(DESFAZER).toContain("replace(d, replace(replace(p_novo, E'\\r\\n', E'\\n'), E'\\n', E'\\r\\n'), p_velho)");
-    expect(DESFAZER.match(/select public\._desfazer_4031_troca\(/g)?.length).toBe(9);
-    expect(DESFAZER).not.toContain("('4031'");
+    expect(DESFAZER.match(/select public\._desfazer_4031_troca\(/g)?.length).toBe(10);
+    expect(DESFAZER).not.toContain("create or replace function public.gateway_asaas_migrations()");
   });
 });
