@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.513.1",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "A observação da conta a pagar aparece na lista",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "A observação escrita ao lançar uma conta a pagar era guardada, mas não aparecia em lugar nenhum. Agora ela aparece na própria linha da conta, em Contas a pagar, logo abaixo de quem lançou.",
+        papeis: ["unit_manager", "finance_franchisor"],
+        manual: "2.3. A porta do Financeiro",
+      },
+    ],
+  },
+  {
     versao: "0.513.0",
     data: "2026-12-15",
     migracao: "0446",

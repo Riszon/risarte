@@ -371,7 +371,7 @@ lançamento:
 
 | Onde | O que aparece |
 |---|---|
-| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo** |
+| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo**. A **observação** escrita ao lançar aparece na própria linha, abaixo de quem lançou *(desde a 0.513.1)* |
 | **Relatório de contas pagas** (PDF e planilha) | Colunas **Lançada por** e **Baixa por** |
 | **Recebíveis → Visão geral** | Coluna **Lançada / baixa**: quem lançou a parcela e quem deu a última baixa, com o **Histórico** |
 | **Conciliação** | *"Conciliada por…"*, *"Ignorada por…"*, *"Conciliação desfeita por…"* (data e hora), o **Histórico** de cada linha do extrato e, nas importações, quem importou e quem desfez |
