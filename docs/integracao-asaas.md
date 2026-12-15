@@ -4569,6 +4569,7 @@ Preparadas no sandbox, pelo caminho do riSZon (cobranças com split). Pagador se
 - **O IP do paciente:**
   - é guardado na **contratação** (quando ele paga a primeira fatura) e usado nas cobranças seguintes; nunca o do servidor;
   - **entra no termo de privacidade**: o riSZon guarda o IP do paciente para a cobrança recorrente no cartão.
+  - ⚠️ **Substituído em 15/12/2026 (24.10.4, item 1):** o riSZon não envia o `remoteIp` (o Asaas disse que não é obrigatório) e não guarda o IP do paciente; o item saiu do termo.
 - **O token:** o `creditCardToken` vem pela consulta da cobrança (`GET /v3/payments/{id}`) depois do pagamento da fatura. Os dados do cartão nunca passam pelo riSZon, o que resolve o bloqueio que existia (13.2).
 - **Na produção:** depende da **tokenização habilitada** em cada conta, pelo comercial do Asaas. Entra na lista da ASA7.
 - **A troca das taxas da rede numa assinatura ativa:** `PUT /v3/subscriptions/{id}` com `updatePendingPayments: true`.
@@ -6388,6 +6389,10 @@ No treino, ele deu: 10 empresas ativas, 15 cobranças em aberto (R$ 2.513,90), 1
 - a cláusula dos dois emissores no modelo de contrato (texto do dono, nos dois ambientes).
 - **antes do commit que leva ao main:** chamar a sessão do Empresarial, que escreve o manual do Empresarial (seções 9 e 12 e o funil, a partir da 13g.21), regera o .docx e confirma a versão do Empresarial; e a linha "⚠️ Ao recriar guard_lead_signatures, partir da 4023" no ESTADO e no CLAUDE.md.
 
+### 22.10 O Pix Automático no Empresarial (registrado em 15/12/2026; nada construído)
+
+O Asaas confirmou (15/12/2026, spec 24.10.1, item 11) que **uma empresa (CNPJ) pode autorizar o Pix Automático como pagadora, sem restrição.** A mensalidade do Empresarial pode, então, ser debitada por Pix Automático, **pela conta da franqueadora** (a mesma que emite a mensalidade hoje). Pelo desenho da ASA4B (24.10.3, item 1), ela vai pela autorização com pagamento imediato (Jornada 3), porque o valor muda com as vidas: a 1ª mensalidade sai sem split e a parte da RisLife dessa 1ª vira "a cobrar". A conta da franqueadora precisa estar elegível (item da Central, 24.10.3, item 3). É a 1ª entrega da ASA4B (24.9, item 8).
+
 ## 23. O pagamento no cartão de débito: CONSTRUÍDA (21/11/2026; core 0.490.0, Asaas 0.26.0, migração 4026)
 
 **Muda a decisão anterior (19.37, item 2):** o débito deixa de ter de ficar desabilitado. Cada unidade escolhe, e o item da prontidão vira "Cartão de débito conferido" (desabilitado ou habilitado, marcado pelo Admin Master). Na conta da franqueadora (cobrança mensal e Empresarial) o débito continua desabilitado; um pagamento no débito lá só avisa o Financeiro e o Admin Master. O débito recorrente continua fora (D20).
@@ -6758,3 +6763,128 @@ A entrega 1 é a maior, porque carrega a base. As outras reaproveitam.
    - Depende da sessão do Empresarial (o schema `empresarial`, faixa 1000+).
 
 **O que não muda:** nada é construído antes das respostas do Asaas que travam a entrega 1 (perguntas 1 a 5, 7, 8, 11 e 13) e do "pode" do dono.
+
+
+### 24.10 A resposta do Asaas sobre o Pix Automático e a tokenização (registrada em 15/12/2026) — nada construído
+
+Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/2026): a oferta automática em assinaturas, a referência "Criar uma autorização", os motivos de recusa e os avisos de bloqueio de saldo.
+
+#### 24.10.1 O que o Asaas respondeu
+
+1. **Adesão:** pela assinatura, com a **oferta automática** do Pix Automático; o pagador escolhe na hora de pagar.
+2. **Split:** não pode no QR Code inicial da autorização. Pode nas cobranças do modo `MANUAL`, enviado em cada cobrança vinculada. A assinatura também aceita split.
+3. **Elegibilidade:** conta PJ aprovada, sem pendências cadastrais, CNPJ ativo há pelo menos 6 meses, sem restrições no Pix. Pode mudar com o tempo. **Não há chamada para consultar.**
+4. **Tarifa:** a mesma do Pix avulso, inclusive na autorização. O `netValue` já vem com a tarifa descontada.
+5. **Valor máximo:** o pagador pode definir no banco um teto. Cobrança acima é recusada (`PIX_AUTOMATIC_RECURRING_PAYMENT_INSTRUCTION_REFUSED`, motivo `MAXIMUM_AMOUNT_EXCEEDED`).
+6. **Autorização:** vale só na conta que a criou.
+7. **Campos e cancelamento:** referência "Criar uma autorização".
+8. **Sandbox:** `/v3/pix/qrCodes/pay` não autoriza o Pix Automático; o consentimento é dado pela interface (Pix › Transferências › Pix copia e cola › Pagar, marcando "Autorizo o uso de Pix Automático para os próximos pagamentos deste serviço"). **Não dá para simular** a recusa, o débito do ciclo seguinte nem a recusa do débito.
+9. **Tokenização:** liberada por conta, a pedido. O token serve para outras cobranças da mesma conta.
+10. **IP:** `remoteIp` não é obrigatório; se enviado, tem de ser o do comprador.
+11. **Empresa pagadora:** pode autorizar o Pix Automático, sem restrição.
+12. **Contestação do Pix:** pelo **MED** (Mecanismo Especial de Devolução). No bloqueio chega `BALANCE_VALUE_BLOCKED` com `type = PIX_INFRACTION`; se a devolução for efetivada, a cobrança vira estornada (`PAYMENT_REFUNDED`).
+
+#### 24.10.2 O que a documentação acrescenta (lida em 15/12/2026)
+
+**Há dois caminhos, e eles não se misturam:**
+
+| | Jornada 3: autorização com pagamento imediato (`POST /v3/pix/automatic/authorizations`) | Jornada 4: oferta automática na assinatura (`POST /v3/subscriptions`) |
+|---|---|---|
+| A 1ª cobrança | O QR Code imediato (`immediateQrCode`, **obrigatório**): **sem split** | A 1ª cobrança da assinatura, com o QR Code composto. **Leva o split do molde da assinatura? A confirmar (pergunta 14)** |
+| A autorização | Obrigatória, junto com o pagamento | Opcional: o pagador escolhe depois de pagar ou agendar; se não autorizar, a oferta volta nas próximas cobranças |
+| Quem cria as cobranças seguintes | O riSZon (`MANUAL`), uma a uma, com o split e o valor do dia | O Asaas (`SUBSCRIPTION`), pelo molde da assinatura |
+| Valor de cada mês | Livre (sem `value` na autorização) | **Fixo.** Mudar `value`, `cycle`, `nextDueDate` ou o meio da assinatura **cancela a autorização** |
+| Desconto | Por cobrança (a confirmar no débito, pergunta 13) | **Proibido:** assinatura com desconto não recebe a oferta |
+| Novas tentativas | Até 3 em 7 dias (`ALLOW_THREE_IN_SEVEN_DAYS`) | **Nenhuma** (`NOT_ALLOWED`): recusado o débito, a cobrança fica pendente e é paga avulsa |
+| Piso do teto do paciente | `minLimitValue`: o paciente não pode pôr teto abaixo dele | Não há |
+| Chave de API | Precisa da permissão `PIX_AUTOMATIC:WRITE` | Idem para cancelar a autorização |
+
+**Os motivos de recusa** que importam ao riSZon: `MAXIMUM_AMOUNT_EXCEEDED` (passou do teto), `PAYMENT_OVERDUE` (sem saldo), `ACCOUNT_CLOSED` e `ACCOUNT_BLOCKED` (conta do paciente), `AMOUNT_MISMATCH`, `DUE_DATE_MISMATCH`, `RECEIVED_TOO_EARLY` e `RECEIVED_TOO_LATE` (erro do riSZon na data ou no valor).
+
+**Os avisos de bloqueio de saldo:** `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED`, com `balanceData.type` (`PIX_INFRACTION` é o MED; há também `JUDICIAL`, `ADMINISTRATIVE` e `CONTRACTUAL_EFFECT`), o valor e o `paymentId` (pode vir vazio).
+
+**A elegibilidade** tem um aviso (`PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED`, `ELIGIBLE`/`INELIGIBLE`), mas a documentação diz que é "utilizado em operações com subcontas". Não se sabe se chega às contas vinculadas por chave (pergunta 15).
+
+#### 24.10.3 O que muda no desenho (PROPOSTA, à espera da aprovação do dono)
+
+**1. Split desde o primeiro pagamento.**
+- **A adesão sem pagamento inicial não existe pela API:** o `immediateQrCode` é obrigatório na Jornada 3. A informação de 11/11/2026 (24.2) não vale.
+- **Só a Jornada 4 pode ter split no 1º pagamento**, se a assinatura levar o molde do split desde a 1ª cobrança (pergunta 14). Mas a Jornada 4 tem quatro limites que batem em decisões já tomadas:
+  - **valor fixo:** a mensalidade do Empresarial muda com as vidas, e cada mudança cancelaria a autorização (o paciente teria de autorizar de novo);
+  - **sem desconto:** a Ortodontia com desconto de pontualidade não recebe a oferta;
+  - **sem novas tentativas:** contraria a decisão das 3 tentativas (24.9, itens 3 e 5);
+  - **o Asaas gera as cobranças:** o riSZon passa a reconhecer cobranças que não criou (o caminho que o dono recusou no cartão, 24.9 item 1).
+- **Proposta: um caminho por produto.**
+
+  | Produto | Caminho | O 1º pagamento | Por quê |
+  |---|---|---|---|
+  | **PPR+** (valor fixo por plano, sem desconto) | **Jornada 4**, se a pergunta 14 confirmar o split na 1ª cobrança | **Com split** | Cabe em todos os limites. O reajuste anual cancela a autorização: a tela avisa antes (item 2) |
+  | **Ortodontia** (desconto de pontualidade) | **Jornada 3** (`MANUAL`) | Sem split: a taxa da rede dessa 1ª vira **"a cobrar"** da unidade | A Jornada 4 proíbe desconto |
+  | **Empresarial** (valor muda com as vidas) | **Jornada 3** (`MANUAL`) | Sem split: a taxa vira **"a cobrar"** | Na Jornada 4 cada mudança de valor cancelaria a autorização |
+  | **Plano de tratamento** (parcelas) | **Jornada 3** (`MANUAL`) | Sem split: a taxa vira **"a cobrar"** | Renegociação muda valores |
+
+  Se a pergunta 14 disser que a assinatura **não** leva o split na 1ª cobrança, o PPR+ também vai pela Jornada 3, e todos têm a 1ª cobrança "a cobrar".
+- **A tela mostra a 1ª sem split:** na ficha da cobrança, "Primeiro pagamento do Pix Automático: o Asaas não permite o split aqui. A taxa da rede (R$ X) vai para a conta a pagar da unidade."; no Painel de repasses, a linha aparece como "a cobrar — 1º Pix Automático".
+
+**2. O teto do paciente.**
+- **O riSZon não consegue saber o teto.** O paciente o define no banco dele; nem a resposta nem a documentação mostram um campo com esse valor (pergunta 16, para confirmar).
+- **O que o riSZon controla é o piso do teto** (`minLimitValue`, só na Jornada 3): o paciente não consegue pôr teto abaixo dele. **Proposta:** piso = valor da mensalidade + 20% (a margem é decisão do dono). No PPR+ pela Jornada 4 não há piso.
+- **Recusa por teto (`MAXIMUM_AMOUNT_EXCEEDED`):**
+  - aviso a quem fechou a venda e ao Gerente: "O banco do paciente recusou o débito de R$ X de [mês]: passou do valor máximo que o paciente definiu no Pix Automático.";
+  - a cobrança continua aberta; a tela oferece **"Mandar o Pix deste mês"** (o link da própria cobrança, pago como Pix avulso) e **"Gerar boleto deste mês"** (cancela a cobrança Pix e emite um boleto do mesmo valor);
+  - a recusa por teto **não gasta** as novas tentativas: elas repetiriam o mesmo valor e seriam recusadas de novo.
+- **Antes de um reajuste** (PPR+, Ortodontia, Empresarial): onde o reajuste é feito, a tela avisa "N pacientes pagam por Pix Automático. Se o novo valor passar do teto que o paciente definiu no banco, o débito será recusado: oriente o paciente a rever o valor máximo." No PPR+ pela Jornada 4, o aviso diz também que o reajuste cancela a autorização e o paciente autoriza de novo na próxima cobrança.
+
+**3. A elegibilidade.**
+- **Item de conferência à mão na Central de cada unidade**, como o do débito (`debito_conferido`): "**Pix Automático liberado no painel do Asaas**", marcado pelo Admin Master, com quem conferiu e quando.
+- **Unidade sem a marca não oferece** o Pix Automático: a venda mostra só boleto e Pix avulso, com a explicação.
+- **Unidade nova:** só fica elegível **6 meses depois da abertura do CNPJ**. A Central mostra a data prevista, se o CNPJ tiver a data de abertura cadastrada.
+- **A chave de API mínima** das unidades precisa da permissão `PIX_AUTOMATIC:WRITE` (criar e cancelar a autorização): **cada unidade terá de trocar a chave antes de usar.** Entra no mesmo item da Central.
+- Se a pergunta 15 confirmar o aviso de elegibilidade nas contas vinculadas, a marca cai sozinha quando a conta ficar inelegível, com aviso ao Admin Master.
+
+**4. Paciente que muda de unidade.**
+- A autorização é da conta da unidade antiga e não acompanha. **Proposta, na transferência do contrato (PPR+, Ortodontia):**
+  1. **na unidade antiga:** o riSZon cancela as cobranças ainda não vencidas (cancelar a cobrança cancela a instrução do débito); a que já tem débito **agendado** para os próximos 2 dias úteis fica na unidade antiga, e o débito acontece lá;
+  2. **depois**, o riSZon cancela a autorização na conta da unidade antiga;
+  3. **na unidade nova:** a próxima mensalidade sai com o QR Code de autorização (Jornada 3 ou 4, pelo produto); o paciente autoriza de novo;
+  4. **sem cobrar duas vezes:** a mensalidade do mês da transferência existe uma vez só (numa unidade ou na outra), e a tela da transferência mostra qual.
+- A ficha do paciente avisa a unidade nova: "Este paciente pagava por Pix Automático na unidade X. Ele precisa autorizar de novo na primeira mensalidade daqui."
+
+**5. A contestação pelo MED: vale para todo Pix, já.**
+- **Hoje o riSZon NÃO trata o MED.** `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` não estão na lista de avisos assinados (`src/lib/asaas/api.ts`) e nenhuma função os trata (`_gateway_apply_event` ignora o que não começa com `PAYMENT_`). Um Pix contestado hoje: o valor fica bloqueado no Asaas e o riSZon não sabe; se a devolução for efetivada, chega `PAYMENT_REFUNDED` e o riSZon trata como estorno, sem saber que foi MED.
+- **Proposta: entrega própria, antes do piloto** (não depende do Pix Automático):
+  1. assinar os dois avisos;
+  2. no bloqueio com `PIX_INFRACTION` e cobrança identificada: a cobrança fica **"Bloqueada pelo MED"** (como a "em contestação" do cartão), com o valor e a data; aparece na ficha e no **Painel de cobranças**; aviso ao Gerente e ao Financeiro;
+  3. no desbloqueio: a cobrança volta ao normal, e o aviso diz que o MED foi encerrado a favor da unidade;
+  4. se a devolução for efetivada (`PAYMENT_REFUNDED`): segue o caminho do estorno de hoje (a baixa é desfeita; a taxa da rede continua devida e vira "a cobrar" se o split tiver sido revertido; o riSZon lê no Asaas a situação do split, como proposto em 19.41.6, item 2);
+  5. bloqueio **sem** cobrança identificada, ou dos tipos `JUDICIAL`, `ADMINISTRATIVE` e `CONTRACTUAL_EFFECT`: aviso ao Admin Master e ao Financeiro, com o valor; a Conciliação mostra o saldo bloqueado.
+- Pergunta 17: no MED, o split é revertido das contas que receberam?
+
+**6. O Empresarial (ASA5).** A empresa pode pagar por Pix Automático (pergunta 11 respondida), pela conta da franqueadora. Registrado em 22.10.
+
+**7. A homologação (ASA7).** O sandbox não simula a recusa, o débito do ciclo seguinte nem a recusa por teto: entram no roteiro (`docs/asaas/roteiro-homologacao.md`, itens C15 a C18).
+
+#### 24.10.4 Decisões do dono (15/12/2026)
+
+1. **IP do paciente: (a)** o riSZon **não envia** o `remoteIp` e **não guarda** o IP do paciente. O item saiu do termo de privacidade (`docs/asaas/termo-de-privacidade.html`, seção 4). **Substitui** a decisão de 16/11/2026 (19.37.5). O PDF do termo foi gerado de novo a partir do HTML (15/12/2026, mesmas 4 páginas).
+2. **Tokenização:** o dono pede ao Asaas a liberação nas contas de Cambé e Londrina. Na prontidão da unidade entra o item **"Tokenização liberada"**, exigido **só** para a unidade que for usar o cartão recorrente.
+
+#### 24.10.5 Decisões que ficam para o dono
+
+1. **Um caminho por produto** (24.10.3, item 1): PPR+ pela assinatura (Jornada 4, se a pergunta 14 confirmar), e Ortodontia, Empresarial e plano de tratamento pela autorização com pagamento imediato (Jornada 3), com a 1ª cobrança "a cobrar". Aprova?
+2. **No PPR+ pela Jornada 4 não há novas tentativas** (regra do Asaas): aceita que, recusado o débito, o paciente pague pelo link?
+3. **A margem do piso do teto** (`minLimitValue`): mensalidade + 20%?
+4. **A entrega do MED antes do piloto** (24.10.3, item 5), separada da ASA4B?
+5. **A ordem das entregas** (24.9, item 8) continua: Empresarial primeiro. Com a resposta, o Empresarial vai pela Jornada 3 e tem a 1ª mensalidade "a cobrar".
+
+#### 24.10.6 O que não sei
+
+- Se a 1ª cobrança da assinatura com oferta leva o split (pergunta 14).
+- Se o aviso de elegibilidade chega às contas vinculadas (pergunta 15).
+- Se dá para ler o teto do paciente (pergunta 16).
+- Se o split é revertido no MED (pergunta 17).
+- Se o débito da Jornada 3 sai pelo valor com desconto (pergunta 13, ainda sem resposta).
+- Quais permissões a chave mínima precisa para o Pix Automático, e se `PIX_AUTOMATIC:WRITE` permite movimentar saldo (pergunta 18).
+
+As perguntas 13 a 18 estão em `docs/asaas/perguntas-recorrencia-2-asaas.txt`.
+- O que acontece com as cobranças já geradas de uma assinatura quando o split do molde muda (a documentação diz que não mudam; o riSZon precisaria atualizar cada uma, como na troca das taxas da rede).

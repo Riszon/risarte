@@ -60,6 +60,10 @@ Cada passo tem o risco e como desfazer. Se um passo falhar, os seguintes não co
 | C12 | **A sonda da chave** na produção | — | o riSZon, no domingo | As três leituras proibidas recusadas | Se alguma passar: B2 |
 | C13 | **O limite diário de criação de cobranças**: confirmar com o Asaas o número da conta da unidade, antes de ligar a criação automática | — | o dono pergunta ao Asaas | O número anotado; a criação automática cabe nele com folga | — |
 | C14 | **A tokenização do cartão** (para a ASA4B) | — | o dono, com o comercial do Asaas | A tokenização habilitada na conta | — |
+| C15 | **Pix Automático: a autorização recusada** (o sandbox não simula; spec 24.10) | R$ 10,00 | o dono, com o banco dele | Pagar o QR Code e não concluir a autorização no banco | O pagamento vale; a autorização fica recusada; o contrato volta ao link e a oferta se repete | Se a cobrança sumir ou a baixa não sair: B2 |
+| C16 | **Pix Automático: o débito do ciclo seguinte** (o sandbox não simula) | R$ 10,00 por mês, dois meses | o dono | Autorizar no 1º mês e esperar o 2º | O 2º mês debitado sozinho no vencimento, com o split; a baixa pelo aviso | Se não debitar: B2 |
+| C17 | **Pix Automático: a recusa por teto** (`MAXIMUM_AMOUNT_EXCEEDED`; o sandbox não simula) | R$ 10,00 com teto de R$ 5,00 | o dono, que define o teto no banco | Uma cobrança acima do teto | O aviso a quem vendeu e ao Gerente, com o valor e o motivo; "Mandar o Pix deste mês" e "Gerar boleto" na tela | — |
+| C18 | **Pix Automático: a recusa por falta de saldo e as novas tentativas** (o sandbox não simula) | R$ 10,00 | o dono, com a conta sem saldo no dia | Débito recusado e as tentativas nos dias 2, 4 e 6 | As tentativas pedidas pelo riSZon; depois da 3ª, o link | — |
 
 ---
 
