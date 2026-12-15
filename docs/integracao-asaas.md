@@ -6958,7 +6958,7 @@ Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/
 As perguntas 13 a 18 estão em `docs/asaas/perguntas-recorrencia-2-asaas.txt`.
 - O que acontece com as cobranças já geradas de uma assinatura quando o split do molde muda (a documentação diz que não mudam; o riSZon precisaria atualizar cada uma, como na troca das taxas da rede).
 
-## 25. O MED do Pix (contestação pelo Mecanismo Especial de Devolução): PLANO (15/12/2026; migração 4034; nada construído, espera a aprovação e o "pode")
+## 25. O MED do Pix (contestação pelo Mecanismo Especial de Devolução): PLANO APROVADO (15/12/2026; migração 4034 reservada; nada construído, a construção espera o "pode")
 
 Decidido pelo dono em 15/12/2026 (24.10.9): entrega própria, antes do piloto, para **todo Pix** que o riSZon emite.
 
@@ -7043,3 +7043,7 @@ Média: a tabela, três colunas na cobrança, dois ramos nos avisos, a leitura d
 2. **A leitura do split no Asaas** (25.3, item 5) só para o MED nesta entrega, com a contestação do cartão depois?
 3. **Quem é avisado:** o Gerente, o Financeiro da Franqueadora e o Admin Master no MED de cobrança da unidade; o Financeiro e o Admin Master nos bloqueios sem cobrança. Aprova?
 4. **Reservar a 4034** no `CLAUDE.md` do `main` agora (só documento, sem código), para as sessões da nuvem não usarem o número?
+
+### 25.8 Aprovação (Jeferson, 15/12/2026)
+
+**O plano foi aprovado inteiro, com as 4 decisões como propostas:** a marca na cobrança sem situação nova (a baixa continua durante o bloqueio); a leitura do split no Asaas só para o MED nesta entrega; os avisos ao Gerente, ao Financeiro e ao Admin Master (e só ao Financeiro e ao Admin Master nos bloqueios sem cobrança); a 4034 reservada no `CLAUDE.md` do `main`. **A construção espera o "pode".**
