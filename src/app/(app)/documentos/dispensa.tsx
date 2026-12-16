@@ -24,6 +24,7 @@ export function DialogoDeMotivo({
   rotulo,
   minimo,
   confirmar,
+  sucesso,
   variante = "default",
   aoConfirmar,
   children,
@@ -33,6 +34,8 @@ export function DialogoDeMotivo({
   rotulo: string;
   minimo: number;
   confirmar: string;
+  /** O que aparece quando deu certo — diz o que aconteceu, nunca só "Feito". */
+  sucesso: string;
   variante?: "default" | "destructive" | "outline";
   aoConfirmar: (motivo: string) => Promise<{ ok: boolean; error?: string }>;
   children: (abrir: () => void) => React.ReactNode;
@@ -47,7 +50,7 @@ export function DialogoDeMotivo({
     iniciar(async () => {
       const r = await aoConfirmar(motivo.trim());
       if (!r.ok) return void toast.error(r.error ?? "Não foi possível.");
-      toast.success("Feito.");
+      toast.success(sucesso);
       setMotivo("");
       setAberto(false);
       router.refresh();
@@ -93,6 +96,7 @@ export function PedirDispensa({ clinicId, typeId, nomeDoTipo }: { clinicId: stri
       rotulo="Motivo (mínimo 10 letras)"
       minimo={10}
       confirmar="Pedir"
+      sucesso="Pedido enviado: a franqueadora aprova ou recusa."
       aoConfirmar={(m) => pedirDispensa(clinicId, typeId, m)}
     >
       {(abrir) => (
@@ -129,6 +133,7 @@ export function DecidirDispensa({ waiverId }: { waiverId: string }) {
         rotulo="Motivo"
         minimo={5}
         confirmar="Recusar"
+        sucesso="Pedido recusado: o documento continua exigido."
         variante="destructive"
         aoConfirmar={(m) => decidirDispensa(waiverId, false, m)}
       >
@@ -150,6 +155,7 @@ export function DesfazerDispensa({ waiverId }: { waiverId: string }) {
       rotulo="Motivo"
       minimo={5}
       confirmar="Desfazer"
+      sucesso="Dispensa desfeita: o documento volta a ser exigido."
       aoConfirmar={(m) => desfazerDispensa(waiverId, m)}
     >
       {(abrir) => (
