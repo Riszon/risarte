@@ -37,6 +37,25 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.514.0 — EMPRESA COM CAEPF SAI PELO ASAAS NO DOCUMENTO CERTO (16/12/2026; Empresarial 0.116.0, Asaas 0.34.0, migração 4034)
+>
+> **OC-00052 (produção) / AP224.** A mensalidade da empresa de produtor rural
+> voltava do Asaas com "CPF/CNPJ inválido": o documento era um **CAEPF
+> cadastrado com o tipo CNPJ** (o padrão da tela, que só conferia o tamanho).
+> A regra do CAEPF (decisão 4 da 4023: CNPJ da matriz, senão o CPF do
+> responsável — confirmada pelo dono em 16/12) só vale com o tipo CAEPF.
+> ⚠️ **`validateDocument` confere os dígitos** de CNPJ, CAEPF (`isValidCaepf`)
+> e CPF, e diz quando o CNPJ é um CAEPF (cadastro, aba Documentos, planilha):
+> empresa antiga com documento errado só salva os Dados Gerais depois de
+> corrigir. ⚠️ **"Tentar de novo" lê de novo quem paga** (`corporate_charge_retry`,
+> 4034): ao recriar, partir da 4034. `corporate_charge_prepare` devolve
+> `documento_invalido` (inserido por âncora, que aceita CRLF: o treino estava
+> gravado assim). A Central lista `documento_invalido` (no treino, 7 empresas
+> de teste). Ensaio 8/8 (`docs/asaas/ensaio-4034.sql`), desfeito; ✅ 4034 no
+> TREINO (true·true·true·0·true). ⏳ Falta: PR, a 4034 na produção pelo dono e
+> o "Tentar de novo" na cobrança da empresa do relato depois de trocar o tipo
+> para CAEPF. Não visto na tela.
+
 > ## 🧭 0.513.1 — A OBSERVAÇÃO DA CONTA A PAGAR APARECE + VARREDURA DOS RELATOS (15/12/2026; sem migração)
 >
 > **OC-00038:** a observação gravada ao lançar a conta a pagar (`payables.notes`,

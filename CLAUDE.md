@@ -505,6 +505,12 @@ Syncthing se comportarem de forma estranha.**
   chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
   recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
   em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
+- 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.514.0, Empresarial 0.116.0,
+  Asaas 0.34.0, migração **4034**; bloco 0.514.0 no ESTADO).** CAEPF com o tipo
+  CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**
+  (`validateDocument`); ⚠️ **"Tentar de novo" lê de novo quem paga**: ao
+  recriar `corporate_charge_retry`, partir da 4034. Ensaio 8/8, desfeito;
+  ✅ 4034 no TREINO. Falta PR, a 4034 na produção e responder o OC-00052.
 - ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.513.1, sem migração; bloco
   0.513.1 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
   aberto/análise de propósito (defeitos com AP e o OC-00038). Novos AP209–AP222.

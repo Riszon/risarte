@@ -62,6 +62,29 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.514.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4034, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "Empresa de produtor rural (CAEPF): a cobrança sai pelo Asaas no documento certo",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Um CAEPF cadastrado com o tipo CNPJ fazia o Asaas recusar a cobrança (\"O CPF/CNPJ informado é inválido\"). Agora a cobrança para antes, com o aviso para trocar o tipo do documento para CAEPF na aba Documentos; feito isso, \"Tentar de novo\" lê o cadastro de novo e a cobrança sai pelo CNPJ da matriz ou pelo CPF do responsável.",
+        papeis: ["finance_franchisor"],
+        manual: "13g.21. O Risarte Empresarial pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "O cadastro da empresa confere os dígitos do CNPJ, do CAEPF e do CPF, e avisa quando o número digitado como CNPJ é um CAEPF. A lista \"Antes de ligar: o cadastro das empresas\", na Central, mostra as empresas com o documento nessa situação.",
+        papeis: ["finance_franchisor"],
+        manual: "13g.21. O Risarte Empresarial pelo Asaas",
+      },
+    ],
+  },
+  {
     versao: "0.513.1",
     data: "2026-12-15",
     migracao: null,

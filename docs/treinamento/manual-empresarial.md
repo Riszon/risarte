@@ -1305,6 +1305,15 @@ direto**, é aqui que se define. Para isso, use **Editar** no próprio cartão.
 **Categoria** — empresa privada, órgão público, consórcio, condomínio, produtor
 rural, autônomo, obra civil, estrangeira. Ela sugere o tipo de documento.
 
+**O documento confere os dígitos** *(desde a Empresarial 0.116.0)* — CNPJ, CAEPF
+e CPF são conferidos pelo dígito verificador, no cadastro, na aba Documentos e
+na importação por planilha. **O tipo importa:** o CAEPF tem 14 dígitos, como o
+CNPJ, e com o tipo errado a cobrança sai no documento errado. Se o número
+digitado como CNPJ for um CAEPF, o sistema diz *"Este número não é um CNPJ, é
+um CAEPF (produtor rural). Troque o tipo do documento para CAEPF."* Empresa
+cadastrada antes com o número errado só volta a salvar os Dados Gerais depois
+de o documento ser corrigido.
+
 **Preços de adesão da empresa** — mudar um valor aqui cria um **override**
 (aparece *Voltar ao padrão da rede*), e a mensalidade passa a usar o valor dela.
 
@@ -1919,6 +1928,10 @@ razão (não vira conta a pagar).
 - da empresa, no CNPJ do documento da cobrança;
 - empresa com **CAEPF, CNO ou NIF**: no **CNPJ da matriz**; sem matriz, no
   **CPF do responsável**;
+- ⚠️ **o tipo do documento manda**: um CAEPF cadastrado com o tipo **CNPJ**
+  vai ao Asaas como CNPJ e é recusado. A cobrança para com o aviso *"O
+  documento da empresa não é um CNPJ válido…"*; troque o tipo para **CAEPF** na
+  aba Documentos, confira o **CPF do responsável** e use **Tentar de novo**;
 - **dependentes pagos à parte** (seção 9): no CPF do titular ou no documento
   do outro pagador, que recebe a cobrança no e-mail ou no celular informado.
 
@@ -1931,7 +1944,9 @@ linha** e **Copiar o Pix**.
 - **Emitir no Asaas** — para a cobrança em aberto que não está no Asaas (por
   exemplo, gerada antes da data de início).
 - **Tentar de novo** — quando a cobrança ficou em *Não saiu no Asaas*. Ela
-  já está gravada no Empresarial; só falta sair lá. Na geração em lote, o
+  já está gravada no Empresarial; só falta sair lá. Ele lê de novo **quem paga pelo
+  cadastro de agora**: corrigido o documento, a nova tentativa já sai no
+  documento certo *(desde a Empresarial 0.116.0)*. Na geração em lote, o
   resultado lista as que ficaram assim (*"Geradas, mas não saíram no
   Asaas"*).
 - **Editar, cancelar ou excluir** — o sistema cancela a cobrança **no Asaas
