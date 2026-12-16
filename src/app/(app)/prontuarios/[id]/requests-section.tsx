@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  AndamentoDoEnvioView,
+  RotuloDoEnvio,
+  useAvisoAoSair,
+  type AndamentoDoEnvio,
+} from "@/components/envio-de-arquivos";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -75,6 +81,9 @@ export function RequestsSection({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  // AP226 (OC-00054): o andamento dos anexos.
+  const [andamento, setAndamento] = useState<AndamentoDoEnvio>(null);
+  useAvisoAoSair(andamento !== null);
   const [openKind, setOpenKind] = useState<ClinicalRequestKind | null>(null);
   const [body, setBody] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -105,7 +114,8 @@ export function RequestsSection({
       let attached = 0;
       if (files.length > 0) {
         const supabase = createBrowserClient();
-        for (const file of files) {
+        for (const [indice, file] of files.entries()) {
+          setAndamento({ atual: indice + 1, total: files.length, nome: file.name });
           try {
             const safe = file.name.replace(/[^\w.\-]+/g, "_");
             const path = `${clinicId}/${clientId}/${randomId()}-${safe}`;
@@ -137,6 +147,7 @@ export function RequestsSection({
             );
           }
         }
+        setAndamento(null);
       }
       toast.success(
         `Pedido enviado ao coordenador${attached > 0 ? ` (${attached} anexo(s))` : ""}.`
@@ -348,6 +359,7 @@ export function RequestsSection({
                 className="block w-full text-sm file:mr-2 file:rounded-md file:border file:border-input file:bg-transparent file:px-2 file:py-1 file:text-sm"
               />
             </div>
+            <AndamentoDoEnvioView andamento={andamento} />
           </div>
           <DialogFooter>
             <Button
@@ -358,7 +370,7 @@ export function RequestsSection({
               Cancelar
             </Button>
             <Button onClick={submit} disabled={isPending}>
-              Enviar ao coordenador
+              <RotuloDoEnvio enviando={isPending}>Enviar ao coordenador</RotuloDoEnvio>
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -176,7 +176,8 @@ export const AJUDAS: AjudaDaTela[] = [
     ],
     atencao: [
       "Avaliação e reavaliação terminam no cockpit: o cartão mostra **Abrir avaliação**, e não Concluir.",
-      "O paciente não veio? No menu do cartão: **Não compareceu (faltou)** ou **Cancelou em cima da hora**.",
+      "O paciente não veio? No menu do cartão: **Não compareceu (faltou)** ou **Cancelar agendamento** (diga quem desmarcou: paciente, clínica ou comercial).",
+      "A sala marcada está ocupada ou em manutenção? No menu do cartão: **Chamar em outra sala**.",
       "Confirmar (ele disse que vem) não é Confirmar chegada (ele está na sua frente).",
     ],
     manual: { secao: "6. Scripts de treinamento por função", trecho: "6.1. Recepcionista" },

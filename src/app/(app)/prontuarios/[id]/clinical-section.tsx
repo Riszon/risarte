@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  AndamentoDoEnvioView,
+  AvisoDeNaoEnviados,
+  useAvisoAoSair,
+  type AndamentoDoEnvio,
+} from "@/components/envio-de-arquivos";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -181,6 +187,9 @@ export function ClinicalSection({
   const [picked, setPicked] = useState<{ file: File; kind: ClinicalMediaKind }[]>(
     []
   );
+  // AP226 (OC-00054): o andamento do envio e o aviso ao sair com algo não salvo.
+  const [andamento, setAndamento] = useState<AndamentoDoEnvio>(null);
+  useAvisoAoSair(picked.length > 0 || andamento !== null);
   const [linkKind, setLinkKind] = useState<ClinicalMediaKind>("scan");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkLabel, setLinkLabel] = useState("");
@@ -271,7 +280,9 @@ export function ClinicalSection({
     startTransition(async () => {
       const supabase = createBrowserClient();
       let okCount = 0;
-      for (const item of picked) {
+      const enviados = new Set<number>();
+      for (const [indice, item] of picked.entries()) {
+        setAndamento({ atual: indice + 1, total: picked.length, nome: item.file.name });
         try {
           const conv = await maybeConvertHeic(item.file);
           const safe = conv.name.replace(/[^\w.\-]+/g, "_");
@@ -294,6 +305,7 @@ export function ClinicalSection({
           });
           if (result.ok) {
             okCount += 1;
+            enviados.add(indice);
           } else {
             toast.error(`${item.file.name}: ${result.error}`);
             await supabase.storage.from(CLINICAL_BUCKET).remove([path]);
@@ -304,12 +316,16 @@ export function ClinicalSection({
           );
         }
       }
+      setAndamento(null);
       if (okCount > 0) {
         toast.success(
           okCount === 1 ? "Arquivo enviado." : `${okCount} arquivos enviados.`
         );
-        setPicked([]);
+        // Fica na lista só o que NÃO foi salvo, para tentar de novo.
+        setPicked((prev) => prev.filter((_, i) => !enviados.has(i)));
         router.refresh();
+      } else {
+        toast.error("Nenhum arquivo foi salvo. Confira os avisos acima e tente de novo.");
       }
     });
   }
@@ -429,6 +445,7 @@ export function ClinicalSection({
                         variant="ghost"
                         size="icon"
                         aria-label="Remover da lista"
+                        disabled={isPending}
                         onClick={() =>
                           setPicked((prev) => prev.filter((_, i) => i !== index))
                         }
@@ -439,17 +456,23 @@ export function ClinicalSection({
                   ))}
                 </ul>
               )}
-              <Button
-                size="sm"
-                disabled={picked.length === 0 || isPending}
-                onClick={handleUploadAll}
-              >
-                {isPending
-                  ? "Enviando..."
-                  : picked.length > 1
-                    ? `Enviar ${picked.length} arquivos`
-                    : "Enviar arquivo"}
-              </Button>
+              {!andamento && (
+                <AvisoDeNaoEnviados
+                  quantidade={picked.length}
+                  botao={picked.length > 1 ? `Enviar ${picked.length} arquivos` : "Enviar arquivo"}
+                />
+              )}
+              {andamento ? (
+                <AndamentoDoEnvioView andamento={andamento} />
+              ) : (
+                <Button
+                  size="sm"
+                  disabled={picked.length === 0 || isPending}
+                  onClick={handleUploadAll}
+                >
+                  {picked.length > 1 ? `Enviar ${picked.length} arquivos` : "Enviar arquivo"}
+                </Button>
+              )}
             </div>
 
             {/* External link (e.g. a 3D scan link). */}

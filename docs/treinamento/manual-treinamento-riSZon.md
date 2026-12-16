@@ -3386,6 +3386,16 @@ tratamento"** (a venda fechou) e **"Agendar apresentação comercial"**.
 3. Botão **Registrar chegada** → confira profissional, horário e sala com o
    paciente na frente → **Confirmar chegada**.
 4. **Quem chama é o profissional**, não a recepção.
+5. **O paciente desmarcou?** No menu **⋯** do cartão, **Cancelar agendamento**
+   (ou, na **Agenda**, clique no agendamento → **Cancelado**). A janela pergunta
+   **Quem desmarcou?** — **Paciente**, **Clínica** ou **Comercial**, obrigatório
+   — e tem um **Motivo** opcional. *(Desde a versão 0.520.0, relato OC-00053;
+   antes o menu dizia só "Cancelou em cima da hora" e não guardava quem
+   desmarcou.)* Quem desmarcou aparece no detalhe do agendamento (com quem
+   cancelou e quando) e em **Relatórios**, embaixo dos agendamentos por
+   situação: **Cancelados, por quem desmarcou**. Os cancelados antes desta
+   versão, e os que o sistema cancela sozinho (a transferência de unidade, por
+   exemplo), aparecem como **Sem registro**.
 
 > **O Atendimento mostra os atendimentos de HOJE** (e as pendências de dias
 > anteriores). **Cliente que chegou adiantado** — o horário era de outro dia —
@@ -3541,6 +3551,20 @@ clicar em **Chamar** num atendimento presencial sem sala marcada, abre
 alguém em atendimento fica bloqueada. Unidade sem sala cadastrada chama como
 antes.
 
+**Chamar em outra sala** *(desde a versão 0.520.0, relato OC-00055)*: o
+paciente chegou, mas a sala marcada está ocupada (o atendimento anterior
+atrasou) ou em manutenção. Quem chama tem duas saídas:
+
+- Clicar em **Chamar** como sempre: se a sala marcada estiver ocupada, a
+  janela **Em qual sala?** abre sozinha, dizendo isso.
+- Ou, antes, no menu **⋯** do cartão, **Chamar em outra sala**.
+
+A janela mostra cada sala e a situação dela agora: livre, **em atendimento**
+ou **reservada neste horário** (outro paciente marcado nela no mesmo horário).
+Só a **livre** pode ser escolhida: uma sala atende um paciente por vez, e o
+banco recusa a reservada. O paciente vai para a sala escolhida e o atendimento
+começa nela. Encaixe e urgência passam por cima da reserva, como na agenda.
+
 **Venda concluída** *(desde a versão 0.472.0)*: **Enviar comprovante por
 WhatsApp** abre a conversa com o cliente e o texto pronto (unidade,
 procedimentos, total, como pagou, data, código). Revise e envie.
@@ -3688,7 +3712,15 @@ tela pede para escolher a unidade no seletor do menu lateral.
 > **Quem vê o alerta:** só quem já pode ler a anamnese — equipe clínica,
 > Planner, Gerente da unidade e Dentista. A recepção não vê (dado de saúde).
 5. Área **Fotos e exames**: subir fotos, radiografias e exames, ou colar o
-   link do escaneamento.
+   link do escaneamento. **São dois cliques:** escolher os arquivos monta a
+   lista; só **Enviar arquivo(s)** salva. Enquanto houver arquivo escolhido e
+   não salvo, aparece em âmbar *"Os 3 arquivos escolhidos ainda não foram
+   salvos. Clique em …"*, e o navegador pergunta antes de fechar a página.
+   Durante o envio, a tela mostra **"Enviando 2 de 5 · nome do arquivo"**, com
+   uma barra — vídeo grande pode levar alguns minutos; não feche a tela. O que
+   falhar fica na lista para tentar de novo, com o motivo num aviso. *(Desde a
+   versão 0.520.0, relato OC-00054: antes o único sinal era o botão dizer
+   "Enviando...".)*
 5a. **Ortodontia — indicar o tratamento?** No alto da área **Exame clínico**:
    marque **Indicar tratamento ortodôntico para este paciente** e **Salvar
    indicação**. É uma sugestão para o Planner, que define o caso no plano. Não

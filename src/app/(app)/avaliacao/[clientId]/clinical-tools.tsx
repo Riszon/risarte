@@ -26,6 +26,12 @@ import {
   type ConsentInfo,
   type EvaluationRound,
 } from "@/lib/clinical";
+import {
+  AndamentoDoEnvioView,
+  AvisoDeNaoEnviados,
+  useAvisoAoSair,
+  type AndamentoDoEnvio,
+} from "@/components/envio-de-arquivos";
 import { guessKind, maybeConvertHeic, randomId } from "@/lib/clinical-upload";
 import {
   addClinicalNote,
@@ -246,6 +252,9 @@ export function MediaCollectionBlock({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [picked, setPicked] = useState<{ file: File; kind: ClinicalMediaKind }[]>([]);
+  // AP226 (OC-00054): o andamento do envio e o aviso ao sair com algo não salvo.
+  const [andamento, setAndamento] = useState<AndamentoDoEnvio>(null);
+  useAvisoAoSair(picked.length > 0 || andamento !== null);
   const [linkKind, setLinkKind] = useState<ClinicalMediaKind>("scan");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkLabel, setLinkLabel] = useState("");
@@ -264,7 +273,9 @@ export function MediaCollectionBlock({
     startTransition(async () => {
       const supabase = createBrowserClient();
       let okCount = 0;
-      for (const item of picked) {
+      const enviados = new Set<number>();
+      for (const [indice, item] of picked.entries()) {
+        setAndamento({ atual: indice + 1, total: picked.length, nome: item.file.name });
         try {
           const conv = await maybeConvertHeic(item.file);
           const safe = conv.name.replace(/[^\w.\-]+/g, "_");
@@ -283,8 +294,10 @@ export function MediaCollectionBlock({
             contentType: conv.type || "application/octet-stream",
             sizeBytes: conv.blob.size,
           });
-          if (r.ok) okCount += 1;
-          else {
+          if (r.ok) {
+            okCount += 1;
+            enviados.add(indice);
+          } else {
             toast.error(`${item.file.name}: ${r.error}`);
             await supabase.storage.from(CLINICAL_BUCKET).remove([path]);
           }
@@ -294,10 +307,14 @@ export function MediaCollectionBlock({
           );
         }
       }
+      setAndamento(null);
       if (okCount > 0) {
         toast.success(okCount === 1 ? "Arquivo enviado." : `${okCount} arquivos enviados.`);
-        setPicked([]);
+        // Fica na lista só o que NÃO foi salvo, para tentar de novo.
+        setPicked((prev) => prev.filter((_, i) => !enviados.has(i)));
         router.refresh();
+      } else {
+        toast.error("Nenhum arquivo foi salvo. Confira os avisos acima e tente de novo.");
       }
     });
   }
@@ -366,6 +383,7 @@ export function MediaCollectionBlock({
                       variant="ghost"
                       size="icon"
                       aria-label="Remover da lista"
+                      disabled={isPending}
                       onClick={() => setPicked((prev) => prev.filter((_, i) => i !== index))}
                     >
                       <X className="size-4" />
@@ -374,15 +392,18 @@ export function MediaCollectionBlock({
                 ))}
               </ul>
             )}
-            {picked.length > 0 && (
-              <Button size="sm" disabled={isPending} onClick={uploadAll}>
-                {isPending
-                  ? "Enviando..."
-                  : picked.length > 1
-                    ? `Enviar ${picked.length} arquivos`
-                    : "Enviar arquivo"}
-              </Button>
+            {picked.length > 0 && !andamento && (
+              <>
+                <AvisoDeNaoEnviados
+                  quantidade={picked.length}
+                  botao={picked.length > 1 ? `Enviar ${picked.length} arquivos` : "Enviar arquivo"}
+                />
+                <Button size="sm" disabled={isPending} onClick={uploadAll}>
+                  {picked.length > 1 ? `Enviar ${picked.length} arquivos` : "Enviar arquivo"}
+                </Button>
+              </>
             )}
+            <AndamentoDoEnvioView andamento={andamento} />
           </div>
 
           {/* Link externo (ex.: escaneamento) */}
