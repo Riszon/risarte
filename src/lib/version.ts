@@ -6,7 +6,7 @@
 // CLAUDE.md). Cada agente edita SÓ as suas duas linhas — nunca as do outro.
 
 // Core (MVP / riSZon) — faixa de migração 0106+ (0–999).
-export const APP_VERSION = "0.520.0";
+export const APP_VERSION = "0.521.0";
 export const LATEST_MIGRATION = "0447";
 
 // Risarte Empresarial (B2B) — faixa de migração 1000+.
@@ -31,5 +31,5 @@ export const ASAAS_MIGRATION = "4035";
 // Documentos (conformidade e documentos das unidades) — tabelas `doc_*` no
 // schema `public`, faixa de migração 5000+.
 // Estado em `docs/documentos/ESTADO.md`; plano em `docs/documentos/DOCUMENTOS-PLANO.md`.
-export const DOCUMENTOS_VERSION = "0.3.0";
-export const DOCUMENTOS_MIGRATION = "5003";
+export const DOCUMENTOS_VERSION = "0.4.0";
+export const DOCUMENTOS_MIGRATION = "5004";

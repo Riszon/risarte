@@ -902,6 +902,22 @@ export const CAPACIDADES: Capability[] = [
         padrao: [],
       },
       {
+        id: "acao.documentos.normativos_escrever",
+        rotulo: "Escrever POPs e orientações",
+        grupo: GRUPO,
+        descricao: "Escrever os POPs, planos, protocolos e orientações da rede e enviar para aprovação (DOC4). Não depende do módulo Documentos.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.normativos_aprovar",
+        rotulo: "Aprovar e publicar POPs e orientações",
+        grupo: GRUPO,
+        descricao: "Aprovar e publicar o que outra pessoa escreveu, mudar o público, registrar a revisão periódica e retirar (DOC4). Quem escreveu não aprova.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
         id: "acao.documentos.ver_gestao",
         rotulo: "Ver documentos da gestão",
         grupo: GRUPO,

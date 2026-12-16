@@ -420,7 +420,16 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–16/12/2026 (módulo Documentos, DOC0 a DOC3) — sessão na nuvem (core 0.519.1; Documentos 0.3.0, migrações 5000 a 5003; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–16/12/2026 (módulo Documentos, DOC0 a DOC4a) — sessão na nuvem (core 0.521.0; Documentos 0.4.0, migrações 5000 a 5004; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
+  G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,
+  editou ou enviou não aprova** (`doc_norm_approve`). ⚠️ **O público é uma
+  regra** (`_doc_norm_targets(norma, pessoa?)`; com a pessoa, recorta só as
+  funções dela). ⚠️ **Normativo fora do checklist**: `_doc_checklist_raw` e
+  `doc_daily_run` recriadas na 5004; ao recriar, partir dela. ✅ 5004 no TREINO
+  (ensaio 47/47). Falta: 5004 na produção, PR, teste na tela; depois a DOC4b
+  (5005: adoção pela unidade, SAN-03/04, pergunta, painéis).
 
 - 🟡 **DOC3 (painéis e nota) no branch** (`docs/documentos/DOC3-PLANO.md`, F1–F7;
   bloco DOC3 no `docs/documentos/ESTADO.md`). ⚠️ **A nota é do banco**

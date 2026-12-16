@@ -52,7 +52,11 @@ export function caminhoDoPortal(caminho: string): boolean {
   if (PORTAL_PATHS.includes(limpo)) return true;
   // O relato em si abre (é o endereço que se manda para alguém); o painel de
   // indicadores, não — ele é de gestão e tem guarda própria.
-  return /^\/problemas\/OC-[0-9]+$/i.test(limpo);
+  if (/^\/problemas\/OC-[0-9]+$/i.test(limpo)) return true;
+  // ⚠️ DOC4a (5004, G1 do dono, 16/12/2026): ler os POPs e orientações faz
+  // parte da chegada de quem é novo — e quem é novo está no portal. Só a
+  // leitura: escrever e aprovar ficam no sistema real.
+  return /^\/documentos\/leitura(\/DOC-[0-9]{6})?$/.test(limpo);
 }
 
 export type Clinic = {

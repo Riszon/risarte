@@ -248,6 +248,16 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Aparece o botão Painel da rede em Documentos, com o botão Apurar agora e a planilha. O painel mostra só as unidades do alcance da pessoa.",
     seDesligado: "A pessoa vê só o painel das unidades em que tem o módulo Documentos, uma de cada vez.",
   },
+  "acao.documentos.normativos_escrever": {
+    descricao: "Permite escrever os POPs, planos, protocolos e orientações da rede: criar o rascunho, editar o texto, anexar o arquivo pronto, definir o público antes da primeira publicação e enviar para revisão ou aprovação.",
+    seLigado: "Aparece o botão POPs e orientações em Para ler, com o botão Novo documento. A pessoa não aprova o que ela mesma escreveu ou editou.",
+    seDesligado: "A pessoa só lê e confirma o que foi publicado para ela.",
+  },
+  "acao.documentos.normativos_aprovar": {
+    descricao: "Permite aprovar e publicar os POPs e orientações escritos por outra pessoa, devolver para ajuste, mudar o público do que já foi publicado, registrar \"Revisado, sem mudanças\" e retirar um documento (obsoleto).",
+    seLigado: "Na ficha do documento aparecem Aprovar e publicar, Devolver, Revisado sem mudanças e Retirar. Ao publicar, o público recebe o aviso para ler.",
+    seDesligado: "Os documentos escritos ficam esperando outra pessoa com esta permissão.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",

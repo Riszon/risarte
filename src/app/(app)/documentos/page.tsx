@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarClock, FolderCheck, Gauge, ListChecks, Network, Settings2 } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FolderCheck, Gauge, ListChecks, Network, PenLine, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -9,7 +9,7 @@ import { CampoDeBusca } from "@/components/campo-de-busca";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
-import { canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
+import { canEditNormativos, canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
 import {
   candidatosAResponsavel,
   checklist,
@@ -156,6 +156,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/tipos" />}>
             <Settings2 className="size-4" /> Tipos de documento
           </Button>
+          <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/leitura" />}>
+            <BookOpenCheck className="size-4" /> Para ler
+          </Button>
+          {canEditNormativos(session) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/normativos" />}>
+              <PenLine className="size-4" /> POPs e orientações
+            </Button>
+          )}
         </div>
       </CabecalhoDeModulo>
 

@@ -156,6 +156,8 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   doc_version: "Versão de documento",
   doc_renewal: "Protocolo de renovação de documento",
   doc_dossier: "Dossiê de fiscalização de documentos",
+  doc_norm: "POP ou orientação da rede",
+  doc_norm_revision: "Revisão de POP ou orientação",
   doc_network_report: "Planilha do painel de documentos da rede",
   document_template: "Modelo de documento",
   // ------------------------------------------------------- plano e agenda

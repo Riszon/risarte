@@ -37,6 +37,19 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.521.0 — DOCUMENTOS, DOC4a: POPs E ORIENTAÇÕES (16/12/2026; migração 5004; Documentos 0.4.0)
+>
+> A rede escreve (no formato do manual, ou com o arquivo pronto), envia para
+> revisão (opcional) e aprovação, e publica para um **público que é uma
+> regra** (funções + lugares); cada pessoa lê e confirma "Li e entendi" por
+> revisão, em 15 dias, com lembrete aos 10 e aviso ao Gerente no atraso.
+> Quem escreveu, editou ou enviou não aprova (no banco). Revisão periódica
+> com aviso aos 60/30 dias e "Revisado, sem mudanças". "Para ler" no menu de
+> quem não tem o módulo e no portal (G1). Pacote inicial de 16 rascunhos.
+> Normativo fora do checklist (`_doc_checklist_raw` recriada a partir da
+> 5002). Ensaio 47/47; EV-424; manual 13i. Detalhe em
+> `docs/documentos/ESTADO.md`. Falta: 5004 na produção, PR e teste na tela.
+
 > ## 🧭 0.520.0 — CHAMAR EM OUTRA SALA, QUEM DESMARCOU E O ANDAMENTO DO ENVIO (16/12/2026; migração 0447)
 >
 > **Triagem dos relatos de 16/12 (OC-00055, OC-00053, OC-00054; AP225, AP227,
