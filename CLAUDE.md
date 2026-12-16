@@ -541,15 +541,16 @@ Syncthing se comportarem de forma estranha.**
   CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**
   (`validateDocument`); ⚠️ **"Tentar de novo" lê de novo quem paga**: ao
   recriar `corporate_charge_retry`, partir da 4035. Ensaio 8/8, desfeito;
-  ✅ 4035 no TREINO. Falta o merge, a 4035 na produção e responder o OC-00052.
+  ✅ 4035 no TREINO. ✅ No `main` (PR #14, 16/12/2026). Falta a 4035 na
+  produção (o dono) e responder o OC-00052.
   ⚠️ Nasceu como 4034 e foi renumerada na junção (a 4034 é o MED do Pix); no
   treino ficou a linha órfã `4034_asa5_caepf…` no registro de migrações.
 - ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.517.2, sem migração; bloco
   0.517.2 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
   aberto/análise de propósito (defeitos com AP e o OC-00038). Novos AP209–AP222.
   ⚠️ **`backlog -- ligar` liga o relato do TREINO por padrão**: relato da
-  produção leva `--banco-do-relato producao`. ⚠️ **0.517.2 (OC-00038) só no
-  branch:** falta PR e merge; depois, fechar o OC-00038 com a versão.
+  produção leva `--banco-do-relato producao`. ✅ **0.517.2 (OC-00038) no `main`**
+  (PR #14, 16/12/2026); OC-00038 respondido e resolvido.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
