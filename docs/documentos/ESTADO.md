@@ -4,6 +4,72 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC3 — painéis e nota (Documentos 0.3.0, core 0.518.0, migração 5003)
+
+**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC3-PLANO.md`
+(F1–F7 aprovadas pelo dono em 16/12/2026). **5003 aplicada no TREINO**
+(16/12/2026, `treino:sql -- aplicar`). ⏳ **Falta a PRODUÇÃO** (o dono roda),
+o PR e o teste na tela. **Não visto na tela.**
+
+### O que existe
+
+- **A nota é do banco, uma conta só:** `_doc_score_of(linhas)` sobre as linhas
+  de `_doc_checklist_raw` (`_doc_score_rows`). Peso ganho `_doc_earned`, peso
+  possível `_doc_possible`, cor `_doc_band`. Em conferência sem versão
+  anterior valendo fica fora das duas pontas (F1); vermelho abaixo de 70% ou
+  com peso 5 vencido, pendente ou devolvido (F2); verde a partir de 90%.
+- **Fotografia diária** (`doc_score_snapshots`, unidade × dia) e **retrato de
+  hoje** (`doc_status_cache`, unidade × tipo), gravados juntos por
+  `_doc_snapshot_clinic` (uma passada no checklist). A rotina
+  `doc_daily_run` (recriada a partir da 5002) grava antes dos avisos; o botão
+  "Apurar agora" usa `doc_network_snapshot_now` (só as unidades do alcance).
+  As duas tabelas ficam fora da auditoria (derivadas). Evolução a partir da
+  5003 (F3). ⚠️ No ensaio, `doc_daily_run(p_today)` grava a fotografia no dia
+  pedido, mas a conta usa o checklist de HOJE.
+- **Portas:** `doc_score_now` e `doc_score_history` (quem vê o módulo na
+  unidade); `doc_network_panel`, `doc_network_history`,
+  `doc_network_adherence`, `doc_network_upcoming`, `doc_regularization_stats`
+  (F6) e `doc_network_snapshot_now` (permissão nova
+  `acao.documentos.painel_rede`, sem papel: D2; alcance pela matriz);
+  `doc_dossier_items` (o nível pessoal nunca entra; o que a pessoa não vê
+  vem sem arquivo).
+- **Quem fiscaliza:** `doc_types.inspected_by` (vigilancia, cro, bombeiros,
+  trabalho, prefeitura), preenchido pela categoria + SOC-04, SOC-11 e CRO-03 na
+  Vigilância (F7); `doc_set_inspected_by` (quem configura).
+- **Telas:** `/documentos/painel` (nota de agora, frase da cor, contagens, o que
+  fazer agora, nota por categoria, evolução semanal, próximos vencimentos,
+  dossiê); `/documentos/rede` (média e distribuição, mapa de calor com ordem,
+  quem ligar hoje, conferência e regularização, evolução, pior adesão,
+  vencimentos por mês, filtros estado/município/cor) e
+  `/documentos/rede/planilha` (3 abas, mesmo recorte); `/documentos/dossie`
+  (PDF gerado na hora com pdf-lib e Helvetica, folha "Anexo N" antes de cada
+  arquivo, limite de 40 MB, registro `doc_dossier`); quadro "Quem fiscaliza"
+  na tela do tipo (lido à parte: sem a 5003, a tela abre igual).
+- **Regras de tela** em `src/lib/documentos/nota.ts` (cores, frase, o que fazer
+  agora, pontos semanais, plano do dossiê, filtros e ordem do mapa), testadas
+  em `documentos-doc3.test.ts` (22).
+
+### Provas
+
+- Ensaio no treino (transação desfeita) **37/37**: regras puras, a conta (6,5
+  de 9 = 72,2%), crítico vermelho, sem nota, recusas sem login e sem a
+  permissão, dossiê (texto do sistema, nível pessoal, órgão inválido, sem
+  "fora"), apurar e substituir no mesmo dia, adesão, vencimentos, estatísticas,
+  evolução, quem fiscaliza, rotina. Com o limite de 70% trocado por 60% de
+  propósito, 2 reprovam.
+- `documentos-doc3.test.ts`: provado quebrando a ordem do "o que fazer agora" e
+  o sigilo do dossiê (2 reprovam).
+- Dossiê de exemplo gerado pelo código (capa, índice, 2 anexos: 6 páginas).
+
+### Limites declarados
+
+- O filtro de supervisor fica para a DOC8 (F5); a leitura dos POPs, para a
+  DOC4 (F4).
+- "Apurar agora" roda pela API, com o limite de tempo dela: com a rede muito
+  grande, pode passar do tempo. A rotina das 8h não tem esse limite.
+- A adesão por tipo e os vencimentos da rede leem o retrato de hoje; se uma
+  unidade nunca foi apurada, ela não aparece neles.
+
 ## DOC2 — validade e alertas (Documentos 0.2.0, core 0.517.0, migração 5002)
 
 **Situação:** no `main` (PR #12, 15/12/2026). Plano

@@ -8731,7 +8731,8 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 ## 13h. Documentos da unidade
 
 *(desde a versão 0.514.0; validade, avisos, conferência e protocolo desde a
-0.517.0; por enquanto só o Admin Master vê)*
+0.517.0; nota, painéis e dossiê desde a 0.518.0; por enquanto só o Admin
+Master vê)*
 
 **Para que serve:** guardar num lugar só os documentos que cada unidade
 precisa ter (alvará, licença sanitária, CRO, bombeiros, laudos, contratos...),
@@ -8829,6 +8830,82 @@ próximos 12 meses, mês a mês, com os vencidos em cima. Dá para filtrar por
 unidade, categoria e situação. No checklist, o filtro **Vencimento** mostra só
 os vencidos, os que vencem este mês ou os que vencem em 90 dias.
 
+**A nota de conformidade.** Cada documento exigido pesa conforme o quanto
+importa: **5** impede a unidade de funcionar, **3** pode dar autuação, **1** é
+boa prática. A nota é quanto desse peso está em dia:
+
+| Situação | Como conta na nota |
+|---|---|
+| Em dia, a vencer | Conta inteiro |
+| Em renovação | Conta metade (o protocolo vale por até 90 dias) |
+| Pendente, devolvido, vencido | Conta zero |
+| Em conferência (sem versão anterior valendo) | Fica fora da conta e aparece ao lado da nota |
+| Não se aplica, não exigido aqui | Fica fora da conta |
+
+A cor da unidade:
+
+- **Verde:** nota de 90% ou mais, sem nenhum documento de peso 5 falhando.
+- **Vermelho:** qualquer documento de peso 5 vencido, pendente ou devolvido,
+  ou nota abaixo de 70%. Uma unidade com 95% e o alvará vencido está vermelha.
+- **Amarelo:** o que fica no meio.
+
+A nota **só mostra e avisa**: não trava nada na unidade.
+
+**Painel da unidade.** Botão **Painel**, no alto do checklist. Mostra:
+
+- a nota de agora, a cor e o porquê (por exemplo, "Vermelho: Alvará de
+  funcionamento vencido");
+- quantos documentos estão em dia, a vencer, vencidos e pendentes; em
+  renovação e em conferência aparecem à parte;
+- **O que fazer agora**: os documentos que estão tirando nota, do que mais
+  pesa ao que menos pesa;
+- a nota por categoria;
+- a evolução da nota, com um ponto por semana. Ela começa no dia em que esta
+  versão entrou: o sistema não reconstrói o passado;
+- os próximos vencimentos.
+
+**Dossiê de fiscalização.** No painel da unidade, escolha o órgão (Vigilância
+Sanitária, CRO, Bombeiros, Fiscalização do Trabalho ou Prefeitura) e clique em
+**Gerar dossiê**. Sai um PDF com:
+
+1. a capa;
+2. o índice de todos os documentos que aquele órgão costuma pedir, com a
+   situação de cada um;
+3. os documentos em vigor, cada um depois de uma folha "Anexo N".
+
+Regras do dossiê:
+
+- **Vencido** aparece só no índice, como vencido.
+- **Em renovação** entra o protocolo junto com a versão vencida.
+- Documento de **acesso restrito** fica "sob guarda da unidade".
+- **Word** e texto escrito no sistema aparecem no índice, com o código da ficha.
+- Acima de 40 MB somados, o dossiê sai só com capa e índice.
+- O PDF **não fica guardado** no sistema, e cada geração fica registrada.
+
+Quem fiscaliza cada tipo é marcado na tela do tipo, no quadro **Quem
+fiscaliza**.
+
+**Painel da rede (franqueadora).** Botão **Painel da rede**, para quem tem a
+permissão **Ver o painel da rede**. Mostra as unidades do seu alcance:
+
+- a nota média e quantas unidades estão verdes, amarelas e vermelhas;
+- o **mapa de calor**: uma linha por unidade, uma coluna por categoria, cada
+  célula com a nota e a cor. A ordem pode ser pior primeiro, melhor primeiro ou
+  por nome;
+- **Quem ligar hoje**: as unidades com documento de peso 5 falhando, e quais
+  documentos são;
+- o tempo médio de conferência e o tempo médio de regularização (dias entre o
+  vencimento e a chegada da versão nova que vale);
+- a evolução da nota média;
+- os tipos com pior adesão;
+- os vencimentos previstos por mês na rede (para negociar em lote).
+
+Os filtros são estado, município e cor, e a **Planilha** baixa o que a tela
+mostra.
+
+O painel da rede lê a **fotografia** que o sistema tira todo dia às 8h, e
+mostra a hora da última. **Apurar agora** tira uma fotografia nova na hora.
+
 **Quem envia:** quem tem **Enviar documentos** envia todos. Quem tem só
 **Enviar documentos clínicos** envia os de Sanitário, Radiologia e CRO (é a
 permissão pensada para o Coordenador Clínico).
@@ -8861,10 +8938,10 @@ regra mais específica ganha.
 O cadastro inicial veio da pesquisa nas normas e aparece como **proposta**
 até ser revisado. Ao salvar um tipo pela tela, ele deixa de ser proposta.
 
-**Ainda não existe nesta versão:** avisos de vencimento, "a vencer", a
-conferência do documento pela franqueadora, a nota de conformidade e o painel
-da rede. Documentos de cada profissional, trabalhador e equipamento também
-chegam depois. Fazem parte das próximas etapas do módulo.
+**Ainda não existe nesta versão:** POPs com confirmação de leitura (e a
+leitura deles no painel), documentos de cada profissional, trabalhador e
+equipamento, contratos da franquia e o filtro por supervisor no painel da
+rede. Fazem parte das próximas etapas do módulo.
 
 ---
 

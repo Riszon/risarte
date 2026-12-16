@@ -9,6 +9,8 @@ import { canViewDocumentos } from "@/lib/documentos/access";
 import { poderesNaUnidade, unidadesVisiveis } from "@/lib/documentos/dados";
 import { createClient } from "@/lib/supabase/server";
 import type { TipoParaSalvar } from "../../actions";
+import { lerOrgao, type Orgao } from "@/lib/documentos/nota";
+import { QuemFiscaliza } from "./fiscaliza";
 import { Regras, type Regra } from "./regras";
 import { TipoForm } from "./tipo-form";
 
@@ -51,6 +53,15 @@ export default async function TipoPage({ params }: { params: Promise<{ id: strin
           .returns<Regra[]>(),
     unidadesVisiveis(),
   ]);
+  // Quem fiscaliza (5003) é lido à parte: sem a migração, a tela abre igual.
+  const fiscaliza = novo
+    ? null
+    : await supabase
+        .from("doc_types")
+        .select("inspected_by")
+        .eq("id", id)
+        .maybeSingle<{ inspected_by: string[] | null }>()
+        .then((r) => (r.error ? null : ((r.data?.inspected_by ?? []).map(lerOrgao).filter(Boolean) as Orgao[])));
   if (!novo && !tipo.data) notFound();
   if (novo && !poderes.configurar) redirect("/documentos/tipos");
 
@@ -108,6 +119,17 @@ export default async function TipoPage({ params }: { params: Promise<{ id: strin
           />
         </CardContent>
       </Card>
+
+      {!novo && fiscaliza && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Quem fiscaliza</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <QuemFiscaliza typeId={id} inicial={fiscaliza} podeEditar={poderes.configurar} />
+          </CardContent>
+        </Card>
+      )}
 
       {!novo && (
         <Card>

@@ -420,8 +420,13 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15/12/2026 (módulo Documentos, DOC0 a DOC2) — sessão na nuvem (core 0.517.1; Documentos 0.2.1, migrações 5000 a 5002; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–16/12/2026 (módulo Documentos, DOC0 a DOC3) — sessão na nuvem (core 0.518.0; Documentos 0.3.0, migrações 5000 a 5003; branch `claude/beautiful-thompson-7gp8zd`)**
 
+- 🟡 **DOC3 (painéis e nota) no branch** (`docs/documentos/DOC3-PLANO.md`, F1–F7;
+  bloco DOC3 no `docs/documentos/ESTADO.md`). ⚠️ **A nota é do banco**
+  (`_doc_score_of`); a rotina `doc_daily_run` foi recriada na 5003 (fotografia
+  antes dos avisos): ao recriar, partir dela. ✅ 5003 no TREINO (ensaio 37/37).
+  Falta a PRODUÇÃO (o dono roda), o PR e o teste na tela.
 - **DOC2 (validade e alertas) no `main`** (PR #12; `docs/documentos/DOC2-PLANO.md`, E1–E7;
   bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
   é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,

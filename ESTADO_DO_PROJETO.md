@@ -37,6 +37,17 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.518.0 — DOCUMENTOS, DOC3: PAINÉIS E NOTA (16/12/2026; migração 5003; Documentos 0.3.0)
+>
+> Plano aprovado com F1–F7 (`docs/documentos/DOC3-PLANO.md`); estado no
+> `docs/documentos/ESTADO.md`. A nota de conformidade é do banco
+> (`_doc_score_of` sobre o checklist), com fotografia diária e retrato de hoje
+> gravados pela rotina das 8h; painel da unidade, painel da rede (permissão
+> nova `acao.documentos.painel_rede`, sem papel), dossiê de fiscalização em PDF
+> e "quem fiscaliza" por tipo. ⚠️ **`doc_daily_run` recriada na 5003**: ao
+> recriar, partir dela. Ensaio no treino 37/37, desfeito; 5003 no treino.
+> Falta a produção. Não visto na tela.
+
 > ## 🧭 0.517.1 — DOCUMENTOS: A CONFIRMAÇÃO DIZ O QUE ACONTECEU (16/12/2026; sem migração; Documentos 0.2.1)
 >
 > Achado no teste da DOC2 na tela: devolver uma versão mostrava só "Feito.".
