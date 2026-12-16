@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.520.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "O detalhe do agendamento cancelado mostra quem desmarcou",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na Agenda, ao abrir um agendamento cancelado, a linha \"Quem desmarcou\" (paciente, clínica ou comercial, com o motivo, quem cancelou e quando) não aparecia; agora aparece.",
+        papeis: ["receptionist", "sdr", "unit_manager", "clinical_coordinator", "commercial_consultant"],
+        manual: "6.1. Recepcionista",
+      },
+    ],
+  },
+  {
     versao: "0.520.0",
     data: "2026-12-16",
     migracao: "0447",

@@ -37,6 +37,14 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.520.1 — O DETALHE DO CANCELADO MOSTRA QUEM DESMARCOU (16/12/2026; sem migração)
+>
+> Achado no teste na tela do treino da 0.520.0: a linha "Quem desmarcou" não
+> aparecia no detalhe do agendamento, com o banco gravado certo. Era corrida:
+> a leitura ficava no mesmo efeito das sessões, que roda de novo quando elas
+> chegam e descartava a resposta. Agora tem efeito próprio (régua em
+> `sala-cancelamento-envio.test.ts`, provada quebrando).
+
 > ## 🧭 0.520.0 — CHAMAR EM OUTRA SALA, QUEM DESMARCOU E O ANDAMENTO DO ENVIO (16/12/2026; migração 0447)
 >
 > **Triagem dos relatos de 16/12 (OC-00055, OC-00053, OC-00054; AP225, AP227,

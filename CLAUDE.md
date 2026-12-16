@@ -553,8 +553,16 @@ Syncthing se comportarem de forma estranha.**
   `appointments_cancel_origin_guard`, só para quem cancela pela API): função
   nova que cancele é `security definer` ou grava a origem. ⚠️ **Ordem: código
   no `main` ANTES da 0447** (o código aguenta sem ela; o código antigo com ela
-  não cancela). Ensaio 12/12, desfeito; a 0447 NÃO foi aplicada no treino.
-  Não visto na tela.
+  não cancela). Ensaio 12/12, desfeito. ✅ No `main` (PR #17) e ✅ 0447 no
+  TREINO (4·true·1·false). ✅ Testado na tela do treino (16/12/2026, conta
+  `agente-admin2@example.com`, Admin Master só para o teste): chamar com a
+  sala ocupada abre a escolha (marcada em atendimento, reservada, livre) e
+  chama na livre; cancelar exige quem desmarcou e grava; Relatórios mostra.
+  Achado e corrigido na 0.520.1: o detalhe não mostrava quem desmarcou
+  (corrida no efeito). Não medido: a recusa sem origem pela API (a rede da
+  sessão não deixa entrar como usuário no Supabase) e o envio de arquivos.
+  Resíduo no treino: 3 agendamentos "TESTE AP225/AP227" na Unidade Teste
+  (um em atendimento na Sala 3, um cancelado, um atendimento antigo em aberto).
 - 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.518.0, Empresarial 0.116.0,
   Asaas 0.36.0, migração **4035**; bloco 0.518.0 no ESTADO).** CAEPF com o tipo
   CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**

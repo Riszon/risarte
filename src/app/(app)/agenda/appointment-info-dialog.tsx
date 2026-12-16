@@ -119,17 +119,25 @@ export function AppointmentInfoDialog({
     getAppointmentParticipants(appointment.id).then((r) => {
       if (!cancelled) setParticipants(r);
     });
-    if (appointment.status === "cancelled") {
-      quemDesmarcou(appointment.id)
-        .then((r) => {
-          if (!cancelled) setDesmarcou(r);
-        })
-        .catch(() => undefined);
-    }
     return () => {
       cancelled = true;
     };
-  }, [open, sessions, appointment.id, appointment.status]);
+  }, [open, sessions, appointment.id]);
+  // AP227: quem desmarcou, num efeito PRÓPRIO. No efeito de cima a resposta se
+  // perdia: quando as sessões chegam, ele roda de novo e descarta o que ainda
+  // estava a caminho (visto na tela do treino em 16/12/2026).
+  useEffect(() => {
+    if (!open || appointment.status !== "cancelled") return;
+    let vivo = true;
+    quemDesmarcou(appointment.id)
+      .then((r) => {
+        if (vivo) setDesmarcou(r);
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [open, appointment.id, appointment.status]);
 
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString("pt-BR", { timeZone: BRAZIL_TIME_ZONE,
