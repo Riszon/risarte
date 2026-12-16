@@ -11,6 +11,7 @@ import { canViewOrtho } from "@/lib/ortodontia/access";
 import { canViewPainelCoordenador } from "@/lib/painel-coordenador-access";
 import { podeVerRita } from "@/lib/rita-tela";
 import { podeVerCentral } from "@/lib/central/central";
+import { canViewDocumentos } from "@/lib/documentos/access";
 import { canViewSignatures } from "@/lib/signatures/access";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { SetupNotice } from "@/components/setup-notice";
@@ -183,6 +184,7 @@ export default async function AppLayout({
           (session.activeClinic?.type !== "franchisor" && canViewPainelCoordenador(session, clinicaAtiva))
         }
         canViewAssinaturas={canViewSignatures(session)}
+        canViewDocumentos={canViewDocumentos(session)}
         canViewRita={podeVerRita(session)}
         canViewCentral={podeVerCentral(session)}
         clinics={session.clinics.map(({ id, name, type }) => ({

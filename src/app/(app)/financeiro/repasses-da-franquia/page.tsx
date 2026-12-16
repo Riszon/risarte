@@ -532,7 +532,7 @@ function Conteudo({
                       <td className={cn(TD, "text-xs text-muted-foreground")}>
                         {[
                           t.absorvidas > 0 && `${t.absorvidas} absorvida(s)`,
-                          t.mensageria > 0 && `${t.mensageria} provável mensageria`,
+                          t.mensageria > 0 && `${t.mensageria} diferença pequena`,
                           t.divergentes > 0 && `${t.divergentes} divergente(s)`,
                           t.fora_do_split ? `${brl(t.fora_do_split)} saiu do split` : null,
                         ]
@@ -547,9 +547,9 @@ function Conteudo({
         </div>
         {temMensageria && (
           <p className="rounded border border-sky-300 bg-sky-50 p-2 text-xs text-sky-950 dark:bg-sky-950/30 dark:text-sky-100">
-            <strong>Provável mensageria:</strong> a unidade tem os avisos do Asaas ligados e a falta é do tamanho da tarifa de
-            mensageria (até o percentual da taxa × R$ 0,99). Enquanto o Asaas não confirmar se essa tarifa sai do valor líquido,
-            isso aparece como nota, não como divergência. O que faltou foi para a conta a pagar.
+            <strong>Diferença pequena:</strong> a falta é pequena (até o percentual da taxa × R$ 0,99). O Asaas confirmou que a
+            mensageria não sai do valor líquido (é cobrada à parte), então a causa provável é o arredondamento ou a antecipação
+            da parcela. Aparece como nota, não como divergência. O que faltou foi para a conta a pagar.
           </p>
         )}
         {r.cobrancas.length > 0 && (

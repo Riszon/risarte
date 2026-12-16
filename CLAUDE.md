@@ -62,6 +62,9 @@ resultado como se fosse o banco inteiro.
    `gateway_*` e `central_*` no `public`; estado em `docs/asaas/ESTADO.md`,
    especificação em `docs/integracao-asaas.md`; `ASAAS_VERSION`/`ASAAS_MIGRATION`
    no `version.ts`; branch `feat/asaas-integration`, worktree `wt-asaas`).
+   **O módulo Documentos usa 5000+** (tabelas `doc_*` no `public`; estado em
+   `docs/documentos/ESTADO.md`; `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION`
+   no `version.ts`).
 2. **Documentos de estado separados:** cada projeto atualiza só os SEUS documentos
    (acima). Nunca mexer no documento de estado do outro projeto.
 3. **Versão separada** (`src/lib/version.ts`): o core edita `APP_VERSION`/
@@ -417,6 +420,23 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**15/12/2026 (módulo Documentos, DOC0 a DOC2) — sessão na nuvem (core 0.517.1; Documentos 0.2.1, migrações 5000 a 5002; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- **DOC2 (validade e alertas) no `main`** (PR #12; `docs/documentos/DOC2-PLANO.md`, E1–E7;
+  bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
+  é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,
+  calendário e rotina leem `_doc_checklist_raw`. ✅ 5002 no TREINO (ensaio 39/39) e na
+  PRODUÇÃO (o dono, 15/12/2026; conferido de fora). ✅ Testada na tela do treino pela nuvem (16/12/2026); 0.517.1 = a confirmação do "Devolver". Levantamento de 08/12 comparado
+  (`ANALISE-LEVANTAMENTO-08-12.md`; itens de contabilidade fora, decisão do dono).
+
+- **Plano do módulo Documentos aprovado** (14 decisões; `docs/documentos/DOCUMENTOS-PLANO.md`,
+  com a lista de referência pesquisada nas normas e a planilha da DOC0) e **DOC1 entregue
+  no branch** (`docs/documentos/ESTADO.md`). ⚠️ **Faixa 5000+ = Documentos.** ⚠️ Só o
+  Admin Master vê até o dono liberar (D2). ⚠️ A função `quality_franchisor` fica fora de
+  `user_full_access_clinic_ids` (não vê pacientes): ao recriar, partir da 5001.
+- ✅ 5000 e 5001 no TREINO (ensaio 31/31, desfeito) e na PRODUÇÃO (o dono, 15/12/2026;
+  conferido de fora: sem login as funções recusam). PR #10 no `main`. ✅ Testado na tela do treino pela nuvem (15/12/2026; contas `agente-*@example.com` deixadas desativadas). Achado AP223 (Admin Master aprova o próprio "não se aplica"; decisão do dono). AP208 (RDC 1.002 com o RT) com o dono.
+
 **08/12/2026 (acesso da nuvem ao backlog) — sessão na nuvem (sem versão nova; migração 0443, aplicada nos dois bancos; branch `claude/riszon-backlog-levantamento-f1q2is`, PR aberto)**
 
 - **Acesso restrito das sessões na nuvem ao backlog e aos relatos** (pedido do
@@ -465,9 +485,20 @@ Syncthing se comportarem de forma estranha.**
 - ✅ **AP201, 1ª parte, no `main`** (PR #5, 11/12/2026; core 0.509.0, Asaas 0.32.0,
   migração **4032** nos dois bancos, conferência true·true·true·true·0; não conferido
   de fora). ⚠️ **Contrato novo = `plan_negotiations.method_rule = 'asa4'`**; ao recriar
-  `_auto_charge_billing` ou `_commercial_close_step_raw`, partir da 4032. ⚠️ **A sessão
-  do Asaas no PC tem uma 4031 aplicada no treino e sem push**: ao ir para a produção,
-  ela tem de manter as linhas da 4032 e da 4033 em `gateway_asaas_migrations`.
+  `_auto_charge_billing` ou `_commercial_close_step_raw`, partir da 4032. ✅ **A 4031** (sessão do Asaas no PC: prazo de 365 dias do
+  estorno de cartão, cartão recusado, antecipação, conta da mensageria) **está nos dois bancos
+  (produção em 15/12/2026) e no `main` (0.515.0, Asaas 0.34.0)**. Ela acrescenta só a própria
+  linha (posição 37) em `gateway_asaas_migrations`; a próxima migração do Asaas parte da 4033
+  e tem de manter as linhas 4031 a 4033. ⚠️ A 4031 mexe em `sale_charges_read`,
+  `_gateway_apply_event`, `charge_refund_check`, `card_block_refund_check`,
+  `card_block_refund_preview`, `refund_request_create`, `distrato_refund_request`,
+  `charge_split_history` e `gateway_regua_unit_overview`: ao recriar uma delas, partir da 4031.
+  ✅ **A 4034** (o MED do Pix; sessão do Asaas no PC; spec seção 25) **está nos dois bancos
+  (produção em 15/12/2026) e no `main` (0.516.0, Asaas 0.35.0)**. A próxima migração do Asaas
+  usa a **4035** e mantém na lista `gateway_asaas_migrations` as linhas da 4031 à 4034
+  (posições 37 a 40). ⚠️ A 4034 mexe em `_gateway_apply_event` (ramo dos avisos de saldo),
+  `_gateway_event_refund`, `sale_charges_read`, `corporate_live_charge` e
+  `gateway_charges_list`: ao recriar uma delas, partir da 4034.
 - ✅ **AP201, 2ª parte, no `main`** (PR #6, 11/12/2026, nuvem; core 0.510.0, Asaas 0.33.0,
   migração **4033**; bloco no `docs/asaas/ESTADO.md`). O dono testou a 0.509.0 e o
   contrato dos relatos seguia "Fora do Asaas": era contrato ANTIGO (maquininha). A
@@ -505,17 +536,19 @@ Syncthing se comportarem de forma estranha.**
   chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
   recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
   em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
-- 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.514.0, Empresarial 0.116.0,
-  Asaas 0.34.0, migração **4034**; bloco 0.514.0 no ESTADO).** CAEPF com o tipo
+- 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.518.0, Empresarial 0.116.0,
+  Asaas 0.36.0, migração **4035**; bloco 0.518.0 no ESTADO).** CAEPF com o tipo
   CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**
   (`validateDocument`); ⚠️ **"Tentar de novo" lê de novo quem paga**: ao
-  recriar `corporate_charge_retry`, partir da 4034. Ensaio 8/8, desfeito;
-  ✅ 4034 no TREINO. Falta PR, a 4034 na produção e responder o OC-00052.
-- ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.513.1, sem migração; bloco
-  0.513.1 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
+  recriar `corporate_charge_retry`, partir da 4035. Ensaio 8/8, desfeito;
+  ✅ 4035 no TREINO. Falta o merge, a 4035 na produção e responder o OC-00052.
+  ⚠️ Nasceu como 4034 e foi renumerada na junção (a 4034 é o MED do Pix); no
+  treino ficou a linha órfã `4034_asa5_caepf…` no registro de migrações.
+- ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.517.2, sem migração; bloco
+  0.517.2 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
   aberto/análise de propósito (defeitos com AP e o OC-00038). Novos AP209–AP222.
   ⚠️ **`backlog -- ligar` liga o relato do TREINO por padrão**: relato da
-  produção leva `--banco-do-relato producao`. ⚠️ **0.513.1 (OC-00038) só no
+  produção leva `--banco-do-relato producao`. ⚠️ **0.517.2 (OC-00038) só no
   branch:** falta PR e merge; depois, fechar o OC-00038 com a versão.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a

@@ -62,9 +62,9 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.514.0",
+    versao: "0.518.0",
     data: "2026-12-16",
-    // Sem migração do CORE: a desta entrega é da integração Asaas (4034, ASAAS_MIGRATION).
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).
     migracao: null,
     titulo: "Empresa de produtor rural (CAEPF): a cobrança sai pelo Asaas no documento certo",
     mudancas: [
@@ -85,8 +85,8 @@ export const CHANGELOG: Versao[] = [
     ],
   },
   {
-    versao: "0.513.1",
-    data: "2026-12-15",
+    versao: "0.517.2",
+    data: "2026-12-16",
     migracao: null,
     titulo: "A observação da conta a pagar aparece na lista",
     mudancas: [
@@ -96,6 +96,162 @@ export const CHANGELOG: Versao[] = [
           "A observação escrita ao lançar uma conta a pagar era guardada, mas não aparecia em lugar nenhum. Agora ela aparece na própria linha da conta, em Contas a pagar, logo abaixo de quem lançou.",
         papeis: ["unit_manager", "finance_franchisor"],
         manual: "2.3. A porta do Financeiro",
+      },
+    ],
+  },
+  {
+    versao: "0.517.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "Documentos: a confirmação diz o que aconteceu (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao devolver uma versão, recusar ou pedir um \"não se aplica\" e voltar a exigir um documento, a mensagem de confirmação passou a dizer o que aconteceu (por exemplo, \"Versão devolvida: a unidade recebe o motivo no sino\"), em vez de só \"Feito\".",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.517.0",
+    data: "2026-12-15",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5002, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: avisos de vencimento, conferência pela franqueadora e protocolo de renovação (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "O checklist passou a mostrar quando um documento está a vencer, em renovação, em conferência ou devolvido. Todo dia o sistema avisa no sino, na aba Documentos, quem cuida de cada documento antes de ele vencer (em geral 90, 60 e 30 dias antes) e no dia em que vence.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Os documentos que impedem a unidade de funcionar passam pela conferência da franqueadora: ela aceita ou devolve com o motivo. Enquanto a versão nova é conferida, continua valendo a anterior.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Num documento a vencer ou vencido dá para anexar o protocolo de renovação: os avisos param por até 90 dias. Cada documento pode ter um responsável, que recebe os avisos junto com o Gerente. E a tela Vencimentos mostra o que vence nos próximos 12 meses.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Oito tipos de documento novos no catálogo (por exemplo, a comunicação de troca do responsável técnico à vigilância e o laudo de insalubridade). O projeto de blindagem do raio X passou a ser pedido só de quem tem raio X panorâmico ou tomógrafo.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.516.0",
+    data: "2026-12-15",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "Pix contestado pelo pagador (MED): o bloqueio aparece na cobrança e no Painel de cobranças",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Quando o pagador contesta um Pix no banco dele (o MED do Pix), o Asaas bloqueia o valor na conta da unidade. Agora a cobrança aparece com o selo vermelho \"Bloqueada pelo MED\", com o valor e a data, na ficha do cliente, no Painel de cobranças, nas mensalidades, nas Cobranças da venda e no Empresarial. A baixa continua enquanto o Asaas analisa. O Gerente, o Financeiro da Franqueadora e o Admin Master recebem o aviso do bloqueio e da liberação.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Se a devolução pelo MED for confirmada, a baixa é desfeita, como num estorno. A taxa da rede só vai para a conta a pagar da unidade depois que o riSZon confere no Asaas se a parte da franqueadora voltou; se ela ficou com a franqueadora, a taxa continua retida e não é cobrada de novo.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Painel de cobranças: o filtro de situação ganhou \"Bloqueadas pelo MED\", e a aba Divergências com o Asaas mostra o saldo bloqueado no Asaas (MED, processo judicial, bloqueio administrativo ou reserva de recebíveis), com o valor de cada bloqueio.",
+        papeis: ["finance_franchisor"],
+      },
+    ],
+  },
+  {
+    versao: "0.515.0",
+    data: "2026-12-15",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4031; a mais alta continua a 4033, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "Estorno de cartão só até 365 dias, aviso de cartão recusado e ajustes nas taxas do Asaas",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "O Asaas só estorna pagamento no cartão de crédito até 365 dias depois do pagamento. Nos últimos 30 dias, a ficha avisa até quando o estorno pode ser pedido; depois do prazo, o botão fica travado e a devolução é pelo Pix da conta da unidade. Vale também para o parcelado e para o distrato.",
+        papeis: ["unit_manager", "franchisee", "finance_franchisor"],
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Quando o cartão do paciente é recusado de novo na fatura do Asaas, quem fechou a venda e o Gerente recebem um aviso com o limite do Asaas: até 2 tentativas por hora com o mesmo cartão e até 3 cartões diferentes a cada 2 horas. As Cobranças da venda mostram quantas vezes o cartão foi recusado.",
+        papeis: ["unit_manager", "commercial_consultant", "receptionist"],
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Central › Cobrança e comunicação: a estimativa da tarifa de mensageria (e-mail e SMS) não conta mais as parcelas do cartão parcelado, que vai sem avisos. O texto passa a dizer que a mensageria é cobrada à parte, quando a cobrança é recebida.",
+        papeis: ["finance_franchisor"],
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Repasses da franquia: a falta pequena no split passa a se chamar \"diferença pequena\" (arredondamento ou antecipação), e não mais \"provável mensageria\". O riSZon passa a registrar quando o Asaas antecipa uma parcela.",
+        papeis: ["finance_franchisor"],
+      },
+    ],
+  },
+  {
+    versao: "0.514.1",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Documentos: o botão \"Nova versão\" da ficha do documento voltou a aparecer",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na ficha de um documento, o botão \"Nova versão\" no alto da tela aparecia como uma caixa branca vazia. Agora ele aparece com o nome e o ícone, como os outros botões do cabeçalho.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O manual passou a dizer que o Admin Master pode aprovar o pedido de \"não se aplica\" que ele mesmo fez. Para as demais funções continua valendo: quem pediu não aprova o próprio pedido.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.514.0",
+    data: "2026-12-15",
+    migracao: null,
+    titulo: "Novo módulo Documentos: o checklist de documentos de cada unidade (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Chegou o menu Documentos: para cada unidade, a lista dos documentos que ela precisa ter (alvará, licença sanitária, CRO, bombeiros...), com o que já foi enviado, o que falta e o que venceu. Enviar de novo cria uma versão nova, e a anterior fica guardada. Por enquanto só o Admin Master vê; a equipe passa a ver quando ele liberar em Permissões.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Nova função na Franqueadora: Qualidade e Conformidade. Ela cuida dos documentos da rede e não vê pacientes.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
       },
     ],
   },

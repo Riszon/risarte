@@ -16,6 +16,7 @@ import {
 } from "./api";
 import { AsaasError, mensagemDoAsaas, type AsaasRequestOptions } from "./client";
 import { VARIAVEL_DOS_PERMITIDOS, celularDoAsaas, lerPermitidos, travaForaDaProducao } from "./regua";
+import { decidirSplitDoMed, splitDoMedAtrasado } from "./med";
 import {
   comIdsDoAsaas,
   decidirSplit,
@@ -242,6 +243,53 @@ export async function corrigirSplitsDoDebito(args: { accountId?: string | null; 
         r.falharam++;
       }
     }
+  }
+  return r;
+}
+
+// ---- 4034 (spec 25.3, item 5): o split depois da devolução pelo MED ----------
+
+export type ResultadoDoMed = { conferidas: number; devolvidos: number; mantidos: number; esperando: number; atrasadas: number };
+
+/**
+ * As cobranças devolvidas pelo MED com o split a conferir: lê a cobrança no
+ * Asaas e decide pelo que ele registrou. Split devolvido → a taxa da rede vai
+ * "a cobrar" da unidade; split mantido → a taxa fica retida. Sem resposta em
+ * 24 horas, o Financeiro é avisado (uma vez) para conferir à mão.
+ */
+export async function conferirSplitsDoMed(limite = 50): Promise<ResultadoDoMed> {
+  const admin = createAdminClient();
+  const r: ResultadoDoMed = { conferidas: 0, devolvidos: 0, mantidos: 0, esperando: 0, atrasadas: 0 };
+  const { data, error } = await admin.rpc("_charges_med_split_pending", { p_limit: limite });
+  if (error) {
+    if (/does not exist|schema cache|Could not find the function/i.test(error.message)) return r;
+    throw new Error(`med split queue failed: ${error.message}`);
+  }
+  for (const item of (data ?? []) as { charge_id: string; account_id: string; asaas_payment_id: string; since: string }[]) {
+    r.conferidas++;
+    let decisao: "devolvido" | "mantido" | "esperar" = "esperar";
+    try {
+      const cred = await credencialDaConta(item.account_id, "med_split", null);
+      const p = await getPayment(cred, item.asaas_payment_id, { ...opcoesDaConta(item.account_id, "med_split"), rateLimitRetries: 0 });
+      decisao = decidirSplitDoMed(p?.split);
+    } catch (e) {
+      console.error("med split read failed:", codigo(e));
+    }
+    if (decisao === "esperar") {
+      r.esperando++;
+      if (splitDoMedAtrasado(item.since)) {
+        const { data: n } = await admin.rpc("_charge_med_split_late", { p_charge_id: item.charge_id });
+        if (Number(n ?? 0) > 0) r.atrasadas++;
+      }
+      continue;
+    }
+    const { error: e2 } = await admin.rpc("_charge_med_split_decide", { p_charge_id: item.charge_id, p_outcome: decisao });
+    if (e2) {
+      console.error("med split decide failed:", e2.message);
+      continue;
+    }
+    if (decisao === "devolvido") r.devolvidos++;
+    else r.mantidos++;
   }
   return r;
 }

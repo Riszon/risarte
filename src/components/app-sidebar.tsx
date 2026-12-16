@@ -20,6 +20,7 @@ import {
   Clock,
   DoorOpen,
   FileSignature,
+  FolderCheck,
   FileText,
   Globe,
   GraduationCap,
@@ -116,6 +117,7 @@ type Props = {
   canViewPainelCoordenador?: boolean;
   /** 0340: Assinaturas digitais (ZapSign). Opcional: só o layout informa. */
   canViewAssinaturas?: boolean;
+  canViewDocumentos?: boolean;
   /** Rita 0A.7 (3006): "O que a Rita sabe". Opcional: só o layout informa. */
   canViewRita?: boolean;
   /** ASA0 (4002): a Central de Configuração. Opcional: só o layout informa. */
@@ -251,6 +253,15 @@ const ASSINATURAS_ITEM = {
   icon: FileSignature,
 };
 
+// 5001: Documentos — o checklist de documentos de cada unidade (licenças,
+// CRO, bombeiros, contratos...). Quem vê é a matriz (`modulo.documentos`);
+// nasce só com o Admin Master (D2).
+const DOCUMENTOS_ITEM = {
+  href: "/documentos",
+  label: "Documentos",
+  icon: FolderCheck,
+};
+
 // Rita 0A.7 (3006): a assistente virtual do WhatsApp — o que ela sabe de cada
 // unidade, o que falta para ligar e o interruptor. Quem vê é a matriz
 // (`modulo.rita`).
@@ -365,6 +376,7 @@ export function AppSidebar({
   canViewOrtho = false,
   canViewPainelCoordenador = false,
   canViewAssinaturas = false,
+  canViewDocumentos = false,
   canViewRita = false,
   canViewCentral = false,
   canViewFinance,
@@ -495,6 +507,9 @@ export function AppSidebar({
   }
   if (canViewAssinaturas) {
     navItems = [...navItems, ASSINATURAS_ITEM];
+  }
+  if (canViewDocumentos) {
+    navItems = [...navItems, DOCUMENTOS_ITEM];
   }
   if (canViewIndica) {
     navItems = [...navItems, INDICA_ITEM];

@@ -4569,6 +4569,7 @@ Preparadas no sandbox, pelo caminho do riSZon (cobranças com split). Pagador se
 - **O IP do paciente:**
   - é guardado na **contratação** (quando ele paga a primeira fatura) e usado nas cobranças seguintes; nunca o do servidor;
   - **entra no termo de privacidade**: o riSZon guarda o IP do paciente para a cobrança recorrente no cartão.
+  - ⚠️ **Substituído em 15/12/2026 (24.10.4, item 1):** o riSZon não envia o `remoteIp` (o Asaas disse que não é obrigatório) e não guarda o IP do paciente; o item saiu do termo.
 - **O token:** o `creditCardToken` vem pela consulta da cobrança (`GET /v3/payments/{id}`) depois do pagamento da fatura. Os dados do cartão nunca passam pelo riSZon, o que resolve o bloqueio que existia (13.2).
 - **Na produção:** depende da **tokenização habilitada** em cada conta, pelo comercial do Asaas. Entra na lista da ASA7.
 - **A troca das taxas da rede numa assinatura ativa:** `PUT /v3/subscriptions/{id}` com `updatePendingPayments: true`.
@@ -4882,6 +4883,299 @@ A resposta confirma o que já estava registrado sobre a mensageria (17.4), o Wha
 - **O ensaio novo** (`scripts/asaas-ensaio-4018c-taxa-retida-no-razao.mjs`): 24/24. Ele prova **as duas ordens com o mesmo resultado** (a baixa antes do aviso e o aviso antes da baixa), o repasse menor, o repasse maior e nenhum aviso falso.
   - Quebrado (sem o gatilho), ele reprova 8.
 - **O ensaio da 4010:** 59/59, conferindo o painel de hoje (com a 4018c). As quebras antigas (rateio e resumo) continuam reprovando.
+
+### 19.41 Terceira resposta da equipe de integrações às perguntas de 16/11 (registrada em 04/12/2026) — só registro; nada construído
+
+Trazida pelo dono em 04/12/2026. Até esta data ela não estava registrada em lugar nenhum (conferido na especificação, nas branches e nas pastas de trabalho). **Nada é construído antes da análise de 19.41.4 e do "pode" do dono.**
+
+#### 19.41.1 O que o Asaas respondeu
+
+1. **Estorno.**
+   - No estorno **com `value`**, o valor sai **só da conta que emitiu**, e o split não é mexido. A falta de saldo de quem recebeu o split não trava.
+   - Com `value` (mesmo o valor cheio) e **sem `splitRefunds`**, o estorno é tratado como **parcial** e sai só da conta que emitiu. Sem saldo nessa conta, a API devolve: "Para cancelar esta venda, é necessário ter saldo disponível em conta para realizar o estorno."
+   - Para reverter parte do split, usa-se `splitRefunds`.
+   - No **chargeback perdido**, o valor é debitado da conta que emitiu, que pode ficar negativa.
+2. **Parcelado:** o estorno é abatido **da 1ª parcela em diante**.
+3. **Prazo do estorno no cartão:** até **365 dias** da confirmação, à vista ou parcelado.
+4. **Mensageria no parcelado:** cada parcela é uma cobrança, então a mensageria é cobrada **em cada parcela**, quando ela é recebida.
+5. **Antecipação:** o split é calculado sobre o valor líquido, depois das taxas e da antecipação, e é **liquidado quando a antecipação é processada**.
+6. **Contestação no parcelado:** vem pelo **parcelamento inteiro**. Perdida, a cobrança é estornada e o split das parcelas é cancelado.
+7. **Nova tentativa no link:** a cobrança continua em aberto e o pagador pode tentar de novo. Limite: **até 2 tentativas por hora com o mesmo cartão** e **até 3 cartões diferentes a cada 2 horas** por pagador.
+8. **Boleto apagado (`DELETE`) e pago mesmo assim:** o QR Code Pix passa a ser recusado. Pelo código de barras, não há regra fixa: às vezes o valor cai na conta e é preciso estornar; às vezes o pagamento não se conclui e o valor volta ao pagador. O atendente disse que vai confirmar.
+
+#### 19.41.2 As perguntas de 16/11 (19.37.2) depois desta resposta
+
+| # | Pergunta | Antes | Agora |
+|---|---|---|---|
+| 2 | Mensageria no parcelamento no cartão | ⏳ Aberta | ✅ **Respondida**: em cada parcela, quando recebida (item 4) |
+| 3 | Split na antecipação do cartão parcelado | ⏳ Aberta | ✅ **Respondida**: sobre o líquido depois da antecipação, liquidado quando ela é processada (item 5) |
+| 4 | Contestação no parcelamento | ⏳ Aberta | ✅ **Respondida**: pelo parcelamento inteiro (item 6) |
+| 5 | Split na contestação | ✅ Respondida em 16/11 | ⚠️ **Contradição** (19.41.3) |
+| 6 | Estorno de parcelamento com parcelas creditadas | 🟡 Em parte | ✅ **Respondida**: com `value`, sai só da conta que emitiu; prazo de 365 dias; abatido da 1ª parcela em diante (itens 1 a 3) |
+| 7 | Novas tentativas no link | ⏳ Aberta | ✅ **Respondida**: 2 por hora com o mesmo cartão, 3 cartões a cada 2 horas (item 7) |
+| 8 | Tarifa do parcelado: dia da criação ou da aprovação | ⏳ Aberta | ⏳ **Com o comercial** (o dono envia) |
+| 9 | Boleto removido e pago mesmo assim | ⏳ Aberta | 🟡 **Em parte**: o Pix é recusado; o código de barras não tem regra fixa; o atendente vai confirmar (item 8) |
+| 11 | A unidade como pagadora do próprio boleto | ⏳ Aberta | ⏳ **Com o comercial** (o dono envia; trava a 1C) |
+| 12 | Limite diário de criação de cobranças | ⏳ Aberta | ⏳ **Com o comercial** (o dono envia) |
+
+Também da 19.39: **a repartição do estorno do parcelado entre as parcelas** está respondida (da 1ª parcela em diante). **O token de ações críticas no estorno de cartão pela API, na produção,** continua aberto.
+
+#### 19.41.3 O que não fecha
+
+1. **A contestação perdida.** Três versões:
+   - 16/11 (19.37.1, item 7): a cobrança é estornada por inteiro, e **o split é estornado de todas as contas**;
+   - agora, item 1: **o valor é debitado da conta que emitiu**, que pode ficar negativa;
+   - agora, item 6 (parcelado): **o split das parcelas é cancelado**.
+   Pergunta à equipe de integrações (8, em `docs/asaas/perguntas-debito-asaas.txt`). Até a resposta, o riSZon trata os dois cenários (19.41.4, item 2).
+2. **O estorno com `value` no cartão de débito.** A resposta de 01/12 (23.4) diz que no débito o split é revertido. Não se sabe se o estorno com `value` e sem `splitRefunds` também vale para o débito (o estorno no débito vai pelo link do pagador). Pergunta 9.
+3. **O estorno total de hoje e o saldo de quem recebeu o split.** Em 16/11 (19.37.1, item 4), "no estorno total com split, o valor do split é descontado de quem recebeu; sem saldo, o estorno é recusado". A resposta nova explica a diferença: sem `value`, é o estorno total, que reverte o split; com `value`, é parcial e não mexe no split. Não é contradição, mas é o que sustenta a proposta 1 abaixo e precisa da prova no sandbox.
+
+#### 19.41.4 O que o dono pediu (04/12/2026): A ANALISAR antes de construir
+
+O dono pediu a análise de cada ponto e o que muda, antes de qualquer construção. **Analisados em 04/12/2026: ver 19.41.6 e 19.41.7.**
+
+1. **Estorno sempre com `value` e sem `splitRefunds`** (total ou parcial, Pix ou cartão).
+   - A parte da franqueadora fica com ela: cumpre a regra travada (a taxa continua devida no estorno) direto no Asaas, sem a linha "a cobrar" que hoje recupera a taxa.
+   - O saldo que importa passa a ser só o da unidade: conferir antes de pedir e traduzir a mensagem de falta de saldo da API.
+   - A analisar: o que muda na **4009** (estorno total), na **4020** (distrato) e na **4020a** (estorno parcial); o que é simplificado e o que deixa de ser preciso (por exemplo, a conferência do saldo da franqueadora antes do estorno total).
+   - O **Painel de repasses** e a **Conferência das taxas** passam a mostrar a taxa como "retida" depois do estorno, e não como "a cobrar", com a conta mostrada ao dono.
+   - **Exceção a confirmar:** o débito (19.41.3, item 2).
+   - **Prova no sandbox:** estorno com `value` cheio, sem `splitRefunds`, numa cobrança Pix e numa de cartão, com o split já liquidado; a franqueadora mantém a parte dela.
+2. **Contestação:** tratar no riSZon os dois cenários (o split revertido das carteiras, ou o valor inteiro debitado da conta que emitiu).
+3. **Mensageria no parcelado:** conferir que a regra aprovada (19.19: o parcelado sempre no cadastro sem avisos, o link uma vez só por quem fechou a venda, o comprovante do riSZon e o `transactionReceiptUrl`) já está assim, ou dizer o que falta; atualizar a tabela de custo.
+4. **365 dias:** o riSZon recusa, com a explicação, o pedido de estorno de cartão depois de 365 dias da confirmação; no distrato, o pagamento no cartão fora do prazo é devolvido pelo Pix da conta da unidade.
+5. **Antecipação:** conferir que o "a reter" passa a "retida" pelo aviso, e não pela data prevista, e que a diferença de taxa vira "a cobrar da unidade", como aprovado.
+6. **Nova tentativa no link:** quando o cartão é recusado várias vezes, o aviso a quem fechou a venda explica o limite (2 tentativas por hora com o mesmo cartão, 3 cartões a cada 2 horas).
+7. **Boleto apagado e pago mesmo assim:** o alerta ao Gerente e ao Financeiro já existe (4015). Completar com o caminho: quando o valor cai na conta, a tela oferece dar baixa numa parcela em aberto do mesmo paciente ou devolver (o estorno de boleto é pelo link ao pagador, com celular válido).
+
+#### 19.41.5 Ainda com o Asaas
+
+- **Comercial (o dono envia):** a tarifa do parcelado no dia da criação ou da aprovação; a unidade como pagadora do boleto de depósito (F2, trava a 1C); a tarifa da recusa do cartão; o limite diário.
+- **Equipe de integrações:** o boleto depois do `DELETE` (o atendente vai confirmar), a contradição da contestação e o estorno com `value` no débito (perguntas 8 a 10 da lista do débito).
+
+#### 19.41.6 A análise (04/12/2026): o que muda em cada pedido — PROPOSTA, nada construído
+
+Conferido no código, nas migrações e nas funções do banco de treino em 04/12/2026.
+
+##### 1. Estorno sempre com `value` e sem `splitRefunds`
+
+**Como é hoje:**
+
+| Caminho | Chamada ao Asaas | O que acontece com o split |
+|---|---|---|
+| Estorno total (4009), Pix ou cartão à vista | `POST /v3/payments/{id}/refund` **sem `value`** | O Asaas tira a parte do split de quem recebeu. No riSZon, o aviso `PAYMENT_REFUNDED` chama `_gateway_split_refunded`: a taxa deixa de ser "retida" (lança a contrapartida no razão e zera `retained_cents`) e **vira "a cobrar" da unidade** (`refresh_network_fee_payable`, com `kept_after_refund`). |
+| Estorno total do cartão parcelado (4014) | `POST /v3/installments/{id}/refund` **sem `value`** | Igual, parcela por parcela. |
+| Estorno parcial (4020a), cobrança ou parcelado | `POST /v3/payments/{id}/refund` ou `/installments/{id}/refund` **com `value`, sem `splitRefunds`** | Já é o caminho pedido: sai só da conta da unidade, e a taxa continua "retida". A parcela continua paga. |
+| Distrato (4020) pelo Asaas | O estorno parcial (4020a) | Igual ao parcial. |
+| Estorno no débito (4030) | `bankSlip/refund` e, recusado, `refund` **sem `value`** | O split é revertido (resposta de 01/12). |
+| Boleto (4009) | `bankSlip/refund` (link ao pagador) | O split é revertido. |
+
+Antes do estorno total, o riSZon lê o **saldo da franqueadora** e a parte dela na cobrança; sem saldo, não pede, e a unidade vê "temporariamente indisponível" (19.37, F).
+
+**A conta, numa cobrança Pix de R$ 1.000,00** (tarifa R$ 1,99; líquido R$ 998,01; as quatro taxas de 17% sobre o líquido, cada uma arredondada para baixo: 59,88 + 19,96 + 29,94 + 59,88 = **R$ 169,66**; a unidade recebe **R$ 828,35**):
+
+| | Hoje (sem `value`) | Proposto (`value` = 1.000,00, sem `splitRefunds`) |
+|---|---|---|
+| Sai da conta da unidade no Asaas | R$ 830,34 | **R$ 1.000,00** |
+| Sai da conta da franqueadora | R$ 169,66 | **nada** |
+| Taxa da rede no riSZon depois do estorno | **"a cobrar"** R$ 169,66 (conta a pagar da unidade, ou a cobrança mensal) | **"retida"** R$ 169,66; nada a cobrar |
+| Resultado final da unidade | −R$ 171,65 (depois de pagar a conta a pagar) | −R$ 171,65 (na hora) |
+| Resultado final da franqueadora | +R$ 169,66 (depois de receber) | +R$ 169,66 (na hora) |
+| Saldo que precisa existir | unidade R$ 830,34 **e** franqueadora R$ 169,66 | **só a unidade, R$ 1.000,00** |
+
+O dinheiro final é o mesmo. Muda **quando** e **quem adianta**: a franqueadora deixa de devolver e cobrar depois; a unidade precisa ter o valor cheio no saldo.
+
+**No Painel de repasses e na Conferência das taxas** (a mesma cobrança, depois do estorno):
+
+| Coluna | Hoje | Proposto |
+|---|---|---|
+| Taxa devida | 169,66 | 169,66 |
+| Paga no split | 0,00 (estornada) | **169,66** |
+| A cobrar / foi para a conta a pagar | 169,66 | **0,00** |
+| Conferência: devido × liquidado | 169,66 × 0,00 (diferença coberta pela conta a pagar) | **169,66 × 169,66** |
+
+**O que muda no riSZon:**
+- **4009 (estorno total):**
+  - o pedido passa a mandar `value` com o valor pago, sem `splitRefunds`;
+  - **deixa de ser preciso:** ler o saldo da franqueadora antes do estorno, o "temporariamente indisponível" na tela da unidade, o aviso a quem pediu quando o saldo da franqueadora volta ao mínimo, e a marca de "saldo a conferir" na conta da franqueadora depois do estorno;
+  - **passa a ser preciso:** ler o **saldo da unidade** antes de pedir (o que a 4020a já faz no parcial) e traduzir a recusa do Asaas ("Para cancelar esta venda, é necessário ter saldo disponível em conta para realizar o estorno.") em "A conta Asaas da unidade não tem saldo para devolver R$ X agora. Devolva pelo Pix da conta da unidade ou espere o saldo.";
+  - o aviso do estorno deixa de chamar `_gateway_split_refunded` quando o split não foi mexido: a taxa fica "retida", sem conta a pagar.
+- **4014 (parcelado):** o estorno total passa a `/installments/{id}/refund` com `value` cheio. O Asaas abate da 1ª parcela em diante.
+- **4020a (os pedidos de estorno, `src/lib/asaas/estorno-parcial.ts`) e 4020 (distrato):**
+  - o **parcial** já está no formato pedido e já lê o saldo da unidade antes de pedir: nada muda;
+  - o **total pelo pedido** (sem valor) hoje lê o **saldo da franqueadora** (`decidirSaldo`, a parte da rede) e chama a rota sem `value`. Passa a mandar `value` cheio e a ler só o saldo da unidade, como o parcial. A situação "Parado: temporariamente indisponível" (`sem_saldo` pela franqueadora) deixa de existir; a falta de saldo passa a ser só a da unidade.
+- **O ponto crítico — o aviso que volta.** O Asaas diz que o estorno com `value` cheio é "tratado como parcial". Se o aviso for `PAYMENT_PARTIALLY_REFUNDED`, o riSZon hoje mantém a parcela **paga** (é a regra do parcial). Para o estorno total com `value`, a baixa tem de ser desfeita (a parcela volta a ficar em aberto, ou é cancelada, como hoje). **Só a prova no sandbox mostra qual aviso chega e com que status a cobrança fica** (`REFUNDED` ou não). O desenho do aviso depende disso.
+- **A dispensa da taxa pelo Financeiro.** Hoje, depois do estorno, o Financeiro pode dispensar a taxa "a cobrar": basta não cobrar. Com a taxa retida, **a franqueadora já está com o dinheiro**: dispensar passa a significar **devolver** à unidade. Proposta: a dispensa vira um crédito da unidade na cobrança mensal (o mesmo mecanismo do excesso do débito, 4026: contas 6.4.01 e 6.4.02).
+- **Exceções:**
+  - **Boleto:** o estorno é pelo link ao pagador, que não aceita `value`; continua revertendo o split. Fica como hoje (a taxa vai "a cobrar").
+  - **Débito:** a confirmar (pergunta 9). Até a resposta, como hoje.
+- **O token de ações críticas** (19.39) continua aberto: vale igual com ou sem `value`.
+
+**Prova no sandbox, antes de construir:**
+1. Pix de valor baixo, split liquidado, estorno com `value` cheio e sem `splitRefunds`: conferir o saldo das duas contas antes e depois, o aviso que chega (`PAYMENT_REFUNDED` ou `PAYMENT_PARTIALLY_REFUNDED`), o status final da cobrança e o status do split na cobrança.
+2. O mesmo num cartão à vista **já creditado** e num **ainda não creditado** (o cartão só cai cerca de 32 dias depois: não se sabe de onde o Asaas tira o valor antes do crédito).
+3. O mesmo no parcelado, com uma parcela creditada e outras não.
+4. A conta da unidade sem saldo: conferir a mensagem de recusa.
+
+##### 2. A contestação perdida, nos dois cenários
+
+**Como é hoje:** a contestação marca a cobrança "em contestação" e avisa. Perdida, o Asaas estorna a cobrança, e o riSZon trata como o estorno total: desfaz a baixa e **supõe que o split voltou** (`_gateway_split_refunded`: a taxa vira "a cobrar" da unidade).
+
+**Os dois cenários:**
+
+| | A: o split volta das carteiras (resposta de 16/11) | B: tudo sai da conta da unidade (resposta nova, item 1) |
+|---|---|---|
+| Quem perde a parte do split | A franqueadora devolve; a unidade paga depois, como "a cobrar" | A unidade, na hora; a franqueadora fica com a parte |
+| O riSZon hoje | **Certo** | **Errado:** cria "a cobrar" de uma taxa que a franqueadora não devolveu. A unidade pagaria a taxa duas vezes |
+
+**Proposta: decidir pelo que o Asaas fez, e não por suposição.** Quando chega o estorno de uma cobrança com split (por contestação ou não), o riSZon lê a cobrança no Asaas e olha a situação de cada split:
+- split **estornado/cancelado** → cenário A, como hoje (a taxa vai "a cobrar");
+- split **mantido** → cenário B, como no estorno com `value` (a taxa fica "retida");
+- sem resposta do Asaas → a cobrança fica marcada "split a conferir", e o Financeiro é avisado; nada é lançado até conferir.
+
+O mesmo mecanismo serve ao item 1: o riSZon deixa de depender de qual chamada fez e passa a seguir o que o Asaas registrou. Falta confirmar, no sandbox, **qual campo da cobrança traz a situação do split** depois do estorno, e a resposta da pergunta 8.
+
+**No parcelado ("o split das parcelas é cancelado"):** se valer só para as parcelas ainda não liquidadas, a taxa delas nunca foi "retida": nada a cobrar. As já liquidadas seguem a regra acima. Pergunta 8.
+
+**A conta da unidade pode ficar negativa** (resposta nova, item 1). O riSZon já avisa o saldo negativo da conta que recebe o split (18.7.4); a proposta estende o aviso à **conta da unidade**, lida na rotina de saldos.
+
+
+##### 3. Mensageria no parcelado
+
+**Como é hoje:** a regra aprovada **já está construída**, até mais segura que a especificação:
+- cada parcelamento usa um **cadastro próprio no Asaas, sem avisos e sem e-mail nem celular** (referência `riszon-parcelado:<parcelamento>`, `src/lib/asaas/parcelamento.ts` e `api.ts`). A especificação falava em usar o cadastro do carnê, mas desde a 4015 o do carnê recebe a régua; o cadastro à parte evita isso;
+- não há caminho em que o parcelado saia com avisos ligados;
+- o link vai uma vez, por "Cobranças da venda", e o comprovante na ficha é o `transactionReceiptUrl` do Asaas ("Ver comprovante" e envio pelo WhatsApp).
+
+**O que falta (pequeno, sem migração de dinheiro):**
+1. **A tela de custo da régua** (Central › Cobrança e comunicação) **conta cada parcela paga do parcelado como se pagasse mensageria** (`paid_30d` conta todas as cobranças pagas). Passa a tirar da conta as cobranças de cadastros sem avisos (o parcelado e o cadastro sem avisos em geral).
+2. **O texto da tela** passa a dizer: "A mensageria é cobrada uma vez por cobrança, à parte, quando ela é recebida. No cartão parcelado ela seria cobrada em cada parcela: por isso o parcelado vai sem avisos." Sai "descontada na compensação", que contradiz a 19.37 (a mensageria não entra no líquido).
+3. **O Painel de repasses** ainda chama de "provável mensageria" a falta pequena no split (4018c), partindo da ideia de que a mensageria sai do líquido. Pela 19.37 ela não sai. Proposta: a falta pequena passa a se chamar "diferença de arredondamento ou de antecipação". O dinheiro não muda (ela já vai para a conta a pagar acima da tolerância).
+4. **Na especificação**, a 19.19.3 e a 19.37 ainda dão a pergunta como aberta e guardam a alternativa "se sair uma vez, volta ao cadastro normal". A alternativa cai.
+
+##### 4. Prazo de 365 dias no estorno de cartão
+
+**Como é hoje:** **não há trava de prazo** em nenhum pedido de estorno (estorno total, parcial, parcelado, distrato, devolução do parcelado). A cobrança guarda `paid_on`, que vem da data de pagamento do cliente e só cai na data de confirmação do Asaas (`confirmedDate`) em último caso; a data de confirmação **não é guardada à parte**.
+
+**Proposta:**
+1. **Guardar a data da confirmação** (`charges.confirmed_on`, gravada pelo aviso `PAYMENT_CONFIRMED`; para as antigas, preenchida com `paid_on`). No cartão, as duas costumam ser o mesmo dia, mas o prazo do Asaas conta da confirmação.
+2. **Recusar** o pedido de estorno de cartão (à vista, parcelado, débito) quando passar de 365 dias da confirmação, nas checagens do banco (`charge_refund_check`, `refund_request_create`, `card_block_refund_check`), com a explicação: "O Asaas só estorna cartão até 365 dias depois da confirmação (confirmado em dd/mm/aaaa). Devolva pelo Pix da conta da unidade."
+3. **Avisar antes:** a partir de 335 dias, a ficha mostra "estorno pelo Asaas até dd/mm/aaaa".
+4. **No distrato,** a cobrança de cartão fora do prazo não aparece na lista do estorno pelo Asaas, e o banco recusa, como já faz com o débito (`DEBITO_USE_O_PIX`): a devolução vai pelo Pix da conta da unidade.
+
+##### 5. Antecipação
+
+**Como é hoje (já atende ao pedido):**
+- A taxa da cobrança com split já nasce "retida" na baixa; o "a reter" (split ainda não liquidado) passa a "retida liquidada" **pelo aviso `PAYMENT_SPLIT_DONE`** do Asaas, que grava o valor e a data da liquidação. **Não é pela data prevista.** Na parcela antecipada, o aviso chega quando a antecipação é processada, e o riSZon segue o aviso.
+- **A diferença de taxa já vira "a cobrar da unidade":** se o split liquidado for menor que o devido além da tolerância de R$ 0,10, a parte retida é reduzida e a diferença vai para a conta a pagar da unidade (4018a e 4018c), em qualquer ordem dos avisos.
+- A 4024 transformou a antecipação automática ligada num alerta da Central (com exemplo da diferença); não mexe em dinheiro.
+
+**O que falta (pequeno):**
+1. O aviso `PAYMENT_ANTICIPATED` é assinado, mas não tem efeito. Proposta: marcar a cobrança como antecipada, para o Painel de repasses chamar a falta de "antecipação" (hoje pode aparecer como "provável mensageria", item 3).
+2. O alerta da Central acrescenta: "Na parcela antecipada, o split é liquidado na data da antecipação, sobre o valor que sobra depois dela."
+3. Atualizar a 19.19.6 da especificação, que ainda dá a pergunta como aberta.
+
+
+##### 6. Cartão recusado no link: o aviso com o limite
+
+**Como é hoje:** o riSZon **não recebe** a recusa do cartão. Os avisos `PAYMENT_CREDIT_CARD_CAPTURE_REFUSED` e `PAYMENT_REPROVED_BY_RISK_ANALYSIS` não estão na lista que o riSZon assina no Asaas (`src/lib/asaas/api.ts`), e `_gateway_apply_event` não tem caso para eles (cairiam em "sem efeito"). Ninguém é avisado, e as recusas não são contadas. As telas da venda direta e do parcelado não falam de recusa. A especificação (seção 5) diz que, no cartão recusado, o Gerente é avisado: **não foi construído.**
+
+**Proposta:**
+1. Assinar os dois avisos (a rotina de 10 minutos atualiza o webhook de cada conta sozinha, subindo a versão da lista).
+2. No aviso de recusa, a cobrança continua aberta; o riSZon **conta a recusa** (pelos avisos já gravados em `gateway_webhook_events`, sem tabela nova).
+3. **Na 2ª recusa da mesma cobrança**, avisar quem fechou a venda (`_sale_closer`: o consultor, ou a recepção na venda direta) e o Gerente, uma vez por cobrança a cada 2 horas:
+   > "O cartão do paciente foi recusado de novo na fatura de [cobrança]. O Asaas aceita até 2 tentativas por hora com o mesmo cartão e até 3 cartões diferentes a cada 2 horas. Se o limite acabar, o paciente espera ou paga por Pix ou boleto, se a unidade trocar o meio."
+4. Na tela da venda direta (caixa) e do parcelado, a faixa da cobrança mostra "Cartão recusado N vezes" com o mesmo texto do limite.
+5. **Pequeno.** Sem migração grande: a lista de avisos, um caso na função dos avisos e as duas telas.
+
+##### 7. Boleto apagado e pago mesmo assim
+
+**Como é hoje (boa parte já existe):**
+- Pago depois de apagado, o valor vai para "pagamento em duplicidade" (`gateway_payment_surpluses`), **sem baixa**, e o Gerente e o Financeiro são avisados (4005 e o gatilho da 4015). Saem **dois avisos** para o mesmo fato, e o da 4015 diz "boleto" mesmo quando a cobrança era Pix ou cartão.
+- **A tela existe**, na ficha do paciente (Financeiro › pagamento em duplicidade), para o Gerente, o Financeiro e o Admin Master:
+  - **"Abater em outra parcela"**: só oferece parcelas em aberto do mesmo paciente e dá a baixa na conta Asaas da unidade. **Já atende ao pedido**, com uma trava: a parcela não pode ter cobrança viva no Asaas.
+  - **"Devolvido"**: **só registra uma anotação** ("Faça a devolução no painel do Asaas e registre aqui como foi devolvido"). Não pede estorno nenhum ao Asaas.
+
+**Proposta:**
+1. **"Devolver" passa a pedir o estorno do boleto pelo link ao pagador** (`POST /v3/payments/{id}/bankSlip/refund`), com as mesmas exigências do estorno de boleto de hoje (celular válido, e-mail e o termo de privacidade). O link aparece na ficha para copiar e enviar pelo WhatsApp; a duplicidade fica "devolução pedida" e fecha sozinha com o aviso do estorno.
+   - Precisa de uma checagem própria, porque a de hoje (`charge_refund_check`) só aceita cobrança paga, e a apagada está "cancelada".
+   - **Não confirmado:** se o Asaas aceita o estorno de uma cobrança apagada e paga depois (pergunta 10). Até a resposta, fica também a saída de hoje (devolver pelo painel ou pelo Pix da conta da unidade e registrar).
+2. Juntar os dois avisos num só, com o texto certo para cada meio.
+3. Os textos da tela e dos avisos trocam "devolução no painel" por "estorno pelo link ao pagador, com celular válido".
+
+
+##### 19.41.7 Resumo e decisões para o dono
+
+| # | Pedido | Situação hoje | Tamanho da mudança |
+|---|---|---|---|
+| 1 | Estorno sempre com `value` | O parcial já é assim; o total reverte o split e cria "a cobrar" | **Grande**: muda o estorno em uso (4009, 4014, pedidos da 4020a), o aviso do estorno e a dispensa da taxa. **Prova no sandbox antes** |
+| 2 | Contestação nos dois cenários | Supõe que o split volta (certo só no cenário A) | **Média**: ler a situação do split no Asaas no estorno; serve também ao item 1 |
+| 3 | Mensageria no parcelado | **Já construída**; a tela de custo conta errado | Pequena (tela, texto, nome no Painel) |
+| 4 | 365 dias | Sem trava | Pequena/média (uma coluna, três checagens, o distrato) |
+| 5 | Antecipação | **Já atende** pelo aviso | Pequena (marca da antecipação, texto) |
+| 6 | Limite de tentativas no link | O riSZon nem recebe a recusa | Pequena/média (dois avisos, contagem, aviso a quem vendeu, duas telas) |
+| 7 | Boleto apagado e pago | Tela e "abater" existem; "Devolvido" é só anotação | Média (o estorno pelo link numa cobrança cancelada; depende da pergunta 10) |
+
+**Decisões:**
+1. **Estorno total com `value`:** fazer a prova no sandbox agora (quatro casos de 19.41.6, item 1, em valor baixo), antes de decidir construir?
+2. **A dispensa da taxa depois do estorno** passa a ser um crédito da unidade na cobrança mensal (o dinheiro já está com a franqueadora)?
+3. **A unidade precisa ter o valor cheio no saldo** para o estorno total. Aceito, sabendo que a unidade sem saldo devolve pelo Pix da conta dela?
+4. **Ordem proposta:** primeiro os pequenos e independentes (3, 5, 4, 6), numa entrega só; depois a prova e a decisão do 1 e do 2 juntos; o 7 depois da pergunta 10.
+
+#### 19.41.8 A prova no sandbox do estorno com `value` cheio (04/12/2026, conta principal do sandbox) — FEITA (o cartão já creditado fica para depois de 18/12)
+
+Script: `scripts/asaas-prova-estorno-value-cheio-sandbox.mjs` (saldos em `docs/asaas/prova-value-cheio-saldos.json`). Todas as cobranças com 17% de split para a carteira de Londrina; estorno com `value` igual ao valor pago e **sem `splitRefunds`**.
+
+| Caso | Cobrança | Antes do estorno | Resultado |
+|---|---|---|---|
+| **Pix** R$ 50,00 | `pay_0_qfhmwnevnvdvo4` | Recebido; split R$ 8,16 **liquidado** (`DONE`) | ✅ Autorizado pelo dono no painel (04/12, 19h48). Cobrança **`REFUNDED`**; aviso **`PAYMENT_REFUNDED`**; split **`REFUNDED`**. **O split VOLTOU de Londrina:** no pedido, a conta principal reservou R$ 50,00 (2.626,07 → 2.576,07); na conclusão, Londrina perdeu **R$ 8,16** (3.801,15 → 3.792,99) e a principal recebeu os R$ 8,16 (→ 2.584,23). Saída líquida da principal: R$ 41,84 = 50,00 − 8,16 |
+| **Cartão à vista** R$ 50,00 | `pay_0_2yjygfsblun654` | Confirmado; split R$ 8,16 **aguardando o crédito** | ✅ Estornado **na hora, no mesmo dia da aprovação, sem pedir autorização**. Cobrança `REFUNDED`; aviso **`PAYMENT_REFUNDED`**; split **`CANCELLED`** (motivo `PAYMENT_REFUNDED`). Nenhum saldo mudou |
+| **Parcelado** 3× R$ 30,00 | parcelamento `f594245a…` | Confirmado; split R$ 4,89 por parcela, aguardando o crédito | ✅ Igual ao à vista: as 3 parcelas `REFUNDED`, 3 avisos **`PAYMENT_REFUNDED`**, split das 3 **`CANCELLED`**. Nenhum saldo mudou |
+| **Cartão já creditado** | — | — | ❌ **Não dá para provar agora:** o cartão do sandbox só é creditado cerca de 32 dias depois. O primeiro parcelado do sandbox com crédito previsto é o da prova de 16/11 (por volta de 18/12/2026) |
+
+**O que já se sabe (cartão ainda não creditado):**
+1. Com `value` cheio, o cartão ainda não creditado **não é tratado como parcial**: a cobrança vira `REFUNDED` e o aviso é o `PAYMENT_REFUNDED`, o mesmo do estorno total de hoje.
+2. **O split é cancelado,** e a franqueadora **não fica** com a parte dela: o dinheiro nunca chegou a nenhuma conta. Para esse caso, mandar `value` não muda nada em relação a hoje, e a taxa da rede tem de ir "a cobrar" da unidade, como hoje.
+3. Fato novo: no cartão, o estorno com o valor cheio **é aceito no mesmo dia** da aprovação e **sem a autorização** do titular no sandbox (o parcial não era aceito no mesmo dia, 19.38).
+4. **Consequência para o desenho:** o riSZon não pode decidir pela chamada que fez. Tem de **ler a situação do split no Asaas** (`split[].status`: `CANCELLED`, `REFUNDED` ou `DONE`) e decidir por ela, que é a proposta do item 2 (19.41.6).
+
+**O Pix (o caso que importava, o split já liquidado) contradiz a resposta do Asaas:**
+- A resposta de 04/12 diz que o estorno com `value`, mesmo cheio e sem `splitRefunds`, "é tratado como parcial e sai só da conta que emitiu", sem mexer no split.
+- **No sandbox, com o valor cheio, o Asaas tratou como estorno TOTAL:** a cobrança ficou `REFUNDED`, o aviso foi o `PAYMENT_REFUNDED` e **o split foi devolvido pela carteira que o recebeu**, exatamente como o estorno sem `value` de hoje.
+- O estorno **parcial** (valor menor que o pago) continua como a prova da 4020a mostrou (16/11, 19.35): sai só da conta que emitiu, e o split fica.
+
+**Conclusão: o pedido 1 (19.41.4) não funciona como foi descrito.**
+- Mandar `value` cheio sem `splitRefunds` **não** deixa a parte da franqueadora com ela, nem no Pix já liquidado, nem no cartão ainda não creditado.
+- **O que o riSZon faz hoje está certo para o estorno total:** o split volta, e a taxa vai "a cobrar" da unidade.
+- Não há o que construir no item 1 enquanto o Asaas não explicar a diferença (pergunta 11 da lista do débito). **Não proponho** o contorno de mandar o valor menos um centavo: o paciente não receberia tudo, e a regra do Asaas pode mudar.
+- **Continua valendo o item 2** (ler a situação do split no Asaas depois do estorno, em vez de supor): é o que protege o riSZon tanto na contestação quanto numa eventual mudança de comportamento do Asaas.
+- **As decisões 2 e 3 de 19.41.7** (a dispensa vira crédito; a unidade precisa do saldo cheio) **perdem o objeto**: com o split voltando, a dispensa continua sendo "não cobrar", e a franqueadora continua precisando de saldo para o estorno total.
+- **Falta:** o cartão já creditado (a partir de 18/12, com o parcelado da prova de 16/11) e a resposta do Asaas à pergunta 11.
+
+#### 19.41.9 Os itens 3 a 6 construídos (aprovados pelo dono em 04/12/2026; core 0.515.0, Asaas 0.34.0, migração 4031)
+
+**O que ficou:**
+1. **O prazo de 365 dias (item 4).**
+   - `_card_refund_deadline`: a data do pagamento no cartão de crédito + 365 dias. A data do pagamento (`paid_on`) é a da confirmação no cartão, por isso não foi criada a coluna `confirmed_on` que a análise propunha.
+   - Recusam com `CARD_REFUND_EXPIRED`: o estorno total (`charge_refund_check`), o estorno com valor (`refund_request_create`) e o do parcelado (`card_block_refund_check`). O distrato recusa com `CARTAO_FORA_DO_PRAZO_USE_O_PIX` e a lista do distrato tira essas cobranças.
+   - A ficha (`charge_split_history.cartaoEstornoAte`) e a prévia do parcelado (`estorno_ate`) leem a data. Nos 30 últimos dias a tela avisa "Estorno pelo Asaas só até dd/mm/aaaa"; depois, trava o botão e manda para o Pix da unidade.
+   - **O débito ficou de fora:** o Asaas não informou o prazo dele.
+2. **O cartão recusado (item 6).**
+   - O riSZon assina `PAYMENT_CREDIT_CARD_CAPTURE_REFUSED` e `PAYMENT_REPROVED_BY_RISK_ANALYSIS` (versão 4 da lista; a rotina de 10 minutos atualiza o webhook de cada conta).
+   - A recusa é contada pelos avisos já gravados (`gateway_webhook_events.charge_id`), sem tabela nova; índice novo por cobrança e evento.
+   - Da 2ª recusa em diante, o Gerente e quem fechou a venda (`_sale_closer`) recebem o aviso com o limite, no máximo um a cada 2 horas por cobrança. A cobrança continua aberta.
+   - As Cobranças da venda (e a venda direta, que usa a mesma lista) e o bloco do parcelado mostram "Cartão recusado N vezes" com o limite, enquanto a cobrança está aberta.
+3. **A antecipação (item 5).** O aviso `PAYMENT_ANTICIPATED` marca `charges.paid_anticipated`. O alerta da Central diz que, na parcela antecipada, o split é liquidado na data da antecipação.
+4. **A mensageria (item 3).** A estimativa da Central tira as parcelas do parcelado (`installment_block is null`). O texto troca "descontada na compensação" por "à parte, quando ela é recebida". O Painel de repasses chama a falta pequena de "diferença pequena" (arredondamento ou antecipação), e não mais "provável mensageria". A classificação no banco não mudou.
+
+**A ordem dos números.** Enquanto a 4031 era construída aqui, a sessão da nuvem fez a 4032 e a 4033 (AP201), já na produção, deixando a posição 37 da lista para a 4031. A 4031 **acrescenta só a própria linha** à lista das migrações (não reescreve a lista), e o desfazer tira só ela. Nenhuma das duas mexe nas funções da 4031.
+
+**Provas:**
+- a 4031 no treino: aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha (Unix e Windows, também uma aplicada e a outra desfazendo), mantendo as linhas da 4032 e da 4033;
+- ensaio `scripts/asaas-ensaio-4031-prazo-recusa-antecipacao.mjs`: 23/23, em transação desfeita (provado quebrando: `sem`, falha);
+- 15 testes novos; dois testes de texto da 4030 atualizados (a linha da tela mudou de formato).
+
+**O que NÃO está provado:** o aviso de recusa do Asaas de verdade (simulado no treino); o prazo de 365 dias no Asaas de verdade; as telas abertas no navegador.
 
 ## 20. ASA6 — Cobrança mensal às unidades e conciliação: 4021 e 4021a CONSTRUÍDAS (16/11/2026; ver 20.15 a 20.17.10)
 
@@ -6095,6 +6389,10 @@ No treino, ele deu: 10 empresas ativas, 15 cobranças em aberto (R$ 2.513,90), 1
 - a cláusula dos dois emissores no modelo de contrato (texto do dono, nos dois ambientes).
 - **antes do commit que leva ao main:** chamar a sessão do Empresarial, que escreve o manual do Empresarial (seções 9 e 12 e o funil, a partir da 13g.21), regera o .docx e confirma a versão do Empresarial; e a linha "⚠️ Ao recriar guard_lead_signatures, partir da 4023" no ESTADO e no CLAUDE.md.
 
+### 22.10 O Pix Automático no Empresarial (registrado em 15/12/2026; nada construído)
+
+O Asaas confirmou (15/12/2026, spec 24.10.1, item 11) que **uma empresa (CNPJ) pode autorizar o Pix Automático como pagadora, sem restrição.** A mensalidade do Empresarial pode, então, ser debitada por Pix Automático, **pela conta da franqueadora** (a mesma que emite a mensalidade hoje). Pelo desenho da ASA4B (24.10.3, item 1), ela vai pela autorização com pagamento imediato (Jornada 3), porque o valor muda com as vidas: a 1ª mensalidade sai sem split e a parte da RisLife dessa 1ª vira "a cobrar". A conta da franqueadora precisa estar elegível (item da Central, 24.10.3, item 3). É a 1ª entrega da ASA4B (24.9, item 8).
+
 ## 23. O pagamento no cartão de débito: CONSTRUÍDA (21/11/2026; core 0.490.0, Asaas 0.26.0, migração 4026)
 
 **Muda a decisão anterior (19.37, item 2):** o débito deixa de ter de ficar desabilitado. Cada unidade escolhe, e o item da prontidão vira "Cartão de débito conferido" (desabilitado ou habilitado, marcado pelo Admin Master). Na conta da franqueadora (cobrança mensal e Empresarial) o débito continua desabilitado; um pagamento no débito lá só avisa o Financeiro e o Admin Master. O débito recorrente continua fora (D20).
@@ -6272,6 +6570,501 @@ Aprovado pelo dono em 01/12/2026 ("pode construir o estorno do débito com custo
 **O que NÃO está provado nem resolvido:**
 - O pedido real no Asaas (qual rota vale, se devolve o link, o que o aviso traz).
 - Se os R$ 5,00 são cobrados no pedido ou na conclusão. O riSZon lança na conclusão.
-- **A tarifa do recebimento no estorno.** A documentação do Asaas (Estornar cobrança) diz que as taxas da cobrança não são devolvidas no estorno. O riSZon, desde a 0204, desfaz o lançamento da tarifa do recebimento junto com a baixa. Se a documentação valer, em TODO estorno pelo Asaas (qualquer meio) o riSZon mostra a tarifa do recebimento a menos na despesa. Fora do escopo desta entrega: decisão do dono.
+- ~~**A tarifa do recebimento no estorno.**~~ **Corrigido em 23.6 (04/12/2026):** o estorno pelo Asaas já mantém a tarifa do recebimento lançada; a 0204 vale só para o estorno à mão, que é recusado nas baixas do Asaas.
 - O prazo em dias úteis (23.4.4-B) não foi construído: espera a resposta do Asaas.
 - A tela não foi aberta no navegador: só as regras foram testadas.
+
+
+### 23.6 Decisões do dono sobre as pendências do débito (04/12/2026) e uma correção
+
+**Decisões:**
+- **23.4.4-A, C e F: confirmadas** (vale a tarifa lida da conta; o débito é reconhecido pelo aviso e pela tarifa; a contestação de débito segue a regra das outras cobranças). Nada muda.
+- **23.4.4-B (prazo em dias úteis): espera a resposta do Asaas** (pergunta 4 da lista do débito).
+- **O débito fica habilitado em Cambé** (no painel do Asaas e na Central), como está desde a prova de 30/11/2026. Consequência conhecida: a cobrança de cartão paga no débito sai com o split calculado pela tarifa do crédito, e a diferença vira crédito da unidade na cobrança mensal (4026).
+- **A VD-00001 de Cambé deve ser cancelada.** A venda está concluída, e a venda concluída só sai pelo **distrato** (o cancelamento recusa com `ALREADY_CLOSED`). Não foi feito: falta o dono abrir o distrato (ou entrar no navegador do riSZon para eu fazer).
+- **A reemissão da cobrança externa (4019)** fica para depois da recorrência.
+- **A tarifa do recebimento no estorno: o dono escolheu manter a tarifa lançada no estorno pelo Asaas.**
+
+**Correção (04/12/2026): o achado da 23.4.6 e da 23.5 estava errado.** Eu escrevi que o riSZon desfaz a tarifa do recebimento junto com a baixa no estorno, em qualquer meio (0204). Conferido no banco de treino:
+- O **estorno pelo Asaas** passa por `_gateway_reverse_receipt` (4005), que desfaz só a entrada (`receipt_cash`, `receipt_benefit`, `receipt_late_fee`) e **mantém a tarifa** (`acquirer_fee`) lançada. Provado no treino em transação desfeita: uma cobrança de R$ 320,00 com tarifa de R$ 6,40; depois do estorno, a entrada ficou desfeita e a tarifa continuou como despesa.
+- Nas **mensalidades**, no **Empresarial** e na **cobrança mensal da rede**, a tarifa (`gateway_fee_charge`) também não é desfeita por nenhuma função.
+- A **0204** vale só para o estorno feito à mão (`reverse_payment_receipt`), e o estorno à mão de uma baixa do Asaas é recusado (`GATEWAY_RECEIPT`).
+- A tela do estorno do cartão parcelado já mostra "Tarifa do Asaas que não volta" (4013).
+- **Conclusão:** o riSZon já faz o que o dono decidiu e o que a documentação do Asaas diz. **Nada a construir.** No estorno de um pagamento no débito, a despesa da unidade fica com as duas tarifas: a do recebimento e a do estorno (R$ 5,00, 4030).
+
+## 24. ASA4B — A recorrência automática (Pix Automático e cartão recorrente): PLANO (04/12/2026; nada construído; a construção espera as respostas do Asaas e o "pode" do dono)
+
+Pedido do dono em 04/12/2026 ("monte o plano"), depois de perguntar se o Empresarial e as mensalidades já cobram por recorrência. Este plano substitui o que a seção 5 (D20) e a 19.37 diziam sobre a ASA4B onde houver diferença; as diferenças estão marcadas em 24.2.
+
+### 24.1 Como é hoje (conferido no código em 04/12/2026)
+
+**A recorrência existe só como opção registrada na venda.** O riSZon guarda o meio combinado, mas não debita nem cobra sozinho. Não há autorização de Pix Automático, token de cartão nem chamada ao Asaas para isso (as tabelas `payment_authorizations` e `card_tokens` da seção 9 nunca foram criadas). `charges.billing_type` já aceita `PIX_AUTOMATIC` e `CREDIT_CARD_RECURRING`, sem uso.
+
+| Produto | O meio "recorrente" que a venda aceita | O que acontece de fato |
+|---|---|---|
+| Mensalidade do PPR+ (`ppr_memberships.payment_method`) | `credito_recorrente`, `debito_recorrente`, `pix_recorrente` | Cobrada por fora do riSZon. A tela da adesão avisa e oferece passar para boleto ou Pix pelo Asaas, um por mês, com a concordância do cliente (4018). |
+| Mensalidade da Ortodontia (`ortho_case_terms.billing_method`) | Os mesmos três | Na unidade que ligou "Mensalidades pelo Asaas": `pix_recorrente` sai como Pix avulso, `credito_recorrente` como cartão à vista pelo link (o paciente digita o cartão todo mês) e `debito_recorrente` como boleto (19.32.5). Na unidade que não ligou: por fora. |
+| Plano de tratamento (`payment_installments.payment_method`) | `credito_recorrente` | A parcela não é cobrada pelo Asaas (`METODOS_SEM_COBRANCA_NA_ASA1`); a tela avisa. |
+| Empresarial (`empresarial.adhesion_billing`) | Não há meio recorrente | Mensalidade e implantação saem avulsas pelo Asaas (link, boleto e Pix), geradas à mão na ficha ou no lote, sem rotina mensal (seção 22). |
+
+**O que já serve à ASA4B:** o caminho genérico das mensalidades (4018: origem, lista, emissão, baixa pelo aviso, travas, cancelamento), a rotina diária das cobranças automáticas com a janela de 15 dias, a chave da unidade "Mensalidades pelo Asaas a partir de…", o split por cobrança com a taxa do dia, a régua e a prontidão da Central.
+
+### 24.2 O que o Asaas oferece (documentação lida em 04/12/2026) e o que diverge da especificação
+
+**Pix Automático** (docs.asaas.com: `pix-automatico`, `pix-automatico-implementacao`, `faq-2`, retentativas, fluxos de webhook):
+- **A API usa a "Jornada 3":** `POST /v3/pix/automatic/authorizations` com `immediateQrCode`. O pagador lê **um QR Code que junta o primeiro pagamento e a autorização**. Depois do pagamento, o banco do pagador confirma a autorização e ela fica `ACTIVE` (`PIX_AUTOMATIC_RECURRING_AUTHORIZATION_ACTIVATED`).
+- **Pode pagar e não autorizar:** se o banco do pagador não mandar a confirmação, chega `…AUTHORIZATION_REFUSED` depois do `PAYMENT_RECEIVED`. O pagamento vale; o débito automático não liga. Saída indicada: nova autorização no ciclo seguinte, com o valor do ciclo no `immediateQrCode`.
+- **Quem cria as cobranças:** modo `MANUAL` (a aplicação cria cada cobrança com `pixAutomaticAuthorizationId`, `billingType: PIX`) ou `SUBSCRIPTION` (o Asaas gera, com valor fixo obrigatório).
+- **Prazo:** no modo `MANUAL`, cada cobrança é criada **entre 2 e 10 dias úteis antes do vencimento**.
+- **Valor:** sem valor fixo na autorização, o modo `MANUAL` aceita valor diferente a cada cobrança, "conforme as condições autorizadas pelo pagador".
+- **Split:** vale nas cobranças do modo `MANUAL`. **No QR Code inicial, não.**
+- **Falha no débito:** o banco tenta de novo no mesmo dia. Com `retryPolicy = ALLOW_THREE_IN_SEVEN_DAYS` (**só na criação da autorização**), a aplicação pode pedir até 3 novas tentativas em 7 dias corridos, com o mesmo valor (`POST /v3/pix/automatic/paymentInstructions/{id}/retries`). Esgotadas, a cobrança fica vencida e pode ser paga pela fatura; a autorização continua.
+- **Pagar por outro meio:** permitido até a véspera; bloqueado das 22h da véspera até o dia do débito.
+- **Elegibilidade:** conta PJ aprovada, sem pendência, CNPJ ativo há pelo menos 6 meses, sem restrição no Pix. Pode mudar (`PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED`); a conta que perde a elegibilidade pode ter autorizações canceladas.
+- **Oferta automática em assinaturas** (liberada em produção em 29/10/2026): a assinatura do Asaas com Pix ou boleto oferece o Pix Automático na cobrança vigente, sem autorização obrigatória. Não vale para assinatura com desconto.
+
+**Cartão recorrente** (docs: assinatura com cartão, split em assinaturas; resposta do Asaas, 19.37):
+- A assinatura (`POST /v3/subscriptions`, `CREDIT_CARD`) cobra o cartão sozinha em cada vencimento, com `creditCardToken` no lugar do cartão e `remoteIp` do pagador (nunca o do servidor).
+- O split da assinatura é um molde copiado para cada cobrança nova; mudar o molde não muda as cobranças já geradas.
+- O token vem pela consulta da cobrança depois que o paciente paga a fatura (19.37). Na produção, depende da **tokenização habilitada em cada conta** pelo comercial do Asaas.
+
+**As divergências com a especificação:**
+
+| Ponto | O que a especificação registra | O que a documentação diz hoje |
+|---|---|---|
+| Primeiro pagamento | "O Asaas confirmou (11/11/2026) que há jornada de autorização sem pagamento inicial" (seção 5 e 13) | A API usa a Jornada 3: o QR Code inicial reúne o primeiro pagamento e a autorização. Não achei a jornada sem pagamento na documentação. |
+| Split no primeiro pagamento | "A primeira parcela também sai com split" | "No QR Code inicial, o Split não pode ser utilizado." |
+| Débito recorrente | Não existe no Asaas (D20) | Confirma: o Pix Automático é o débito em conta; não há débito recorrente no cartão. |
+
+Enquanto o Asaas não responder (24.7), o plano assume a documentação: **há primeiro pagamento e ele sai sem split.** A seção 5 já previa a consequência: a taxa da rede dessa primeira cobrança vira conta a pagar da unidade.
+
+### 24.3 O desenho proposto
+
+**A. Pix Automático, no modo em que o riSZon cria cada cobrança (`MANUAL`).** Mantém a D20: o split com a taxa do dia, o desconto e o valor de cada mês continuam com o riSZon, e a cobrança passa pelo caminho genérico que já existe.
+
+1. **A autorização nasce com a primeira cobrança do contrato.** Uma autorização por contrato (a adesão do PPR+, o caso de Ortodontia, a negociação do plano, a empresa do Empresarial) e por conta Asaas. Sem valor fixo e com as retentativas ligadas.
+   - **PPR+:** a 1ª mensalidade já nasce na assinatura da adesão e o pagamento dela ativa a adesão (4018). Ela passa a ser o QR Code inicial.
+   - **Ortodontia:** a 1ª mensalidade do caso.
+   - **Plano de tratamento:** a entrada ou a 1ª parcela do crediário.
+   - **Empresarial:** a 1ª mensalidade. A implantação não serve de primeiro pagamento, porque sai na conta Asaas da RisLife e a mensalidade sai na conta da franqueadora (24.7, pergunta 6).
+2. **Quem já é cliente** (adesão, caso ou contrato em andamento): a autorização é oferecida na próxima cobrança, que sai com o QR Code composto. Um a um, com a concordância do cliente, como a passagem para boleto ou Pix de hoje.
+3. **Enquanto a autorização não fica ativa,** a cobrança do mês sai como hoje (Pix avulso pelo link). Recusada depois do pagamento: o pagamento vale e a oferta se repete no ciclo seguinte, até o limite de tentativas que o dono definir (24.5, decisão 4).
+4. **Com a autorização ativa,** a rotina diária cria a cobrança do mês ligada à autorização **7 dias úteis antes do vencimento** (dentro da faixa de 2 a 10). A janela de 15 dias corridos de hoje pode passar de 10 dias úteis, por isso o Pix Automático ganha a própria janela, contada em dias úteis.
+5. **O valor de cada mês** é o da mensalidade ou parcela. Na Ortodontia, o desconto de pontualidade (24.5, decisão 3).
+6. **Falhou o débito:** o riSZon pede as novas tentativas (proposta: no 2º, no 4º e no 6º dia depois do vencimento). Esgotadas, a cobrança segue vencida, o pagador recebe o link pela régua e o Gerente é avisado (regra da seção 5). A autorização continua para o mês seguinte.
+7. **Cancelou a autorização no banco:** o riSZon recebe o aviso, marca o contrato, volta a cobrar por link e avisa a unidade.
+8. **Cancelou, suspendeu ou finalizou o contrato no riSZon:** o riSZon cancela a autorização no Asaas na mesma operação, junto com as cobranças vivas (regra da 4018).
+9. **A conta perdeu a elegibilidade:** a Central mostra o alerta, e os contratos da conta voltam ao link.
+
+**B. Cartão de crédito recorrente.** Dois caminhos; a escolha é do dono (24.5, decisão 1).
+
+| | B1. Token + cobrança criada pelo riSZon | B2. Assinatura do Asaas |
+|---|---|---|
+| Como funciona | O paciente paga a 1ª cobrança digitando o cartão na fatura do Asaas. O riSZon lê o token e, todo mês, cria a cobrança com o token e o split do dia. | O riSZon cria a assinatura com o token; o Asaas gera e cobra todo mês. |
+| Valor e desconto | Livres a cada mês | Fixos; mudar exige atualizar a assinatura |
+| Split | O do dia, por cobrança (como hoje) | Molde na assinatura; a troca de taxa da rede exige atualizar cada assinatura e cada cobrança pendente |
+| Caminho no riSZon | O genérico da 4018, sem mudar | Novo: a cobrança nasce no Asaas e o riSZon precisa reconhecê-la pelo aviso |
+| O que a especificação diz | D20: "o riSZon cria cada cobrança" | 19.37: "o indicado é a assinatura do Asaas" (aprovado em 16/11/2026) |
+
+Nos dois, o cartão nunca passa pelo riSZon, e os dois dependem da tokenização habilitada nas contas e de saber qual IP mandar (24.7, perguntas 9 e 10). **Recomendação: B1**, pelo valor e pelo split livres e por não abrir um segundo caminho de cobrança; mas a 19.37 aprovou a assinatura, então fica como decisão.
+
+**C. "Débito recorrente".** Não existe no Asaas. Proposta: a opção sai das vendas novas; quem tem contrato com esse meio é chamado a autorizar o Pix Automático (que é o débito em conta) ou continua no boleto, como a 4018 já faz na Ortodontia.
+
+**D. Os nomes na venda.** "PIX recorrente" passa a se chamar **"Pix Automático"** nas telas. No Pix, "recorrente" é outra coisa: a transferência agendada pelo próprio pagador, que o riSZon não controla.
+
+**E. As telas.**
+- **Venda** (adesão do PPR+, caso de Ortodontia, negociação do plano): ao escolher Pix Automático, a janela da 1ª cobrança mostra o QR Code composto e explica ao cliente que ele está autorizando os débitos seguintes.
+- **Ficha do cliente / da adesão / do caso / da empresa:** a situação da autorização (aguardando, ativa, recusada, cancelada, com o motivo), a data do próximo débito e os botões "Oferecer de novo" e "Cancelar a autorização".
+- **Painel de cobranças:** os débitos recusados e as retentativas (o quadro "débitos recorrentes recusados" previsto na seção 10).
+- **Central:** em Conta e tarifas, o item de prontidão "Pix Automático: conta elegível" (lido do Asaas) e a tarifa do meio; em Cobrança e comunicação, os dias das retentativas.
+
+**F. Os dados (migração 4031, e uma do Empresarial na faixa 1000+).**
+- `payment_authorizations`: conta, pagador, contrato de origem, situação, motivo, datas, a política de retentativa.
+- `card_tokens`: só o token, o cliente do Asaas e o IP guardado na contratação.
+- `charges`: a ligação com a autorização e a instrução de pagamento (situação, tentativa).
+- Os avisos novos do Asaas (`PIX_AUTOMATIC_RECURRING_*`) na fila de avisos, com a assinatura do webhook de cada conta atualizada pela API.
+- A tarifa do Pix Automático em `acquirer_rates`, porque a compensação do split depende dela.
+
+### 24.4 As entregas, em ordem
+
+| Entrega | O que entra | Depende de |
+|---|---|---|
+| **1. Pix Automático nas mensalidades do PPR+ e da Ortodontia** | A base inteira (autorização, avisos, janela em dias úteis, retentativas, cancelamento, telas, prontidão) sobre o caminho genérico da 4018 | Elegibilidade de Cambé e Londrina; perguntas 1 a 5, 7 e 8; teste no sandbox |
+| **2. Pix Automático no plano de tratamento (crediário)** | A parcela ligada à autorização; a renegociação e o distrato cancelam ou trocam a autorização | Entrega 1 |
+| **3. Pix Automático na mensalidade do Empresarial** | A rotina mensal que o Empresarial não tem hoje (a geração com antecedência), uma autorização por pagador (por CNPJ e dependentes à parte), a conta da franqueadora | Entrega 1; perguntas 6 e 11; a sessão do Empresarial |
+| **4. Cartão de crédito recorrente** | O token, o IP, a cobrança mensal (B1) ou a assinatura (B2), a falha e a troca de cartão | Tokenização habilitada nas contas; perguntas 9 e 10; decisão 1 |
+
+A entrega 1 é a maior, porque carrega a base. As outras reaproveitam.
+
+### 24.5 Decisões para o dono
+
+1. **Cartão recorrente: B1 (token + cobrança do riSZon) ou B2 (assinatura do Asaas)?** Recomendo B1.
+2. **A taxa da rede da primeira cobrança** (sem split no QR Code inicial): vira conta a pagar da unidade, como a seção 5 já previa? Ou a unidade prefere que a 1ª cobrança saia por Pix comum com split e a autorização seja oferecida só na 2ª?
+3. **Desconto de pontualidade da Ortodontia no Pix Automático:** o débito cai no vencimento, então o paciente sempre paga em dia. O valor debitado é o já descontado?
+4. **Autorização recusada depois do pagamento:** oferecer de novo quantas vezes antes de deixar o contrato no link? Proposta: 2.
+5. **As retentativas:** nos dias 2, 4 e 6 depois do vencimento, ou outra cadência?
+6. **"Débito recorrente":** tirar das vendas novas e chamar os contratos existentes para o Pix Automático (proposta C)?
+7. **Quem liga:** uma chave por unidade na Central ("Pix Automático a partir de…"), separada da chave das mensalidades, como foi na 4018?
+8. **A ordem das entregas** (24.4): o Empresarial em 3º, ou antes do plano de tratamento?
+
+### 24.6 Provas previstas
+
+- **Sandbox, de ponta a ponta:** autorização criada, QR Code pago, autorização ativa, cobrança do mês seguinte debitada com split, valor diferente no 3º mês.
+- **Os desvios:** pagou e o banco não autorizou; débito recusado e retentativa; autorização cancelada pelo pagador; cobrança paga por outro meio antes do débito; contrato cancelado no riSZon.
+- **O ensaio no treino,** em transação desfeita, provado quebrando, como nas outras entregas; a migração aplica, roda de novo, desfaz e reaplica, também em CRLF.
+- **Na produção,** uma prova de valor baixo com a conta do dono, como a do débito.
+
+### 24.7 O que depende do Asaas (perguntas em `docs/asaas/perguntas-recorrencia-asaas.txt`)
+
+1. A jornada sem pagamento inicial existe na API?
+2. O split no primeiro pagamento.
+3. A elegibilidade das contas (Cambé, Londrina, franqueadora, RisLife) e a permissão da chave de API mínima.
+4. A tarifa do Pix Automático e o que o `netValue` traz.
+5. O valor variável: existe teto por débito ou condição que o pagador define?
+6. Uma autorização vale só na conta que a criou?
+7. Os campos da autorização (periodicidade, fim, contrato) e o cancelamento pela API.
+8. O Pix Automático no sandbox: dá para simular a ativação, a recusa e o débito?
+9. A tokenização do cartão nas contas de produção.
+10. O IP na cobrança com token quando o paciente digitou o cartão na fatura do Asaas.
+11. Empresa (CNPJ) como pagadora no Pix Automático.
+12. Estorno e contestação de um débito do Pix Automático.
+
+### 24.8 O que não sei
+
+- Se os bancos das empresas do Empresarial oferecem a autorização do Pix Automático em conta PJ.
+- Quantos contratos existem hoje, na produção, em cada meio "recorrente": não medi.
+- A página de referência dos campos da autorização não abriu (404 em 04/12/2026); os campos de periodicidade, fim e teto estão na pergunta 7.
+- A documentação do Asaas muda: as páginas lidas tinham de 1 a 4 meses.
+
+### 24.9 Decisões do dono (04/12/2026)
+
+1. **Cartão recorrente: B1.** O riSZon cria cada cobrança com o token do cartão (o valor, o desconto e o split do dia, pelo caminho genérico da 4018). A assinatura do Asaas (B2, aprovada na 19.37) fica descartada para o cartão recorrente.
+2. **A primeira cobrança do Pix Automático** (o QR Code que autoriza, sem split): **a taxa da rede dela vira conta a pagar da unidade**, como a seção 5 previa.
+3. **Ortodontia: o débito sai com o desconto de pontualidade.** Ajuste do dono: **se o cliente não tiver saldo no dia, ele entra em atraso e perde o desconto.**
+   - ⚠️ **Conflito com as novas tentativas:** pela documentação do Asaas, a nova tentativa sai "sempre com o mesmo valor da cobrança original" (o valor com desconto).
+   - **Decisão do dono (04/12/2026, segunda resposta): fazer as 3 novas tentativas e, depois delas, gerar a fatura com o valor cheio, automaticamente.**
+   - **Como fica:**
+     1. Débito no vencimento, com desconto. Falhou: a cobrança fica vencida.
+     2. Novas tentativas nos dias 2, 4 e 6, **pelo valor com desconto** (regra do Asaas). Se uma passar, o cliente fica com o desconto.
+     3. Na recusa da 3ª tentativa (aviso do Asaas com `retryAttempt` 3), o riSZon põe o valor cheio na frente do cliente e manda o link pela régua e pelo WhatsApp, sem ninguém da unidade agir. A autorização continua para o mês seguinte.
+   - **Como o valor cheio aparece (depende da pergunta 13):**
+     - (a) Se a fatura da própria cobrança vencida já mostrar o valor cheio (o desconto do Asaas vale só até o vencimento), o riSZon só manda o link dela.
+     - (b) Se não mostrar, o riSZon cancela a cobrança vencida e emite uma nova, Pix ou boleto avulso, com o valor cheio, pelo caminho das mensalidades (4018), e manda o link.
+     - Nos dois casos é automático. Não está provado: depende do teste no sandbox.
+   - **Na janela das tentativas** (do vencimento ao 6º dia), se o cliente pagar pela fatura, paga o valor que a fatura mostrar (pelo caso (a), o cheio). O Asaas bloqueia o pagamento por outro meio das 22h da véspera até o dia de cada tentativa.
+   - Sem desconto (PPR+, Empresarial e as outras origens), as tentativas da decisão 5 seguem iguais, e depois da 3ª o link é o da própria cobrança.
+4. **Autorização recusada depois do pagamento:** oferecida de novo **2 vezes**; depois, o contrato fica no link.
+5. **Novas tentativas** nos dias **2, 4 e 6** depois do vencimento.
+6. **"Débito recorrente" sai das vendas novas;** os contratos que têm esse meio são chamados para o Pix Automático.
+7. **Uma chave por unidade** na Central ("Pix Automático a partir de…"), separada da chave das mensalidades.
+8. **Nova ordem das entregas:** (1) **Empresarial**, (2) PPR+ e Ortodontia, (3) plano de tratamento, (4) cartão recorrente.
+   - Consequência: a **entrega 1 carrega a base inteira** (autorização, avisos, janela em dias úteis, novas tentativas, cancelamento, telas, prontidão) **e** a rotina mensal que o Empresarial não tem hoje (a geração da mensalidade com antecedência), além de uma autorização por pagador (por CNPJ e os dependentes cobrados à parte).
+   - A mensalidade do Empresarial sai pela **conta da franqueadora**: é essa conta que precisa estar elegível ao Pix Automático primeiro (pergunta 3).
+   - Depende da sessão do Empresarial (o schema `empresarial`, faixa 1000+).
+
+**O que não muda:** nada é construído antes das respostas do Asaas que travam a entrega 1 (perguntas 1 a 5, 7, 8, 11 e 13) e do "pode" do dono.
+
+
+### 24.10 A resposta do Asaas sobre o Pix Automático e a tokenização (registrada em 15/12/2026) — nada construído
+
+Trazida pelo dono em 15/12/2026. Junto, li a documentação que ela cita (15/12/2026): a oferta automática em assinaturas, a referência "Criar uma autorização", os motivos de recusa e os avisos de bloqueio de saldo.
+
+#### 24.10.1 O que o Asaas respondeu
+
+1. **Adesão:** pela assinatura, com a **oferta automática** do Pix Automático; o pagador escolhe na hora de pagar.
+2. **Split:** não pode no QR Code inicial da autorização. Pode nas cobranças do modo `MANUAL`, enviado em cada cobrança vinculada. A assinatura também aceita split.
+3. **Elegibilidade:** conta PJ aprovada, sem pendências cadastrais, CNPJ ativo há pelo menos 6 meses, sem restrições no Pix. Pode mudar com o tempo. **Não há chamada para consultar.**
+4. **Tarifa:** a mesma do Pix avulso, inclusive na autorização. O `netValue` já vem com a tarifa descontada.
+5. **Valor máximo:** o pagador pode definir no banco um teto. Cobrança acima é recusada (`PIX_AUTOMATIC_RECURRING_PAYMENT_INSTRUCTION_REFUSED`, motivo `MAXIMUM_AMOUNT_EXCEEDED`).
+6. **Autorização:** vale só na conta que a criou.
+7. **Campos e cancelamento:** referência "Criar uma autorização".
+8. **Sandbox:** `/v3/pix/qrCodes/pay` não autoriza o Pix Automático; o consentimento é dado pela interface (Pix › Transferências › Pix copia e cola › Pagar, marcando "Autorizo o uso de Pix Automático para os próximos pagamentos deste serviço"). **Não dá para simular** a recusa, o débito do ciclo seguinte nem a recusa do débito.
+9. **Tokenização:** liberada por conta, a pedido. O token serve para outras cobranças da mesma conta.
+10. **IP:** `remoteIp` não é obrigatório; se enviado, tem de ser o do comprador.
+11. **Empresa pagadora:** pode autorizar o Pix Automático, sem restrição.
+12. **Contestação do Pix:** pelo **MED** (Mecanismo Especial de Devolução). No bloqueio chega `BALANCE_VALUE_BLOCKED` com `type = PIX_INFRACTION`; se a devolução for efetivada, a cobrança vira estornada (`PAYMENT_REFUNDED`).
+
+#### 24.10.2 O que a documentação acrescenta (lida em 15/12/2026)
+
+**Há dois caminhos, e eles não se misturam:**
+
+| | Jornada 3: autorização com pagamento imediato (`POST /v3/pix/automatic/authorizations`) | Jornada 4: oferta automática na assinatura (`POST /v3/subscriptions`) |
+|---|---|---|
+| A 1ª cobrança | O QR Code imediato (`immediateQrCode`, **obrigatório**): **sem split** | A 1ª cobrança da assinatura, com o QR Code composto. **Leva o split do molde da assinatura? A confirmar (pergunta 14)** |
+| A autorização | Obrigatória, junto com o pagamento | Opcional: o pagador escolhe depois de pagar ou agendar; se não autorizar, a oferta volta nas próximas cobranças |
+| Quem cria as cobranças seguintes | O riSZon (`MANUAL`), uma a uma, com o split e o valor do dia | O Asaas (`SUBSCRIPTION`), pelo molde da assinatura |
+| Valor de cada mês | Livre (sem `value` na autorização) | **Fixo.** Mudar `value`, `cycle`, `nextDueDate` ou o meio da assinatura **cancela a autorização** |
+| Desconto | Por cobrança (a confirmar no débito, pergunta 13) | **Proibido:** assinatura com desconto não recebe a oferta |
+| Novas tentativas | Até 3 em 7 dias (`ALLOW_THREE_IN_SEVEN_DAYS`) | **Nenhuma** (`NOT_ALLOWED`): recusado o débito, a cobrança fica pendente e é paga avulsa |
+| Piso do teto do paciente | `minLimitValue`: o paciente não pode pôr teto abaixo dele | Não há |
+| Chave de API | Precisa da permissão `PIX_AUTOMATIC:WRITE` | Idem para cancelar a autorização |
+
+**Os motivos de recusa** que importam ao riSZon: `MAXIMUM_AMOUNT_EXCEEDED` (passou do teto), `PAYMENT_OVERDUE` (sem saldo), `ACCOUNT_CLOSED` e `ACCOUNT_BLOCKED` (conta do paciente), `AMOUNT_MISMATCH`, `DUE_DATE_MISMATCH`, `RECEIVED_TOO_EARLY` e `RECEIVED_TOO_LATE` (erro do riSZon na data ou no valor).
+
+**Os avisos de bloqueio de saldo:** `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED`, com `balanceData.type` (`PIX_INFRACTION` é o MED; há também `JUDICIAL`, `ADMINISTRATIVE` e `CONTRACTUAL_EFFECT`), o valor e o `paymentId` (pode vir vazio).
+
+**A elegibilidade** tem um aviso (`PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED`, `ELIGIBLE`/`INELIGIBLE`), mas a documentação diz que é "utilizado em operações com subcontas". Não se sabe se chega às contas vinculadas por chave (pergunta 15).
+
+#### 24.10.3 O que muda no desenho (PROPOSTA, à espera da aprovação do dono)
+
+**1. Split desde o primeiro pagamento.**
+- **A adesão sem pagamento inicial não existe pela API:** o `immediateQrCode` é obrigatório na Jornada 3. A informação de 11/11/2026 (24.2) não vale.
+- **Só a Jornada 4 pode ter split no 1º pagamento**, se a assinatura levar o molde do split desde a 1ª cobrança (pergunta 14). Mas a Jornada 4 tem quatro limites que batem em decisões já tomadas:
+  - **valor fixo:** a mensalidade do Empresarial muda com as vidas, e cada mudança cancelaria a autorização (o paciente teria de autorizar de novo);
+  - **sem desconto:** a Ortodontia com desconto de pontualidade não recebe a oferta;
+  - **sem novas tentativas:** contraria a decisão das 3 tentativas (24.9, itens 3 e 5);
+  - **o Asaas gera as cobranças:** o riSZon passa a reconhecer cobranças que não criou (o caminho que o dono recusou no cartão, 24.9 item 1).
+- **Proposta: um caminho por produto.**
+
+  | Produto | Caminho | O 1º pagamento | Por quê |
+  |---|---|---|---|
+  | **PPR+** (valor fixo por plano, sem desconto) | **Jornada 4**, se a pergunta 14 confirmar o split na 1ª cobrança | **Com split** | Cabe em todos os limites. O reajuste anual cancela a autorização: a tela avisa antes (item 2) |
+  | **Ortodontia** (desconto de pontualidade) | **Jornada 3** (`MANUAL`) | Sem split: a taxa da rede dessa 1ª vira **"a cobrar"** da unidade | A Jornada 4 proíbe desconto |
+  | **Empresarial** (valor muda com as vidas) | **Jornada 3** (`MANUAL`) | Sem split: a taxa vira **"a cobrar"** | Na Jornada 4 cada mudança de valor cancelaria a autorização |
+  | **Plano de tratamento** (parcelas) | **Jornada 3** (`MANUAL`) | Sem split: a taxa vira **"a cobrar"** | Renegociação muda valores |
+
+  Se a pergunta 14 disser que a assinatura **não** leva o split na 1ª cobrança, o PPR+ também vai pela Jornada 3, e todos têm a 1ª cobrança "a cobrar".
+- **A tela mostra a 1ª sem split:** na ficha da cobrança, "Primeiro pagamento do Pix Automático: o Asaas não permite o split aqui. A taxa da rede (R$ X) vai para a conta a pagar da unidade."; no Painel de repasses, a linha aparece como "a cobrar — 1º Pix Automático".
+
+**2. O teto do paciente.**
+- **O riSZon não consegue saber o teto.** O paciente o define no banco dele; nem a resposta nem a documentação mostram um campo com esse valor (pergunta 16, para confirmar).
+- **O que o riSZon controla é o piso do teto** (`minLimitValue`, só na Jornada 3): o paciente não consegue pôr teto abaixo dele. **Proposta:** piso = valor da mensalidade + 20% (a margem é decisão do dono). No PPR+ pela Jornada 4 não há piso.
+- **Recusa por teto (`MAXIMUM_AMOUNT_EXCEEDED`):**
+  - aviso a quem fechou a venda e ao Gerente: "O banco do paciente recusou o débito de R$ X de [mês]: passou do valor máximo que o paciente definiu no Pix Automático.";
+  - a cobrança continua aberta; a tela oferece **"Mandar o Pix deste mês"** (o link da própria cobrança, pago como Pix avulso) e **"Gerar boleto deste mês"** (cancela a cobrança Pix e emite um boleto do mesmo valor);
+  - a recusa por teto **não gasta** as novas tentativas: elas repetiriam o mesmo valor e seriam recusadas de novo.
+- **Antes de um reajuste** (PPR+, Ortodontia, Empresarial): onde o reajuste é feito, a tela avisa "N pacientes pagam por Pix Automático. Se o novo valor passar do teto que o paciente definiu no banco, o débito será recusado: oriente o paciente a rever o valor máximo." No PPR+ pela Jornada 4, o aviso diz também que o reajuste cancela a autorização e o paciente autoriza de novo na próxima cobrança.
+
+**3. A elegibilidade.**
+- **Item de conferência à mão na Central de cada unidade**, como o do débito (`debito_conferido`): "**Pix Automático liberado no painel do Asaas**", marcado pelo Admin Master, com quem conferiu e quando.
+- **Unidade sem a marca não oferece** o Pix Automático: a venda mostra só boleto e Pix avulso, com a explicação.
+- **Unidade nova:** só fica elegível **6 meses depois da abertura do CNPJ**. A Central mostra a data prevista, se o CNPJ tiver a data de abertura cadastrada.
+- **A chave de API mínima** das unidades precisa da permissão `PIX_AUTOMATIC:WRITE` (criar e cancelar a autorização): **cada unidade terá de trocar a chave antes de usar.** Entra no mesmo item da Central.
+- Se a pergunta 15 confirmar o aviso de elegibilidade nas contas vinculadas, a marca cai sozinha quando a conta ficar inelegível, com aviso ao Admin Master.
+
+**4. Paciente que muda de unidade.**
+- A autorização é da conta da unidade antiga e não acompanha. **Proposta, na transferência do contrato (PPR+, Ortodontia):**
+  1. **na unidade antiga:** o riSZon cancela as cobranças ainda não vencidas (cancelar a cobrança cancela a instrução do débito); a que já tem débito **agendado** para os próximos 2 dias úteis fica na unidade antiga, e o débito acontece lá;
+  2. **depois**, o riSZon cancela a autorização na conta da unidade antiga;
+  3. **na unidade nova:** a próxima mensalidade sai com o QR Code de autorização (Jornada 3 ou 4, pelo produto); o paciente autoriza de novo;
+  4. **sem cobrar duas vezes:** a mensalidade do mês da transferência existe uma vez só (numa unidade ou na outra), e a tela da transferência mostra qual.
+- A ficha do paciente avisa a unidade nova: "Este paciente pagava por Pix Automático na unidade X. Ele precisa autorizar de novo na primeira mensalidade daqui."
+
+**5. A contestação pelo MED: vale para todo Pix, já.**
+- **Hoje o riSZon NÃO trata o MED.** `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` não estão na lista de avisos assinados (`src/lib/asaas/api.ts`) e nenhuma função os trata (`_gateway_apply_event` ignora o que não começa com `PAYMENT_`). Um Pix contestado hoje: o valor fica bloqueado no Asaas e o riSZon não sabe; se a devolução for efetivada, chega `PAYMENT_REFUNDED` e o riSZon trata como estorno, sem saber que foi MED.
+- **Proposta: entrega própria, antes do piloto** (não depende do Pix Automático):
+  1. assinar os dois avisos;
+  2. no bloqueio com `PIX_INFRACTION` e cobrança identificada: a cobrança fica **"Bloqueada pelo MED"** (como a "em contestação" do cartão), com o valor e a data; aparece na ficha e no **Painel de cobranças**; aviso ao Gerente e ao Financeiro;
+  3. no desbloqueio: a cobrança volta ao normal, e o aviso diz que o MED foi encerrado a favor da unidade;
+  4. se a devolução for efetivada (`PAYMENT_REFUNDED`): segue o caminho do estorno de hoje (a baixa é desfeita; a taxa da rede continua devida e vira "a cobrar" se o split tiver sido revertido; o riSZon lê no Asaas a situação do split, como proposto em 19.41.6, item 2);
+  5. bloqueio **sem** cobrança identificada, ou dos tipos `JUDICIAL`, `ADMINISTRATIVE` e `CONTRACTUAL_EFFECT`: aviso ao Admin Master e ao Financeiro, com o valor; a Conciliação mostra o saldo bloqueado.
+- Pergunta 17: no MED, o split é revertido das contas que receberam?
+
+**6. O Empresarial (ASA5).** A empresa pode pagar por Pix Automático (pergunta 11 respondida), pela conta da franqueadora. Registrado em 22.10.
+
+**7. A homologação (ASA7).** O sandbox não simula a recusa, o débito do ciclo seguinte nem a recusa por teto: entram no roteiro (`docs/asaas/roteiro-homologacao.md`, itens C15 a C18).
+
+#### 24.10.4 Decisões do dono (15/12/2026)
+
+1. **IP do paciente: (a)** o riSZon **não envia** o `remoteIp` e **não guarda** o IP do paciente. O item saiu do termo de privacidade (`docs/asaas/termo-de-privacidade.html`, seção 4). **Substitui** a decisão de 16/11/2026 (19.37.5). O PDF do termo foi gerado de novo a partir do HTML (15/12/2026, mesmas 4 páginas).
+2. **Tokenização:** o dono pede ao Asaas a liberação nas contas de Cambé e Londrina. Na prontidão da unidade entra o item **"Tokenização liberada"**, exigido **só** para a unidade que for usar o cartão recorrente.
+
+#### 24.10.5 Decisões que ficam para o dono
+
+1. **Um caminho por produto** (24.10.3, item 1): PPR+ pela assinatura (Jornada 4, se a pergunta 14 confirmar), e Ortodontia, Empresarial e plano de tratamento pela autorização com pagamento imediato (Jornada 3), com a 1ª cobrança "a cobrar". Aprova?
+2. **No PPR+ pela Jornada 4 não há novas tentativas** (regra do Asaas): aceita que, recusado o débito, o paciente pague pelo link?
+3. **A margem do piso do teto** (`minLimitValue`): mensalidade + 20%?
+4. **A entrega do MED antes do piloto** (24.10.3, item 5), separada da ASA4B?
+5. **A ordem das entregas** (24.9, item 8) continua: Empresarial primeiro. Com a resposta, o Empresarial vai pela Jornada 3 e tem a 1ª mensalidade "a cobrar".
+
+#### 24.10.7 Decisão do dono: um caminho só (15/12/2026)
+
+**Decisão: opção A — tudo pela autorização com pagamento imediato (Jornada 3, `MANUAL`).** Discutidas as três opções (A: um caminho só; B: tudo pela assinatura com oferta automática; C: o misto proposto em 24.10.3, item 1), o dono escolheu a A.
+- **Vale para todos os produtos** (Empresarial, PPR+, Ortodontia, plano de tratamento): o riSZon cria cada cobrança, com o valor e o split do dia; desconto de pontualidade; as 3 novas tentativas (24.9, itens 3 e 5); o piso do teto do paciente (`minLimitValue`).
+- **O 1º pagamento de cada contrato sai sem split** (regra do Asaas no QR Code inicial): a taxa da rede dele vira "a cobrar" da unidade, uma vez por contrato, e a tela mostra isso (24.10.3, item 1). O dinheiro não se perde: vai para a conta a pagar e a cobrança mensal da rede o recolhe.
+- **A oferta automática na assinatura (Jornada 4) não é usada.** O riSZon cria as assinaturas sempre com `pixAutomaticAuthorizationMode = DISABLED`, se um dia criar alguma, para o Asaas não oferecer um segundo caminho ao paciente.
+- **Caem:** a decisão 24.10.5-2 (PPR+ sem novas tentativas) e o aviso do reajuste que cancelaria a autorização da assinatura (24.10.3, item 2). Fica o aviso do teto antes de qualquer reajuste.
+- **A pergunta 14 continua na lista:** se um dia o Asaas aceitar o split no QR Code inicial, a opção A fica com split desde o 1º pagamento, sem mudar o caminho.
+- Os itens 3, 4 e 5 de 24.10.5 foram decididos em 24.10.8, 24.10.9 e 24.10.10.
+
+#### 24.10.8 Decisão do dono: o piso do teto, uma margem por produto (15/12/2026)
+
+**Decisão:** uma margem por produto, editável na Central, com explicação detalhada de como funciona.
+
+**Os valores iniciais** (o dono escolheu "como na tabela"; nas faixas, ficou o valor de cima, que recusa menos):
+
+| Produto | Margem inicial | Por quê |
+|---|---|---|
+| PPR+ | **15%** | Cobre o reajuste anual do plano |
+| Ortodontia | **15%** | Cobre o reajuste do caso; o valor com desconto é menor e não pesa |
+| Empresarial | **50%** | As vidas: um dependente a mais pode aumentar bastante a mensalidade |
+| Plano de tratamento | **20%** | Cobre uma renegociação das parcelas |
+
+**Como funciona no riSZon:**
+- Ao criar a autorização do Pix Automático, o riSZon manda ao Asaas o **piso do teto** (`minLimitValue`) = valor da cobrança × (1 + margem do produto), arredondado para cima no real. Ex.: PPR+ de R$ 99,90 com 15% → piso de R$ 115,00.
+- O piso vale **para aquela autorização**. Mudar a margem na Central vale para as **autorizações novas**; as que já existem ficam com o piso de quando foram criadas (o Asaas não aceita mudar o piso de uma autorização ativa; a confirmar na pergunta 16).
+- **Onde fica:** Central › Rede › Cobrança e comunicação, quadro "Pix Automático: o teto do paciente". Lê quem configura a rede; **só o Admin Master altera**, com auditoria (quem, quando, de quanto para quanto). Limites: de 0% a 200%.
+
+**A explicação na tela** (texto a usar no quadro, revisto com o dono antes de construir):
+
+> **O teto do paciente no Pix Automático.** Quando o paciente autoriza o Pix Automático, o banco dele pode pedir um **valor máximo** por débito. Se uma mensalidade passar desse valor, o banco recusa o débito, e a unidade tem de cobrar aquele mês por Pix ou boleto.
+>
+> **O que esta margem faz:** ela define o **menor valor máximo** que o paciente consegue escolher. O riSZon calcula assim: valor da cobrança + a margem do produto. Exemplo: mensalidade do PPR+ de R$ 99,90 com margem de 15% → o paciente não consegue pôr um valor máximo abaixo de R$ 115,00.
+>
+> **O que ela não faz:** não obriga o paciente a ter valor máximo, não impede um valor máximo mais alto e não muda o valor cobrado. O riSZon **não fica sabendo** qual valor máximo o paciente escolheu: só sabe quando o banco recusa um débito.
+>
+> **Como escolher:** margem maior deixa espaço para reajustes e variações (menos recusas), mas mostra ao paciente um valor máximo mais alto na hora de autorizar. Margem menor assusta menos, mas um reajuste pode passar do teto.
+>
+> **Quando a mudança vale:** só para as autorizações feitas depois. Quem já autorizou fica com o piso de quando autorizou. Antes de um reajuste, a tela avisa quantos pacientes pagam por Pix Automático, para a unidade orientar cada um a rever o valor máximo no banco.
+
+#### 24.10.9 Decisão do dono: o MED antes do piloto, em entrega própria (15/12/2026)
+
+**Decisão:** a contestação do Pix pelo MED vira **uma entrega própria, antes do piloto**, separada da ASA4B. Vale para **todo Pix** emitido pelo riSZon (parcela, venda direta, mensalidade, Empresarial, cobrança mensal da rede), não só para o Pix Automático.
+
+**O que entra** (o desenho de 24.10.3, item 5):
+1. assinar `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` (a versão da lista de avisos sobe; a rotina de 10 minutos atualiza o webhook de cada conta);
+2. bloqueio `PIX_INFRACTION` com a cobrança identificada: a cobrança fica **"Bloqueada pelo MED"**, com o valor e a data, na ficha e no Painel de cobranças, com aviso ao Gerente e ao Financeiro;
+3. desbloqueio: a cobrança volta ao normal, com aviso de que o MED foi encerrado a favor da unidade;
+4. devolução efetivada (`PAYMENT_REFUNDED`): o caminho do estorno de hoje, com a taxa da rede devida; ela vai "a cobrar" se o split tiver sido revertido, lido no Asaas (19.41.6, item 2);
+5. bloqueio sem cobrança identificada, ou judicial, administrativo ou de efeito contratual: aviso ao Admin Master e ao Financeiro, com o valor; a Conciliação mostra o saldo bloqueado.
+
+**Antes de construir:** o plano da entrega (migração, telas, provas) vai ao dono para aprovação, como as outras. A pergunta 17 (o split no MED) não trava a entrega: o item 4 lê no Asaas o que aconteceu com o split.
+
+**O que não dá para provar no sandbox:** o MED de verdade. Entra no roteiro da homologação (item a acrescentar quando o plano for aprovado).
+
+#### 24.10.10 Decisão do dono: a ordem continua, com o Empresarial primeiro (15/12/2026)
+
+**Decisão:** a ordem de 24.9, item 8, continua, agora com o caminho único (24.10.7):
+
+| Ordem | Entrega | O que carrega |
+|---|---|---|
+| — | **O MED do Pix** (24.10.9) | Entrega própria, **antes do piloto**; não depende da ASA4B |
+| 1 | **Empresarial** | A base inteira do Pix Automático (autorização, avisos, janela em dias úteis, novas tentativas, piso do teto, recusa por teto, cancelamento, telas, item da Central) e a rotina mensal que o Empresarial não tem hoje; uma autorização por pagador; pela **conta da franqueadora**, que tem de ser a primeira com o item "Pix Automático liberado" marcado |
+| 2 | **PPR+ e Ortodontia** | Reaproveita a base; a transferência de unidade (24.10.3, item 4) |
+| 3 | **Plano de tratamento** | A parcela ligada à autorização; renegociação e distrato |
+| 4 | **Cartão recorrente** | O token com a cobrança criada pelo riSZon (B1), sem IP; o item "Tokenização liberada" na Central |
+
+**Com isto, todas as decisões de 24.10.5 estão tomadas.** A construção da 1ª entrega espera: o plano detalhado aprovado pelo dono; as respostas às perguntas 13 a 18 que travam a base (13, o desconto; 16, o teto; 18, a permissão da chave); a conta da franqueadora com o Pix Automático liberado; e o "pode".
+
+#### 24.10.6 O que não sei
+
+- Se a 1ª cobrança da assinatura com oferta leva o split (pergunta 14).
+- Se o aviso de elegibilidade chega às contas vinculadas (pergunta 15).
+- Se dá para ler o teto do paciente (pergunta 16).
+- Se o split é revertido no MED (pergunta 17).
+- Se o débito da Jornada 3 sai pelo valor com desconto (pergunta 13, ainda sem resposta).
+- Quais permissões a chave mínima precisa para o Pix Automático, e se `PIX_AUTOMATIC:WRITE` permite movimentar saldo (pergunta 18).
+
+As perguntas 13 a 18 estão em `docs/asaas/perguntas-recorrencia-2-asaas.txt`.
+- O que acontece com as cobranças já geradas de uma assinatura quando o split do molde muda (a documentação diz que não mudam; o riSZon precisaria atualizar cada uma, como na troca das taxas da rede).
+
+## 25. O MED do Pix (contestação pelo Mecanismo Especial de Devolução): CONSTRUÍDO (15/12/2026; core 0.516.0, Asaas 0.35.0, migração 4034; ver 25.9)
+
+Decidido pelo dono em 15/12/2026 (24.10.9): entrega própria, antes do piloto, para **todo Pix** que o riSZon emite.
+
+### 25.1 Como é hoje (conferido no código em 15/12/2026)
+
+- **O riSZon não recebe o MED.** Os avisos `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` não estão na lista que ele assina no Asaas (`src/lib/asaas/api.ts`).
+- **A rota dos avisos aceita qualquer aviso** (`src/app/api/webhooks/asaas/[ref]/route.ts` grava o evento bruto). Mas `_gateway_apply_event` ignora o que não começa com `PAYMENT_` ("sem efeito"). Hoje, um bloqueio que chegasse seria gravado e esquecido.
+- **Se a devolução do MED for efetivada,** chega `PAYMENT_REFUNDED` e o riSZon trata como estorno comum:
+  - desfaz a baixa;
+  - **supõe que o split voltou** e põe a taxa da rede "a cobrar" da unidade (`_gateway_split_refunded`).
+  - Se no MED o Asaas tirar tudo da conta da unidade e deixar o split com a franqueadora (pergunta 17), a unidade pagaria a taxa duas vezes.
+- **A contestação do cartão** é o modelo: a cobrança fica "Em contestação", a baixa continua, e o Gerente, o Financeiro e o Admin Master são avisados (4005, 4014).
+
+### 25.2 O que o Asaas manda (documentação, 15/12/2026)
+
+- `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED`, com:
+  - `account.id`;
+  - `balanceData.value` e `balanceData.date`;
+  - `balanceData.description`;
+  - `balanceData.type`: `PIX_INFRACTION` é o MED; os outros tipos são `JUDICIAL`, `ADMINISTRATIVE` e `CONTRACTUAL_EFFECT`;
+  - `balanceData.paymentId`: a cobrança, que pode vir vazia (sempre vazia no judicial e no administrativo).
+- Devolução efetivada: `PAYMENT_REFUNDED` na cobrança (resposta do Asaas, 15/12/2026).
+- **O sandbox não tem ação para simular o MED** (há para o chargeback do cartão, não para o MED).
+
+### 25.3 O desenho
+
+**1. Os avisos.** O riSZon passa a assinar `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` (versão 5 da lista). A rotina de 10 minutos atualiza o webhook de cada conta sozinha.
+
+**2. O registro de cada bloqueio** (tabela nova `gateway_balance_blocks`): conta, tipo, valor, data, descrição, a cobrança (quando houver), bloqueado em e desbloqueado em. Um bloqueio por aviso; o desbloqueio fecha o bloqueio aberto da mesma conta, tipo, valor e cobrança.
+
+**3. A cobrança bloqueada pelo MED** (`PIX_INFRACTION` com a cobrança achada pelo `paymentId`):
+- **marca na cobrança, sem mudar a situação** (colunas `med_blocked_at` e `med_blocked_cents`). A cobrança continua "Paga" ou "Liquidada", e a baixa continua, como na contestação do cartão. Assim nenhum relatório, baixa ou conta a pagar muda por causa do bloqueio: o dinheiro está retido, não devolvido.
+  - *Alternativa descartada:* uma situação nova "bloqueada_med". Ela obrigaria a mexer em todas as telas e regras que conhecem as situações (estorno, conciliação, painéis, Empresarial) e a guardar a situação anterior para voltar no desbloqueio.
+- **onde aparece:**
+  - na ficha (Financeiro, a parcela e a cobrança): um selo vermelho "**Bloqueada pelo MED**", com o valor bloqueado, a data e a explicação: "O pagador contestou este Pix no banco dele (MED). O Asaas reteve R$ X na conta da unidade enquanto analisa. Se a devolução for confirmada, o valor volta ao pagador e a baixa é desfeita; se não, o valor é liberado.";
+  - no **Painel de cobranças**, aba Cobranças emitidas: o mesmo selo na linha e um filtro novo "Bloqueadas pelo MED";
+  - nas telas das mensalidades (PPR+ e Ortodontia), nas Cobranças da venda e na cobrança do Empresarial: o mesmo selo.
+- **o aviso:** ao Gerente da unidade e ao Financeiro da Franqueadora (e ao Admin Master): "**Pix contestado pelo pagador (MED)** — O Asaas bloqueou R$ X da cobrança de [paciente], paga em dd/mm. Acompanhe pelo painel do Asaas. A baixa continua até a decisão."
+  - Na cobrança mensal da rede (a unidade é a pagadora) e no Empresarial: o mesmo aviso, ao Financeiro e ao Admin Master.
+
+**4. O desbloqueio** (`BALANCE_VALUE_UNBLOCKED` da mesma cobrança):
+- a marca sai (`med_unblocked_at`) e o selo vira "MED encerrado: valor liberado em dd/mm" (fica no histórico da cobrança);
+- aviso aos mesmos: "O Asaas liberou os R$ X que estavam bloqueados pelo MED. Nada muda na baixa."
+
+**5. A devolução efetivada** (`PAYMENT_REFUNDED` numa cobrança marcada):
+- o caminho do estorno de hoje: a baixa é desfeita, a cobrança vira "Estornada" e o aviso diz "**Devolução pelo MED efetivada**";
+- **a taxa da rede: o riSZon passa a ler no Asaas o que aconteceu com o split**, em vez de supor:
+  - na cobrança marcada pelo MED, o aviso do estorno **não** põe a taxa "a cobrar" na hora: a cobrança fica "**split a conferir**";
+  - a rotina de 10 minutos lê a cobrança no Asaas (`GET /v3/payments/{id}`, o `split[].status`):
+    - **split devolvido ou cancelado** → como hoje: a taxa vai "a cobrar" da unidade;
+    - **split mantido** com a franqueadora → a taxa fica "retida": nada a cobrar;
+  - sem resposta do Asaas em 24 horas → aviso ao Financeiro para conferir à mão, e nada é lançado.
+- O mesmo mecanismo serve depois à contestação do cartão (19.41.6, item 2), **fora desta entrega**: ali o comportamento de hoje continua.
+
+**6. Os bloqueios sem cobrança, ou de outro tipo** (`JUDICIAL`, `ADMINISTRATIVE`, `CONTRACTUAL_EFFECT`, ou `PIX_INFRACTION` sem `paymentId` achado):
+- aviso ao Admin Master e ao Financeiro: "**Asaas: saldo bloqueado na conta [unidade]** — R$ X, motivo: [tipo e descrição]. Confira no painel do Asaas.";
+- a **Conciliação** (Central › Peças do piloto, 4022) ganha a linha "Saldo bloqueado no Asaas", por conta, com os bloqueios abertos;
+- nada muda no razão.
+
+**7. A permissão.** Ver e filtrar o MED: quem já vê as cobranças. Não há botão de ação: a defesa no MED é feita no painel do Asaas.
+
+### 25.4 Os números
+
+- **Migração 4034** (a próxima livre da faixa do Asaas; a 4031, a 4032 e a 4033 estão nos dois bancos). Ao aprovar, a reserva vai para o `CLAUDE.md` do `main`, para as sessões da nuvem não usarem o mesmo número.
+- A 4034 acrescenta só a própria linha à lista das migrações (posição 40), como a 4031, a 4032 e a 4033.
+- Funções alteradas por trecho, com âncora (`ANCORA_FALTANDO` se a produção estiver diferente): `_gateway_apply_event` (o ramo dos dois avisos, antes do filtro dos `PAYMENT_`), `_gateway_event_refund` (o "split a conferir" na cobrança marcada) e as leituras das telas (a ficha, o Painel de cobranças, as Cobranças da venda). As leituras do Painel e da conciliação recebem os campos novos.
+
+### 25.5 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: aviso de bloqueio com e sem cobrança; o selo e o aviso; o desbloqueio; a devolução efetivada com o split devolvido (taxa "a cobrar") e com o split mantido (taxa "retida"); o aviso repetido não duplica; um bloqueio judicial.
+- **A migração** no treino: aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha; mantém as linhas da 4031 a 4033.
+- **Testes** da tela e das regras puras.
+- **O MED de verdade não dá para provar** (nem no sandbox): entra no roteiro da homologação como C19 ("um Pix de R$ 10,00 contestado pelo dono no banco dele"), a fazer só com o "pode" do dono na hora.
+
+### 25.6 Tamanho
+
+Média: a tabela, três colunas na cobrança, dois ramos nos avisos, a leitura do split pela rotina, o selo em cinco telas, o filtro no Painel e a linha na Conciliação.
+
+### 25.7 Decisões para o dono
+
+1. **Marca na cobrança, sem situação nova** (25.3, item 3): aprova? A baixa continua durante o bloqueio, como na contestação do cartão.
+2. **A leitura do split no Asaas** (25.3, item 5) só para o MED nesta entrega, com a contestação do cartão depois?
+3. **Quem é avisado:** o Gerente, o Financeiro da Franqueadora e o Admin Master no MED de cobrança da unidade; o Financeiro e o Admin Master nos bloqueios sem cobrança. Aprova?
+4. **Reservar a 4034** no `CLAUDE.md` do `main` agora (só documento, sem código), para as sessões da nuvem não usarem o número?
+
+### 25.8 Aprovação (Jeferson, 15/12/2026)
+
+**O plano foi aprovado inteiro, com as 4 decisões como propostas:** a marca na cobrança sem situação nova (a baixa continua durante o bloqueio); a leitura do split no Asaas só para o MED nesta entrega; os avisos ao Gerente, ao Financeiro e ao Admin Master (e só ao Financeiro e ao Admin Master nos bloqueios sem cobrança); a 4034 reservada no `CLAUDE.md` do `main`. **A construção espera o "pode".**
+
+### 25.9 A construção (15/12/2026; core 0.516.0, Asaas 0.35.0, migração 4034)
+
+Construída com o "pode" do dono (15/12/2026), como no plano aprovado (25.3 e 25.8).
+
+**O que ficou:**
+1. **Os avisos:** `BALANCE_VALUE_BLOCKED` e `BALANCE_VALUE_UNBLOCKED` assinados (versão 5 da lista). Tratados em `_gateway_balance_event`, chamada por `_gateway_apply_event` antes do filtro dos avisos de cobrança.
+2. **O registro:** `gateway_balance_blocks`, um bloqueio por aviso (`event_id` único). O desbloqueio fecha o bloqueio aberto da mesma conta, tipo, cobrança e valor (ou, sem valor igual, o mais antigo da mesma cobrança). Fora da auditoria de alterações, como o evento bruto do webhook.
+3. **A marca na cobrança:** `charges.med_blocked_at`, `med_blocked_cents`, `med_unblocked_at`, sem situação nova. A cobrança é achada pelo `paymentId` do aviso na mesma conta.
+4. **Os avisos às pessoas** (`_gateway_notify`): "Pix contestado pelo pagador (MED)" e "MED encerrado: valor liberado" ao Gerente (só na cobrança da unidade), ao Financeiro e ao Admin Master; "Asaas: saldo bloqueado na conta" e "saldo desbloqueado" (bloqueio sem cobrança ou de outro tipo) ao Financeiro e ao Admin Master.
+5. **A devolução efetivada:** o gatilho do estorno (`_gateway_event_refund`), na cobrança marcada, não chama `_gateway_split_refunded`: grava `med_split_check_since` e avisa "Devolução pelo MED efetivada". A rotina de 10 minutos (`conferirSplitsDoMed`, em `split-servidor.ts`) lê a cobrança no Asaas: algum split `REFUNDED`, `CANCELLED` ou `REFUSED` → "devolvido" (a taxa vai "a cobrar"); todos `DONE` → "mantido" (a taxa fica retida); senão espera. Com 24 horas sem decidir, o Financeiro é avisado uma vez (`_charge_med_split_late`). A devolução **sem** MED segue exatamente como antes.
+6. **As telas:** o selo (`src/components/financeiro/selo-do-med.tsx`, textos em `src/lib/asaas/med.ts`) na ficha, no Painel de cobranças, nas mensalidades do PPR+ e da Ortodontia, nas Cobranças da venda (e na venda direta) e no Empresarial. A leitura é `charges_med_read` (quem vê a cobrança). O filtro "Bloqueadas pelo MED" do Painel usa a situação de mentira `bloqueada_med` em `gateway_charges_list`. A aba Divergências com o Asaas mostra o quadro "Saldo bloqueado no Asaas" (`gateway_balance_blocks_read`, Admin Master, Financeiro e quem vê o financeiro da unidade), com os abertos e os liberados nos últimos 30 dias.
+7. **A homologação:** o item C19 do roteiro.
+
+**Provas:**
+- a 4034 no treino: aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo as linhas da 4031 a 4033;
+- ensaio `scripts/asaas-ensaio-4034-med-do-pix.mjs`: 26/26, em transação desfeita, processando os avisos como a rotina real (`_gateway_process_event`); provado quebrando (`sem`: falha);
+- os ensaios da 4030 (19/19) e da 4031 (23/23) continuam passando com a 4034 aplicada;
+- 15 testes novos; a bateria completa, os tipos, o lint e o build.
+
+**O que NÃO está provado:** o MED de verdade (C19); o que o Asaas faz com o split no MED (pergunta 17; o riSZon lê em vez de supor); as telas abertas no navegador (não há MED no treino).

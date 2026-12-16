@@ -159,7 +159,7 @@ describe("a migração 4012", () => {
   it("'Aberta pelo pagador' pelos avisos de visualização do Asaas", () => {
     expect(WEBHOOK_EVENTS).toContain("PAYMENT_CHECKOUT_VIEWED");
     expect(WEBHOOK_EVENTS).toContain("PAYMENT_BANK_SLIP_VIEWED");
-    expect(WEBHOOK_EVENTS_VERSION).toBe(3);
+    expect(WEBHOOK_EVENTS_VERSION).toBeGreaterThanOrEqual(3); // 4031 subiu para 4
     expect(SQL).toContain("set viewed_at = coalesce(c.viewed_at, new.received_at)");
   });
   it("a regra de leitura das cobranças (0403) não muda: só a porta própria", () => {

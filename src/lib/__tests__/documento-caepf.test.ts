@@ -71,7 +71,7 @@ describe("validateDocument confere os dígitos", () => {
   });
 });
 
-describe("Tentar de novo diz por que recusou (4034)", async () => {
+describe("Tentar de novo diz por que recusou (4035)", async () => {
   const { recusaDoTentarDeNovo, MOTIVO_DO_EMPRESARIAL } = await import("@/lib/asaas/empresarial");
   it("documento que não é CNPJ manda trocar o tipo para CAEPF", () => {
     expect(recusaDoTentarDeNovo("PAYER_DOCUMENT_INVALID")).toMatch(/troque o tipo do documento para CAEPF/);
@@ -84,10 +84,10 @@ describe("Tentar de novo diz por que recusou (4034)", async () => {
   });
 });
 
-describe("a 4034 no banco", () => {
+describe("a 4035 no banco", () => {
   it("o preparo e o Tentar de novo conferem o CNPJ e o Tentar de novo lê de novo quem paga", async () => {
     const { readFileSync } = await import("node:fs");
-    const sql = readFileSync("supabase/migrations/4034_asa5_caepf_do_empresarial_no_asaas.sql", "utf8").replace(/\r\n/g, "\n");
+    const sql = readFileSync("supabase/migrations/4035_asa5_caepf_do_empresarial_no_asaas.sql", "utf8").replace(/\r\n/g, "\n");
     const retry = sql.slice(sql.indexOf("create or replace function public.corporate_charge_retry"));
     expect(retry).toMatch(/_corporate_payer_of\(cc\.billing_id\)/);
     expect(retry).toMatch(/_cnpj_ok\(py\.doc\)/);

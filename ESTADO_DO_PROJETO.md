@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.514.0 — EMPRESA COM CAEPF SAI PELO ASAAS NO DOCUMENTO CERTO (16/12/2026; Empresarial 0.116.0, Asaas 0.34.0, migração 4034)
+> ## 🧭 0.518.0 — EMPRESA COM CAEPF SAI PELO ASAAS NO DOCUMENTO CERTO (16/12/2026; Empresarial 0.116.0, Asaas 0.36.0, migração 4035)
 >
 > **OC-00052 (produção) / AP224.** A mensalidade da empresa de produtor rural
 > voltava do Asaas com "CPF/CNPJ inválido": o documento era um **CAEPF
@@ -48,15 +48,15 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > e CPF, e diz quando o CNPJ é um CAEPF (cadastro, aba Documentos, planilha):
 > empresa antiga com documento errado só salva os Dados Gerais depois de
 > corrigir. ⚠️ **"Tentar de novo" lê de novo quem paga** (`corporate_charge_retry`,
-> 4034): ao recriar, partir da 4034. `corporate_charge_prepare` devolve
+> 4035): ao recriar, partir da 4035. `corporate_charge_prepare` devolve
 > `documento_invalido` (inserido por âncora, que aceita CRLF: o treino estava
 > gravado assim). A Central lista `documento_invalido` (no treino, 7 empresas
-> de teste). Ensaio 8/8 (`docs/asaas/ensaio-4034.sql`), desfeito; ✅ 4034 no
-> TREINO (true·true·true·0·true). ⏳ Falta: PR, a 4034 na produção pelo dono e
+> de teste). Ensaio 8/8 (`docs/asaas/ensaio-4035.sql`), desfeito; ✅ 4035 no
+> TREINO (true·true·true·0·true). ⏳ Falta: PR, a 4035 na produção pelo dono e
 > o "Tentar de novo" na cobrança da empresa do relato depois de trocar o tipo
 > para CAEPF. Não visto na tela.
 
-> ## 🧭 0.513.1 — A OBSERVAÇÃO DA CONTA A PAGAR APARECE + VARREDURA DOS RELATOS (15/12/2026; sem migração)
+> ## 🧭 0.517.2 — A OBSERVAÇÃO DA CONTA A PAGAR APARECE + VARREDURA DOS RELATOS (16/12/2026; sem migração)
 >
 > **OC-00038:** a observação gravada ao lançar a conta a pagar (`payables.notes`,
 > já lida em `PayableView.notes`) não aparecia em tela nenhuma; agora sai na
@@ -71,6 +71,55 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > dono). ⚠️ `backlog -- ligar` sem `--banco-do-relato` liga o relato do TREINO:
 > para relato da produção, `--banco-do-relato producao` (o OC-00047 do treino
 > ficou ligado ao AP218 por engano, anotado no item).
+> ⚠️ **Renumerada de 4034 para 4035 na junção com o `main`** (16/12/2026): a 4034 é
+> o MED do Pix, da sessão do Asaas, já na produção. No treino a minha foi
+> registrada como `4034_asa5_caepf_do_empresarial_no_asaas.sql` (linha órfã no
+> registro; a 4035 é idempotente e reaplicada por cima).
+
+> ## 🧭 0.517.1 — DOCUMENTOS: A CONFIRMAÇÃO DIZ O QUE ACONTECEU (16/12/2026; sem migração; Documentos 0.2.1)
+>
+> Achado no teste da DOC2 na tela: devolver uma versão mostrava só "Feito.".
+> `DialogoDeMotivo` ganhou `sucesso` (obrigatório): cada uso diz o que
+> aconteceu (devolver, pedir/recusar/desfazer o "não se aplica").
+
+> ## 🧭 0.517.0 — DOCUMENTOS, DOC2: VALIDADE E ALERTAS (15/12/2026; migração 5002; Documentos 0.2.0)
+>
+> Plano aprovado com E1–E7 (`docs/documentos/DOC2-PLANO.md`); estado no
+> `docs/documentos/ESTADO.md`. Situações novas no checklist (em dia, a vencer, em
+> renovação, em conferência, devolvido), conferência pela franqueadora dos tipos
+> de peso 5 (vale a versão anterior enquanto isso), protocolo de renovação (90
+> dias), responsável por item, rotina diária de avisos `risarte-docs-daily` (um
+> aviso por fato, só para quem vê o módulo), tela Vencimentos e aba Documentos
+> no sino. Catálogo: 8 tipos novos, FRA-13 = seguro, FRA-15 inativo, RAD-12 só
+> com raio X extraoral (RDC 1.002/2025, art. 16). ⚠️ **A permissão do banco virou
+> conta por pessoa** (`_doc_user_can`, `_doc_user_clinic_ids`); `doc_can` e
+> companhia são atalhos para quem chama. Ao recriar, partir da 5002. Ensaio no
+> treino 39/39, desfeito; 5002 aplicada no treino e na produção (o dono, 15/12/2026; conferido de fora).
+> ✅ Testado na tela do treino em 16/12/2026 (bloco DOC2 no ESTADO do módulo).
+
+> ## 🧭 0.514.1 — DOCUMENTOS: O BOTÃO "NOVA VERSÃO" DA FICHA (15/12/2026; sem migração)
+>
+> Achado no teste da DOC1 na tela do treino: na ficha do documento o botão
+> "Nova versão" ficava no cabeçalho escuro com `variant="outline"` e aparecia como
+> uma caixa branca vazia (a mesma armadilha do botão "Painel" de 10/09/2026).
+> `EnviarDocumento` ganhou `noCabecalho`, que usa `BOTAO_NO_CABECALHO`. O resto
+> do teste passou (bloco no `docs/documentos/ESTADO.md`); achado AP223 no backlog.
+
+> ## 🧭 0.514.0 — MÓDULO DOCUMENTOS, DOC1: O ALICERCE (15/12/2026; migrações 5000 e 5001; Documentos 0.1.0)
+>
+> O módulo de gestão de documentos da rede, primeira etapa (planos aprovados:
+> `docs/documentos/DOCUMENTOS-PLANO.md` e `DOC1-PLANO.md`; estado do módulo em
+> `docs/documentos/ESTADO.md`). Checklist da unidade calculado pelo banco,
+> envio com versões que nunca se apagam, ficha pelo código `DOC-`, tipos de
+> documento configuráveis pela tela (103 da pesquisa, como proposta),
+> características da unidade, "não se aplica" aprovado pela franqueadora e
+> busca. Função nova **Qualidade e Conformidade (Franqueadora)**, fora dos
+> pacientes. ⚠️ **A faixa 5000+ é do módulo** (regra 1 do CLAUDE.md).
+> ⚠️ **Nasce só com o Admin Master** (D2: nenhuma permissão com papel).
+> ⚠️ Ao recriar `user_full_access_clinic_ids` ou `role_allowed_for_clinic`,
+> partir da 5001. Ensaio no treino 31/31 (desfeito); 5000 e 5001 aplicadas no
+> TREINO e na PRODUÇÃO (o dono, 15/12/2026; conferido de fora). **Falta:**
+> juntar o PR e o teste na tela. Manual 13h. Não visto na tela.
 
 > ## 🧭 0.513.0 — INICIAR FOLLOW-UP ENCERRA A APRESENTAÇÃO (15/12/2026; migração 0446; AP207)
 >

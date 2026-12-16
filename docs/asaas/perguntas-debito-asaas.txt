@@ -31,4 +31,24 @@ Perguntas: qual chamada da API pede esse estorno (POST /v3/payments/{id}/refund,
 Contexto: a resposta diz que o estorno de uma cobrança paga no débito custa R$ 5,00.
 Perguntas: a tarifa do recebimento (1,89% + a parte fixa) é devolvida à conta no estorno, ou fica cobrada além dos R$ 5,00? Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
 
+Outras perguntas à equipe de integrações (a partir da resposta às perguntas técnicas de 16/11)
+
+8. Contestação perdida: de quem sai o valor
+Contexto: recebemos três respostas diferentes. Em 16/11: "perdida ou não contestada, a cobrança é estornada por inteiro, e o split é estornado de todas as contas". Na resposta mais recente: "no chargeback perdido, o valor é debitado da conta que emitiu, que pode ficar negativa" e, no parcelado, "perdida, a cobrança é estornada e o split das parcelas é cancelado".
+Perguntas: numa cobrança com split já liquidado para outra carteira, quando a contestação é perdida, o valor do split é devolvido pela carteira que o recebeu, ou o valor inteiro (inclusive a parte do split) é debitado da conta que emitiu? No parcelado, "o split das parcelas é cancelado" vale só para as parcelas ainda não liquidadas, ou também para as já liquidadas? Recebemos algum aviso (webhook) informando quanto foi debitado de cada conta?
+
+9. Estorno com value no cartão de débito
+Contexto: a resposta mais recente diz que o estorno com value, sem splitRefunds, é tratado como parcial e sai só da conta que emitiu, sem mexer no split. Em 01/12 o suporte nos disse que o estorno de cobrança paga no cartão de débito gera um link para o pagador e que, nele, o split é revertido.
+Perguntas: no estorno de uma cobrança paga no débito, podemos mandar value sem splitRefunds para que a parte do split fique com quem a recebeu? Ou o débito sempre reverte o split?
+
+10. Boleto apagado e pago mesmo assim
+Contexto: o atendente ficou de confirmar o que acontece quando o boleto é apagado (DELETE) e mesmo assim pago pelo código de barras.
+Pergunta: há regra definida? Quando o valor cai na conta, a cobrança volta a existir no Asaas e recebemos o aviso de pagamento, ou chega algum outro aviso?
+
+11. Estorno com value igual ao valor pago: o split é devolvido
+Contexto: a resposta de vocês diz que, mandando o estorno com value (mesmo o valor cheio) e sem splitRefunds, ele é tratado como parcial e sai só da conta que emitiu, sem mexer no split. Testamos no sandbox em 04/12/2026, pela conta principal, com 17% de split para outra carteira:
+- Pix de R$ 50,00 com o split de R$ 8,16 já liquidado (cobrança pay_0_qfhmwnevnvdvo4): pedimos POST /v3/payments/{id}/refund com value 50 e sem splitRefunds. A cobrança ficou REFUNDED, recebemos PAYMENT_REFUNDED, o split ficou REFUNDED e os R$ 8,16 saíram da carteira que recebeu o split.
+- Cartão à vista de R$ 50,00 e parcelado 3x de R$ 30,00, ainda não creditados: com value cheio, as cobranças ficaram REFUNDED e o split CANCELLED.
+Perguntas: o comportamento correto é o do sandbox (value igual ao valor pago = estorno total, o split volta) ou o da resposta (o split fica)? Existe forma de estornar o valor total ao pagador mantendo o split com quem o recebeu? Na produção o comportamento é o mesmo do sandbox?
+
 Obrigado!

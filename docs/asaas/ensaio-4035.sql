@@ -1,5 +1,5 @@
--- Ensaio da 4034 (OC-00052) no treino. Rodar DEPOIS da 4034, numa transação desfeita:
---   npm run treino:sql -- rodar docs/asaas/ensaio-4034.sql --conferir "select n, passo, ok, obs from r order by n"
+-- Ensaio da 4035 (OC-00052) no treino. Rodar DEPOIS da 4035, numa transação desfeita:
+--   npm run treino:sql -- rodar docs/asaas/ensaio-4035.sql --conferir "select n, passo, ok, obs from r order by n"
 -- Esperado: 8 linhas com ok = true. Dados sintéticos (CNPJ/CAEPF/CPF de teste).
 -- ===== ENSAIO (desfeito) =====
 create temp table r (n int, passo text, ok boolean, obs text);

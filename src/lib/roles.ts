@@ -16,6 +16,7 @@ export const USER_ROLES = [
   "rislife_consultant",
   "finance_franchisor",
   "purchaser",
+  "quality_franchisor",
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
@@ -36,6 +37,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   rislife_consultant: "Consultor Comercial Empresarial (RisLife)",
   finance_franchisor: "Financeiro da Franqueadora",
   purchaser: "Comprador da Franqueadora",
+  quality_franchisor: "Qualidade e Conformidade (Franqueadora)",
 };
 
 export const CLINIC_TYPES = ["franchisor", "franchise_unit"] as const;
@@ -62,6 +64,10 @@ export const FRANCHISOR_ROLES: UserRole[] = [
   // Compras C1: negocia com fornecedor. De propósito NÃO é quem paga —
   // separar comprar de pagar é controle interno básico.
   "purchaser",
+  // Documentos (5000): cuida da conformidade da rede — tipos de documento,
+  // "não se aplica", acompanhamento das unidades. NÃO vê pacientes (fica fora
+  // de `user_full_access_clinic_ids`, como o RisLife).
+  "quality_franchisor",
 ];
 
 export const UNIT_ROLES: UserRole[] = [

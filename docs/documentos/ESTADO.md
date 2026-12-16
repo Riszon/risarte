@@ -1,0 +1,165 @@
+# Módulo Documentos — estado
+
+Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
+`DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
+versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
+
+## DOC2 — validade e alertas (Documentos 0.2.0, core 0.517.0, migração 5002)
+
+**Situação:** no `main` (PR #12, 15/12/2026). Plano
+`DOC2-PLANO.md` (E1–E7 aprovadas pelo dono em 15/12/2026). **5002 aplicada no
+TREINO** (15/12/2026, `treino:sql -- aplicar`, e de novo com `--de-novo`). ✅ **5002 na PRODUÇÃO** (o dono, 15/12/2026, conferência 13·112·111·raio_x_extraoral·1·0; conferido de fora: sem login `doc_review_queue` e `doc_daily_run` recusam com "permission denied" e `doc_renewals` existe e não entrega nada).
+✅ **Testado na tela do treino pela nuvem (16/12/2026, 0.517.0)**, com as contas
+`agente-consultor` e `agente-admin2` (Admin Master), na Risarte Unidade Teste:
+envio do BOM-01 → "Em conferência" e quadro "Para conferir"; devolver com
+motivo → "Devolvido" com o motivo na linha e aviso no sino (aba Documentos) só
+para quem enviou; versão 2 → aceita → "A vencer · faltam 60 dias", fila vazia;
+protocolo → "Em renovação" com o número e "segura os avisos até"; "Abrir
+protocolo" abre por link assinado (PDF, 200); filtro "Vencem em 90 dias";
+Vencimentos (fevereiro de 2027 com alvará e bombeiros); ficha com as duas
+versões, o quadro de protocolos e a linha do tempo. Nenhum erro de página.
+**Não provado:** o Responsável (lista vazia, o esperado pela D2: ninguém da
+unidade vê o módulo) e a rotina diária na tela. Achado: a confirmação do
+"Devolver" dizia só "Feito." (corrigido na 0.517.1, Documentos 0.2.1).
+⚠️ **Resíduo no treino:** DOC-000021 (BOM-01, vale até 13/02/2027, protocolo
+PROT-TESTE-777 até 15/03/2027) e DOC-000005 (alvará, até 10/02/2027), ambos de
+teste e de peso 5: quando vencerem, a rotina do treino avisa o Admin Master
+"Documento que impede funcionar venceu". Contas de teste desativadas de novo.
+
+### O que existe
+
+- **Checklist** (`_doc_checklist_raw`, uma conta só; `doc_checklist` é a porta
+  com o sigilo): pendente, em_conferencia, devolvido, em_dia, a_vencer
+  (dentro da maior antecedência do tipo), em_renovacao (protocolo aberto e não
+  caducado), vencido, nao_se_aplica, fora. Colunas novas: `alert_days`,
+  `days_left`, `review_*`, `renewal_*`, `assignee_*`.
+- **Conferência (decisão 6):** `doc_versions.needs_review` nasce `true` nos
+  tipos de peso 5. A decisão mora em `doc_version_reviews` (imutável). A versão
+  em conferência **não vira a atual** (E1). `doc_review_version` (quem enviou
+  não confere; o Admin Master pode, E2), `doc_review_queue`. Devolver avisa na
+  hora quem enviou e o Gerente.
+- **Protocolo (E4):** `doc_renewals` (arquivo na pasta do documento; um aberto
+  por documento; não se apaga). `doc_attach_renewal` só em documento a vencer
+  ou vencido; vale 90 dias a partir do anexo. Versão nova (ou aceita) conclui o
+  protocolo (`_doc_conclude_renewal`).
+- **Responsável (E6):** `doc_assignees` (unidade + tipo), `doc_set_assignee`,
+  `doc_assignee_candidates` (função na unidade e acesso ao módulo).
+- **Avisos (E3, E5, E7):** `doc_daily_run`, cron `risarte-docs-daily` às 11h05
+  UTC. Um aviso por fato em `doc_notices` (porta `_doc_notify`): marco de
+  antecedência (o menor já alcançado; no último, também o Franqueado), vencido
+  (peso 5 também quem confere), protocolo caducou, resumo da fila de conferência
+  (diário) e resumo semanal da rede (segunda). Destinatários:
+  `_doc_unit_recipients` e `_doc_conferers`.
+- **Calendário:** `doc_upcoming` e a tela `/documentos/vencimentos`.
+- **Catálogo:** SAN-22, SAN-23, PES-16, PES-17, SOC-14, SOC-15, LGP-08, LGP-09
+  (proposta); FRA-13 = seguro; FRA-15 inativo (DOC8); RAD-12 exige
+  `raio_x_extraoral` (RDC 1.002/2025, art. 16, lido no texto). Antecedência:
+  SAN-01/BOM-01/BOM-02 120·90·60·30; certidões 30·10; FGTS 10·3. Itens de
+  contabilidade fora do módulo (decisão do dono): `ANALISE-LEVANTAMENTO-08-12.md`.
+- **Permissão nova:** `acao.documentos.conferir`, sem papel (D2).
+
+### ⚠️ Regras para quem mexer
+
+- **A permissão do banco é uma conta POR PESSOA** (`_doc_user_clinic_ids`,
+  `_doc_user_can`, `_doc_user_sees_secrecy`); `doc_clinic_ids`, `doc_can` e
+  `doc_can_see_secrecy` são atalhos para `auth.uid()`. A rotina usa a mesma
+  conta para saber quem recebe. Ao recriar qualquer uma, partir da 5002.
+- **Aviso só pela porta `_doc_notify`** (régua `documentos-doc2.test.ts`).
+- **A tela, o calendário e a rotina leem `_doc_checklist_raw`** (régua).
+- **Situação nova** = o `case` da raw + `SITUACOES`/rótulo/cor em `regras.ts`
+  (régua). A tela aceita o nome antigo "enviado" (`normalizarSituacao`).
+- O marco de aviso tem espelho em `marcoDeAviso` (régua).
+
+### Provas
+
+- Ensaio no treino em transação desfeita, 39/39: sem login nada; a vencer e
+  vencido; peso 5 em conferência, devolver (com motivo, aviso na hora), aceitar,
+  versão já decidida, E1 (v3 em conferência mantém a v2), quem enviou não
+  confere; protocolo (data futura, documento em dia, em renovação 90 dias, um
+  por vez, caduca e volta a avisar, versão nova conclui); responsável só com o
+  módulo; vencimentos; rotina sem erro, marco avisa o gerente e o responsável,
+  franqueado só no último marco, protocolo segura o aviso, resumo da fila, não
+  repete no mesmo dia, resumo semanal; catálogo. Com a regra E1 quebrada de
+  propósito, 4 reprovam.
+- `documentos-doc2.test.ts` (21), provado quebrando o marco de aviso.
+
+## DOC1 — alicerce (Documentos 0.1.0, core 0.514.0, migrações 5000 e 5001)
+
+**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. 5000 e 5001
+**aplicadas no TREINO** (15/12/2026, pela nuvem, `treino:sql -- aplicar`, e de
+novo para provar que roda duas vezes) e **na PRODUÇÃO** (o dono, 15/12/2026,
+5000 antes da 5001; conferido de fora: sem login `doc_visible_clinics` recusa
+com "permission denied" e `doc_types` existe e não entrega nada). PR #10 juntado ao `main` (15/12/2026).
+**Testado na tela do treino pela nuvem (15/12/2026, 0.514.0):** checklist,
+característica raio X = Não (RAD-05 e PES-08 vão para "Não exigidos"), envio do
+alvará e nova versão (DOC-000005, versões 1 e 2, ficha com histórico), "Voltar a
+exigir", pedido de "não se aplica" aprovado por OUTRA conta, busca sem acento e as
+telas de tipos e características. Sem erro de página. **Achado: AP223** — o Admin
+Master aprova o próprio pedido de "não se aplica". **Decisão do dono (15/12/2026,
+opção B): fica assim**; só o manual 13h mudou (0.514.1). Para as outras funções a
+recusa `OWN_REQUEST` continua. Contas `agente-consultor` e `agente-admin2@example.com` usadas e deixadas
+DESATIVADAS e sem Admin Master. Resíduo no treino (Unidade Teste): DOC-000005
+(alvará de teste, não se apaga) e o ECAD em "Não se aplica"; a resposta do raio X
+voltou para "não respondido". **Achado 2, corrigido na 0.514.1:** o botão "Nova
+versão" da ficha do documento aparecia como caixa branca vazia no cabeçalho
+escuro (`EnviarDocumento noCabecalho` → `BOTAO_NO_CABECALHO`). **Não visto na
+tela** (a sessão na nuvem não abre tela logada fora do site do treino, que
+publica o `main`).
+
+### O que existe
+
+- **Banco (5001):** `doc_categories` (11 fixas; subcategorias pela tela),
+  `doc_types` (103 do Anexo A como proposta, `is_proposal`), `doc_type_rules`
+  (cascata rede → estado → município → unidade; Londrina: licença sanitária 730
+  dias), `doc_characteristics` (11 perguntas) e `doc_clinic_characteristics`,
+  `doc_documents` (código `DOC-000123`, nunca apagado), `doc_versions`
+  (imutável), `doc_waivers` ("não se aplica"), `doc_events` (linha do tempo,
+  imutável, fora da auditoria), pasta privada `documentos` (20 MB).
+- **Quem pode:** `doc_can(capacidade, unidade)` lê a `permission_matrix`
+  (decisão 11), pela conta única `doc_clinic_ids`. Sigilo em
+  `doc_can_see_secrecy`. Envio em `doc_can_send` (geral ou clínico).
+- **Checklist:** `doc_checklist(unidade)`, calculado na hora. Situações:
+  pendente, enviado, vencido, nao_se_aplica, fora (com o motivo).
+- **Telas:** `/documentos` (checklist, busca, fila de "não se aplica"),
+  `/documentos/[codigo]` (ficha, versões, linha do tempo),
+  `/documentos/caracteristicas`, `/documentos/tipos` e `/documentos/tipos/[id]`
+  (`novo` cria). Manual 13h.
+
+### ⚠️ Regras para quem mexer
+
+- **D2: nenhuma permissão tem papel** (código e `permission_defaults`). Só o
+  Admin Master vê até o dono liberar. A 5001 NÃO grava linha na
+  `permission_matrix` (régua `documentos-regras.test.ts`).
+- **A função `quality_franchisor` não vê pacientes:** fica fora de
+  `user_full_access_clinic_ids()` (5001, como o RisLife na 0353). **Ao recriar
+  essa função, partir da 5001.** Ao recriar `role_allowed_for_clinic`, partir da
+  5001.
+- **Característica sem resposta mantém o documento exigido (D3):** a regra é
+  `char_value is false`, nunca `is not true` (régua).
+- **Toda gravação passa pelas funções `doc_*`;** nenhuma regra de escrita nas
+  tabelas. Versão e linha do tempo não se editam (`DOC_IMMUTABLE`).
+- **A validade tem espelho na tela** (`validadeDoEnvio` em
+  `src/lib/documentos/regras.ts`) para a prévia: mudou `doc_register_version`,
+  muda o espelho (régua).
+- **Na DOC1 só entram no checklist** os tipos de dono `unidade`,
+  `franqueadora` e `estabelecimento` (`_doc_owner_fits`). Profissional,
+  trabalhador e equipamento: DOC5; franqueado e parceiro: DOC6.
+- Ensaio que troca de usuário pela nuvem: `request.jwt.claims` com `sub`; a
+  matriz do treino é espelho, então gravar nela só ANTES de "virar" usuário.
+
+### Provas
+
+- Ensaio no treino em transação desfeita, 31/31 (unidade vê só a sua, sem login
+  nada, sigilo, característica, versão, validade por regra, imutável, envio
+  clínico, dispensa, busca, configurar, a função nova fora dos pacientes). Com
+  `doc_can_see_secrecy` quebrada, o item do sigilo reprova.
+- `src/lib/__tests__/documentos-regras.test.ts` (17), provado quebrando a conta
+  da validade.
+- `npm run verificar`, `npm test` (5.314) e lint sem aviso novo.
+
+### Próximas etapas
+
+DOC2 (validade, alertas, conferência pela franqueadora), DOC3 (nota e
+painéis), DOC4 (POPs e leitura confirmada), DOC5 (pessoas e equipamentos),
+DOC6 (contratos e franquia, AP184), DOC7 (centralização), DOC8 (rotinas).
+Cada uma com plano e OK do dono antes.

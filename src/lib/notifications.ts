@@ -40,6 +40,10 @@ export const NOTIFICATION_CATEGORIES = [
   // Funções de apoio, F4 (0419): "Equipe: … sem titular", "Equipe: possível
   // sobrecarga…". Pelo LINK (`/risartanos/coberturas`), como Metas e Compras.
   { key: "equipe", label: "Equipe e coberturas" },
+  // DOC2 (5002): vencimento, devolução, protocolo que caducou e os resumos da
+  // franqueadora. Pelo LINK (`/documentos…`), como Metas e Compras: o título
+  // leva o nome do tipo, que é livre.
+  { key: "documentos", label: "Documentos" },
   { key: "outras", label: "Outras" },
 ] as const;
 
@@ -69,6 +73,7 @@ export const NOTIFICATION_CATEGORY_CLASS: Record<NotificationCategory, string> =
   rita: "bg-cyan-100 text-cyan-800 dark:bg-cyan-500/15 dark:text-cyan-300",
   dividas: "bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300",
   equipe: "bg-lime-100 text-lime-800 dark:bg-lime-500/15 dark:text-lime-300",
+  documentos: "bg-teal-100 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300",
   outras: "bg-muted text-muted-foreground",
 };
 
@@ -91,6 +96,7 @@ export const NOTIFICATION_CATEGORY_DOT: Record<NotificationCategory, string> = {
   rita: "bg-cyan-500",
   dividas: "bg-rose-500",
   equipe: "bg-lime-500",
+  documentos: "bg-teal-600",
   outras: "bg-muted-foreground",
 };
 
@@ -201,6 +207,7 @@ export function categorizeNotification(title: string, link?: string | null): Not
   if (/^\/rita(\/|$)/.test(link ?? "")) return "rita";
   if ((link ?? "").startsWith("/financeiro/dividas")) return "dividas";
   if ((link ?? "").startsWith("/risartanos/coberturas")) return "equipe";
+  if (/^\/documentos(\/|$|\?)/.test(link ?? "")) return "documentos";
   const t = (title ?? "").toLowerCase();
   // OC-00194 (0440): "Pedido de agendamento: <cliente>" — o Coordenador pede o
   // horário à Recepção. Pelo COMEÇO do título e antes das regras por palavra:

@@ -1,5 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
+import type { MedDaCobranca } from "@/lib/asaas/med";
+import { lerMedDasCobrancas } from "@/lib/asaas/med-leitura";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { credencialDaConta, opcoesDaConta } from "./account";
@@ -54,7 +56,7 @@ export const MOTIVO_DO_EMPRESARIAL: Record<string, string> = {
   sem_documento_aceito:
     "O pagador não tem documento aceito pelo Asaas (CAEPF, CNO ou NIF sem o CNPJ da matriz e sem o CPF do responsável). Complete o cadastro da empresa.",
   sem_contato: "O pagador está sem e-mail e sem celular: o Asaas não teria para onde mandar a cobrança. Complete o cadastro.",
-  // 4034 (OC-00052): o número tem 14 dígitos mas não é um CNPJ (um CAEPF com o tipo CNPJ, por exemplo).
+  // 4035 (OC-00052): o número tem 14 dígitos mas não é um CNPJ (um CAEPF com o tipo CNPJ, por exemplo).
   documento_invalido:
     "O documento da empresa não é um CNPJ válido. Se for um CAEPF (produtor rural), troque o tipo do documento para CAEPF na aba Documentos: a cobrança sai pelo CNPJ da matriz ou pelo CPF do responsável. Depois, use “Tentar de novo”.",
   sem_conta_da_rislife: "A conta Asaas da RisLife não está pronta (Central › Empresarial).",
@@ -211,7 +213,7 @@ export async function emitirEmpresarialSeLigado(
 }
 
 /**
- * A recusa do "Tentar de novo" em português. Desde a 4034 ele lê de novo quem
+ * A recusa do "Tentar de novo" em português. Desde a 4035 ele lê de novo quem
  * paga pelo cadastro atual, e recusa quando o cadastro ainda não serve.
  */
 export function recusaDoTentarDeNovo(mensagem: string): string {
@@ -221,7 +223,7 @@ export function recusaDoTentarDeNovo(mensagem: string): string {
   return "Esta cobrança não pode ser tentada de novo.";
 }
 
-/** "Tentar de novo" a emissão que deu erro (lê de novo quem paga, 4034). */
+/** "Tentar de novo" a emissão que deu erro (lê de novo quem paga, 4035). */
 export async function tentarDeNovoEmpresarial(chargeId: string, actorId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("corporate_charge_retry", { p_charge_id: chargeId });
@@ -327,6 +329,8 @@ export type CobrancaDoAsaasNaTela = {
   due_date: string | null;
   emissor: string;
   report_code: string | null;
+  /** 4034: o MED do Pix, quando houve. */
+  med?: MedDaCobranca | null;
 };
 
 /** As cobranças do Asaas das linhas de uma empresa (a aba Cobranças). */
@@ -338,6 +342,9 @@ export async function cobrancasDoAsaasDaEmpresa(companyId: string): Promise<{ po
   ]);
   if (error) return { porLinha: {}, ligado: false };
   const porLinha: Record<string, CobrancaDoAsaasNaTela> = {};
-  for (const r of (data ?? []) as CobrancaDoAsaasNaTela[]) porLinha[r.billing_id] = r;
+  const linhas = (data ?? []) as CobrancaDoAsaasNaTela[];
+  // 4034: o MED do Pix das cobranças (só as que tiveram).
+  const medDe = await lerMedDasCobrancas(supabase, linhas.map((r) => r.charge_id));
+  for (const r of linhas) porLinha[r.billing_id] = { ...r, med: medDe.get(r.charge_id) ?? null };
   return { porLinha, ligado: Boolean((cfg as { ligado?: boolean } | null)?.ligado) };
 }

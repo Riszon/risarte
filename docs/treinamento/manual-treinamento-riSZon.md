@@ -39,6 +39,7 @@
 13c. [Para o Admin Master: a Auditoria](#13c-para-o-admin-master-a-auditoria)
 13f. [A assistente virtual (Rita)](#13f-a-assistente-virtual-rita)
 13g. [A Central de Configuração](#13g-a-central-de-configuração)
+13h. [Documentos da unidade](#13h-documentos-da-unidade)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -371,7 +372,7 @@ lançamento:
 
 | Onde | O que aparece |
 |---|---|
-| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo**. A **observação** escrita ao lançar aparece na própria linha, abaixo de quem lançou *(desde a 0.513.1)* |
+| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo**. A **observação** escrita ao lançar aparece na própria linha, abaixo de quem lançou *(desde a 0.517.2)* |
 | **Relatório de contas pagas** (PDF e planilha) | Colunas **Lançada por** e **Baixa por** |
 | **Recebíveis → Visão geral** | Coluna **Lançada / baixa**: quem lançou a parcela e quem deu a última baixa, com o **Histórico** |
 | **Conciliação** | *"Conciliada por…"*, *"Ignorada por…"*, *"Conciliação desfeita por…"* (data e hora), o **Histórico** de cada linha do extrato e, nas importações, quem importou e quem desfez |
@@ -8709,7 +8710,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 
 **Na ficha da empresa (aba Financeiro):** cada cobrança mostra se está no Asaas, quem emitiu (RisLife ou Franqueadora), o link da fatura, o boleto, o Pix e, na mensalidade, o **Relatório do mês**.
 - **Emitir no Asaas:** para a cobrança em aberto gerada antes da data de início.
-- **Tentar de novo:** quando a cobrança não saiu no Asaas. Ele lê de novo **quem paga pelo cadastro de agora**: corrigiu o documento da empresa, é só tentar de novo *(desde a 0.514.0)*.
+- **Tentar de novo:** quando a cobrança não saiu no Asaas. Ele lê de novo **quem paga pelo cadastro de agora**: corrigiu o documento da empresa, é só tentar de novo *(desde a 0.518.0)*.
 - **Editar, cancelar ou excluir:** o riSZon cancela no Asaas primeiro (e, ao editar, emite de novo já corrigida).
 - **Recebeu por fora:** com a cobrança no Asaas, o botão "Marcar pago" vira "Recebeu por fora": a cobrança do Asaas é cancelada e a baixa é feita aqui.
 - **Estornar uma cobrança paga pelo Asaas:** o estorno sai pelo Asaas (o saldo da conta e o da RisLife são conferidos antes).
@@ -8717,7 +8718,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 **Quem paga:**
 - A empresa, no CNPJ do documento da cobrança.
 - Empresa com **CAEPF, CNO ou NIF:** a cobrança sai no **CNPJ da matriz**; sem matriz, no **CPF do responsável**.
-- **O tipo do documento manda.** Um CAEPF cadastrado com o tipo **CNPJ** vai ao Asaas como CNPJ e é recusado (*"O CPF/CNPJ informado é inválido"*). Desde a 0.514.0 o cadastro confere os dígitos e avisa *"Este número não é um CNPJ, é um CAEPF"*; a cobrança de uma empresa cadastrada antes disso para com o aviso *"O documento da empresa não é um CNPJ válido…"*. O conserto: na ficha da empresa, aba **Documentos**, trocar o tipo para **CAEPF** (com o CPF do titular), conferir o **CPF do responsável** e usar **Tentar de novo**. A lista **"Antes de ligar: o cadastro das empresas"** da Central mostra as empresas nessa situação.
+- **O tipo do documento manda.** Um CAEPF cadastrado com o tipo **CNPJ** vai ao Asaas como CNPJ e é recusado (*"O CPF/CNPJ informado é inválido"*). Desde a 0.518.0 o cadastro confere os dígitos e avisa *"Este número não é um CNPJ, é um CAEPF"*; a cobrança de uma empresa cadastrada antes disso para com o aviso *"O documento da empresa não é um CNPJ válido…"*. O conserto: na ficha da empresa, aba **Documentos**, trocar o tipo para **CAEPF** (com o CPF do titular), conferir o **CPF do responsável** e usar **Tentar de novo**. A lista **"Antes de ligar: o cadastro das empresas"** da Central mostra as empresas nessa situação.
 - **Dependentes pagos à parte:** no CPF do titular ou de outro pagador. Para o outro pagador, informe o **e-mail ou o celular** (é para lá que o Asaas manda a cobrança).
 
 **O relatório do mês:** a foto do "Relatório detalhado" (titulares e dependentes) do dia em que a mensalidade foi gerada. O link vai na própria cobrança; a empresa abre sem login e imprime em PDF.
@@ -8727,6 +8728,146 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 **O atraso:** quem marca a empresa em atraso e suspende continua sendo a rotina do Empresarial. Se o Asaas disser outra coisa, a divergência aparece na aba Empresarial da Central.
 
 **Os percentuais:** a implantação é sempre 100% da RisLife (o campo em Empresarial › Configurações não muda mais). A mensalidade continua configurável, com exceção por empresa.
+
+## 13h. Documentos da unidade
+
+*(desde a versão 0.514.0; validade, avisos, conferência e protocolo desde a
+0.517.0; por enquanto só o Admin Master vê)*
+
+**Para que serve:** guardar num lugar só os documentos que cada unidade
+precisa ter (alvará, licença sanitária, CRO, bombeiros, laudos, contratos...),
+mostrar o que já foi enviado, o que falta e o que venceu.
+
+**Onde:** **Documentos**, no menu principal.
+
+**Quem vê:** hoje, só o Admin Master. As permissões do módulo (grupo
+**Documentos** em Administração → Permissões) nascem sem nenhuma função
+marcada; o Admin Master libera quando quiser. A função nova **Qualidade e
+Conformidade (Franqueadora)** existe para cuidar disso na rede. Ela **não vê
+pacientes**: o alcance dela é só nos documentos.
+
+**O checklist se monta sozinho.** A tela mostra, para a unidade escolhida no
+alto, os documentos que ela precisa ter, separados por categoria (Societário
+e fiscal, Sanitário, Radiologia, CRO, Bombeiros e prédio, Pessoas e saúde
+ocupacional, LGPD, Franquia, Contratos, POPs, Orientações). Ninguém monta a
+lista à mão: ela vem dos **tipos de documento** cruzados com as
+**características da unidade**.
+
+| Situação | O que quer dizer |
+|---|---|
+| **Pendente** | A unidade precisa ter e ainda não enviou |
+| **Em conferência** | Foi enviado e espera a franqueadora conferir (só os documentos que impedem funcionar) |
+| **Devolvido** | A franqueadora devolveu, com o motivo: envie de novo |
+| **Em dia** | Tem versão valendo, fora do prazo de aviso |
+| **A vencer** | Tem versão valendo, mas já está no prazo de aviso (por exemplo, faltam menos de 90 dias) |
+| **Em renovação** | Está a vencer ou vencido, mas o protocolo de renovação foi anexado |
+| **Vencido** | A validade da versão atual já passou e não há protocolo |
+| **Não se aplica** | A franqueadora aprovou que este documento não vale para a unidade |
+| **Não exigido aqui** | A regra do lugar ou uma característica da unidade tira o documento (aparece no fim da tela, com o motivo) |
+
+**Enviar um documento.** Clique em **Enviar** na linha (ou **Nova versão**,
+quando já existe uma). Escolha o arquivo (PDF, imagem ou Word, até 20 MB) e
+preencha a **emissão**, a **validade**, o **número** e o **órgão**. A janela
+mostra até quando o documento vale antes de enviar:
+
+- documento **sem validade** não pede data;
+- documento com **validade escrita** exige a data que está no papel;
+- documento com **prazo padrão** calcula a validade pela emissão (por exemplo,
+  a licença sanitária de Londrina vale 2 anos; no restante do Paraná, 1 ano).
+  Se o papel tiver outra data escrita, preencha: ela vale.
+
+**Nada se apaga.** Cada envio vira uma versão nova; a anterior fica no
+histórico, marcada como substituída (ou como devolvida, quando a franqueadora
+recusou). Cada documento ganha um código que não
+muda nunca (`DOC-000123`): clique nele para abrir a **ficha**, com o arquivo
+de cada versão, quem enviou e quando, e a linha do tempo.
+
+**Conferência pela franqueadora.** Os documentos que **impedem a unidade de
+funcionar** (alvará, licença sanitária, bombeiros, CRO, responsável técnico,
+levantamento radiométrico, Série de Boas Práticas e os principais da
+franquia) passam pela conferência. Ao enviar, a versão fica **Em conferência**.
+**Enquanto isso, continua valendo a versão anterior**, se houver: o alvará
+vigente não some do checklist por causa da conferência. Quem tem **Conferir
+documentos** vê a fila **Para conferir** no alto da tela, abre o arquivo e
+clica em **Aceitar** ou **Devolver** (devolver pede o motivo). A versão
+devolvida avisa na hora quem enviou e o Gerente. Quem enviou não confere a
+própria versão; a exceção é o Admin Master. Os outros documentos entram direto,
+sem conferência.
+
+**Protocolo de renovação.** Num documento **a vencer** ou **vencido**, o botão
+**Anexar protocolo** pede o comprovante, o número, a data do pedido e o órgão.
+Use quando a renovação já foi pedida e o documento novo ainda não chegou. O
+documento passa a **Em renovação** e **os avisos param por até 90 dias**.
+Quando o documento renovado chegar, envie como versão nova: o protocolo se
+encerra sozinho. Se passarem 90 dias sem o documento novo, o protocolo
+**caduca**, o documento volta a vencido (ou a vencer) e os avisos voltam.
+
+**Avisos.** Todo dia, por volta das 8h, o sistema confere os prazos e manda
+**um aviso por documento em cada marco**, sem repetir:
+
+| Quando | Quem recebe |
+|---|---|
+| Cada antecedência do documento (em geral 90, 60 e 30 dias antes) | O Gerente da unidade; no último marco, também o Franqueado |
+| No dia em que vence | O Gerente e o Franqueado |
+| Protocolo que caducou | O Gerente e o Franqueado |
+| Documento que impede funcionar e venceu | Também quem confere na franqueadora |
+| Versões esperando conferência | Quem confere, num resumo por dia |
+| Toda segunda-feira | Quem confere recebe o resumo da rede: vencidos, a vencer em 30 dias e pendentes que impedem funcionar, por unidade |
+
+A antecedência muda conforme o documento: a licença sanitária e os bombeiros
+avisam com 120 dias; as certidões, com 30 e 10; o FGTS (que vale 30 dias),
+com 10 e 3. Na tela de cada tipo dá para mudar. Os avisos chegam no sino, na
+aba **Documentos**, e levam à ficha do documento. **Só recebe quem vê o módulo
+naquela unidade.** Enquanto o acesso não for liberado, os Gerentes não recebem
+nada; o Admin Master recebe só a parte da franqueadora.
+
+**Responsável pelo documento.** Em cada linha, **Responsável** escolhe uma
+pessoa da unidade que recebe todos os avisos daquele documento, além do
+Gerente. Só aparecem pessoas com acesso ao módulo.
+
+**Vencimentos.** O botão **Vencimentos**, no alto, mostra o que vence nos
+próximos 12 meses, mês a mês, com os vencidos em cima. Dá para filtrar por
+unidade, categoria e situação. No checklist, o filtro **Vencimento** mostra só
+os vencidos, os que vencem este mês ou os que vencem em 90 dias.
+
+**Quem envia:** quem tem **Enviar documentos** envia todos. Quem tem só
+**Enviar documentos clínicos** envia os de Sanitário, Radiologia e CRO (é a
+permissão pensada para o Coordenador Clínico).
+
+**Características da unidade.** Botão **Características**, no alto. São
+perguntas como "Tem aparelho de raio X?" e "Tem empregados com carteira
+assinada?". Responder **Não** tira do checklist os documentos que dependem
+daquilo. **Pergunta sem resposta mantém o documento exigido:** na dúvida, ele
+aparece. Estado e cidade vêm do cadastro da unidade.
+
+**"Não se aplica".** Num documento pendente (ou devolvido), **Não se aplica** pede, com o
+motivo, que ele deixe de ser exigido. **Até a franqueadora aprovar, ele
+continua pendente.** Quem aprova vê os pedidos no alto da tela, com
+**Aprovar** e **Recusar** (recusar pede o motivo). Quem pediu não aprova o
+próprio pedido; a exceção é o **Admin Master**, que pode aprovar o pedido que
+ele mesmo fez. Uma dispensa aprovada pode ser desfeita em **Voltar a exigir**.
+
+**Procurar.** O campo de busca no alto procura nos documentos enviados de
+todas as unidades que você vê: nome, código, número, órgão ou unidade, sem
+precisar de acento.
+
+**Tipos de documento (franqueadora).** Botão **Tipos de documento**. Cada tipo
+é cadastrado uma vez e vale para a rede inteira: nome, categoria, validade,
+peso (impede funcionar, autuação provável, boa prática), quem vê (equipe,
+gestão da unidade, restrito, pessoal, só franqueadora), base legal e o texto
+"como conseguir este documento". Em **Onde vale e por quanto tempo** ficam as
+regras por estado, município ou unidade (por exemplo, "Londrina: 2 anos"). A
+regra mais específica ganha.
+
+O cadastro inicial veio da pesquisa nas normas e aparece como **proposta**
+até ser revisado. Ao salvar um tipo pela tela, ele deixa de ser proposta.
+
+**Ainda não existe nesta versão:** avisos de vencimento, "a vencer", a
+conferência do documento pela franqueadora, a nota de conformidade e o painel
+da rede. Documentos de cada profissional, trabalhador e equipamento também
+chegam depois. Fazem parte das próximas etapas do módulo.
+
+---
 
 ## 14. Checklists
 

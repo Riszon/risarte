@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext, podeNaUnidadeOuNaRede } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { logAudit } from "@/lib/audit";
+import { MENSAGEM_DO_PRAZO_VENCIDO } from "@/lib/asaas/prazo-do-cartao";
 import { cancelarParcelamentoNoAsaas, emitirParcelamentoNoAsaas, estornarParcelamentoNoAsaas } from "@/lib/asaas/parcelamento";
 import { mensagemDaCobranca } from "@/lib/cobrancas";
 import { mensagemDoErroDoParcelado } from "@/lib/venda-direta-meios";
@@ -22,6 +23,7 @@ const mensagem = (m: string | null | undefined) => mensagemDoErroDoParcelado(m ?
 const mensagemDoEstorno = (m: string) => {
   if (m.includes("NOT_ALLOWED")) return "Você não está entre as pessoas que esta unidade indicou para pedir estorno.";
   if (m.includes("REASON_REQUIRED")) return "Escreva o motivo do estorno (pelo menos 5 letras).";
+  if (m.includes("CARD_REFUND_EXPIRED")) return MENSAGEM_DO_PRAZO_VENCIDO;
   if (m.includes("NOT_REFUNDABLE")) return "O parcelamento só pode ser estornado com todas as parcelas pagas pelo Asaas.";
   if (m.includes("REFUND_PENDING")) return "Já existe um pedido de estorno para este parcelamento.";
   return mensagem(m);
@@ -155,6 +157,8 @@ export type PreviaDoEstorno = {
   tarifa_que_nao_volta_cents: number;
   taxa_devida_cents: number;
   estornavel: boolean;
+  /** 4031: a data limite do estorno pelo Asaas (o pagamento + 365 dias). */
+  estorno_ate?: string | null;
 };
 
 /** O que a unidade perde no estorno inteiro, ANTES de confirmar (19.20, 2a). */

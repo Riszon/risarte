@@ -1,5 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { MedDaCobranca } from "@/lib/asaas/med";
+import { lerMedDasCobrancas } from "@/lib/asaas/med-leitura";
 import type { Installment } from "@/lib/finance/receivables";
 import type { RenegotiationStatus } from "@/lib/finance/renegotiation";
 import {
@@ -114,6 +116,8 @@ export type ChargeRow = {
   cancelReason: string | null;
   /** 4007 — o comprovante do Asaas (cobrança paga). */
   receiptUrl: string | null;
+  /** 4034 — o MED do Pix (contestação do pagador), quando houve. */
+  med?: MedDaCobranca | null;
 };
 
 /** 4004 — o que foi dispensado numa quitação por valor menor. */
@@ -565,6 +569,9 @@ async function loadChargesAndWaivers(
     for (const g of gRows ?? []) guardians.set(g.id, g);
   }
 
+  // 4034: o MED do Pix das cobranças (só as que tiveram).
+  const medDe = await lerMedDasCobrancas(supabase, (cRows ?? []).map((r) => r.id));
+
   const charges: ChargeRow[] = (cRows ?? []).map((r) => {
     const g = r.payer_guardian_id ? guardians.get(r.payer_guardian_id) : null;
     return {
@@ -593,6 +600,7 @@ async function loadChargesAndWaivers(
       cancelReason: r.cancel_reason,
       receiptUrl: r.receipt_url ?? null,
       paidBillingType: r.paid_billing_type ?? null,
+      med: medDe.get(r.id) ?? null,
     };
   });
 

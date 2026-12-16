@@ -817,6 +817,101 @@ export const CAPACIDADES: Capability[] = [
     ];
     return caps;
   })(),
+
+  // ---- documentos (5001) ------------------------------------------------------
+  // ⚠️ COMO NAS ASSINATURAS, O BANCO LÊ A MATRIZ (decisão 11 do dono,
+  // 15/12/2026), restrita às tabelas `doc_*`: `public.doc_can(capacidade,
+  // unidade)`. Ligar um papel aqui liga no banco também.
+  // ⚠️ D2 (DOC1): o módulo nasce visível SÓ para o Admin Master. Todos os
+  // padrões vazios, de propósito, até o dono liberar pela tela. A 5001 grava o
+  // padrão fixado também vazio.
+  ...(() => {
+    const GRUPO = "Documentos";
+    const caps: Capability[] = [
+      {
+        id: "modulo.documentos",
+        rotulo: "Documentos",
+        grupo: GRUPO,
+        descricao:
+          "O menu Documentos: o checklist de documentos da unidade, as fichas e as versões. Vale nas unidades do alcance da pessoa.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.enviar",
+        rotulo: "Enviar documentos",
+        grupo: GRUPO,
+        descricao: "Enviar o arquivo de qualquer documento da unidade (cria uma versão nova).",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.enviar_clinicos",
+        rotulo: "Enviar documentos clínicos",
+        grupo: GRUPO,
+        descricao: "Enviar só os documentos das categorias clínicas: Sanitário, Radiologia e CRO (decisão 5: o Coordenador Clínico).",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.caracteristicas",
+        rotulo: "Responder as características da unidade",
+        grupo: GRUPO,
+        descricao: "Responder se a unidade tem raio X, sedação, empregados CLT etc. As respostas montam o checklist.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.pedir_dispensa",
+        rotulo: "Pedir \"não se aplica\"",
+        grupo: GRUPO,
+        descricao: "Pedir, com motivo, que um documento não seja exigido da unidade. Vale só depois de aprovado.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.aprovar_dispensa",
+        rotulo: "Aprovar \"não se aplica\"",
+        grupo: GRUPO,
+        descricao: "Aprovar, recusar ou desfazer o \"não se aplica\" das unidades do alcance. Quem pediu não aprova o próprio pedido.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.configurar",
+        rotulo: "Configurar tipos de documento",
+        grupo: GRUPO,
+        descricao: "Cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.conferir",
+        rotulo: "Conferir documentos",
+        grupo: GRUPO,
+        descricao: "Aceitar ou devolver os documentos que impedem a unidade de funcionar (peso 5), enviados pelas unidades do alcance da pessoa (decisão 6).",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.ver_gestao",
+        rotulo: "Ver documentos da gestão",
+        grupo: GRUPO,
+        descricao: "Ver os documentos marcados como \"Gestão da unidade\" (sigilo).",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.ver_restrito",
+        rotulo: "Ver documentos restritos",
+        grupo: GRUPO,
+        descricao: "Ver os documentos marcados como \"Restrito\" ou \"Pessoal\". Com uma função na Franqueadora, também os \"Só franqueadora\".",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+    ];
+    return caps;
+  })(),
 ];
 
 export const CAPACIDADES_POR_ID = new Map(CAPACIDADES.map((c) => [c.id, c]));
