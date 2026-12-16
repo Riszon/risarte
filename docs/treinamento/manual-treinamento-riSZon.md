@@ -40,6 +40,7 @@
 13f. [A assistente virtual (Rita)](#13f-a-assistente-virtual-rita)
 13g. [A Central de Configuração](#13g-a-central-de-configuração)
 13h. [Documentos da unidade](#13h-documentos-da-unidade)
+13i. [POPs e orientações: ler e confirmar](#13i-pops-e-orientações-ler-e-confirmar)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -8973,10 +8974,148 @@ regra mais específica ganha.
 O cadastro inicial veio da pesquisa nas normas e aparece como **proposta**
 até ser revisado. Ao salvar um tipo pela tela, ele deixa de ser proposta.
 
-**Ainda não existe nesta versão:** POPs com confirmação de leitura (e a
-leitura deles no painel), documentos de cada profissional, trabalhador e
-equipamento, contratos da franquia e o filtro por supervisor no painel da
-rede. Fazem parte das próximas etapas do módulo.
+**Ainda não existe nesta versão:** a leitura dos POPs no painel, documentos
+de cada profissional, trabalhador e equipamento, contratos da franquia e o
+filtro por supervisor no painel da rede. Fazem parte das próximas etapas do
+módulo. Os POPs e orientações em si estão na seção 13i.
+
+---
+
+## 13i. POPs e orientações: ler e confirmar
+
+*(desde a versão 0.521.0)*
+
+**Para que serve:** a rede escreve uma vez os POPs, planos, protocolos,
+manifesto, regimento, cartilhas e orientações, publica para quem precisa
+seguir e sabe quem leu.
+
+### 13i.1. Para toda a equipe: "Para ler"
+
+**Onde:**
+- **Para ler**, no menu principal (para quem tem o módulo Documentos, o botão
+  **Para ler** fica no alto de Documentos);
+- o cartão **"documentos da rede para ler"** no Início, que aparece só quando
+  há algo;
+- o aviso no sino.
+
+Quem está no modo portal também lê, pelo cartão do Início.
+
+**O que aparece:** só o que foi **publicado para a sua função e a sua
+unidade**. A lista mostra o código (por exemplo, `POP-ESTER-001 rev. 02`) e
+até quando confirmar.
+
+**Como confirmar:**
+1. Clique em **Ler**.
+2. Leia o texto até o fim. Se o documento tem um arquivo (PDF ou Word),
+   clique em **Abrir o arquivo**.
+3. O botão **Li e entendi** só se libera depois disso. Clique nele.
+
+A confirmação fica registrada com data e hora, não se desfaz e vale para
+aquela revisão.
+
+**Prazo:** 15 dias a partir da publicação (ou de quando você ganhou a
+função, se chegou depois).
+- Na publicação: aviso no sino.
+- Aos 10 dias sem confirmar: lembrete.
+- Aos 15 dias: aviso de atraso para você e, para o Gerente da unidade, um
+  aviso com quantas pessoas ainda não leram.
+
+**Revisão nova:** quando a rede publica uma revisão que muda o sentido, o
+documento volta para a sua lista. Correção de digitação não volta.
+
+**Biblioteca:** abaixo da lista, tudo o que está publicado para você,
+separado por categoria, com busca pelo título, pelo código ou por uma palavra
+do texto. Os já lidos mostram **Lido em …**.
+
+**Orientação para pacientes:** aparece na biblioteca com o selo **Para
+pacientes** e não pede confirmação. Imprima ou baixe para entregar.
+
+### 13i.2. Para quem escreve e aprova
+
+**Onde:** **Documentos → POPs e orientações** (botão em **Para ler**, ou no
+alto do módulo Documentos).
+
+**Quem:** duas permissões em Administração → Permissões (grupo
+**Documentos**), que nascem sem nenhuma função marcada:
+- **Escrever POPs e orientações:** cria o rascunho, escreve, anexa o arquivo
+  pronto, define o público antes da primeira publicação e envia.
+- **Aprovar e publicar POPs e orientações:** aprova e publica, devolve para
+  ajuste, muda o público do que já está publicado, registra "Revisado, sem
+  mudanças" e retira.
+
+Elas **não dependem** do módulo Documentos: dá para escrever POP sem ver o
+checklist das unidades.
+
+**Quem escreveu não aprova.** Quem criou, editou ou enviou a revisão não
+consegue aprová-la: outra pessoa com a permissão de aprovar precisa fazer
+isso. A tela mostra o aviso no lugar do botão.
+
+**Criar:** **Novo documento** → escolha o tipo (POP, plano ou protocolo da
+Série de Boas Práticas, manifesto, regimento, cartilha, orientação ao
+paciente, manual de operação), o título e a **sigla** (2 a 8 letras ou
+números). O código sai sozinho: `POP-ESTER-001`, `POP-ESTER-002`… O POP nasce
+com as seções de costume (objetivo, onde se aplica, responsáveis, materiais,
+passo a passo, registros, referências).
+
+**Escrever o texto:** no mesmo formato do manual:
+- `## Título` para cada seção;
+- `- item` para lista e `1. passo` para passo numerado;
+- `**negrito**`;
+- `> aviso` para um destaque;
+- tabela com `| coluna | coluna |`.
+
+**Ver como a equipe lê** mostra o resultado. Ou anexe o arquivo pronto (PDF
+ou Word, até 20 MB). **Salvar rascunho** grava.
+
+**O público:** **Definir o público** → marque as funções (nenhuma marcada =
+todas) e acrescente os lugares: a rede toda, um estado, um município ou
+unidades. Quem ganhar a função depois recebe o documento para ler sozinho.
+Para orientação ao paciente, marque **Orientação para pacientes**.
+
+**O caminho até publicar:**
+1. **Enviar para aprovação** (ou escolha um **revisor**: ele recebe o aviso,
+   revisa e segue para a aprovação ou devolve).
+2. Quem aprova abre a ficha e clica **Aprovar e publicar**, ou **Devolver
+   para ajuste** com o motivo.
+3. Publicado, o público recebe o aviso para ler na hora.
+
+Devolvido, o documento volta a rascunho, e quem escreveu recebe o motivo no
+sino.
+
+**Mudar um documento publicado:** **Abrir revisão nova**. A revisão em vigor
+continua valendo até a nova ser aprovada. No rascunho da revisão nova:
+- deixe **Exigir nova leitura da equipe** marcado quando o sentido mudou;
+- desmarque só para correção de digitação ou formatação;
+- **Descartar o rascunho** desiste da revisão nova.
+
+**Revisão periódica:** cada tipo tem um prazo. O POP e o regimento são
+revistos a cada 12 meses; os planos e protocolos da Série, a cada 24 (o
+máximo da norma). Quem elaborou e quem aprovou recebem aviso aos 60 e aos 30
+dias, e no vencimento. Se nada mudou, **Revisado, sem mudanças** registra a
+data e ninguém precisa ler de novo. Revisão vencida **não tira o documento do
+ar**: ele aparece com o selo **Revisão vencida**.
+
+**Retirar (obsoleto):** tira o documento da biblioteca e da lista "Para ler",
+com motivo. O histórico fica; não dá para desfazer.
+
+**A ficha mostra:** a situação, a última e a próxima revisão, quantas
+pessoas do público leram (e quantas estão atrasadas), todas as revisões
+(quem elaborou, revisou e aprovou cada uma) e a linha do tempo.
+
+**O pacote inicial:** já existem em **rascunho**, só com as seções vazias:
+- 14 documentos da **Série de Boas Práticas** (RDC 1.002/2025, art. 113).
+  São os itens 2, 3, 5 a 16; os itens 1, 4 e 17 são papéis que a unidade
+  junta e já estão no checklist;
+- o manifesto cultural;
+- o regimento interno.
+
+O conteúdo técnico (esterilização, acidente com perfurocortante…) é do
+responsável técnico: o sistema organiza, não escreve.
+
+**Ainda não existe nesta versão:** a unidade adotar o documento da rede (com
+a seção "Na unidade"), a ligação da Série com o checklist da unidade, a
+pergunta de verificação nos documentos críticos e a leitura nos painéis.
+Fazem parte da próxima etapa.
 
 ---
 

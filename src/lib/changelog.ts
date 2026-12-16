@@ -62,6 +62,36 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.521.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5004, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "POPs e orientações: a rede escreve, aprova e publica, e cada pessoa lê e confirma",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Novo item Para ler no menu: os POPs, planos, protocolos, manifesto, regimento e orientações publicados para a sua função e a sua unidade. Leia até o fim e clique em Li e entendi; o prazo é de 15 dias, com lembrete aos 10. Também aparece um cartão no Início quando há algo para ler.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Para quem tem as permissões novas, POPs e orientações: escrever o documento no sistema (ou anexar o arquivo pronto), definir o público por função e lugar, enviar para revisão e aprovação, publicar e acompanhar quem leu. Quem escreveu não aprova.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A revisão periódica avisa quem elaborou e quem aprovou aos 60 e aos 30 dias. Revisado, sem mudanças registra a data sem pedir nova leitura à equipe.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
     versao: "0.520.0",
     data: "2026-12-16",
     migracao: "0447",

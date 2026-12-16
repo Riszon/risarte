@@ -4,6 +4,76 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC4a — POPs e orientações: escrever, aprovar, publicar, ler e revisar (Documentos 0.4.0, core 0.521.0, migração 5004)
+
+**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC4-PLANO.md`
+(G1–G12 aprovadas pelo dono em 16/12/2026; esta é a 1ª parte, G12).
+✅ **5004 aplicada no TREINO** (16/12/2026; conferência 8·16·16·2·0·0).
+✅ **5004 aplicada na PRODUÇÃO** (o dono, 16/12/2026, conferência 8·16·16·2·0·0;
+conferido de fora: sem login `doc_my_reading` e `doc_norm_admin_list` recusam com
+"permission denied"). **Falta:** o PR e o teste na tela do treino.
+
+### O que existe
+
+- **Tipos normativos** (`doc_types.family = 'normativo'`, `norm_prefix`):
+  POP-01 (POP), POP-02 (plano da Série), POP-03 (protocolo da Série), ORI-01 a
+  ORI-05 (manifesto, regimento, cartilha, orientação ao paciente, manual).
+  ⚠️ **Normativo não entra no checklist da unidade**: `_doc_checklist_raw` foi
+  recriada a partir da 5002 com `and t.family <> 'normativo'`. Ao recriar,
+  partir da 5004.
+- **Tabelas:** `doc_norms` (código DOC- do mesmo contador + código próprio
+  `PREFIXO-SIGLA-NNN`), `doc_norm_revisions` (uma aberta por vez; publicada é
+  imutável por gatilho), `doc_norm_audience_units` (os lugares do público),
+  `doc_norm_reads` (só cresce) e `doc_norm_events` (só cresce). Nenhuma policy
+  de escrita; leitura direta só para quem escreve ou aprova.
+- **O público é uma regra** (funções + lugares): `_doc_norm_targets(norma,
+  pessoa?)`. ⚠️ Com a pessoa informada, recorta só as funções dela: é o que
+  `doc_my_reading`, `doc_norm_library` e `doc_norm_read_view` usam (não pode
+  custar o público inteiro com 1.000 unidades).
+- **G2 no banco:** `doc_norm_approve` recusa quem criou, enviou ou editou a
+  revisão (`AUTHOR_CANNOT_APPROVE`); `doc_norm_review` só para o revisor
+  escolhido. Devolver exige motivo.
+- **Avisos** (`_doc_norm_daily`, passo 5 da `doc_daily_run`, recriada a
+  partir da 5003): leitura publicada / 10 dias / 15 dias (pessoa) + 1 aviso
+  por unidade e revisão ao Gerente; revisão periódica aos 60/30 dias e no
+  vencimento. Chaves em `doc_notices` (`ler:…`, `revisao:…`). O aviso de
+  publicação sai na hora, pelo mesmo caminho.
+- **Permissões novas, sem papel (D2):** `acao.documentos.normativos_escrever` e
+  `acao.documentos.normativos_aprovar`. Não dependem de `modulo.documentos`.
+- **G1:** "Para ler" no menu de quem não tem o módulo, cartão no Início
+  (também no portal) e `/documentos/leitura` no `caminhoDoPortal`.
+- **Telas:** `/documentos/leitura` (lista + biblioteca com busca no texto),
+  `/documentos/leitura/[codigo]` (texto pelo leitor do manual, arquivo por
+  link temporário, "Li e entendi" liberado ao chegar ao fim / abrir o
+  arquivo), `/documentos/normativos` (lista, filtro, novo) e
+  `/documentos/normativos/[codigo]` (rascunho com prévia e anexo, público,
+  caminho da aprovação, revisões, linha do tempo, quantos leram).
+- **Pacote inicial (G10):** 16 rascunhos com o esqueleto: 14 da Série (itens 2,
+  3, 5 a 16 da RDC 1.002, art. 113; `serie_item`), manifesto e regimento. Os
+  itens 1, 4 e 17 não são texto escrito pela rede (já estão no checklist).
+- **Regras de tela** em `src/lib/documentos/normativos.ts`, testadas em
+  `documentos-doc4.test.ts` (22).
+
+### Provas
+
+- Ensaio no treino em transação desfeita **47/47**: sem login, pacote, código
+  próprio em ordem, sigla, esqueleto, sem público não envia, revisor, devolver
+  com motivo, autor não aprova, publicar avisa o público pela regra, revisão
+  imutável, quem está fora não vê, confirmar não se desfaz, busca no texto,
+  revisão sem e com nova leitura, marcos 10/15 dias e Gerente sem repetir,
+  público por município sem acento, revisão periódica, orientação ao
+  paciente, quem editou não aprova, retirar, nada se apaga, rotina sem erro.
+  Com a trava do autor arrancada, o ensaio reprova.
+- `documentos-doc4.test.ts` provado quebrando (2 reprovam).
+
+### Limites declarados
+
+- A unidade adotar, a ligação com SAN-03/SAN-04, a pergunta de verificação e a
+  leitura nos painéis são a DOC4b (5005).
+- O botão "Li e entendi" se libera ao rolar até o fim: não prova que a pessoa
+  leu (decisão 10).
+- No portal não há menu: a leitura chega pelo cartão do Início e pelo sino.
+
 ## DOC3 — painéis e nota (Documentos 0.3.0, core 0.519.0, migração 5003)
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC3-PLANO.md`
@@ -22,6 +92,7 @@ o dossiê do Trabalho passar a trazer o SOC-04, desmarcar). Achado **AP228**: o
 índice do dossiê diz "venceu em" e "Versão anterior (vencida)" para documento em
 renovação que ainda não venceu, e repete o rótulo ("Pendente. Pendente: …"). ✅ **AP228 corrigido na 0.519.1** (sem migração): `planoDoDossie(itens, hoje)`
 marca `ja_venceu` pela data do dossiê; "Versão em vigor" antes do vencimento.
+No `main` (PR #16) e visto no treino publicado (16/12/2026); AP228 fechado.
 Resíduo no treino: fotografias de hoje refeitas; uma regra "SOC-04 vale no PR"
 criada por clique errado e apagada pela tela (fica na trilha de alterações).
 
