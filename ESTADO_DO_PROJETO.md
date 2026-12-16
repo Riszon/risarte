@@ -37,6 +37,14 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.521.1 — O DETALHE DO CANCELADO MOSTRA QUEM DESMARCOU (16/12/2026; sem migração)
+>
+> Achado no teste na tela do treino da 0.520.0: a linha "Quem desmarcou" não
+> aparecia no detalhe do agendamento, com o banco gravado certo. Era corrida:
+> a leitura ficava no mesmo efeito das sessões, que roda de novo quando elas
+> chegam e descartava a resposta. Agora tem efeito próprio (régua em
+> `sala-cancelamento-envio.test.ts`, provada quebrando).
+
 > ## 🧭 0.521.0 — DOCUMENTOS, DOC4a: POPs E ORIENTAÇÕES (16/12/2026; migração 5004; Documentos 0.4.0)
 >
 > A rede escreve (no formato do manual, ou com o arquivo pronto), envia para
@@ -82,6 +90,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   quebraria.
 > - Ensaio no treino 12/12 (desfeito). Régua
 >   `sala-cancelamento-envio.test.ts`, provada quebrando. Não visto na tela.
+>   ✅ 0447 no treino e na PRODUÇÃO (o dono, 16/12/2026, 4·true·1·false; não
+>   conferido de fora). OC-00053, OC-00054 e OC-00055 respondidos; AP225–AP227
+>   fechados.
 
 > ## 🧭 0.519.1 — DOSSIÊ: EM RENOVAÇÃO QUE AINDA VALE NÃO SAI COMO VENCIDO (16/12/2026; sem migração)
 >
