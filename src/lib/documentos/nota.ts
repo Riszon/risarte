@@ -237,6 +237,9 @@ export type LinhaDoIndice = {
   name: string;
   situacao: Situacao;
   valid_until: string | null;
+  /** A validade já passou (comparada com o dia do dossiê). Em renovação pode
+   *  estar dos dois jeitos: o protocolo pode vir antes do vencimento. */
+  ja_venceu: boolean;
   /** Os anexos que entram por este item (vazio = só no índice). */
   anexos: Anexo[];
   /** Por que não entrou (ou o que acompanha). Nulo quando entrou sem ressalva. */
@@ -245,19 +248,21 @@ export type LinhaDoIndice = {
 
 /**
  * O que entra no dossiê, item a item. Vencido NÃO entra como se valesse; em
- * renovação entra o protocolo junto com a versão vencida; o que a pessoa não
+ * renovação entra o protocolo junto com a versão atual (vencida ou ainda em
+ * vigor, conforme a data — `hoje` é o dia do dossiê, no relógio do Brasil); o que a pessoa não
  * pode ver (e o nível pessoal) fica sob guarda da unidade.
  */
-export function planoDoDossie(itens: ItemDoDossie[]): { linhas: LinhaDoIndice[]; total: number } {
+export function planoDoDossie(itens: ItemDoDossie[], hoje: string): { linhas: LinhaDoIndice[]; total: number } {
   let total = 0;
   const linhas = itens.map((i): LinhaDoIndice => {
-    const base = { code: i.type_code, name: i.type_name, situacao: i.situacao, valid_until: i.valid_until };
+    const jaVenceu = !!i.valid_until && i.valid_until < hoje;
+    const base = { code: i.type_code, name: i.type_name, situacao: i.situacao, valid_until: i.valid_until, ja_venceu: jaVenceu };
     if (!i.visible) return { ...base, anexos: [], nota: "Sob guarda da unidade (documento com acesso restrito)." };
-    if (i.situacao === "nao_se_aplica") return { ...base, anexos: [], nota: `Não se aplica: ${i.motivo ?? "dispensa aprovada"}.` };
-    if (i.situacao === "pendente") return { ...base, anexos: [], nota: "Pendente: ainda não enviado." };
-    if (i.situacao === "devolvido") return { ...base, anexos: [], nota: "Pendente: a versão enviada foi devolvida pela franqueadora." };
+    if (i.situacao === "nao_se_aplica") return { ...base, anexos: [], nota: `Motivo: ${i.motivo ?? "dispensa aprovada"}.` };
+    if (i.situacao === "pendente") return { ...base, anexos: [], nota: "Ainda não enviado." };
+    if (i.situacao === "devolvido") return { ...base, anexos: [], nota: "A versão enviada foi devolvida pela franqueadora; falta a nova." };
     if (i.situacao === "em_conferencia") return { ...base, anexos: [], nota: "Enviado, aguardando a conferência da franqueadora." };
-    if (i.situacao === "vencido") return { ...base, anexos: [], nota: "Vencido: não incluído." };
+    if (i.situacao === "vencido") return { ...base, anexos: [], nota: "Não incluído no dossiê." };
 
     const anexos: Anexo[] = [];
     const notas: string[] = [];
@@ -267,7 +272,7 @@ export function planoDoDossie(itens: ItemDoDossie[]): { linhas: LinhaDoIndice[];
       else notas.push("Protocolo de renovação em formato que não entra no PDF: consultar na ficha.");
     }
     const f = formatoQueEntra(i.file_mime);
-    if (i.file_path && f) anexos.push({ path: i.file_path, formato: f, tamanho: i.file_size ?? 0, titulo: i.situacao === "em_renovacao" ? "Versão anterior (vencida)" : "Documento" });
+    if (i.file_path && f) anexos.push({ path: i.file_path, formato: f, tamanho: i.file_size ?? 0, titulo: i.situacao !== "em_renovacao" ? "Documento" : jaVenceu ? "Versão anterior (vencida)" : "Versão em vigor" });
     else if (i.file_path) notas.push(`Arquivo em formato que não entra no PDF (${i.file_name ?? "Word"}): consultar na ficha ${i.document_code ?? ""}.`.replace(" .", "."));
     else if (i.has_text) notas.push(`Texto escrito no sistema: consultar na ficha ${i.document_code ?? ""}.`.replace(" .", "."));
     else notas.push("Sem arquivo anexado.");

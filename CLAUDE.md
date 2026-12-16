@@ -420,7 +420,7 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–16/12/2026 (módulo Documentos, DOC0 a DOC3) — sessão na nuvem (core 0.519.0; Documentos 0.3.0, migrações 5000 a 5003; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–16/12/2026 (módulo Documentos, DOC0 a DOC3) — sessão na nuvem (core 0.519.1; Documentos 0.3.0, migrações 5000 a 5003; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC3 (painéis e nota) no branch** (`docs/documentos/DOC3-PLANO.md`, F1–F7;
   bloco DOC3 no `docs/documentos/ESTADO.md`). ⚠️ **A nota é do banco**
@@ -430,8 +430,8 @@ Syncthing se comportarem de forma estranha.**
   ✅ No `main` (PR #15, 0.519.0: a 0.518.0 foi do CAEPF). ✅ Testada na tela do
   treino pela nuvem (16/12/2026): painel, dossiê (3 órgãos + recusa de órgão
   inválido), painel da rede, Apurar agora, planilha, filtro, Quem fiscaliza.
-  Achado AP228 (texto do índice do dossiê em renovação). Contas de teste
-  desativadas.
+  Achado AP228 (texto do índice do dossiê em renovação), corrigido na 0.519.1
+  (sem migração; `planoDoDossie(itens, hoje)`). Contas de teste desativadas.
 - **DOC2 (validade e alertas) no `main`** (PR #12; `docs/documentos/DOC2-PLANO.md`, E1–E7;
   bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
   é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,

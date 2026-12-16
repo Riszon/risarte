@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.519.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "Dossiê de fiscalização: documento em renovação que ainda vale não aparece mais como vencido",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No índice do dossiê, o documento em renovação que ainda está dentro da validade passou a sair como \"válido até\" e com a \"Versão em vigor\" anexada; antes saía como \"venceu em\" e \"Versão anterior (vencida)\" mesmo antes de vencer. O índice também deixou de repetir a situação (\"Pendente. Pendente: …\").",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.519.0",
     data: "2026-12-16",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5003, DOCUMENTOS_MIGRATION).
