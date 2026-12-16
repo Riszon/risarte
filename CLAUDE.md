@@ -554,7 +554,9 @@ Syncthing se comportarem de forma estranha.**
   nova que cancele é `security definer` ou grava a origem. ⚠️ **Ordem: código
   no `main` ANTES da 0447** (o código aguenta sem ela; o código antigo com ela
   não cancela). Ensaio 12/12, desfeito. ✅ No `main` (PR #17) e ✅ 0447 no
-  TREINO (4·true·1·false). ✅ Testado na tela do treino (16/12/2026, conta
+  TREINO (4·true·1·false) e ✅ na PRODUÇÃO (o dono, 16/12/2026, 4·true·1·false;
+  não conferido de fora). OC-00053/54/55 respondidos e AP225–AP227 fechados.
+  ✅ Testado na tela do treino (16/12/2026, conta
   `agente-admin2@example.com`, Admin Master só para o teste): chamar com a
   sala ocupada abre a escolha (marcada em atendimento, reservada, livre) e
   chama na livre; cancelar exige quem desmarcou e grava; Relatórios mostra.
