@@ -698,6 +698,11 @@ export function PayablesBoard({
                       {v.documentNumber && ` · NF ${v.documentNumber}`}
                       {` · lançada por ${nomeCurto(v.createdByName, v.automatic)}`}
                     </span>
+                    {v.notes && (
+                      <span className="block whitespace-pre-line text-[11px] text-muted-foreground">
+                        Observação: {v.notes}
+                      </span>
+                    )}
                     {v.isOverdue && (
                       <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-destructive">
                         <AlertTriangle className="size-3" />

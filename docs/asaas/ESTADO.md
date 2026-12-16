@@ -100,6 +100,22 @@ resposta escrita do Asaas (11/11/2026) e o que ficou para cada fase.
 - **ASA8:** a nota do paciente no primeiro de `PAYMENT_CONFIRMED` /
   `PAYMENT_RECEIVED` é proposta, a validar com o contador.
 
+## OC-00052 — o CAEPF do Empresarial (Asaas 0.36.0, core 0.518.0, Empresarial 0.116.0, 16/12/2026; migração 4035)
+
+- **O caso:** CAEPF cadastrado com o tipo CNPJ ia ao Asaas como CNPJ e voltava
+  recusado. A regra da decisão 4 (matriz, senão CPF do responsável) só vale com
+  o tipo CAEPF; o dono confirmou que fica o **CPF do responsável** (não o do
+  titular do CAEPF).
+- **4035** (nasceu 4034, renumerada: a 4034 é o MED do Pix): `_cnpj_ok`; `corporate_charge_prepare` para com `documento_invalido`
+  (por âncora, aceita CRLF); ⚠️ **`corporate_charge_retry` lê de novo o pagador**
+  (`_corporate_payer_of`) e atualiza `corporate_charges` e a descrição: ao
+  recriar, partir da 4035; `_corporate_pending_registrations` mostra
+  `documento_invalido`. Na lista da Central depois da 4033.
+- Na lista da Central, posição 41, logo depois da 4034 (rodar depois dela).
+- Provas: ensaio 8/8 no treino, desfeito (`docs/asaas/ensaio-4035.sql`; sem a
+  4035, o "Tentar de novo" deixa passar o documento errado). ✅ 4035 no treino.
+  ⏳ Produção: o dono roda. Não visto na tela; o sandbox não foi usado.
+
 ## AP201, 2ª parte — o contrato antigo passa para a regra nova e a entrada tem meio próprio (Asaas 0.33.0, core 0.510.0, 11/12/2026; migração 4033)
 
 **Por quê.** O dono testou a 0.509.0 na produção com o contrato dos relatos OC-00045/46

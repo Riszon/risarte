@@ -4,7 +4,7 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
-## DOC3 — painéis e nota (Documentos 0.3.0, core 0.518.0, migração 5003)
+## DOC3 — painéis e nota (Documentos 0.3.0, core 0.519.0, migração 5003)
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC3-PLANO.md`
 (F1–F7 aprovadas pelo dono em 16/12/2026). **5003 aplicada no TREINO**

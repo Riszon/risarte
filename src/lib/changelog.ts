@@ -62,7 +62,7 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.518.0",
+    versao: "0.519.0",
     data: "2026-12-16",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5003, DOCUMENTOS_MIGRATION).
     migracao: null,
@@ -88,6 +88,44 @@ export const CHANGELOG: Versao[] = [
           "Para a franqueadora, o Painel da rede mostra a nota de cada unidade num mapa de calor por categoria, quem ligar hoje, os vencimentos da rede por mês, os tipos com pior adesão e baixa tudo em planilha.",
         papeis: [],
         manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.518.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "Empresa de produtor rural (CAEPF): a cobrança sai pelo Asaas no documento certo",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Um CAEPF cadastrado com o tipo CNPJ fazia o Asaas recusar a cobrança (\"O CPF/CNPJ informado é inválido\"). Agora a cobrança para antes, com o aviso para trocar o tipo do documento para CAEPF na aba Documentos; feito isso, \"Tentar de novo\" lê o cadastro de novo e a cobrança sai pelo CNPJ da matriz ou pelo CPF do responsável.",
+        papeis: ["finance_franchisor"],
+        manual: "13g.21. O Risarte Empresarial pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "O cadastro da empresa confere os dígitos do CNPJ, do CAEPF e do CPF, e avisa quando o número digitado como CNPJ é um CAEPF. A lista \"Antes de ligar: o cadastro das empresas\", na Central, mostra as empresas com o documento nessa situação.",
+        papeis: ["finance_franchisor"],
+        manual: "13g.21. O Risarte Empresarial pelo Asaas",
+      },
+    ],
+  },
+  {
+    versao: "0.517.2",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "A observação da conta a pagar aparece na lista",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "A observação escrita ao lançar uma conta a pagar era guardada, mas não aparecia em lugar nenhum. Agora ela aparece na própria linha da conta, em Contas a pagar, logo abaixo de quem lançou.",
+        papeis: ["unit_manager", "finance_franchisor"],
+        manual: "2.3. A porta do Financeiro",
       },
     ],
   },
@@ -146,7 +184,7 @@ export const CHANGELOG: Versao[] = [
   {
     versao: "0.516.0",
     data: "2026-12-15",
-    // Sem migração do CORE: a desta entrega é da integração Asaas (4034, ASAAS_MIGRATION).
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).
     migracao: null,
     titulo: "Pix contestado pelo pagador (MED): o bloqueio aparece na cobrança e no Painel de cobranças",
     mudancas: [

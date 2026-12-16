@@ -56,6 +56,9 @@ export const MOTIVO_DO_EMPRESARIAL: Record<string, string> = {
   sem_documento_aceito:
     "O pagador não tem documento aceito pelo Asaas (CAEPF, CNO ou NIF sem o CNPJ da matriz e sem o CPF do responsável). Complete o cadastro da empresa.",
   sem_contato: "O pagador está sem e-mail e sem celular: o Asaas não teria para onde mandar a cobrança. Complete o cadastro.",
+  // 4035 (OC-00052): o número tem 14 dígitos mas não é um CNPJ (um CAEPF com o tipo CNPJ, por exemplo).
+  documento_invalido:
+    "O documento da empresa não é um CNPJ válido. Se for um CAEPF (produtor rural), troque o tipo do documento para CAEPF na aba Documentos: a cobrança sai pelo CNPJ da matriz ou pelo CPF do responsável. Depois, use “Tentar de novo”.",
   sem_conta_da_rislife: "A conta Asaas da RisLife não está pronta (Central › Empresarial).",
   sem_conta_raiz: "A conta Asaas da franqueadora não está ativa.",
   contas_em_ambientes_diferentes: "A conta da franqueadora e a da RisLife estão em ambientes diferentes (sandbox e produção).",
@@ -209,11 +212,22 @@ export async function emitirEmpresarialSeLigado(
   return r;
 }
 
-/** "Tentar de novo" a emissão que deu erro. */
+/**
+ * A recusa do "Tentar de novo" em português. Desde a 4035 ele lê de novo quem
+ * paga pelo cadastro atual, e recusa quando o cadastro ainda não serve.
+ */
+export function recusaDoTentarDeNovo(mensagem: string): string {
+  if (/PAYER_DOCUMENT_INVALID/.test(mensagem)) return MOTIVO_DO_EMPRESARIAL.documento_invalido;
+  if (/PAYER_NO_DOCUMENT/.test(mensagem)) return MOTIVO_DO_EMPRESARIAL.sem_documento_aceito;
+  if (/PAYER_NO_CONTACT/.test(mensagem)) return MOTIVO_DO_EMPRESARIAL.sem_contato;
+  return "Esta cobrança não pode ser tentada de novo.";
+}
+
+/** "Tentar de novo" a emissão que deu erro (lê de novo quem paga, 4035). */
 export async function tentarDeNovoEmpresarial(chargeId: string, actorId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("corporate_charge_retry", { p_charge_id: chargeId });
-  if (error) return { ok: false, error: "Esta cobrança não pode ser tentada de novo." };
+  if (error) return { ok: false, error: recusaDoTentarDeNovo(error.message) };
   return emitirCobrancaEmpresarial(chargeId, actorId);
 }
 
