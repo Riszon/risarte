@@ -104,7 +104,11 @@ export function CaseStatusActions({
         let falhas = 0;
         if (mostraControles) {
           for (const id of cancelarControles) {
-            const c = await updateAppointmentStatus(id, "cancelled");
+            // AP227: a alta é decisão da clínica.
+            const c = await updateAppointmentStatus(id, "cancelled", {
+              origem: "clinica",
+              motivo: "Controle cancelado na alta ortodôntica.",
+            });
             if (!c.ok) falhas++;
           }
         }

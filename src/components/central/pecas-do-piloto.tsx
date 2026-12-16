@@ -6,6 +6,7 @@
  * o interruptor de produção com a prontidão da rede, a cópia de outra unidade
  * e as divergências com o Asaas.
  */
+import { RotuloDoEnvio } from "@/components/envio-de-arquivos";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -259,7 +260,7 @@ export function InterruptorDeProducao({ producao }: { producao: Producao }) {
             <Input type="file" name="arquivo" accept="application/pdf,image/png,image/jpeg" required className="h-9" />
           </label>
           <Button type="submit" size="sm" variant="outline" disabled={pendente}>
-            Anexar
+            <RotuloDoEnvio enviando={pendente}>Anexar</RotuloDoEnvio>
           </Button>
         </form>
       )}

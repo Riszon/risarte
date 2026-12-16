@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.520.0",
+    data: "2026-12-16",
+    migracao: "0447",
+    titulo: "Chamar em outra sala, dizer quem desmarcou e ver o andamento do envio de arquivos",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "No Atendimento, se a sala marcada estiver ocupada (o atendimento anterior atrasou) ou em manutenção, dá para chamar o paciente em outra sala: ao clicar em Chamar com a sala ocupada, a escolha da sala abre sozinha; ou use Chamar em outra sala, no menu do cartão. Só aparecem para escolher as salas livres agora.",
+        papeis: ["clinical_coordinator", "dentist", "commercial_consultant", "tsb"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao cancelar um agendamento, na Agenda ou no Atendimento, o sistema pergunta quem desmarcou: paciente, clínica ou comercial (obrigatório), e um motivo, se quiser. Quem desmarcou aparece no detalhe do agendamento e em Relatórios.",
+        papeis: ["receptionist", "sdr", "unit_manager", "clinical_coordinator", "commercial_consultant"],
+        manual: "6.1. Recepcionista",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao enviar fotos e arquivos, a tela mostra \"Enviando 2 de 5\" com uma barra, avisa quando há arquivo escolhido que ainda não foi salvo (é preciso clicar em Enviar) e o navegador pergunta antes de fechar a página no meio do envio.",
+        papeis: "todos",
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
     versao: "0.519.1",
     data: "2026-12-16",
     migracao: null,

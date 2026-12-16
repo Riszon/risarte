@@ -139,7 +139,9 @@ import {
   APPOINTMENT_STATUSES,
   podeMarcarFaltou,
   APPOINTMENT_TYPES,
+  conferirCancelamento,
   type AppointmentStatus,
+  type Cancelamento,
   type AppointmentType,
   type StaffOption,
 } from "@/lib/appointments";
@@ -295,6 +297,43 @@ async function syncAppointmentParticipants(
 }
 
 /** Profissionais adicionais de um agendamento (para o detalhe e a edição). */
+export type QuemDesmarcou = {
+  origem: string;
+  motivo: string | null;
+  quando: string | null;
+  quem: string | null;
+};
+
+/**
+ * AP227 (0447): quem desmarcou um agendamento cancelado. Leitura à parte, que
+ * devolve nulo se a coluna ainda não existir no banco (a tela segue igual).
+ */
+export async function quemDesmarcou(appointmentId: string): Promise<QuemDesmarcou | null> {
+  await getSessionContext();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("appointments")
+    .select("cancel_origin, cancel_note, cancelled_at, cancelled_by")
+    .eq("id", appointmentId)
+    .maybeSingle();
+  if (error || !data || !data.cancel_origin) return null;
+  let quem: string | null = null;
+  if (data.cancelled_by) {
+    const { data: p } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", data.cancelled_by as string)
+      .maybeSingle();
+    quem = (p?.full_name as string | undefined) ?? null;
+  }
+  return {
+    origem: data.cancel_origin as string,
+    motivo: (data.cancel_note as string | null) ?? null,
+    quando: (data.cancelled_at as string | null) ?? null,
+    quem,
+  };
+}
+
 export async function getAppointmentParticipants(
   appointmentId: string
 ): Promise<{ userId: string; name: string }[]> {
@@ -1375,12 +1414,26 @@ export async function updateAppointment(
   return { ok: true, warning: sessionWarning ?? rule.warn };
 }
 
+/** A 0447 ainda não rodou neste banco (as colunas de quem desmarcou não existem). */
+function colunaDaOrigemAusente(error: { message?: string; code?: string }): boolean {
+  const m = error.message ?? "";
+  return (error.code === "PGRST204" || error.code === "42703") && /cancel_(origin|note)/.test(m);
+}
+
 export async function updateAppointmentStatus(
   appointmentId: string,
-  status: AppointmentStatus
+  status: AppointmentStatus,
+  /** AP227 (0447): quem desmarcou — obrigatório quando `status` é "cancelled". */
+  cancelamento?: Cancelamento | null
 ): Promise<ActionResult> {
   if (!APPOINTMENT_STATUSES.includes(status)) {
     return { ok: false, error: "Status inválido." };
+  }
+  let camposDoCancelamento: { cancel_origin: string; cancel_note: string | null } | null = null;
+  if (status === "cancelled") {
+    const c = conferirCancelamento(cancelamento);
+    if (!c.ok) return { ok: false, error: c.error };
+    camposDoCancelamento = { cancel_origin: c.origem, cancel_note: c.motivo };
   }
 
   const session = await getSessionContext();
@@ -1407,12 +1460,20 @@ export async function updateAppointmentStatus(
     };
   }
 
-  const { error } = await supabase
+  let { error } = await supabase
     .from("appointments")
-    .update({ status })
+    .update({ status, ...(camposDoCancelamento ?? {}) })
     .eq("id", appointmentId);
+  // ⚠️ Janela da publicação: o código pode chegar antes da 0447 no banco. Sem
+  // as colunas, cancela como antes (sem a origem) em vez de recusar.
+  if (error && camposDoCancelamento && colunaDaOrigemAusente(error)) {
+    ({ error } = await supabase.from("appointments").update({ status }).eq("id", appointmentId));
+  }
 
   if (error) {
+    if (error.message.includes("CANCEL_ORIGIN_REQUIRED")) {
+      return { ok: false, error: "Diga quem desmarcou: paciente, clínica ou comercial." };
+    }
     console.error("updateAppointmentStatus failed:", error.message);
     return { ok: false, error: "Não foi possível alterar o status." };
   }
@@ -1436,7 +1497,10 @@ export async function updateAppointmentStatus(
     entityType: "appointment",
     entityId: appointmentId,
     clinicId: appointment.clinic_id,
-    details: { changes: { status: { from: appointment.status, to: status } } },
+    details: {
+      changes: { status: { from: appointment.status, to: status } },
+      ...(camposDoCancelamento ? { origem: camposDoCancelamento.cancel_origin } : {}),
+    },
   });
   revalidatePath("/agenda");
   return { ok: true };
@@ -1598,21 +1662,55 @@ async function qualAtendimentoEstaAberto(
 
 /** O código que a tela Atendimento reconhece para abrir a escolha da sala. */
 const SALA_OBRIGATORIA = "ROOM_REQUIRED: Escolha a sala de atendimento para chamar este cliente.";
+const SALA_OCUPADA =
+  "ROOM_BUSY: A sala marcada está ocupada por um atendimento não concluído. Escolha outra sala para chamar.";
 
-export type SalaParaChamar = { id: string; name: string; ocupada: boolean };
+export type SituacaoDaSala = "livre" | "em_atendimento" | "reservada";
+export type SalaParaChamar = { id: string; name: string; situacao: SituacaoDaSala; atual: boolean };
 
 /**
- * VD3-4 (0424, A4): as salas ativas da unidade do atendimento, com as que têm
- * alguém em atendimento agora marcadas (não servem para chamar).
+ * VD3-4 (0424, A4) e AP225 (0447): as salas ativas da unidade do atendimento,
+ * cada uma com a situação AGORA — livre, em atendimento, ou reservada por
+ * outro agendamento no mesmo horário. Lê pelo banco (`rooms_for_call`): o
+ * dentista não enxerga os agendamentos dos outros pela regra da tabela, e a
+ * régua de "reservada" é a do gatilho que recusaria a troca.
  */
 export async function salasParaChamar(
   appointmentId: string
 ): Promise<{ ok: true; salas: SalaParaChamar[] } | { ok: false; error: string }> {
   await getSessionContext();
   const supabase = await createClient();
+  const { data, error } = await supabase.rpc("rooms_for_call", { p_appointment_id: appointmentId });
+  // ⚠️ Janela da publicação: sem a 0447, a leitura de antes (só "em atendimento").
+  if (error && (error.code === "PGRST202" || /rooms_for_call/.test(error.message))) {
+    return salasParaChamarSemAPorta(supabase, appointmentId);
+  }
+  if (error) {
+    if (error.message.includes("NOT_PROVIDER")) {
+      return { ok: false, error: "Apenas o profissional do agendamento pode chamar este cliente." };
+    }
+    console.error("rooms_for_call failed:", error.message);
+    return { ok: false, error: "Não foi possível ler as salas." };
+  }
+  const linhas = (data ?? []) as { room_id: string; room_name: string; situacao: string; is_current: boolean }[];
+  return {
+    ok: true,
+    salas: linhas.map((r) => ({
+      id: r.room_id,
+      name: r.room_name,
+      situacao: (["livre", "em_atendimento", "reservada"].includes(r.situacao) ? r.situacao : "reservada") as SituacaoDaSala,
+      atual: r.is_current,
+    })),
+  };
+}
+
+async function salasParaChamarSemAPorta(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  appointmentId: string
+): Promise<{ ok: true; salas: SalaParaChamar[] } | { ok: false; error: string }> {
   const { data: appt } = await supabase
     .from("appointments")
-    .select("clinic_id")
+    .select("clinic_id, room_id")
     .eq("id", appointmentId)
     .maybeSingle();
   if (!appt) return { ok: false, error: "Atendimento não encontrado." };
@@ -1630,11 +1728,17 @@ export async function salasParaChamar(
     .select("room_id")
     .eq("clinic_id", appt.clinic_id as string)
     .eq("attendance", "in_service")
+    .neq("id", appointmentId)
     .not("room_id", "is", null);
   const ocupadas = new Set((emUso ?? []).map((a) => a.room_id as string));
   return {
     ok: true,
-    salas: (salas ?? []).map((s) => ({ id: s.id as string, name: s.name as string, ocupada: ocupadas.has(s.id as string) })),
+    salas: (salas ?? []).map((s) => ({
+      id: s.id as string,
+      name: s.name as string,
+      situacao: ocupadas.has(s.id as string) ? "em_atendimento" : "livre",
+      atual: s.id === appt.room_id,
+    })),
   };
 }
 
@@ -1649,6 +1753,7 @@ export async function chamarComSala(appointmentId: string, roomId: string): Prom
   if (error) {
     const m = error.message;
     if (m.includes("ROOM_BUSY")) return { ok: false, error: "Esta sala está com um atendimento em curso. Escolha outra." };
+    if (m.includes("ROOM_TIME_CONFLICT")) return { ok: false, error: "Esta sala tem outro agendamento neste horário. Escolha outra." };
     if (m.includes("ROOM_INVALID")) return { ok: false, error: "Sala inválida para esta unidade." };
     if (m.includes("NOT_PROVIDER")) return { ok: false, error: "Apenas o profissional do agendamento pode chamar este cliente." };
     if (m.includes("CLIENT_BUSY")) return { ok: false, error: "Este cliente já está em atendimento com outro profissional." };
@@ -1697,12 +1802,10 @@ export async function updateAttendance(
         error: await qualAtendimentoEstaAberto(supabase, appointmentId),
       };
     }
+    // AP225 (OC-00055): a sala marcada está ocupada — a tela abre a escolha
+    // de outra sala (pelo prefixo), em vez de só recusar.
     if (error.message.includes("ROOM_BUSY")) {
-      return {
-        ok: false,
-        error:
-          "A sala/cadeira já está ocupada por um atendimento não concluído. Conclua-o antes de chamar outro cliente para esta sala.",
-      };
+      return { ok: false, error: SALA_OCUPADA };
     }
     // VD3-4 (0424, A4): presencial sem sala — quem chama escolhe a sala.
     if (error.message.includes("ROOM_REQUIRED")) {

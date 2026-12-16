@@ -708,6 +708,7 @@ export default async function AtendimentoPage(
       // A gravação da consulta precisa saber em que unidade guardar o áudio.
       clinicId: a.clinic_id ?? null,
       roomName: a.is_online ? "ONLINE" : (a.room?.name ?? null),
+      isOnline: Boolean(a.is_online),
       // H3.4b: carregado de um dia anterior ainda sem resolução.
       // OC-00029: só enquanto em aberto (o concluído hoje não é pendência).
       pendingSinceIso: pendenteDesde(apptDate, todayIsoDate, a.status),

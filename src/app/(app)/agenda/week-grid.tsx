@@ -2,7 +2,8 @@
 
 import { SeloEmAtraso } from "@/components/selo-em-atraso";
 import Link from "next/link";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { CancelarAgendamentoDialog, type AlvoDoCancelamento } from "./cancelar-agendamento-dialog";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -192,6 +193,8 @@ export function WeekGrid({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  // AP227: cancelar pergunta quem desmarcou.
+  const [cancelando, setCancelando] = useState<AlvoDoCancelamento | null>(null);
   const weekStart = new Date(weekStartIso);
   const today = new Date();
 
@@ -203,6 +206,10 @@ export function WeekGrid({
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   function setStatus(appointment: AgendaAppointment, status: AppointmentStatus) {
+    if (status === "cancelled") {
+      setCancelando({ appointmentId: appointment.id, clientName: appointment.clients?.full_name ?? null });
+      return;
+    }
     startTransition(async () => {
       const result = await updateAppointmentStatus(appointment.id, status);
       if (result.ok) {
@@ -466,6 +473,7 @@ export function WeekGrid({
 
   return (
     <div className="space-y-3">
+      <CancelarAgendamentoDialog alvo={cancelando} onClose={() => setCancelando(null)} />
       {/* Color legend */}
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         {APPOINTMENT_STATUSES.map((status) => (

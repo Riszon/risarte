@@ -1,5 +1,6 @@
 "use client";
 
+import { RotuloDoEnvio } from "@/components/envio-de-arquivos";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, FileText } from "lucide-react";
@@ -129,7 +130,7 @@ export function DevolucaoDoParcelamento({ p, aoMudar }: { p: ParcelamentoDaVenda
           </label>
           <div className="flex gap-1">
             <Button size="sm" className="h-7 text-[11px]" disabled={ocupado} onClick={pedir}>
-              Enviar para autorização
+              <RotuloDoEnvio enviando={ocupado}>Enviar para autorização</RotuloDoEnvio>
             </Button>
             <Button size="sm" variant="ghost" className="h-7 text-[11px]" onClick={() => setAberto(false)}>
               Voltar

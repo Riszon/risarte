@@ -73,6 +73,60 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   no_show: "Faltou",
 };
 
+/**
+ * AP227 (OC-00053, decisão do dono 16/12/2026): quem desmarcou. Obrigatório
+ * ao cancelar (o banco recusa sem: CANCEL_ORIGIN_REQUIRED, 0447); o motivo é
+ * opcional. Os valores são os do `check` de `appointments.cancel_origin`.
+ */
+export const CANCEL_ORIGINS = ["paciente", "clinica", "comercial"] as const;
+export type CancelOrigin = (typeof CANCEL_ORIGINS)[number];
+
+export const CANCEL_ORIGIN_LABELS: Record<CancelOrigin, string> = {
+  paciente: "Paciente",
+  clinica: "Clínica",
+  comercial: "Comercial",
+};
+
+export const CANCEL_NOTE_MAX = 500;
+
+export type Cancelamento = { origem: CancelOrigin; motivo?: string | null };
+
+/** Confere o cancelamento antes de gravar: a origem é obrigatória; o motivo, curto. */
+export function conferirCancelamento(
+  c: { origem?: string | null; motivo?: string | null } | null | undefined
+): { ok: true; origem: CancelOrigin; motivo: string | null } | { ok: false; error: string } {
+  const origem = c?.origem ?? null;
+  if (!origem || !(CANCEL_ORIGINS as readonly string[]).includes(origem)) {
+    return { ok: false, error: "Diga quem desmarcou: paciente, clínica ou comercial." };
+  }
+  const motivo = (c?.motivo ?? "").trim();
+  if (motivo.length > CANCEL_NOTE_MAX) {
+    return { ok: false, error: `O motivo pode ter até ${CANCEL_NOTE_MAX} caracteres.` };
+  }
+  return { ok: true, origem: origem as CancelOrigin, motivo: motivo || null };
+}
+
+/**
+ * AP227: os cancelamentos contados por quem desmarcou. Os cancelados antes da
+ * 0447 (ou pelo sistema, como a transferência) não têm origem: "sem registro".
+ */
+export function contarPorQuemDesmarcou(
+  linhas: { cancel_origin: string | null }[]
+): Record<CancelOrigin | "sem_registro", number> {
+  const total: Record<CancelOrigin | "sem_registro", number> = {
+    paciente: 0,
+    clinica: 0,
+    comercial: 0,
+    sem_registro: 0,
+  };
+  for (const l of linhas) {
+    const o = l.cancel_origin;
+    if (o && (CANCEL_ORIGINS as readonly string[]).includes(o)) total[o as CancelOrigin] += 1;
+    else total.sem_registro += 1;
+  }
+  return total;
+}
+
 /** Which roles may be the assigned professional for each appointment type. */
 export const TYPE_PROVIDER_ROLES: Record<AppointmentType, UserRole[]> = {
   evaluation: ["clinical_coordinator"],
