@@ -113,7 +113,7 @@ export async function pdfDoDossie(d: DadosDoDossie): Promise<Uint8Array> {
   for (const l of d.linhas) {
     const anexos = d.semAnexos ? [] : l.anexos.filter((a) => d.arquivos.get(a.path));
     for (const a of anexos) numeros.set(a, ++n);
-    const validade = !l.valid_until ? "" : l.situacao === "vencido" || l.situacao === "em_renovacao" ? ` · venceu em ${formatIsoDateBr(l.valid_until)}` : ` · válido até ${formatIsoDateBr(l.valid_until)}`;
+    const validade = !l.valid_until ? "" : l.ja_venceu ? ` · venceu em ${formatIsoDateBr(l.valid_until)}` : ` · válido até ${formatIsoDateBr(l.valid_until)}`;
     escrever(`${l.code} — ${l.name}`, { tamanho: 10, fonte: negrito });
     const partes = [`${SITUACAO_ROTULO[l.situacao]}${validade}`];
     if (anexos.length) partes.push(anexos.map((a) => `${a.titulo}: anexo ${numeros.get(a)}`).join("; "));

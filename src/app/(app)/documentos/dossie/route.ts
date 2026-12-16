@@ -44,7 +44,7 @@ export async function GET(request: Request) {
     .eq("id", clinicId)
     .maybeSingle<{ name: string; legal_name: string | null; address: string | null; city: string | null; state: string | null }>();
 
-  const { linhas, total } = planoDoDossie(itens);
+  const { linhas, total } = planoDoDossie(itens, todayInBrazil());
   const semAnexos = total > LIMITE_DO_DOSSIE;
   const arquivos = new Map<string, Uint8Array | null>();
   if (!semAnexos) {

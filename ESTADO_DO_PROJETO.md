@@ -37,6 +37,15 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.519.1 — DOSSIÊ: EM RENOVAÇÃO QUE AINDA VALE NÃO SAI COMO VENCIDO (16/12/2026; sem migração)
+>
+> **AP228**, achado no teste da DOC3 no treino. `planoDoDossie(itens, hoje)`
+> marca `ja_venceu` pela validade contra o dia do dossiê (`todayInBrazil()`);
+> o índice só diz "venceu em" com ele, e o anexo do documento em renovação sai
+> "Versão em vigor" antes do vencimento. As notas do índice não repetem mais o
+> rótulo da situação. EV-422; manual 13h. Testes provados quebrando. Não visto
+> na tela depois da correção.
+
 > ## 🧭 0.519.0 — DOCUMENTOS, DOC3: PAINÉIS E NOTA (16/12/2026; migração 5003; Documentos 0.3.0)
 >
 > Plano aprovado com F1–F7 (`docs/documentos/DOC3-PLANO.md`); estado no
