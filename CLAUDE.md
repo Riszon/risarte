@@ -541,8 +541,10 @@ Syncthing se comportarem de forma estranha.**
   CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**
   (`validateDocument`); ⚠️ **"Tentar de novo" lê de novo quem paga**: ao
   recriar `corporate_charge_retry`, partir da 4035. Ensaio 8/8, desfeito;
-  ✅ 4035 no TREINO. ✅ No `main` (PR #14, 16/12/2026). Falta a 4035 na
-  produção (o dono) e responder o OC-00052.
+  ✅ 4035 no TREINO. ✅ No `main` (PR #14, 16/12/2026). ✅ 4035 na
+  PRODUÇÃO (o dono, 16/12/2026, "resultado esperado"; não conferido de fora).
+  OC-00052 respondido e AP224 fechado; falta a equipe trocar o tipo da empresa
+  do relato para CAEPF e usar "Tentar de novo". Não visto na tela.
   ⚠️ Nasceu como 4034 e foi renumerada na junção (a 4034 é o MED do Pix); no
   treino ficou a linha órfã `4034_asa5_caepf…` no registro de migrações.
 - ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.517.2, sem migração; bloco
