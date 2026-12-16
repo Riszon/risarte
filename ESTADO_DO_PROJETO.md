@@ -37,6 +37,13 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.521.1 — DOCUMENTOS: A FICHA DO POP VOLTA A ABRIR (16/12/2026; migração 5005; Documentos 0.4.1; AP229)
+>
+> Achado testando a DOC4a no treino: a regra de leitura das tabelas `doc_norm_*`
+> chamava uma função fechada para o usuário logado, e a ficha abria 404. A 5005
+> troca por uma porta aberta (`doc_norm_i_edit`). Detalhe e o teste na tela em
+> `docs/documentos/ESTADO.md`. 5005 no treino; falta na produção.
+
 > ## 🧭 0.521.0 — DOCUMENTOS, DOC4a: POPs E ORIENTAÇÕES (16/12/2026; migração 5004; Documentos 0.4.0)
 >
 > A rede escreve (no formato do manual, ou com o arquivo pronto), envia para
