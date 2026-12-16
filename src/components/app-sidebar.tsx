@@ -7,6 +7,7 @@ import { ChevronDown, Wifi } from "lucide-react";
 import {
   BarChart3,
   BookOpen,
+  BookOpenCheck,
   Briefcase,
   Building2,
   Calendar,
@@ -262,6 +263,15 @@ const DOCUMENTOS_ITEM = {
   icon: FolderCheck,
 };
 
+// 5004 (DOC4a, G1): os POPs e orientações publicados para a pessoa. Aberto a
+// toda a equipe, mesmo sem o módulo Documentos (D2 vale para o resto); quem
+// tem o módulo chega pelo botão "Para ler" de lá.
+const PARA_LER_ITEM = {
+  href: "/documentos/leitura",
+  label: "Para ler",
+  icon: BookOpenCheck,
+};
+
 // Rita 0A.7 (3006): a assistente virtual do WhatsApp — o que ela sabe de cada
 // unidade, o que falta para ligar e o interruptor. Quem vê é a matriz
 // (`modulo.rita`).
@@ -510,6 +520,8 @@ export function AppSidebar({
   }
   if (canViewDocumentos) {
     navItems = [...navItems, DOCUMENTOS_ITEM];
+  } else {
+    navItems = [...navItems, PARA_LER_ITEM];
   }
   if (canViewIndica) {
     navItems = [...navItems, INDICA_ITEM];
