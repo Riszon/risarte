@@ -12,7 +12,17 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 16/12/2026, conferência 15·86·39·true·1·0; conferido de fora: sem login
 `doc_network_panel` e `doc_network_snapshot_now` recusam com "permission
 denied" e `doc_score_snapshots` não entrega nada). Falta o PR e o teste na
-tela. **Não visto na tela.**
+tela. ✅ **No `main` (PR #15, core 0.519.0).** ✅ **Testada na tela do treino pela
+nuvem (16/12/2026, contas `agente-*`, desativadas no fim):** painel da unidade
+(Unidade Teste: 4,0%, vermelho, o porquê e o que fazer agora), dossiê de
+Bombeiros, Vigilância, CRO e Trabalho (capa, índice, anexos; órgão inválido
+recusado com 400), painel da rede (mapa, quem ligar hoje, filtro por município,
+Apurar agora gravando a fotografia), planilha (3 abas) e Quem fiscaliza (marcar,
+o dossiê do Trabalho passar a trazer o SOC-04, desmarcar). Achado **AP228**: o
+índice do dossiê diz "venceu em" e "Versão anterior (vencida)" para documento em
+renovação que ainda não venceu, e repete o rótulo ("Pendente. Pendente: …").
+Resíduo no treino: fotografias de hoje refeitas; uma regra "SOC-04 vale no PR"
+criada por clique errado e apagada pela tela (fica na trilha de alterações).
 
 ### O que existe
 

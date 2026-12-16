@@ -427,7 +427,11 @@ Syncthing se comportarem de forma estranha.**
   (`_doc_score_of`); a rotina `doc_daily_run` foi recriada na 5003 (fotografia
   antes dos avisos): ao recriar, partir dela. ✅ 5003 no TREINO (ensaio 37/37)
   e na PRODUÇÃO (o dono, 16/12/2026, 15·86·39·true·1·0; conferido de fora).
-  Falta o PR e o teste na tela.
+  ✅ No `main` (PR #15, 0.519.0: a 0.518.0 foi do CAEPF). ✅ Testada na tela do
+  treino pela nuvem (16/12/2026): painel, dossiê (3 órgãos + recusa de órgão
+  inválido), painel da rede, Apurar agora, planilha, filtro, Quem fiscaliza.
+  Achado AP228 (texto do índice do dossiê em renovação). Contas de teste
+  desativadas.
 - **DOC2 (validade e alertas) no `main`** (PR #12; `docs/documentos/DOC2-PLANO.md`, E1–E7;
   bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
   é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,
