@@ -372,7 +372,7 @@ lançamento:
 
 | Onde | O que aparece |
 |---|---|
-| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo** |
+| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo**. A **observação** escrita ao lançar aparece na própria linha, abaixo de quem lançou *(desde a 0.517.2)* |
 | **Relatório de contas pagas** (PDF e planilha) | Colunas **Lançada por** e **Baixa por** |
 | **Recebíveis → Visão geral** | Coluna **Lançada / baixa**: quem lançou a parcela e quem deu a última baixa, com o **Histórico** |
 | **Conciliação** | *"Conciliada por…"*, *"Ignorada por…"*, *"Conciliação desfeita por…"* (data e hora), o **Histórico** de cada linha do extrato e, nas importações, quem importou e quem desfez |
@@ -8710,7 +8710,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 
 **Na ficha da empresa (aba Financeiro):** cada cobrança mostra se está no Asaas, quem emitiu (RisLife ou Franqueadora), o link da fatura, o boleto, o Pix e, na mensalidade, o **Relatório do mês**.
 - **Emitir no Asaas:** para a cobrança em aberto gerada antes da data de início.
-- **Tentar de novo:** quando a cobrança não saiu no Asaas.
+- **Tentar de novo:** quando a cobrança não saiu no Asaas. Ele lê de novo **quem paga pelo cadastro de agora**: corrigiu o documento da empresa, é só tentar de novo *(desde a 0.518.0)*.
 - **Editar, cancelar ou excluir:** o riSZon cancela no Asaas primeiro (e, ao editar, emite de novo já corrigida).
 - **Recebeu por fora:** com a cobrança no Asaas, o botão "Marcar pago" vira "Recebeu por fora": a cobrança do Asaas é cancelada e a baixa é feita aqui.
 - **Estornar uma cobrança paga pelo Asaas:** o estorno sai pelo Asaas (o saldo da conta e o da RisLife são conferidos antes).
@@ -8718,6 +8718,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 **Quem paga:**
 - A empresa, no CNPJ do documento da cobrança.
 - Empresa com **CAEPF, CNO ou NIF:** a cobrança sai no **CNPJ da matriz**; sem matriz, no **CPF do responsável**.
+- **O tipo do documento manda.** Um CAEPF cadastrado com o tipo **CNPJ** vai ao Asaas como CNPJ e é recusado (*"O CPF/CNPJ informado é inválido"*). Desde a 0.518.0 o cadastro confere os dígitos e avisa *"Este número não é um CNPJ, é um CAEPF"*; a cobrança de uma empresa cadastrada antes disso para com o aviso *"O documento da empresa não é um CNPJ válido…"*. O conserto: na ficha da empresa, aba **Documentos**, trocar o tipo para **CAEPF** (com o CPF do titular), conferir o **CPF do responsável** e usar **Tentar de novo**. A lista **"Antes de ligar: o cadastro das empresas"** da Central mostra as empresas nessa situação.
 - **Dependentes pagos à parte:** no CPF do titular ou de outro pagador. Para o outro pagador, informe o **e-mail ou o celular** (é para lá que o Asaas manda a cobrança).
 
 **O relatório do mês:** a foto do "Relatório detalhado" (titulares e dependentes) do dia em que a mensalidade foi gerada. O link vai na própria cobrança; a empresa abre sem login e imprime em PDF.

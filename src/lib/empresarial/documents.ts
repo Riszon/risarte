@@ -2,6 +2,8 @@
 // validação. Mesmas funções no navegador (enquanto digita) e no servidor (antes
 // de salvar) — igual ao padrão de src/lib/masks.ts.
 
+import { isValidCnpj, isValidCpf } from "@/lib/masks";
+
 export const DOC_TYPES = ["CNPJ", "CPF", "CAEPF", "CNO", "NIF"] as const;
 export type DocType = (typeof DOC_TYPES)[number];
 
@@ -153,7 +155,39 @@ export function documentDigits(type: DocType, value: string): string {
   return value.replace(/\D/g, "");
 }
 
-/** Valida o tamanho por tipo. Devolve null quando está ok, ou o erro em pt-BR. */
+/**
+ * CAEPF válido pelos dígitos verificadores (OC-00052). A Receita calcula como
+ * no CNPJ, sobre os 12 primeiros dígitos, e soma 12 ao par de dígitos
+ * (passando de 99, volta a contar do zero).
+ */
+export function isValidCaepf(value: string | null | undefined): boolean {
+  const d = (value ?? "").replace(/\D/g, "");
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const base = d.slice(0, 12);
+  const dv = (s: string) => {
+    const pesos = s.length === 12
+      ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+      : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    let sum = 0;
+    for (let i = 0; i < s.length; i++) sum += Number(s[i]) * pesos[i];
+    const r = sum % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  const d1 = dv(base);
+  const d2 = dv(base + d1);
+  const par = (d1 * 10 + d2 + 12) % 100;
+  return String(par).padStart(2, "0") === d.slice(12);
+}
+
+/**
+ * Valida o documento por tipo: o tamanho E, no CNPJ, no CAEPF e no CPF, os
+ * dígitos verificadores. Devolve null quando está ok, ou o erro em pt-BR.
+ *
+ * ⚠️ OC-00052: um CAEPF cadastrado com o tipo CNPJ (o padrão da tela) passava,
+ * porque só o tamanho era conferido — e o Asaas recusava a cobrança. Quando o
+ * número não confere no tipo escolhido mas confere no outro de 14 dígitos, a
+ * mensagem diz qual tipo trocar.
+ */
 export function validateDocument(type: DocType, value: string): string | null {
   const clean = documentDigits(type, value);
   if (type === "NIF") {
@@ -164,6 +198,19 @@ export function validateDocument(type: DocType, value: string): string | null {
   const expected = DOC_LENGTHS[type];
   if (expected && clean.length !== expected) {
     return `O ${type} deve ter ${expected} dígitos.`;
+  }
+  if (type === "CNPJ" && !isValidCnpj(clean)) {
+    return isValidCaepf(clean)
+      ? "Este número não é um CNPJ, é um CAEPF (produtor rural). Troque o tipo do documento para CAEPF."
+      : "O CNPJ não confere (dígito verificador). Confira o número.";
+  }
+  if (type === "CAEPF" && !isValidCaepf(clean)) {
+    return isValidCnpj(clean)
+      ? "Este número não é um CAEPF, é um CNPJ. Troque o tipo do documento para CNPJ."
+      : "O CAEPF não confere (dígito verificador). Confira o número.";
+  }
+  if (type === "CPF" && !isValidCpf(clean)) {
+    return "O CPF não confere (dígito verificador). Confira o número.";
   }
   return null;
 }

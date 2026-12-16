@@ -37,6 +37,45 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.518.0 — EMPRESA COM CAEPF SAI PELO ASAAS NO DOCUMENTO CERTO (16/12/2026; Empresarial 0.116.0, Asaas 0.36.0, migração 4035)
+>
+> **OC-00052 (produção) / AP224.** A mensalidade da empresa de produtor rural
+> voltava do Asaas com "CPF/CNPJ inválido": o documento era um **CAEPF
+> cadastrado com o tipo CNPJ** (o padrão da tela, que só conferia o tamanho).
+> A regra do CAEPF (decisão 4 da 4023: CNPJ da matriz, senão o CPF do
+> responsável — confirmada pelo dono em 16/12) só vale com o tipo CAEPF.
+> ⚠️ **`validateDocument` confere os dígitos** de CNPJ, CAEPF (`isValidCaepf`)
+> e CPF, e diz quando o CNPJ é um CAEPF (cadastro, aba Documentos, planilha):
+> empresa antiga com documento errado só salva os Dados Gerais depois de
+> corrigir. ⚠️ **"Tentar de novo" lê de novo quem paga** (`corporate_charge_retry`,
+> 4035): ao recriar, partir da 4035. `corporate_charge_prepare` devolve
+> `documento_invalido` (inserido por âncora, que aceita CRLF: o treino estava
+> gravado assim). A Central lista `documento_invalido` (no treino, 7 empresas
+> de teste). Ensaio 8/8 (`docs/asaas/ensaio-4035.sql`), desfeito; ✅ 4035 no
+> TREINO (true·true·true·0·true). ⏳ Falta: PR, a 4035 na produção pelo dono e
+> o "Tentar de novo" na cobrança da empresa do relato depois de trocar o tipo
+> para CAEPF. Não visto na tela.
+
+> ## 🧭 0.517.2 — A OBSERVAÇÃO DA CONTA A PAGAR APARECE + VARREDURA DOS RELATOS (16/12/2026; sem migração)
+>
+> **OC-00038:** a observação gravada ao lançar a conta a pagar (`payables.notes`,
+> já lida em `PayableView.notes`) não aparecia em tela nenhuma; agora sai na
+> linha da conta, abaixo de "lançada por" (`payables-board.tsx`). Manual 2.3,
+> EV-416. Não visto na tela. ⏳ No branch, aguarda PR/merge; o OC-00038 fica
+> aberto até ir ao ar.
+>
+> **Varredura dos relatos (pedido do dono), produção e treino:** dos 37 em
+> aberto/em análise ficaram 6 — os defeitos reais OC-00051 (AP209), OC-00050
+> (AP220), OC-00035 (AP213), OC-00178 treino (AP189), OC-00199 treino (AP200) e
+> o OC-00038. Itens novos AP209–AP222 (AP218, AP221 e AP222 são tarefas do
+> dono). ⚠️ `backlog -- ligar` sem `--banco-do-relato` liga o relato do TREINO:
+> para relato da produção, `--banco-do-relato producao` (o OC-00047 do treino
+> ficou ligado ao AP218 por engano, anotado no item).
+> ⚠️ **Renumerada de 4034 para 4035 na junção com o `main`** (16/12/2026): a 4034 é
+> o MED do Pix, da sessão do Asaas, já na produção. No treino a minha foi
+> registrada como `4034_asa5_caepf_do_empresarial_no_asaas.sql` (linha órfã no
+> registro; a 4035 é idempotente e reaplicada por cima).
+
 > ## 🧭 0.517.1 — DOCUMENTOS: A CONFIRMAÇÃO DIZ O QUE ACONTECEU (16/12/2026; sem migração; Documentos 0.2.1)
 >
 > Achado no teste da DOC2 na tela: devolver uma versão mostrava só "Feito.".
@@ -98,8 +137,12 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - **Provas:** ensaio no treino em transação desfeita 11/11
 >   (`docs/comercial/ensaio-0446.sql`; sem a migração, 2 falham); régua
 >   `follow-up-encerra-a-apresentacao.test.ts`, provada quebrando. ✅ 0446 no
->   TREINO (1·true·false·true·0). ⏳ Falta a PRODUÇÃO (o dono roda). **Não
->   visto na tela.**
+>   TREINO (1·true·false·true·0). ✅ No `main` pelo PR #9 (15/12/2026).
+>   ✅ **0446 na PRODUÇÃO** (o dono, 15/12/2026, "resultado esperado"; não
+>   conferido de fora). ✅ **Visto na tela do treino** (15/12/2026, Consultor
+>   de teste): iniciar a apresentação e clicar em Iniciar follow-up → "Follow-up
+>   iniciado.", cartão em Follow-up, atendimento `done` por quem chamou. Não
+>   visto: a tela de Atendimento da recepção.
 >
 > ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)
 >

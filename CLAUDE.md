@@ -524,12 +524,32 @@ Syncthing se comportarem de forma estranha.**
   a senha não foi guardada: para reusar, reativar e pôr senha nova. Resíduo no
   treino: RUT-00037 com o plano aprovado, em Apresentados, resumo de teste, e
   9 avisos a 8 pessoas.
-- 🟡 **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
+- ✅ **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
   no ESTADO).** "Iniciar follow-up" encerra a apresentação em atendimento.
   ⚠️ **Ao recriar `commercial_start_followup`, partir da 0446** (a chamada a
   `update_attendance`; régua `follow-up-encerra-a-apresentacao.test.ts`).
-  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). Só no branch:
-  falta o PR, a PRODUÇÃO (o dono roda) e o teste na tela. Não visto na tela.
+  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). ✅ No `main` (PR #9, 15/12/2026).
+  ✅ 0446 na PRODUÇÃO (o dono, 15/12/2026, "resultado esperado"; não
+  conferido de fora). ✅ Testado na tela do treino pela nuvem (15/12/2026,
+  conta `agente-consultor@example.com`, reativada e desativada de novo):
+  "Follow-up iniciado.", cartão em Follow-up e atendimento concluído por quem
+  chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
+  recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
+  em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
+- 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.518.0, Empresarial 0.116.0,
+  Asaas 0.36.0, migração **4035**; bloco 0.518.0 no ESTADO).** CAEPF com o tipo
+  CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**
+  (`validateDocument`); ⚠️ **"Tentar de novo" lê de novo quem paga**: ao
+  recriar `corporate_charge_retry`, partir da 4035. Ensaio 8/8, desfeito;
+  ✅ 4035 no TREINO. Falta o merge, a 4035 na produção e responder o OC-00052.
+  ⚠️ Nasceu como 4034 e foi renumerada na junção (a 4034 é o MED do Pix); no
+  treino ficou a linha órfã `4034_asa5_caepf…` no registro de migrações.
+- ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.517.2, sem migração; bloco
+  0.517.2 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
+  aberto/análise de propósito (defeitos com AP e o OC-00038). Novos AP209–AP222.
+  ⚠️ **`backlog -- ligar` liga o relato do TREINO por padrão**: relato da
+  produção leva `--banco-do-relato producao`. ⚠️ **0.517.2 (OC-00038) só no
+  branch:** falta PR e merge; depois, fechar o OC-00038 com a versão.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba
