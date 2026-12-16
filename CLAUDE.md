@@ -428,7 +428,8 @@ Syncthing se comportarem de forma estranha.**
   regra** (`_doc_norm_targets(norma, pessoa?)`; com a pessoa, recorta só as
   funções dela). ⚠️ **Normativo fora do checklist**: `_doc_checklist_raw` e
   `doc_daily_run` recriadas na 5004; ao recriar, partir dela. ✅ 5004 no TREINO
-  (ensaio 47/47). Falta: 5004 na produção, PR, teste na tela; depois a DOC4b
+  (ensaio 47/47) e na PRODUÇÃO (o dono, 16/12/2026, 8·16·16·2·0·0; conferido
+  de fora). Falta: PR, teste na tela; depois a DOC4b
   (5005: adoção pela unidade, SAN-03/04, pergunta, painéis).
 
 - 🟡 **DOC3 (painéis e nota) no branch** (`docs/documentos/DOC3-PLANO.md`, F1–F7;

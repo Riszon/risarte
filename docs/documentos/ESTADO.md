@@ -9,7 +9,9 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC4-PLANO.md`
 (G1–G12 aprovadas pelo dono em 16/12/2026; esta é a 1ª parte, G12).
 ✅ **5004 aplicada no TREINO** (16/12/2026; conferência 8·16·16·2·0·0).
-**Falta:** a 5004 na PRODUÇÃO, o PR e o teste na tela do treino.
+✅ **5004 aplicada na PRODUÇÃO** (o dono, 16/12/2026, conferência 8·16·16·2·0·0;
+conferido de fora: sem login `doc_my_reading` e `doc_norm_admin_list` recusam com
+"permission denied"). **Falta:** o PR e o teste na tela do treino.
 
 ### O que existe
 

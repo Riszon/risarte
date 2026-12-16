@@ -48,7 +48,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > quem não tem o módulo e no portal (G1). Pacote inicial de 16 rascunhos.
 > Normativo fora do checklist (`_doc_checklist_raw` recriada a partir da
 > 5002). Ensaio 47/47; EV-424; manual 13i. Detalhe em
-> `docs/documentos/ESTADO.md`. Falta: 5004 na produção, PR e teste na tela.
+> `docs/documentos/ESTADO.md`. 5004 na produção (o dono, 16/12/2026,
+> 8·16·16·2·0·0; conferido de fora). Falta: PR e teste na tela.
 
 > ## 🧭 0.520.0 — CHAMAR EM OUTRA SALA, QUEM DESMARCOU E O ANDAMENTO DO ENVIO (16/12/2026; migração 0447)
 >
