@@ -6,10 +6,25 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
 ## DOC2 — validade e alertas (Documentos 0.2.0, core 0.517.0, migração 5002)
 
-**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano
+**Situação:** no `main` (PR #12, 15/12/2026). Plano
 `DOC2-PLANO.md` (E1–E7 aprovadas pelo dono em 15/12/2026). **5002 aplicada no
 TREINO** (15/12/2026, `treino:sql -- aplicar`, e de novo com `--de-novo`). ✅ **5002 na PRODUÇÃO** (o dono, 15/12/2026, conferência 13·112·111·raio_x_extraoral·1·0; conferido de fora: sem login `doc_review_queue` e `doc_daily_run` recusam com "permission denied" e `doc_renewals` existe e não entrega nada).
-**Não visto na tela.**
+✅ **Testado na tela do treino pela nuvem (16/12/2026, 0.517.0)**, com as contas
+`agente-consultor` e `agente-admin2` (Admin Master), na Risarte Unidade Teste:
+envio do BOM-01 → "Em conferência" e quadro "Para conferir"; devolver com
+motivo → "Devolvido" com o motivo na linha e aviso no sino (aba Documentos) só
+para quem enviou; versão 2 → aceita → "A vencer · faltam 60 dias", fila vazia;
+protocolo → "Em renovação" com o número e "segura os avisos até"; "Abrir
+protocolo" abre por link assinado (PDF, 200); filtro "Vencem em 90 dias";
+Vencimentos (fevereiro de 2027 com alvará e bombeiros); ficha com as duas
+versões, o quadro de protocolos e a linha do tempo. Nenhum erro de página.
+**Não provado:** o Responsável (lista vazia, o esperado pela D2: ninguém da
+unidade vê o módulo) e a rotina diária na tela. Achado: a confirmação do
+"Devolver" dizia só "Feito." (corrigido na 0.517.1, Documentos 0.2.1).
+⚠️ **Resíduo no treino:** DOC-000021 (BOM-01, vale até 13/02/2027, protocolo
+PROT-TESTE-777 até 15/03/2027) e DOC-000005 (alvará, até 10/02/2027), ambos de
+teste e de peso 5: quando vencerem, a rotina do treino avisa o Admin Master
+"Documento que impede funcionar venceu". Contas de teste desativadas de novo.
 
 ### O que existe
 

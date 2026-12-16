@@ -37,6 +37,12 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.517.1 — DOCUMENTOS: A CONFIRMAÇÃO DIZ O QUE ACONTECEU (16/12/2026; sem migração; Documentos 0.2.1)
+>
+> Achado no teste da DOC2 na tela: devolver uma versão mostrava só "Feito.".
+> `DialogoDeMotivo` ganhou `sucesso` (obrigatório): cada uso diz o que
+> aconteceu (devolver, pedir/recusar/desfazer o "não se aplica").
+
 > ## 🧭 0.517.0 — DOCUMENTOS, DOC2: VALIDADE E ALERTAS (15/12/2026; migração 5002; Documentos 0.2.0)
 >
 > Plano aprovado com E1–E7 (`docs/documentos/DOC2-PLANO.md`); estado no
@@ -50,7 +56,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > conta por pessoa** (`_doc_user_can`, `_doc_user_clinic_ids`); `doc_can` e
 > companhia são atalhos para quem chama. Ao recriar, partir da 5002. Ensaio no
 > treino 39/39, desfeito; 5002 aplicada no treino e na produção (o dono, 15/12/2026; conferido de fora).
-> Não visto na tela.
+> ✅ Testado na tela do treino em 16/12/2026 (bloco DOC2 no ESTADO do módulo).
 
 > ## 🧭 0.514.1 — DOCUMENTOS: O BOTÃO "NOVA VERSÃO" DA FICHA (15/12/2026; sem migração)
 >

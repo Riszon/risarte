@@ -37,6 +37,7 @@ export function ConferirVersao({ versionId }: { versionId: string }) {
         rotulo="O que está errado"
         minimo={5}
         confirmar="Devolver"
+        sucesso="Versão devolvida: a unidade recebe o motivo no sino."
         variante="destructive"
         aoConfirmar={(m) => conferirVersao(versionId, false, m)}
       >

@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.517.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "Documentos: a confirmação diz o que aconteceu (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao devolver uma versão, recusar ou pedir um \"não se aplica\" e voltar a exigir um documento, a mensagem de confirmação passou a dizer o que aconteceu (por exemplo, \"Versão devolvida: a unidade recebe o motivo no sino\"), em vez de só \"Feito\".",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.517.0",
     data: "2026-12-15",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5002, DOCUMENTOS_MIGRATION).
