@@ -43,8 +43,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > marca `ja_venceu` pela validade contra o dia do dossiê (`todayInBrazil()`);
 > o índice só diz "venceu em" com ele, e o anexo do documento em renovação sai
 > "Versão em vigor" antes do vencimento. As notas do índice não repetem mais o
-> rótulo da situação. EV-422; manual 13h. Testes provados quebrando. Não visto
-> na tela depois da correção.
+> rótulo da situação. EV-422; manual 13h. Testes provados quebrando. No `main`
+> (PR #16) e visto no treino publicado em 16/12/2026: o dossiê dos Bombeiros
+> diz "Em renovação · válido até 13/02/2027" e "Versão em vigor". AP228 fechado.
 
 > ## 🧭 0.519.0 — DOCUMENTOS, DOC3: PAINÉIS E NOTA (16/12/2026; migração 5003; Documentos 0.3.0)
 >

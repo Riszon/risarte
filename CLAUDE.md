@@ -431,7 +431,8 @@ Syncthing se comportarem de forma estranha.**
   treino pela nuvem (16/12/2026): painel, dossiê (3 órgãos + recusa de órgão
   inválido), painel da rede, Apurar agora, planilha, filtro, Quem fiscaliza.
   Achado AP228 (texto do índice do dossiê em renovação), corrigido na 0.519.1
-  (sem migração; `planoDoDossie(itens, hoje)`). Contas de teste desativadas.
+  (sem migração; `planoDoDossie(itens, hoje)`; PR #16 no `main`, visto no treino
+  publicado em 16/12/2026; AP228 fechado). Contas de teste desativadas.
 - **DOC2 (validade e alertas) no `main`** (PR #12; `docs/documentos/DOC2-PLANO.md`, E1–E7;
   bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
   é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,

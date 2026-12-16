@@ -22,6 +22,7 @@ o dossiê do Trabalho passar a trazer o SOC-04, desmarcar). Achado **AP228**: o
 índice do dossiê diz "venceu em" e "Versão anterior (vencida)" para documento em
 renovação que ainda não venceu, e repete o rótulo ("Pendente. Pendente: …"). ✅ **AP228 corrigido na 0.519.1** (sem migração): `planoDoDossie(itens, hoje)`
 marca `ja_venceu` pela data do dossiê; "Versão em vigor" antes do vencimento.
+No `main` (PR #16) e visto no treino publicado (16/12/2026); AP228 fechado.
 Resíduo no treino: fotografias de hoje refeitas; uma regra "SOC-04 vale no PR"
 criada por clique errado e apagada pela tela (fica na trilha de alterações).
 
