@@ -1,5 +1,6 @@
 "use client";
 
+import { RotuloDoEnvio } from "@/components/envio-de-arquivos";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -131,7 +132,7 @@ export function DevolucaoDoDistrato({ d, clinicId }: { d: DistratoLido; clinicId
             <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="block text-xs" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} />
           </label>
           <Button size="sm" className="h-7 text-xs" disabled={ocupado} onClick={pedir}>
-            Pedir a devolução
+            <RotuloDoEnvio enviando={ocupado}>Pedir a devolução</RotuloDoEnvio>
           </Button>
         </div>
       )}

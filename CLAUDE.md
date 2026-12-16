@@ -542,6 +542,15 @@ Syncthing se comportarem de forma estranha.**
   chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
   recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
   em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
+- 🟡 **Triagem dos relatos de 16/12 (nuvem; core 0.520.0, migração **0447**; bloco
+  0.520.0 no ESTADO).** OC-00055/AP225 (chamar em outra sala), OC-00053/AP227
+  (quem desmarcou, obrigatório) e OC-00054/AP226 (andamento do envio de
+  arquivos). ⚠️ **Cancelar agendamento exige a origem** (gatilho
+  `appointments_cancel_origin_guard`, só para quem cancela pela API): função
+  nova que cancele é `security definer` ou grava a origem. ⚠️ **Ordem: código
+  no `main` ANTES da 0447** (o código aguenta sem ela; o código antigo com ela
+  não cancela). Ensaio 12/12, desfeito; a 0447 NÃO foi aplicada no treino.
+  Não visto na tela.
 - 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.518.0, Empresarial 0.116.0,
   Asaas 0.36.0, migração **4035**; bloco 0.518.0 no ESTADO).** CAEPF com o tipo
   CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**

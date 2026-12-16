@@ -37,6 +37,38 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.520.0 — CHAMAR EM OUTRA SALA, QUEM DESMARCOU E O ANDAMENTO DO ENVIO (16/12/2026; migração 0447)
+>
+> **Triagem dos relatos de 16/12 (OC-00055, OC-00053, OC-00054; AP225, AP227,
+> AP226; decisões do dono no mesmo dia).**
+> - **Chamar em outra sala (AP225).** O banco já chamava numa sala escolhida
+>   (`call_attendance_with_room`, 0424); a tela só oferecia ao agendamento sem
+>   sala. Agora a sala marcada ocupada (`ROOM_BUSY`) abre **Em qual sala?**, e o
+>   menu do cartão em espera tem **Chamar em outra sala**. As salas vêm de
+>   `rooms_for_call` (0447): em atendimento, **reservada** (outro agendamento no
+>   mesmo horário — o gatilho `check_appointment_conflict` recusaria) ou livre;
+>   só a livre se escolhe. O encaixe passa por cima da reserva, como no gatilho.
+> - **Quem desmarcou (AP227).** ⚠️ **Cancelar exige a origem** (paciente,
+>   clínica, comercial; motivo opcional): `appointments.cancel_origin`,
+>   `cancel_note`, `cancelled_at`, `cancelled_by` e o gatilho
+>   `appointments_cancel_origin_guard` (`security invoker`, só cobra de quem
+>   cancela pela API: CANCEL_ORIGIN_REQUIRED). ⚠️ **Função nova que cancele
+>   agendamento: ou é `security definer`, ou grava a origem.** Tela nova que
+>   cancele usa `CancelarAgendamentoDialog` (a régua reprova
+>   `updateAppointmentStatus(…, "cancelled")` sem a origem). Aparece no detalhe
+>   do agendamento e em Relatórios (sem origem = "Sem registro").
+> - **Envio de arquivos (AP226).** `src/components/envio-de-arquivos.tsx`:
+>   andamento "Enviando 2 de 5" com barra, aviso do escolhido e não salvo e
+>   aviso do navegador ao sair — na avaliação, na ficha clínica e nos pedidos do
+>   prontuário; "Enviando…" no botão de cinco telas de um arquivo só. O que
+>   falha fica na lista para tentar de novo.
+> - ⚠️ **O código aguenta a janela da publicação** (sem a 0447, cancela sem a
+>   origem e lista as salas como antes). Ordem: o código no `main` primeiro,
+>   depois a 0447 nos bancos — com a 0447 e o código antigo, cancelar
+>   quebraria.
+> - Ensaio no treino 12/12 (desfeito). Régua
+>   `sala-cancelamento-envio.test.ts`, provada quebrando. Não visto na tela.
+
 > ## 🧭 0.519.0 — DOCUMENTOS, DOC3: PAINÉIS E NOTA (16/12/2026; migração 5003; Documentos 0.3.0)
 >
 > Plano aprovado com F1–F7 (`docs/documentos/DOC3-PLANO.md`); estado no

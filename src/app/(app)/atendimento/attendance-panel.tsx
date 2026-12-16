@@ -83,6 +83,10 @@ import {
 import { PerguntaDoFimDialog } from "../prontuarios/[id]/pergunta-do-fim-dialog";
 import { SalaAoChamarDialog, type ChamarSemSala } from "./sala-ao-chamar";
 import {
+  CancelarAgendamentoDialog,
+  type AlvoDoCancelamento,
+} from "../agenda/cancelar-agendamento-dialog";
+import {
   perguntaPendenteDoAtendimento,
   type PerguntaPendente,
 } from "../prontuarios/[id]/fim-do-tratamento-actions";
@@ -104,6 +108,8 @@ export type PanelAppointment = {
   clinicId?: string | null;
   /** Sala/cadeira do atendimento (ou "ONLINE") — confirmação de check-in (H3.5). */
   roomName?: string | null;
+  /** AP225: atendimento online não tem sala — não oferece "Chamar em outra sala". */
+  isOnline?: boolean;
   /** H3.4b: dia (YYYY-MM-DD) desde quando está pendente, se veio de dia anterior. */
   pendingSinceIso?: string | null;
   /** OC-00091: agendado para outro dia (futuro), mas já em atendimento. */
@@ -466,6 +472,8 @@ export function AttendancePanel({
 
   // VD3-4 (0424, A4): o atendimento presencial sem sala pede a sala ao chamar.
   const [semSala, setSemSala] = useState<ChamarSemSala | null>(null);
+  // AP227 (OC-00053): cancelar pergunta quem desmarcou.
+  const [cancelando, setCancelando] = useState<AlvoDoCancelamento | null>(null);
 
   function run(
     action: () => Promise<{ ok: boolean; error?: string }>,
@@ -481,12 +489,46 @@ export function AttendancePanel({
         if (onSuccess) onSuccess();
         else router.refresh();
       } else if (chamando && result.error?.startsWith("ROOM_REQUIRED:")) {
-        setSemSala({ ...chamando, depois: onSuccess ?? (() => router.refresh()) });
+        setSemSala({ ...chamando, depois: onSuccess ?? (() => router.refresh()), motivo: "sem_sala" });
+      } else if (chamando && result.error?.startsWith("ROOM_BUSY:")) {
+        // AP225 (OC-00055): a sala marcada está ocupada — escolher outra.
+        setSemSala({ ...chamando, depois: onSuccess ?? (() => router.refresh()), motivo: "ocupada" });
       } else {
         toast.error(result.error ?? "Algo deu errado.");
       }
     });
   }
+
+  // O que acontece depois de chamar (botão "Chamar" e "Chamar em outra sala").
+  const depoisDeChamar = (a: PanelAppointment) =>
+    () => {
+      // ⚠️ A GRAVAÇÃO COMEÇA AQUI, NESTE CLIQUE, e não
+      // ao abrir a tela seguinte: o navegador só abre o
+      // microfone a partir de um gesto da pessoa. É
+      // também o que o relato OC-00060 pediu — gravar
+      // junto com o início do atendimento, para não
+      // depender de alguém lembrar de ligar.
+      if (
+        a.clientId &&
+        a.clinicId &&
+        (TIPOS_QUE_GRAVAM as readonly string[]).includes(a.type)
+      ) {
+        pedirGravacao({
+          clientId: a.clientId,
+          clinicId: a.clinicId,
+          clientName: a.clientName,
+          appointmentId: a.id,
+        });
+      }
+      // OC-00085: avaliação e reavaliação abrem o
+      // COCKPIT — é lá que elas terminam.
+      const ehAvaliacao = (TIPOS_QUE_GRAVAM as readonly string[]).includes(a.type);
+      if (a.clientId) {
+        router.push(
+          ehAvaliacao ? `/avaliacao/${a.clientId}` : `/prontuarios/${a.clientId}`
+        );
+      } else router.refresh();
+    };
 
   // Only whoever called the client may conclude (Admin always; the assigned
   // provider as a fallback when nobody is recorded as the caller).
@@ -707,6 +749,7 @@ export function AttendancePanel({
       {/* 0418: a pergunta do fim do plano, que não fecha sem resposta. */}
       <PerguntaDoFimDialog pergunta={perguntaDoFim} onRespondida={() => setPerguntaDoFim(null)} />
       <SalaAoChamarDialog alvo={semSala} onClose={() => setSemSala(null)} />
+      <CancelarAgendamentoDialog alvo={cancelando} onClose={() => setCancelando(null)} />
       {/* OC-00085: encerrar a avaliação interrompida, com motivo. */}
       <Dialog
         open={encerrarSemEnviar !== null}
@@ -1112,14 +1155,10 @@ export function AttendancePanel({
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() =>
-                                run(
-                                  () =>
-                                    updateAppointmentStatus(a.id, "cancelled"),
-                                  `${a.clientName}: agendamento cancelado.`
-                                )
+                                setCancelando({ appointmentId: a.id, clientName: a.clientName })
                               }
                             >
-                              Cancelou em cima da hora
+                              Cancelar agendamento
                             </DropdownMenuItem>
                             {canSwapProvider && a.providerUserId && (
                               <>
@@ -1166,34 +1205,7 @@ export function AttendancePanel({
                           run(
                             () => updateAttendance(a.id, "in_service"),
                             `${a.clientName} chamado(a).`,
-                            () => {
-                              // ⚠️ A GRAVAÇÃO COMEÇA AQUI, NESTE CLIQUE, e não
-                              // ao abrir a tela seguinte: o navegador só abre o
-                              // microfone a partir de um gesto da pessoa. É
-                              // também o que o relato OC-00060 pediu — gravar
-                              // junto com o início do atendimento, para não
-                              // depender de alguém lembrar de ligar.
-                              if (
-                                a.clientId &&
-                                a.clinicId &&
-                                (TIPOS_QUE_GRAVAM as readonly string[]).includes(a.type)
-                              ) {
-                                pedirGravacao({
-                                  clientId: a.clientId,
-                                  clinicId: a.clinicId,
-                                  clientName: a.clientName,
-                                  appointmentId: a.id,
-                                });
-                              }
-                              // OC-00085: avaliação e reavaliação abrem o
-                              // COCKPIT — é lá que elas terminam.
-                              const ehAvaliacao = (TIPOS_QUE_GRAVAM as readonly string[]).includes(a.type);
-                              if (a.clientId) {
-                                router.push(
-                                  ehAvaliacao ? `/avaliacao/${a.clientId}` : `/prontuarios/${a.clientId}`
-                                );
-                              } else router.refresh();
-                            },
+                            depoisDeChamar(a),
                             { appointmentId: a.id, clientName: a.clientName }
                           )
                         }
@@ -1205,6 +1217,7 @@ export function AttendancePanel({
                     {(canCheckIn ||
                       isAdmin ||
                       a.providerUserId === currentUserId ||
+                      (canCallRow(a) && !a.isOnline) ||
                       (canSwapProvider && Boolean(a.providerUserId))) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger
@@ -1222,6 +1235,23 @@ export function AttendancePanel({
                         />
                         <DropdownMenuContent align="end" className="w-52">
                           <DropdownMenuGroup>
+                            {/* AP225 (OC-00055): a sala marcada está ocupada ou em manutenção. */}
+                            {canCallRow(a) &&
+                              !a.isOnline &&
+                              !(a.clientId && busyClientIds.has(a.clientId)) && (
+                                <DropdownMenuItem
+                                  onClick={() =>
+                                    setSemSala({
+                                      appointmentId: a.id,
+                                      clientName: a.clientName,
+                                      depois: depoisDeChamar(a),
+                                      motivo: "trocar",
+                                    })
+                                  }
+                                >
+                                  Chamar em outra sala
+                                </DropdownMenuItem>
+                              )}
                             {canSwapProvider && a.providerUserId && (
                               <DropdownMenuItem onClick={() => openSwap(a)}>
                                 Trocar profissional
