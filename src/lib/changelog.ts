@@ -62,6 +62,36 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.519.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5003, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: nota de conformidade, painel da unidade, painel da rede e dossiê de fiscalização (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Cada unidade ganhou uma nota de conformidade, com cor: verde a partir de 90%, vermelha abaixo de 70% ou com documento que impede funcionar vencido, pendente ou devolvido. O botão Painel, em Documentos, mostra a nota, o porquê da cor, o que fazer agora, a nota por categoria e a evolução.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No painel da unidade, Gerar dossiê monta um PDF para a fiscalização (Vigilância, CRO, Bombeiros, Trabalho ou Prefeitura): capa, índice com a situação de cada documento e os documentos em vigor anexados.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Para a franqueadora, o Painel da rede mostra a nota de cada unidade num mapa de calor por categoria, quem ligar hoje, os vencimentos da rede por mês, os tipos com pior adesão e baixa tudo em planilha.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.518.0",
     data: "2026-12-16",
     // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).

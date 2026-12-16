@@ -894,6 +894,14 @@ export const CAPACIDADES: Capability[] = [
         padrao: [],
       },
       {
+        id: "acao.documentos.painel_rede",
+        rotulo: "Ver o painel da rede",
+        grupo: GRUPO,
+        descricao: "Ver a nota de conformidade de todas as unidades do alcance da pessoa: mapa de calor, quem ligar hoje, vencimentos da rede, adesão por tipo e a planilha (DOC3).",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
         id: "acao.documentos.ver_gestao",
         rotulo: "Ver documentos da gestão",
         grupo: GRUPO,

@@ -8,3 +8,8 @@ import { pode, type SessionContext } from "@/lib/auth";
 export function canViewDocumentos(session: SessionContext): boolean {
   return pode(session, "modulo.documentos");
 }
+
+/** O painel da rede (DOC3). O banco confere de novo (`doc_network_panel`). */
+export function canViewDocumentosRede(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.painel_rede");
+}

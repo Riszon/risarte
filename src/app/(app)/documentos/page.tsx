@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarClock, FolderCheck, ListChecks, Settings2 } from "lucide-react";
+import { CalendarClock, FolderCheck, Gauge, ListChecks, Network, Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -9,7 +9,7 @@ import { CampoDeBusca } from "@/components/campo-de-busca";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
-import { canViewDocumentos } from "@/lib/documentos/access";
+import { canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
 import {
   candidatosAResponsavel,
   checklist,
@@ -130,6 +130,16 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
         descricao="O que cada unidade precisa ter, o que já tem e o que falta. O checklist se monta sozinho a partir dos tipos de documento e das características da unidade."
       >
         <div className="flex flex-wrap gap-2">
+          {unidade && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/painel${qs(unidade.id)}`} />}>
+              <Gauge className="size-4" /> Painel
+            </Button>
+          )}
+          {canViewDocumentosRede(session) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/rede" />}>
+              <Network className="size-4" /> Painel da rede
+            </Button>
+          )}
           {unidade && (
             <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/caracteristicas${qs(unidade.id)}`} />}>
               <ListChecks className="size-4" /> Características

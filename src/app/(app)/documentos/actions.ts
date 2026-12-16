@@ -405,3 +405,31 @@ export async function definirResponsavel(clinicId: string, typeId: string, userI
   revalidatePath("/documentos", "layout");
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// DOC3 (5003): apurar a nota da rede e quem fiscaliza cada tipo
+// ---------------------------------------------------------------------------
+
+/** "Apurar agora" do painel da rede: o banco confere a permissão e o alcance. */
+export async function apurarRede(): Promise<Resultado<{ unidades: number }>> {
+  await getSessionContext();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_network_snapshot_now");
+  if (error) return erro(error, "Não foi possível apurar agora.");
+  revalidatePath("/documentos/rede");
+  return { ok: true, unidades: Number(data ?? 0) };
+}
+
+const ORGAOS_VALIDOS = new Set(["vigilancia", "cro", "bombeiros", "trabalho", "prefeitura"]);
+
+/** Quem fiscaliza o tipo (o dossiê de fiscalização usa esta lista). */
+export async function definirOrgaos(typeId: string, orgaos: string[]): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(typeId)) return { ok: false, error: "Pedido inválido." };
+  const lista = [...new Set(orgaos.filter((o) => ORGAOS_VALIDOS.has(o)))];
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_set_inspected_by", { p_type_id: typeId, p_bodies: lista });
+  if (error) return erro(error, "Não foi possível salvar quem fiscaliza.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}

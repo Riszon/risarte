@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { normalizarSituacao, type Situacao, type TipoDeValidade } from "./regras";
+import { lerNota, type ItemDoDossie, type Nota, type Orgao, type Ponto, type UnidadeNoPainel } from "./nota";
 
 /**
  * LEITURAS DO MÓDULO DOCUMENTOS. Todas pela sessão da pessoa: o banco (5001, 5002)
@@ -152,6 +153,7 @@ export type Poderes = {
   aprovarDispensa: boolean;
   configurar: boolean;
   conferir: boolean;
+  painelRede: boolean;
 };
 
 /** O que a pessoa pode nesta unidade — perguntado ao banco (ele é quem decide). */
@@ -159,12 +161,162 @@ export async function poderesNaUnidade(clinicId: string | null): Promise<Poderes
   const supabase = await createClient();
   const pergunta = (cap: string, clinic: string | null) =>
     supabase.rpc("doc_can", { p_capability: cap, p_clinic_id: clinic }).then((r) => r.data === true);
-  const [caracteristicas, pedirDispensa, aprovarDispensa, configurar, conferir] = await Promise.all([
+  const [caracteristicas, pedirDispensa, aprovarDispensa, configurar, conferir, painelRede] = await Promise.all([
     clinicId ? pergunta("acao.documentos.caracteristicas", clinicId) : Promise.resolve(false),
     clinicId ? pergunta("acao.documentos.pedir_dispensa", clinicId) : Promise.resolve(false),
     pergunta("acao.documentos.aprovar_dispensa", clinicId),
     pergunta("acao.documentos.configurar", null),
     pergunta("acao.documentos.conferir", null),
+    pergunta("acao.documentos.painel_rede", null),
   ]);
-  return { caracteristicas, pedirDispensa, aprovarDispensa, configurar, conferir };
+  return { caracteristicas, pedirDispensa, aprovarDispensa, configurar, conferir, painelRede };
+}
+
+// ---------------------------------------------------------------------------
+// DOC3 (5003): a nota, os painéis e o dossiê. A CONTA é do banco
+// (`_doc_score_of`); aqui só se lê.
+// ---------------------------------------------------------------------------
+
+/** A nota de AGORA de uma unidade (conta ao vivo, só ela). */
+export async function notaAgora(clinicId: string): Promise<{ nota: Nota | null; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_score_now", { p_clinic_id: clinicId });
+  if (error) console.error("documentos: nota:", error.message);
+  const linha = Array.isArray(data) ? data[0] : data;
+  return { nota: lerNota(linha as Record<string, unknown> | null), erro: Boolean(error) };
+}
+
+/** A evolução de uma unidade, das fotografias diárias. */
+export async function historicoDaUnidade(clinicId: string, dias = 365): Promise<{ pontos: Ponto[]; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_score_history", { p_clinic_id: clinicId, p_days: dias });
+  if (error) console.error("documentos: evolução:", error.message);
+  const pontos = ((data ?? []) as { day: string; score: number | string | null }[]).map((p) => ({
+    day: p.day,
+    score: p.score === null ? null : Number(p.score),
+  }));
+  return { pontos, erro: Boolean(error) };
+}
+
+/** As unidades do alcance do painel da rede, cada uma com a fotografia mais recente. */
+export async function painelDaRede(): Promise<{ unidades: UnidadeNoPainel[]; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_network_panel");
+  if (error) console.error("documentos: painel da rede:", error.message);
+  const unidades = ((data ?? []) as Record<string, unknown>[]).map((r) => ({
+    clinic_id: r.clinic_id as string,
+    clinic_name: r.clinic_name as string,
+    clinic_type: r.clinic_type as string,
+    state: (r.state as string) ?? null,
+    city: (r.city as string) ?? null,
+    day: (r.day as string) ?? null,
+    computed_at: (r.computed_at as string) ?? null,
+    nota: r.day ? lerNota(r) : null,
+  }));
+  return { unidades, erro: Boolean(error) };
+}
+
+export type PontoDaRede = { day: string; avg_score: number | null; verdes: number; amarelas: number; vermelhas: number };
+
+export async function historicoDaRede(ids: string[] | null, dias = 365): Promise<{ pontos: PontoDaRede[]; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_network_history", { p_clinic_ids: ids, p_days: dias });
+  if (error) console.error("documentos: evolução da rede:", error.message);
+  const pontos = ((data ?? []) as Record<string, unknown>[]).map((p) => ({
+    day: p.day as string,
+    avg_score: p.avg_score === null ? null : Number(p.avg_score),
+    verdes: Number(p.verdes ?? 0),
+    amarelas: Number(p.amarelas ?? 0),
+    vermelhas: Number(p.vermelhas ?? 0),
+  }));
+  return { pontos, erro: Boolean(error) };
+}
+
+export type AdesaoDoTipo = {
+  type_id: string;
+  type_code: string;
+  type_name: string;
+  root_category_name: string | null;
+  criticality: number;
+  units: number;
+  units_ok: number;
+  score: number | null;
+};
+
+export async function adesaoPorTipo(ids: string[] | null): Promise<{ tipos: AdesaoDoTipo[]; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_network_adherence", { p_clinic_ids: ids });
+  if (error) console.error("documentos: adesão:", error.message);
+  const tipos = ((data ?? []) as Record<string, unknown>[]).map((t) => ({
+    type_id: t.type_id as string,
+    type_code: t.type_code as string,
+    type_name: t.type_name as string,
+    root_category_name: (t.root_category_name as string) ?? null,
+    criticality: Number(t.criticality),
+    units: Number(t.units),
+    units_ok: Number(t.units_ok),
+    score: t.score === null ? null : Number(t.score),
+  }));
+  return { tipos, erro: Boolean(error) };
+}
+
+export type VencimentoDaRede = { month: string; type_id: string; type_code: string; type_name: string; units: number };
+
+export async function vencimentosDaRede(ids: string[] | null, meses = 12): Promise<{ itens: VencimentoDaRede[]; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_network_upcoming", { p_clinic_ids: ids, p_months: meses });
+  if (error) console.error("documentos: vencimentos da rede:", error.message);
+  const itens = ((data ?? []) as Record<string, unknown>[]).map((v) => ({
+    month: v.month as string,
+    type_id: v.type_id as string,
+    type_code: v.type_code as string,
+    type_name: v.type_name as string,
+    units: Number(v.units),
+  }));
+  return { itens, erro: Boolean(error) };
+}
+
+export type Regularizacao = {
+  fila: number;
+  fila_mais_antiga_dias: number | null;
+  conferencia_media_dias: number | null;
+  conferidas: number;
+  regularizacao_media_dias: number | null;
+  regularizadas_depois: number;
+  renovadas_antes: number;
+};
+
+export async function estatisticasDaConferencia(ids: string[] | null): Promise<{ dados: Regularizacao | null; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_regularization_stats", { p_clinic_ids: ids });
+  if (error) console.error("documentos: regularização:", error.message);
+  if (!data) return { dados: null, erro: Boolean(error) };
+  const d = data as Record<string, unknown>;
+  const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return {
+    dados: {
+      fila: Number(d.fila ?? 0),
+      fila_mais_antiga_dias: n(d.fila_mais_antiga_dias),
+      conferencia_media_dias: n(d.conferencia_media_dias),
+      conferidas: Number(d.conferidas ?? 0),
+      regularizacao_media_dias: n(d.regularizacao_media_dias),
+      regularizadas_depois: Number(d.regularizadas_depois ?? 0),
+      renovadas_antes: Number(d.renovadas_antes ?? 0),
+    },
+    erro: Boolean(error),
+  };
+}
+
+/** O índice do dossiê (5003): o banco recorta pelo sigilo e nunca devolve o nível pessoal. */
+export async function itensDoDossie(clinicId: string, orgao: Orgao): Promise<{ itens: ItemDoDossie[]; erro: boolean }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_dossier_items", { p_clinic_id: clinicId, p_body: orgao });
+  if (error) console.error("documentos: dossiê:", error.message);
+  const itens = ((data ?? []) as (ItemDoDossie & { situacao: string })[]).map((i) => ({
+    ...i,
+    situacao: normalizarSituacao(i.situacao),
+    file_size: i.file_size === null ? null : Number(i.file_size),
+    renewal_file_size: i.renewal_file_size === null ? null : Number(i.renewal_file_size),
+  }));
+  return { itens, erro: Boolean(error) };
 }
