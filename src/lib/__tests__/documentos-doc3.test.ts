@@ -21,6 +21,7 @@ import {
   type Nota,
   type UnidadeNoPainel,
 } from "@/lib/documentos/nota";
+import { SITUACAO_ROTULO } from "@/lib/documentos/regras";
 
 // DOC3 (5003): painéis e nota. A conta é do banco; aqui, o que a tela faz com
 // ela, e as réguas que prendem a tela ao banco.
@@ -199,26 +200,45 @@ describe("dossiê", () => {
       { ...base, type_code: "C", situacao: "pendente", file_path: null },
       { ...base, type_code: "D", visible: false, file_path: null },
       { ...base, type_code: "E", situacao: "nao_se_aplica", motivo: "Sem raio X" },
-    ]);
+    ], "2026-12-16");
     expect(linhas[0].anexos).toHaveLength(1);
     expect(linhas[1].anexos).toHaveLength(0);
-    expect(linhas[1].nota).toMatch(/Vencido/);
-    expect(linhas[2].nota).toMatch(/Pendente/);
+    expect(linhas[1].nota).toBe("Não incluído no dossiê.");
+    expect(linhas[2].nota).toBe("Ainda não enviado.");
     expect(linhas[3].nota).toMatch(/Sob guarda da unidade/);
-    expect(linhas[4].nota).toBe("Não se aplica: Sem raio X.");
+    expect(linhas[4].nota).toBe("Motivo: Sem raio X.");
     expect(total).toBe(1000);
   });
-  it("em renovação entra o protocolo junto com a versão vencida", () => {
+  it("em renovação entra o protocolo junto com a versão atual, vencida ou não conforme a data (AP228)", () => {
+    const renovando = { ...base, situacao: "em_renovacao" as const, valid_until: "2027-02-13", renewal_number: "P-1", renewal_file_path: "c/d/p.pdf", renewal_file_mime: "application/pdf", renewal_file_size: 200 };
+    // Protocolo registrado ANTES do vencimento: o documento ainda vale.
+    const antes = planoDoDossie([renovando], "2026-12-16").linhas[0];
+    expect(antes.anexos.map((a) => a.titulo)).toEqual(["Protocolo de renovação P-1", "Versão em vigor"]);
+    expect(antes.ja_venceu).toBe(false);
+    // Depois do vencimento: a versão anterior está vencida.
+    const depois = planoDoDossie([renovando], "2027-03-01").linhas[0];
+    expect(depois.anexos.map((a) => a.titulo)).toEqual(["Protocolo de renovação P-1", "Versão anterior (vencida)"]);
+    expect(depois.ja_venceu).toBe(true);
+    // No próprio dia do vencimento o documento ainda vale.
+    expect(planoDoDossie([renovando], "2027-02-13").linhas[0].ja_venceu).toBe(false);
+  });
+  it("a nota não repete a situação que o índice já mostra (AP228)", () => {
     const { linhas } = planoDoDossie([
-      { ...base, situacao: "em_renovacao", renewal_number: "P-1", renewal_file_path: "c/d/p.pdf", renewal_file_mime: "application/pdf", renewal_file_size: 200 },
-    ]);
-    expect(linhas[0].anexos.map((a) => a.titulo)).toEqual(["Protocolo de renovação P-1", "Versão anterior (vencida)"]);
+      { ...base, situacao: "pendente", file_path: null },
+      { ...base, situacao: "devolvido", file_path: null },
+      { ...base, situacao: "nao_se_aplica", motivo: "Sem raio X" },
+      { ...base, situacao: "vencido" },
+    ], "2026-12-16");
+    for (const l of linhas) {
+      const rotulo = SITUACAO_ROTULO[l.situacao];
+      expect(l.nota ?? "").not.toMatch(new RegExp(`^${rotulo}`, "i"));
+    }
   });
   it("Word e texto do sistema ficam só no índice, apontando a ficha", () => {
     const { linhas } = planoDoDossie([
       { ...base, file_mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", file_name: "pgr.docx" },
       { ...base, file_path: null, file_mime: null, has_text: true },
-    ]);
+    ], "2026-12-16");
     expect(linhas[0].anexos).toHaveLength(0);
     expect(linhas[0].nota).toMatch(/pgr\.docx.*DOC-000001/);
     expect(linhas[1].nota).toBe("Texto escrito no sistema: consultar na ficha DOC-000001.");

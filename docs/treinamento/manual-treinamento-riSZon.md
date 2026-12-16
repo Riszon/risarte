@@ -8909,7 +8909,9 @@ Sanitária, CRO, Bombeiros, Fiscalização do Trabalho ou Prefeitura) e clique e
 Regras do dossiê:
 
 - **Vencido** aparece só no índice, como vencido.
-- **Em renovação** entra o protocolo junto com a versão vencida.
+- **Em renovação** entra o protocolo junto com a versão atual: "Versão em
+  vigor" enquanto a validade não passou, "Versão anterior (vencida)" depois
+  *(desde a 0.519.1; antes saía sempre como vencida)*.
 - Documento de **acesso restrito** fica "sob guarda da unidade".
 - **Word** e texto escrito no sistema aparecem no índice, com o código da ficha.
 - Acima de 40 MB somados, o dossiê sai só com capa e índice.
