@@ -105,15 +105,16 @@ describe("textos", () => {
 describe("D2: o módulo nasce só com o Admin Master", () => {
   it("nenhuma permissão de Documentos tem papel no padrão", () => {
     const doModulo = CAPACIDADES.filter((c) => c.id.includes("documentos"));
-    expect(doModulo.length).toBe(10); // 9 da DOC1 + "conferir" (DOC2, 5002)
+    expect(doModulo.length).toBe(11); // 9 da DOC1 + "conferir" (DOC2, 5002) + "painel_rede" (DOC3, 5003)
     for (const c of doModulo) expect(c.padrao).toEqual([]);
   });
   it("o banco semeia as mesmas, vazias, e nenhuma linha na matriz", () => {
     const sql5002 = readFileSync("supabase/migrations/5002_documentos_validade_e_alertas.sql", "utf8");
+    const sql5003 = readFileSync("supabase/migrations/5003_documentos_paineis_e_nota.sql", "utf8");
     for (const c of CAPACIDADES.filter((x) => x.id.includes("documentos"))) {
-      expect(sql + sql5002).toContain(`('${c.id}'`);
+      expect(sql + sql5002 + sql5003).toContain(`('${c.id}'`);
     }
-    expect(sql + sql5002).not.toMatch(/insert into public\.permission_matrix/);
+    expect(sql + sql5002 + sql5003).not.toMatch(/insert into public\.permission_matrix/);
   });
 });
 

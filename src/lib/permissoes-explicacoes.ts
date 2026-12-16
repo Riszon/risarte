@@ -243,6 +243,11 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Aparece a fila Para conferir no alto de Documentos. A pessoa recebe o resumo diário da fila, o aviso de documento de peso 5 vencido e o resumo semanal da rede. Ela não confere a versão que ela mesma enviou (o Admin Master pode).",
     seDesligado: "A versão de peso 5 enviada fica esperando outra pessoa conferir; enquanto isso, vale a versão anterior.",
   },
+  "acao.documentos.painel_rede": {
+    descricao: "Permite ver o painel da rede no módulo Documentos: a nota de cada unidade do alcance da pessoa, o mapa de calor por categoria, as unidades com documento crítico falhando, os vencimentos da rede e a adesão por tipo.",
+    seLigado: "Aparece o botão Painel da rede em Documentos, com o botão Apurar agora e a planilha. O painel mostra só as unidades do alcance da pessoa.",
+    seDesligado: "A pessoa vê só o painel das unidades em que tem o módulo Documentos, uma de cada vez.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",
