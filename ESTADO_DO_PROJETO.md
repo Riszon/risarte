@@ -45,7 +45,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > gravados pela rotina das 8h; painel da unidade, painel da rede (permissão
 > nova `acao.documentos.painel_rede`, sem papel), dossiê de fiscalização em PDF
 > e "quem fiscaliza" por tipo. ⚠️ **`doc_daily_run` recriada na 5003**: ao
-> recriar, partir dela. Ensaio no treino 37/37, desfeito; 5003 no treino.
+> recriar, partir dela. Ensaio no treino 37/37, desfeito; 5003 no treino e na produção (o dono,
+> 16/12/2026, 15·86·39·true·1·0; conferido de fora).
 > Falta a produção. Não visto na tela.
 
 > ## 🧭 0.517.1 — DOCUMENTOS: A CONFIRMAÇÃO DIZ O QUE ACONTECEU (16/12/2026; sem migração; Documentos 0.2.1)

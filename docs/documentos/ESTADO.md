@@ -8,8 +8,11 @@ versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC3-PLANO.md`
 (F1–F7 aprovadas pelo dono em 16/12/2026). **5003 aplicada no TREINO**
-(16/12/2026, `treino:sql -- aplicar`). ⏳ **Falta a PRODUÇÃO** (o dono roda),
-o PR e o teste na tela. **Não visto na tela.**
+(16/12/2026, `treino:sql -- aplicar`). ✅ **5003 na PRODUÇÃO** (o dono,
+16/12/2026, conferência 15·86·39·true·1·0; conferido de fora: sem login
+`doc_network_panel` e `doc_network_snapshot_now` recusam com "permission
+denied" e `doc_score_snapshots` não entrega nada). Falta o PR e o teste na
+tela. **Não visto na tela.**
 
 ### O que existe
 
