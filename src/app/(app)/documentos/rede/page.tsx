@@ -7,7 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
-import { formatBrDateTime } from "@/lib/dates";
+import { formatBrDateTime, formatIsoDateBr } from "@/lib/dates";
+import { piorLeitura, percentualDaLeitura, textoDaLeitura } from "@/lib/documentos/normativos";
 import { canViewDocumentosRede } from "@/lib/documentos/access";
 import { BANDA_CELULA, BANDA_ROTULO, pontosSemanais, textoDaNota, type Banda } from "@/lib/documentos/nota";
 import { SITUACAO_ROTULO, mesPorExtenso } from "@/lib/documentos/regras";
@@ -323,6 +324,75 @@ export default async function PainelDaRedePage({ searchParams }: { searchParams:
                       </ul>
                     </div>
                   ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">POPs e orientações: leitura e adoção por unidade</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {r.leitura.erro ? (
+                  <p className="text-sm text-destructive">Não foi possível ler a leitura dos POPs agora.</p>
+                ) : r.leitura.unidades.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Nenhuma unidade no recorte.</p>
+                ) : (
+                  <ul className="divide-y text-sm">
+                    {r.leitura.unidades.map((u) => {
+                      const pct = percentualDaLeitura(u.leram, u.publico);
+                      const faltam = Math.max(0, u.documentos - u.adotados);
+                      return (
+                        <li key={u.clinic_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                          <Link href={`/documentos/normativos/unidade?unidade=${u.clinic_id}`} className="font-medium text-primary hover:underline">
+                            {u.clinic_name}
+                          </Link>
+                          <span className="text-xs text-muted-foreground">
+                            leitura {pct === null ? "—" : `${pct}%`} ({textoDaLeitura(u.leram, u.publico)})
+                            {u.atrasados > 0 ? ` · ${u.atrasados} atrasada${u.atrasados === 1 ? "" : "s"}` : ""}
+                            {faltam > 0 ? ` · ${faltam} sem adoção` : ""}
+                            {u.serie_total > 0 ? ` · Série ${u.serie_ok} de ${u.serie_total}` : ""}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">POPs e orientações com pior leitura</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {r.leitura.erro ? (
+                  <p className="text-sm text-destructive">Não foi possível ler a leitura dos POPs agora.</p>
+                ) : r.leitura.documentos.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Nenhum documento publicado ainda.</p>
+                ) : (
+                  <ul className="divide-y text-sm">
+                    {piorLeitura(r.leitura.documentos, 10).map((d) => (
+                      <li key={d.code} className="space-y-0.5 py-2">
+                        <p className="font-medium">
+                          {d.own_code} — {d.title}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {d.for_patients ? "para pacientes" : `leitura ${textoDaLeitura(d.leram, d.publico)}`}
+                          {d.atrasados > 0 ? ` · ${d.atrasados} atrasada${d.atrasados === 1 ? "" : "s"}` : ""}
+                          {` · adotado em ${d.adotaram} de ${d.unidades} unidade${d.unidades === 1 ? "" : "s"}`}
+                          {d.review_overdue && (
+                            <span className="text-red-700 dark:text-red-300">
+                              {" · revisão vencida"}
+                              {d.next_review_on ? ` desde ${formatIsoDateBr(d.next_review_on)}` : ""}
+                            </span>
+                          )}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </CardContent>
             </Card>

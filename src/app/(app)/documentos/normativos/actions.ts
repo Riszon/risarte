@@ -252,17 +252,91 @@ export async function retirarNormativo(input: { codigo: string; normId: string; 
   return { ok: true };
 }
 
-/** "Li e entendi" (decisão 10). */
-export async function confirmarLeitura(input: { codigo: string; revisionId: string }): Promise<Resultado<{ em: string }>> {
+/**
+ * "Li e entendi" (decisão 10), com a resposta da pergunta de verificação
+ * quando há (G7, 5006). Resposta errada não é erro: o banco registra a
+ * tentativa e devolve `certa: false`; a tela pede para reler.
+ */
+export async function confirmarLeitura(input: {
+  codigo: string;
+  revisionId: string;
+  resposta?: number | null;
+}): Promise<Resultado<{ certa: boolean; em: string | null; tentativas: number | null }>> {
   await getSessionContext();
   if (!UUID.test(input.revisionId)) return { ok: false, error: "Pedido inválido." };
+  const resposta = Number.isInteger(input.resposta) ? (input.resposta as number) : null;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("doc_norm_confirm_read", { p_revision_id: input.revisionId });
+  const { data, error } = await supabase.rpc("doc_norm_confirm_reading", {
+    p_revision_id: input.revisionId,
+    p_answer: resposta,
+  });
   if (error || !data) return erro(error, "Não foi possível registrar a leitura.");
+  const r = data as { ok: boolean; read_at?: string | null; attempts?: number | null };
+  if (r.ok) {
+    revalidatePath("/documentos/leitura");
+    revalidatePath(`/documentos/leitura/${input.codigo}`);
+    revalidatePath("/");
+  }
+  return { ok: true, certa: r.ok, em: r.read_at ?? null, tentativas: r.attempts ?? null };
+}
+
+/** A pergunta de verificação do rascunho (G7). Pergunta vazia tira a pergunta. */
+export async function salvarPergunta(input: {
+  codigo: string;
+  revisionId: string;
+  pergunta: string;
+  opcoes: string[];
+  certa: number | null;
+}): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(input.revisionId)) return { ok: false, error: "Pedido inválido." };
+  const opcoes = (Array.isArray(input.opcoes) ? input.opcoes : []).slice(0, 6).map((o) => String(o ?? "").slice(0, 300));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_norm_set_question", {
+    p_revision_id: input.revisionId,
+    p_question: texto(input.pergunta, 500),
+    p_options: opcoes,
+    p_answer: Number.isInteger(input.certa) ? input.certa : null,
+  });
+  if (error) return erro(error, "Não foi possível salvar a pergunta.");
+  atualizar(input.codigo);
+  return { ok: true };
+}
+
+function atualizarUnidade() {
+  revalidatePath("/documentos/normativos/unidade");
+  revalidatePath("/documentos");
+  revalidatePath("/documentos/painel");
+}
+
+/** "Adoto este documento na unidade" (G4). O banco confere a permissão na unidade. */
+export async function adotarNormativo(input: { normId: string; clinicId: string }): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(input.normId) || !UUID.test(input.clinicId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_norm_adopt", { p_norm_id: input.normId, p_clinic_id: input.clinicId });
+  if (error) return erro(error, "Não foi possível registrar a adoção.");
+  await logAudit({ action: "update", entityType: "doc_norm", entityId: input.normId, details: { adotado: true } });
+  atualizarUnidade();
+  return { ok: true };
+}
+
+/** A seção "Na unidade" (G4). Texto vazio tira a seção. */
+export async function salvarComplemento(input: { normId: string; clinicId: string; texto: string }): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(input.normId) || !UUID.test(input.clinicId)) return { ok: false, error: "Pedido inválido." };
+  if ((input.texto ?? "").length > 5000) return { ok: false, error: "O complemento passa de 5 mil letras." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_norm_set_unit_note", {
+    p_norm_id: input.normId,
+    p_clinic_id: input.clinicId,
+    p_text: input.texto ?? "",
+  });
+  if (error) return erro(error, "Não foi possível salvar o complemento.");
+  await logAudit({ action: "update", entityType: "doc_norm", entityId: input.normId, details: { complemento: true } });
+  atualizarUnidade();
   revalidatePath("/documentos/leitura");
-  revalidatePath(`/documentos/leitura/${input.codigo}`);
-  revalidatePath("/");
-  return { ok: true, em: data as string };
+  return { ok: true };
 }
 
 /** O link temporário (5 minutos) do anexo. O banco decide quem pode abrir. */

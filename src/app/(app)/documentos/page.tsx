@@ -29,6 +29,7 @@ import {
   resumoDoChecklist,
   type Situacao,
 } from "@/lib/documentos/regras";
+import { SERIE_NO_CHECKLIST } from "@/lib/documentos/normativos";
 import { createClient } from "@/lib/supabase/server";
 import { AbrirArquivo } from "./abrir-arquivo";
 import { ConferirVersao } from "./conferencia";
@@ -383,6 +384,15 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                               : ""}
                             {i.waiver_status === "pedido" && " · \"não se aplica\" pedido, esperando a franqueadora"}
                             {i.situacao === "nao_se_aplica" && i.motivo && ` · ${i.motivo}`}
+                            {(i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST) && i.situacao !== "nao_se_aplica" && i.motivo && ` · ${i.motivo}`}
+                            {(i.family === "normativo" || (i.type_code === SERIE_NO_CHECKLIST && i.motivo)) && (
+                              <>
+                                {" · "}
+                                <Link href={`/documentos/normativos/unidade${qs(unidade.id)}`} className="text-primary hover:underline">
+                                  ver os POPs na unidade
+                                </Link>
+                              </>
+                            )}
                             {i.assignee_name && ` · responsável: ${i.assignee_name}`}
                           </p>
                           {i.review_state === "em_conferencia" && i.situacao !== "em_conferencia" && (
@@ -407,7 +417,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                           {i.situacao === "nao_se_aplica" && i.waiver_id && poderes.aprovarDispensa && (
                             <DesfazerDispensa waiverId={i.waiver_id} />
                           )}
-                          {i.situacao !== "nao_se_aplica" && i.can_send && (
+                          {i.situacao !== "nao_se_aplica" && i.can_send && i.family !== "normativo" && (
                             <EnviarDocumento
                               clinicId={unidade.id}
                               typeId={i.type_id}
@@ -425,7 +435,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                           {(i.situacao === "a_vencer" || i.situacao === "vencido") && i.document_id && i.can_send && (
                             <AnexarProtocolo documentId={i.document_id} nomeDoTipo={i.type_name} hoje={hoje} />
                           )}
-                          {i.can_send && (
+                          {i.can_send && i.family !== "normativo" && (
                             <DefinirResponsavel
                               clinicId={unidade.id}
                               typeId={i.type_id}
@@ -434,7 +444,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                               candidatos={candidatos}
                             />
                           )}
-                          {(i.situacao === "pendente" || i.situacao === "devolvido") && !i.waiver_status && poderes.pedirDispensa && (
+                          {(i.situacao === "pendente" || i.situacao === "devolvido") && !i.waiver_status && poderes.pedirDispensa && i.family !== "normativo" && (
                             <PedirDispensa clinicId={unidade.id} typeId={i.type_id} nomeDoTipo={i.type_name} />
                           )}
                         </div>

@@ -225,6 +225,12 @@ const MENSAGENS_DO_NORMATIVO: Record<string, string> = {
   NOT_CURRENT_REVISION: "Esta revisão não é mais a que está em vigor. Abra o documento de novo.",
   NOT_IN_AUDIENCE: "Este documento não pede confirmação de leitura para você.",
   REASON_REQUIRED: "Escreva o motivo (pelo menos 10 letras).",
+  QUESTION_REQUIRED: "Este documento é crítico: cadastre a pergunta de verificação antes de enviar.",
+  BAD_QUESTION: "A pergunta precisa de texto (5 a 500 letras), de 2 a 6 opções preenchidas e da resposta certa marcada.",
+  ANSWER_REQUIRED: "Responda a pergunta de verificação para confirmar a leitura.",
+  BAD_ANSWER: "Escolha uma das opções.",
+  NOT_FOR_UNIT: "Este documento não foi publicado para esta unidade.",
+  NOTE_TOO_LONG: "O complemento passa de 5 mil letras.",
 };
 
 /** Os códigos dos normativos primeiro; depois os do módulo. `null` quando não reconhece. */
@@ -251,6 +257,8 @@ export const EVENTO_DO_NORMATIVO_ROTULO: Record<string, string> = {
   publico_alterado: "Público alterado",
   rascunho_descartado: "Rascunho descartado",
   nova_revisao: "Revisão nova aberta",
+  adotado: "Adotado na unidade",
+  complemento_alterado: "Complemento da unidade alterado",
 };
 
 export const STATUS_DA_REVISAO_ROTULO: Record<string, string> = {
@@ -310,4 +318,108 @@ export function acoesDoNormativo(input: {
     retirar: input.podeAprovar,
     publico: input.publicado ? input.podeAprovar : input.podeEscrever,
   };
+}
+
+// ---------------------------------------------------------------------------
+// DOC4b (5006): A PERGUNTA, A ADOÇÃO E A LEITURA NOS PAINÉIS
+// ---------------------------------------------------------------------------
+
+/** Os limites da pergunta de verificação — os mesmos do banco (`doc_norm_set_question`). */
+export const PERGUNTA_MIN_LETRAS = 5;
+export const PERGUNTA_MAX_LETRAS = 500;
+export const OPCOES_MIN = 2;
+export const OPCOES_MAX = 6;
+
+export type PerguntaDeVerificacao = { pergunta: string; opcoes: string[]; certa: number | null };
+
+/**
+ * O que falta na pergunta (ou `null` se está pronta). A pergunta vazia é
+ * "sem pergunta" e é válida (o banco só exige no crítico, ao enviar).
+ * `certa` é a posição da opção, contando de 1, como no banco.
+ */
+export function problemaDaPergunta(p: PerguntaDeVerificacao): string | null {
+  const pergunta = p.pergunta.trim();
+  if (!pergunta) return null;
+  if (pergunta.length < PERGUNTA_MIN_LETRAS) return "Escreva a pergunta.";
+  if (pergunta.length > PERGUNTA_MAX_LETRAS) return `A pergunta passa de ${PERGUNTA_MAX_LETRAS} letras.`;
+  const opcoes = p.opcoes.map((o) => o.trim());
+  if (opcoes.some((o) => !o)) return "Preencha todas as opções ou tire a que sobrou.";
+  if (opcoes.length < OPCOES_MIN || opcoes.length > OPCOES_MAX) return `Use de ${OPCOES_MIN} a ${OPCOES_MAX} opções.`;
+  if (!p.certa || p.certa < 1 || p.certa > opcoes.length) return "Marque qual opção é a certa.";
+  return null;
+}
+
+/** "3 de 4 leram" — e "ninguém precisa ler" quando o público é zero. */
+export function textoDaLeitura(leram: number, publico: number): string {
+  if (publico <= 0) return "ninguém precisa ler";
+  if (publico === 1) return leram >= 1 ? "1 de 1 leu" : "0 de 1 leu";
+  return `${leram} de ${publico} leram`;
+}
+
+/** Percentual inteiro, para o selo. `null` quando ninguém precisa ler (nunca "0%"). */
+export function percentualDaLeitura(leram: number, publico: number): number | null {
+  if (publico <= 0) return null;
+  return Math.floor((100 * leram) / publico);
+}
+
+/** O tom do percentual: verde a partir de 90%, âmbar de 70%, vermelho abaixo. A régua da nota (5003). */
+export function tomDaLeitura(pct: number | null): "verde" | "amarelo" | "vermelho" | "neutro" {
+  if (pct === null) return "neutro";
+  if (pct >= 90) return "verde";
+  if (pct >= 70) return "amarelo";
+  return "vermelho";
+}
+
+/**
+ * A ciência da equipe sobre a Série (SAN-04, G9): o percentual de leitura dos
+ * normativos da Série na unidade. Até a DOC5, ela não entra na nota.
+ */
+export function cienciaDaSerie(
+  linhas: { serie_item: number | null; for_patients: boolean; publico: number; leram: number }[],
+): { publico: number; leram: number; pct: number | null } {
+  const serie = linhas.filter((l) => l.serie_item != null && !l.for_patients);
+  const publico = serie.reduce((s, l) => s + l.publico, 0);
+  const leram = serie.reduce((s, l) => s + l.leram, 0);
+  return { publico, leram, pct: percentualDaLeitura(leram, publico) };
+}
+
+/** A situação da adoção de um documento na unidade, em palavras. */
+export function textoDaAdocao(l: {
+  for_patients: boolean;
+  adopted: boolean;
+  adopted_rev_no: number | null;
+  rev_no: number;
+}): { texto: string; falta: boolean } {
+  if (l.for_patients) return { texto: "Orientação para pacientes: não se adota", falta: false };
+  if (l.adopted) return { texto: `Adotado (rev. ${String(l.adopted_rev_no ?? l.rev_no).padStart(2, "0")})`, falta: false };
+  if (l.adopted_rev_no) {
+    return { texto: `Adotada a rev. ${String(l.adopted_rev_no).padStart(2, "0")}: a revisão nova pede adoção`, falta: true };
+  }
+  return { texto: "Falta adotar", falta: true };
+}
+
+/**
+ * O item do checklist que a Série de Boas Práticas cumpre pelos normativos
+ * (G9, 5006). O mesmo código que a `_doc_checklist_raw` olha.
+ */
+export const SERIE_NO_CHECKLIST = "SAN-03";
+
+/**
+ * Os documentos com pior leitura (painel da rede): revisão vencida primeiro,
+ * depois o menor percentual e o maior número de atrasados. Orientação para
+ * pacientes e documento sem ninguém para ler ficam no fim.
+ */
+export function piorLeitura<
+  T extends { publico: number; leram: number; atrasados: number; review_overdue: boolean; for_patients: boolean; own_code: string },
+>(docs: T[], limite = 10): T[] {
+  const pct = (d: T) => (d.for_patients ? null : percentualDaLeitura(d.leram, d.publico));
+  return [...docs]
+    .sort((a, b) => {
+      if (a.review_overdue !== b.review_overdue) return a.review_overdue ? -1 : 1;
+      const pa = pct(a);
+      const pb = pct(b);
+      if ((pa === null) !== (pb === null)) return pa === null ? 1 : -1;
+      return (pa ?? 0) - (pb ?? 0) || b.atrasados - a.atrasados || a.own_code.localeCompare(b.own_code, "pt-BR");
+    })
+    .slice(0, limite);
 }

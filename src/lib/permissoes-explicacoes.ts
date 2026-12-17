@@ -258,6 +258,11 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Na ficha do documento aparecem Aprovar e publicar, Devolver, Revisado sem mudanças e Retirar. Ao publicar, o público recebe o aviso para ler.",
     seDesligado: "Os documentos escritos ficam esperando outra pessoa com esta permissão.",
   },
+  "acao.documentos.normativos_adotar": {
+    descricao: "Permite adotar na unidade os POPs e orientações publicados pela rede (\"Adoto este documento na unidade\") e escrever a seção \"Na unidade\", com o que só vale ali: ramal do plantão, onde fica o kit, nome da coletora.",
+    seLigado: "Aparece a tela POPs na unidade, com o botão Adotar e o complemento de cada documento. A adoção dos documentos da Série é o que deixa a Série de Boas Práticas em dia no checklist.",
+    seDesligado: "A pessoa não adota nem escreve o complemento. Os documentos continuam publicados e a equipe continua lendo.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",

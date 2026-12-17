@@ -11,6 +11,11 @@ import { abrirAnexoDoNormativo, confirmarLeitura } from "../../normativos/action
  * O fim do documento e o "Li e entendi" (decisão 10). O botão só aparece
  * depois de a pessoa chegar ao fim do texto (e abrir o arquivo, quando há):
  * não prova que leu, mas impede confirmar sem abrir.
+ *
+ * Com a pergunta de verificação (G7, 5006): a pessoa escolhe a resposta.
+ * Errou, a tela volta ao começo do documento para reler, e a confirmação
+ * fica bloqueada até ela chegar ao fim de novo. A resposta certa não vem
+ * para o navegador: quem confere é o banco.
  */
 export function ConfirmarLeitura(props: {
   codigo: string;
@@ -20,11 +25,18 @@ export function ConfirmarLeitura(props: {
   temTexto: boolean;
   temArquivo: boolean;
   nomeDoArquivo: string | null;
+  pergunta: string | null;
+  opcoes: string[] | null;
+  tentativas: number;
 }) {
   const fim = useRef<HTMLDivElement>(null);
   const [chegouAoFim, setChegouAoFim] = useState(false);
   const [abriuOArquivo, setAbriuOArquivo] = useState(false);
   const [confirmado, setConfirmado] = useState(props.jaLeu);
+  const [resposta, setResposta] = useState<number | null>(null);
+  const [tentativas, setTentativas] = useState(props.tentativas);
+  const [errou, setErrou] = useState(false);
+  const temPergunta = !!props.pergunta && (props.opcoes?.length ?? 0) >= 2;
   const [pendente, iniciar] = useTransition();
 
   useEffect(() => {
@@ -57,8 +69,22 @@ export function ConfirmarLeitura(props: {
 
   function confirmar() {
     iniciar(async () => {
-      const r = await confirmarLeitura({ codigo: props.codigo, revisionId: props.revisionId });
+      const r = await confirmarLeitura({
+        codigo: props.codigo,
+        revisionId: props.revisionId,
+        resposta: temPergunta ? resposta : null,
+      });
       if (!r.ok) return void toast.error(r.error);
+      if (r.tentativas != null) setTentativas(r.tentativas);
+      if (!r.certa) {
+        setErrou(true);
+        setResposta(null);
+        setChegouAoFim(false);
+        toast.error("Resposta errada. Releia o documento e tente de novo.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      setErrou(false);
       setConfirmado(true);
       toast.success("Leitura confirmada.");
     });
@@ -73,11 +99,43 @@ export function ConfirmarLeitura(props: {
         </Button>
       )}
       <div ref={fim} aria-hidden className="h-px" />
+      {props.precisaLer && !confirmado && temPergunta && liberado && (
+        <fieldset className="space-y-2 rounded-xl border p-4 text-sm">
+          <legend className="px-1 font-medium">Pergunta de verificação</legend>
+          {errou && (
+            <p className="text-xs text-red-700 dark:text-red-300">
+              A resposta anterior não estava certa. Releia o documento e escolha de novo.
+            </p>
+          )}
+          <p>{props.pergunta}</p>
+          <ul className="space-y-1.5">
+            {(props.opcoes ?? []).map((o, i) => (
+              <li key={i}>
+                <label className="flex cursor-pointer items-start gap-2">
+                  <input
+                    type="radio"
+                    name={`resposta-${props.revisionId}`}
+                    checked={resposta === i + 1}
+                    onChange={() => setResposta(i + 1)}
+                    className="mt-1"
+                  />
+                  <span>{o}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {tentativas > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {tentativas === 1 ? "1 tentativa registrada." : `${tentativas} tentativas registradas.`}
+            </p>
+          )}
+        </fieldset>
+      )}
       {props.precisaLer && !confirmado && (
         <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={!liberado || pendente} onClick={confirmar}>
+          <Button disabled={!liberado || pendente || (temPergunta && !resposta)} onClick={confirmar}>
             <CheckCircle2 className="size-4" />
-            {pendente ? "Registrando…" : "Li e entendi"}
+            {pendente ? "Registrando…" : temPergunta ? "Responder e confirmar" : "Li e entendi"}
           </Button>
           {!liberado && (
             <span className="text-xs text-muted-foreground">

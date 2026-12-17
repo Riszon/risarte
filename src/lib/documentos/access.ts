@@ -30,3 +30,11 @@ export function canApproveNormativos(session: SessionContext): boolean {
 export function canEditNormativos(session: SessionContext): boolean {
   return canWriteNormativos(session) || canApproveNormativos(session);
 }
+
+/**
+ * Adotar na unidade (DOC4b, 5006). Por unidade: o banco confere de novo em
+ * `doc_norm_adopt` e `doc_norm_set_unit_note`. Aqui é para mostrar a entrada.
+ */
+export function canAdoptNormativos(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.normativos_adotar");
+}

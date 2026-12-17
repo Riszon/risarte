@@ -22,6 +22,8 @@ publica e cobra a leitura.
   Documentos 0.4.0);
 - **DOC4b:** a unidade adota, ligação com o checklist da Série, pergunta de
   verificação e leitura nos painéis (migração 5005, Documentos 0.5.0).
+  *Entregue na migração **5006** (a 5005 foi usada na correção do AP229);
+  estado em `ESTADO.md`.*
 
 As duas entram nas novidades e no manual 13h.
 

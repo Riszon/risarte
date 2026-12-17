@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarClock, FileDown, Gauge, ListChecks, Network } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FileDown, Gauge, ListChecks, Network } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -21,6 +21,8 @@ import {
   textoDaNota,
 } from "@/lib/documentos/nota";
 import { PESO_ROTULO, SITUACAO_ROTULO, SITUACAO_TOM } from "@/lib/documentos/regras";
+import { SERIE_NO_CHECKLIST, cienciaDaSerie, percentualDaLeitura, textoDaLeitura } from "@/lib/documentos/normativos";
+import { createClient } from "@/lib/supabase/server";
 import { GraficoDaNota } from "../grafico-da-nota";
 
 export const metadata: Metadata = { title: "Painel de documentos" };
@@ -40,9 +42,31 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
   const unidade = escolherUnidade(unidades, sp.unidade, session.activeClinic?.id);
   const qs = unidade ? `?unidade=${unidade.id}` : "";
 
-  const [agora, historico, lista, proximos] = unidade
-    ? await Promise.all([notaAgora(unidade.id), historicoDaUnidade(unidade.id, 365), checklist(unidade.id), vencimentos(unidade.id, 12)])
-    : [null, null, null, null];
+  const supabase = await createClient();
+  const [agora, historico, lista, proximos, pops] = unidade
+    ? await Promise.all([
+        notaAgora(unidade.id),
+        historicoDaUnidade(unidade.id, 365),
+        checklist(unidade.id),
+        vencimentos(unidade.id, 12),
+        supabase.rpc("doc_norm_unit_view", { p_clinic_id: unidade.id }),
+      ])
+    : [null, null, null, null, null];
+  // POPs e orientações da unidade (DOC4b): adoção e leitura da equipe.
+  const popsLinhas = (pops?.data ?? []) as {
+    serie_item: number | null;
+    for_patients: boolean;
+    adopted: boolean;
+    publico: number;
+    leram: number;
+    atrasados: number;
+  }[];
+  const popsLeitura = popsLinhas.reduce(
+    (s, l) => ({ publico: s.publico + l.publico, leram: s.leram + l.leram, atrasados: s.atrasados + l.atrasados }),
+    { publico: 0, leram: 0, atrasados: 0 },
+  );
+  const popsFaltamAdotar = popsLinhas.filter((l) => !l.for_patients && !l.adopted).length;
+  const popsSerie = cienciaDaSerie(popsLinhas);
 
   const nota = agora?.nota ?? null;
   const pontos = pontosSemanais(historico?.pontos ?? []);
@@ -164,10 +188,20 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
                           </p>
                         </div>
                         <Link
-                          href={i.document_code ? `/documentos/${i.document_code}` : `/documentos${qs}`}
+                          href={
+                            i.document_code
+                              ? `/documentos/${i.document_code}`
+                              : i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST
+                                ? `/documentos/normativos/unidade${qs}`
+                                : `/documentos${qs}`
+                          }
                           className="text-xs text-primary hover:underline"
                         >
-                          {i.document_code ? "Abrir" : "Ir ao checklist"}
+                          {i.document_code
+                            ? "Abrir"
+                            : i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST
+                              ? "Ver os POPs na unidade"
+                              : "Ir ao checklist"}
                         </Link>
                       </li>
                     ))}
@@ -204,6 +238,55 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <BookOpenCheck className="size-4" /> POPs e orientações na unidade
+              </CardTitle>
+              <Link href={`/documentos/normativos/unidade${qs}`} className="text-xs text-primary hover:underline">
+                Abrir
+              </Link>
+            </CardHeader>
+            <CardContent>
+              {pops?.error ? (
+                <p className="text-sm text-destructive">Não foi possível ler os POPs da unidade.</p>
+              ) : popsLinhas.length === 0 ? (
+                <p className="text-sm text-muted-foreground">A rede ainda não publicou nenhum documento para esta unidade.</p>
+              ) : (
+                <div className="grid gap-3 text-sm sm:grid-cols-4">
+                  <p>
+                    <span className="block text-xs text-muted-foreground">Publicados</span>
+                    <span className="text-xl font-semibold tabular-nums">{popsLinhas.length}</span>
+                  </p>
+                  <p>
+                    <span className="block text-xs text-muted-foreground">Faltam adotar</span>
+                    <span className={`text-xl font-semibold tabular-nums ${popsFaltamAdotar > 0 ? "text-amber-700 dark:text-amber-300" : ""}`}>
+                      {popsFaltamAdotar}
+                    </span>
+                  </p>
+                  <p>
+                    <span className="block text-xs text-muted-foreground">Leitura da equipe</span>
+                    <span className="text-xl font-semibold tabular-nums">
+                      {percentualDaLeitura(popsLeitura.leram, popsLeitura.publico) ?? "—"}
+                      {popsLeitura.publico > 0 ? "%" : ""}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {textoDaLeitura(popsLeitura.leram, popsLeitura.publico)}
+                      {popsLeitura.atrasados > 0 ? ` · ${popsLeitura.atrasados} atrasada${popsLeitura.atrasados === 1 ? "" : "s"}` : ""}
+                    </span>
+                  </p>
+                  <p>
+                    <span className="block text-xs text-muted-foreground">Ciência da equipe sobre a Série</span>
+                    <span className="text-xl font-semibold tabular-nums">{popsSerie.pct === null ? "—" : `${popsSerie.pct}%`}</span>
+                  </p>
+                </div>
+              )}
+              <p className="mt-2 text-xs text-muted-foreground">
+                A leitura não entra na nota; a revisão vencida de um documento publicado para a unidade entra, como item vencido.
+              </p>
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>

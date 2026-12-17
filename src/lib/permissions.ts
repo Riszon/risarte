@@ -918,6 +918,14 @@ export const CAPACIDADES: Capability[] = [
         padrao: [],
       },
       {
+        id: "acao.documentos.normativos_adotar",
+        rotulo: "Adotar POPs e orientações na unidade",
+        grupo: GRUPO,
+        descricao: "Adotar na unidade o POP publicado pela rede e escrever a seção \"Na unidade\" (DOC4b). A RDC 1.002 pede a Série aprovada pelo responsável do serviço. O plano sugere Gerente e Franqueado.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
         id: "acao.documentos.ver_gestao",
         rotulo: "Ver documentos da gestão",
         grupo: GRUPO,

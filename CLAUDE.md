@@ -420,7 +420,16 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–16/12/2026 (módulo Documentos, DOC0 a DOC4a) — sessão na nuvem (core 0.521.2; Documentos 0.4.1, migrações 5000 a 5005; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–17/12/2026 (módulo Documentos, DOC0 a DOC4b) — sessão na nuvem (core 0.522.0; Documentos 0.5.0, migrações 5000 a 5006; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- 🟡 **DOC4b (adoção, pergunta, Série no checklist, leitura nos painéis) no
+  branch** (bloco DOC4b no `docs/documentos/ESTADO.md`; migração **5006**,
+  a 5005 foi da correção do AP229). ⚠️ **Ao recriar `_doc_checklist_raw`,
+  partir da 5006** (SAN-03 pela Série + uma linha por tipo normativo).
+  ⚠️ **A resposta certa nunca sai em `doc_norm_read_view`**; resposta errada
+  não levanta erro (o registro da tentativa precisa ficar). ⚠️ A permissão
+  `acao.documentos.normativos_adotar` nasce sem papel (D2). Ensaio 43/43,
+  desfeito; ✅ 5006 no TREINO. Falta: a produção (o dono), PR e teste na tela.
 
 - 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
   G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,
