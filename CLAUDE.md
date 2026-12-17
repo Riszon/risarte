@@ -420,7 +420,7 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–16/12/2026 (módulo Documentos, DOC0 a DOC4a) — sessão na nuvem (core 0.521.0; Documentos 0.4.0, migrações 5000 a 5004; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–16/12/2026 (módulo Documentos, DOC0 a DOC4a) — sessão na nuvem (core 0.521.2; Documentos 0.4.1, migrações 5000 a 5005; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
   G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,
@@ -429,7 +429,11 @@ Syncthing se comportarem de forma estranha.**
   funções dela). ⚠️ **Normativo fora do checklist**: `_doc_checklist_raw` e
   `doc_daily_run` recriadas na 5004; ao recriar, partir dela. ✅ 5004 no TREINO
   (ensaio 47/47) e na PRODUÇÃO (o dono, 16/12/2026, 8·16·16·2·0·0; conferido
-  de fora). Falta: PR, teste na tela; depois a DOC4b
+  de fora). ✅ No `main` (PR #18). Testada na tela do treino (16/12/2026): achou
+  o AP229 (ficha 404: regra de linha chamava função fechada), corrigido na
+  0.521.2 / **5005** (nos dois bancos; produção pelo dono em 17/12/2026,
+  true·false·0·5). ⚠️ **Regra de linha não
+  chama função interna fechada** (régua `documentos-regra-de-linha.test.ts`). depois a DOC4b
   (5005: adoção pela unidade, SAN-03/04, pergunta, painéis).
 
 - 🟡 **DOC3 (painéis e nota) no branch** (`docs/documentos/DOC3-PLANO.md`, F1–F7;

@@ -62,6 +62,22 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.521.2",
+    data: "2026-12-17",
+    // Sem migração do CORE: a correção é do módulo Documentos (5005, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "POPs e orientações: a ficha do documento volta a abrir",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Em POPs e orientações, abrir um documento para escrever, enviar ou aprovar mostrava \"página não encontrada\". Agora a ficha abre normalmente. A lista, o Para ler e a confirmação da leitura não tinham o problema.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
     versao: "0.521.1",
     data: "2026-12-16",
     migracao: null,

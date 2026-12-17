@@ -4,6 +4,37 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC4a, correção — a ficha do normativo abria "página não encontrada" (Documentos 0.4.1, core 0.521.2, migração 5005; AP229)
+
+**Achado testando a DOC4a na tela do treino (16/12/2026).** Criar um documento
+em POPs e orientações levava a uma ficha 404. ⚠️ **Causa:** as cinco regras de
+leitura (RLS) das tabelas `doc_norm_*` da 5004 chamavam `_doc_norm_editor(uuid)`,
+fechada para `authenticated`; regra de linha roda com a permissão de quem lê,
+então toda leitura direta dessas tabelas falhava. O ensaio da 5004 passou
+porque as funções `doc_norm_*` rodam como donas do banco.
+**Correção (5005):** porta `doc_norm_i_edit()` (sem parâmetro, só sobre quem
+está logado, aberta a `authenticated`); as cinco regras usam ela. ⚠️ **Regra de
+linha nova do módulo não chama função interna fechada** — régua
+`documentos-regra-de-linha.test.ts` (provada: sem a 5005 acusa as cinco).
+De carona: o motivo da retirada não sai mais com ponto duplo na ficha.
+✅ 5005 no TREINO (ensaio true·false·0·5, depois aplicada) e na PRODUÇÃO (o
+dono, 17/12/2026, true·false·0·5; conferido de fora: sem login
+`doc_norm_i_edit` recusa com "permission denied"). Falta: PR.
+
+**Testado na tela do treino pela nuvem (16/12/2026), com a 5005:** criar
+(POP-TESTE-001 / DOC-000133), escrever, definir o público (Consultor Comercial ·
+Franqueadora Teste), enviar; **o autor não vê "Aprovar"** e lê o aviso; a outra
+conta aprova e publica ("Leitura: 0 de 2"); o aviso "Documento para aprovar"
+foi a quem aprova (4 pessoas: 2 contas de teste, o Edson e o dono) e o
+"Documento para ler" às 2 contas de Consultor de teste; na lista "Para ler"
+com "Confirmar até 31/12/2026 · Faltam 15 dias"; **"Li e entendi" desligado
+até rolar ao fim** e ligado depois; "Leitura confirmada" e "Lido em" na
+biblioteca; "Leitura: 1 de 2"; Retirar com motivo tira da biblioteca.
+**Não visto:** o cartão no Início antes de ler, revisor, devolver, anexar
+arquivo, revisão nova. Resíduo no treino: DOC-000133 retirado (o histórico
+fica), 6 avisos. Contas de teste desativadas; a senha da `agente-admin2` foi
+trocada (só no treino; guardada fora do repositório).
+
 ## DOC4a — POPs e orientações: escrever, aprovar, publicar, ler e revisar (Documentos 0.4.0, core 0.521.0, migração 5004)
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC4-PLANO.md`

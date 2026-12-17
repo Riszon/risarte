@@ -172,7 +172,7 @@ export default async function NormativoPage({ params }: { params: Promise<{ codi
 
       {norma.retired_at && (
         <p className="rounded-xl border border-slate-500/40 bg-slate-500/5 p-4 text-sm">
-          Retirado em {formatBrDateTime(norma.retired_at)}: {norma.retired_reason}. Fica no histórico; não aparece mais para a equipe.
+          Retirado em {formatBrDateTime(norma.retired_at)}: {norma.retired_reason?.replace(/[.!?]+$/, "")}. Fica no histórico; não aparece mais para a equipe.
         </p>
       )}
 
