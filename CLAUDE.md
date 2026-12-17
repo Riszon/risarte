@@ -431,7 +431,8 @@ Syncthing se comportarem de forma estranha.**
   (ensaio 47/47) e na PRODUÇÃO (o dono, 16/12/2026, 8·16·16·2·0·0; conferido
   de fora). ✅ No `main` (PR #18). Testada na tela do treino (16/12/2026): achou
   o AP229 (ficha 404: regra de linha chamava função fechada), corrigido na
-  0.521.1 / **5005** (no treino; falta na produção). ⚠️ **Regra de linha não
+  0.521.1 / **5005** (nos dois bancos; produção pelo dono em 17/12/2026,
+  true·false·0·5). ⚠️ **Regra de linha não
   chama função interna fechada** (régua `documentos-regra-de-linha.test.ts`). depois a DOC4b
   (5005: adoção pela unidade, SAN-03/04, pergunta, painéis).
 

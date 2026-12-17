@@ -42,7 +42,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > Achado testando a DOC4a no treino: a regra de leitura das tabelas `doc_norm_*`
 > chamava uma função fechada para o usuário logado, e a ficha abria 404. A 5005
 > troca por uma porta aberta (`doc_norm_i_edit`). Detalhe e o teste na tela em
-> `docs/documentos/ESTADO.md`. 5005 no treino; falta na produção.
+> `docs/documentos/ESTADO.md`. 5005 nos dois bancos (produção pelo dono em
+> 17/12/2026, true·false·0·5; conferido de fora).
 
 > ## 🧭 0.521.0 — DOCUMENTOS, DOC4a: POPs E ORIENTAÇÕES (16/12/2026; migração 5004; Documentos 0.4.0)
 >

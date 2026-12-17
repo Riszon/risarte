@@ -17,9 +17,9 @@ está logado, aberta a `authenticated`); as cinco regras usam ela. ⚠️ **Regr
 linha nova do módulo não chama função interna fechada** — régua
 `documentos-regra-de-linha.test.ts` (provada: sem a 5005 acusa as cinco).
 De carona: o motivo da retirada não sai mais com ponto duplo na ficha.
-✅ 5005 no TREINO (ensaio true·false·0·5, depois aplicada). **Falta: a 5005 na
-PRODUÇÃO** (até lá, lá, a ficha de qualquer normativo abre 404; lista, Para ler
-e leitura funcionam).
+✅ 5005 no TREINO (ensaio true·false·0·5, depois aplicada) e na PRODUÇÃO (o
+dono, 17/12/2026, true·false·0·5; conferido de fora: sem login
+`doc_norm_i_edit` recusa com "permission denied"). Falta: PR.
 
 **Testado na tela do treino pela nuvem (16/12/2026), com a 5005:** criar
 (POP-TESTE-001 / DOC-000133), escrever, definir o público (Consultor Comercial ·
