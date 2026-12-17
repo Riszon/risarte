@@ -576,7 +576,8 @@ Syncthing se comportarem de forma estranha.**
   sala ocupada abre a escolha (marcada em atendimento, reservada, livre) e
   chama na livre; cancelar exige quem desmarcou e grava; Relatórios mostra.
   Achado e corrigido na 0.521.1: o detalhe não mostrava quem desmarcou
-  (corrida no efeito). Não medido: a recusa sem origem pela API (a rede da
+  (corrida no efeito); visto no treino em 17/12/2026 (a linha aparece com
+  origem, motivo, quem e quando). Não medido: a recusa sem origem pela API (a rede da
   sessão não deixa entrar como usuário no Supabase) e o envio de arquivos.
   Resíduo no treino: 3 agendamentos "TESTE AP225/AP227" na Unidade Teste
   (um em atendimento na Sala 3, um cancelado, um atendimento antigo em aberto).
