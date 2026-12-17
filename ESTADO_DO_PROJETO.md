@@ -47,8 +47,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > normativo); leitura nos painéis da unidade, da rede e da ficha; colunas de
 > leitura na fotografia. `_doc_checklist_raw` recriada a partir da 5004.
 > Ensaio 43/43; EV-426; manual 13i.1 a 13i.5. Detalhe em
-> `docs/documentos/ESTADO.md`. 5006 no treino; falta a produção, o PR e o
-> teste na tela.
+> `docs/documentos/ESTADO.md`. 5006 nos dois bancos (produção pelo dono em
+> 17/12/2026; conferido de fora). Falta o PR e o teste na tela.
 
 > ## 🧭 0.521.2 — DOCUMENTOS: A FICHA DO POP VOLTA A ABRIR (16/12/2026; migração 5005; Documentos 0.4.1; AP229)
 >

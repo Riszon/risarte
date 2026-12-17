@@ -429,7 +429,9 @@ Syncthing se comportarem de forma estranha.**
   ⚠️ **A resposta certa nunca sai em `doc_norm_read_view`**; resposta errada
   não levanta erro (o registro da tentativa precisa ficar). ⚠️ A permissão
   `acao.documentos.normativos_adotar` nasce sem papel (D2). Ensaio 43/43,
-  desfeito; ✅ 5006 no TREINO. Falta: a produção (o dono), PR e teste na tela.
+  desfeito; ✅ 5006 no TREINO e na PRODUÇÃO (o dono, 17/12/2026, "resultado
+  esperado"; conferido de fora: sem login as portas novas recusam). Falta: PR
+  e teste na tela.
 
 - 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
   G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,

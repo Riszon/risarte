@@ -93,7 +93,10 @@ virou a **5006**.
   arrancadas, o ensaio reprova 3. `documentos-doc4b.test.ts` (22) provado
   quebrando: com o código da Série e o limite de opções trocados, 3 reprovam.
 - ✅ 5006 gravada no TREINO (17/12/2026; conferência 3·3·0·3·1·false).
-- ⏳ Produção: o dono roda a 5006. Falta: PR e o teste na tela do treino.
+- ✅ 5006 na PRODUÇÃO (o dono, 17/12/2026, "resultado esperado"; conferido de
+  fora: sem login `doc_norm_adopt`, `doc_norm_unit_view`,
+  `doc_norm_confirm_reading`, `doc_norm_unit_choices` e
+  `doc_norm_network_by_unit` recusam com 42501). Falta: PR e o teste na tela.
 
 ### Limites declarados
 
