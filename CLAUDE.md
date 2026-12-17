@@ -420,7 +420,7 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–16/12/2026 (módulo Documentos, DOC0 a DOC4a) — sessão na nuvem (core 0.521.1; Documentos 0.4.1, migrações 5000 a 5005; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–16/12/2026 (módulo Documentos, DOC0 a DOC4a) — sessão na nuvem (core 0.521.2; Documentos 0.4.1, migrações 5000 a 5005; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
   G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,
@@ -431,7 +431,7 @@ Syncthing se comportarem de forma estranha.**
   (ensaio 47/47) e na PRODUÇÃO (o dono, 16/12/2026, 8·16·16·2·0·0; conferido
   de fora). ✅ No `main` (PR #18). Testada na tela do treino (16/12/2026): achou
   o AP229 (ficha 404: regra de linha chamava função fechada), corrigido na
-  0.521.1 / **5005** (nos dois bancos; produção pelo dono em 17/12/2026,
+  0.521.2 / **5005** (nos dois bancos; produção pelo dono em 17/12/2026,
   true·false·0·5). ⚠️ **Regra de linha não
   chama função interna fechada** (régua `documentos-regra-de-linha.test.ts`). depois a DOC4b
   (5005: adoção pela unidade, SAN-03/04, pergunta, painéis).
@@ -568,8 +568,18 @@ Syncthing se comportarem de forma estranha.**
   `appointments_cancel_origin_guard`, só para quem cancela pela API): função
   nova que cancele é `security definer` ou grava a origem. ⚠️ **Ordem: código
   no `main` ANTES da 0447** (o código aguenta sem ela; o código antigo com ela
-  não cancela). Ensaio 12/12, desfeito; a 0447 NÃO foi aplicada no treino.
-  Não visto na tela.
+  não cancela). Ensaio 12/12, desfeito. ✅ No `main` (PR #17) e ✅ 0447 no
+  TREINO (4·true·1·false) e ✅ na PRODUÇÃO (o dono, 16/12/2026, 4·true·1·false;
+  não conferido de fora). OC-00053/54/55 respondidos e AP225–AP227 fechados.
+  ✅ Testado na tela do treino (16/12/2026, conta
+  `agente-admin2@example.com`, Admin Master só para o teste): chamar com a
+  sala ocupada abre a escolha (marcada em atendimento, reservada, livre) e
+  chama na livre; cancelar exige quem desmarcou e grava; Relatórios mostra.
+  Achado e corrigido na 0.521.1: o detalhe não mostrava quem desmarcou
+  (corrida no efeito). Não medido: a recusa sem origem pela API (a rede da
+  sessão não deixa entrar como usuário no Supabase) e o envio de arquivos.
+  Resíduo no treino: 3 agendamentos "TESTE AP225/AP227" na Unidade Teste
+  (um em atendimento na Sala 3, um cancelado, um atendimento antigo em aberto).
 - 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.518.0, Empresarial 0.116.0,
   Asaas 0.36.0, migração **4035**; bloco 0.518.0 no ESTADO).** CAEPF com o tipo
   CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**

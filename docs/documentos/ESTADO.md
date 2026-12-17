@@ -4,7 +4,7 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
-## DOC4a, correção — a ficha do normativo abria "página não encontrada" (Documentos 0.4.1, core 0.521.1, migração 5005; AP229)
+## DOC4a, correção — a ficha do normativo abria "página não encontrada" (Documentos 0.4.1, core 0.521.2, migração 5005; AP229)
 
 **Achado testando a DOC4a na tela do treino (16/12/2026).** Criar um documento
 em POPs e orientações levava a uma ficha 404. ⚠️ **Causa:** as cinco regras de

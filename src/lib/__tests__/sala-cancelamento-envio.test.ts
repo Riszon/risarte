@@ -75,6 +75,14 @@ describe("AP227 — quem desmarcou", () => {
     expect(sem).toEqual([]);
   });
 
+  it("o detalhe lê quem desmarcou num efeito próprio (não no que roda de novo com as sessões)", () => {
+    const d = ler("src/app/(app)/agenda/appointment-info-dialog.tsx");
+    const efeitos = d.split("useEffect(").slice(1).map((e) => e.slice(0, e.indexOf("\n  }, [") + 80));
+    const comQuem = efeitos.filter((e) => e.includes("quemDesmarcou("));
+    expect(comQuem.length).toBe(1);
+    expect(comQuem[0]).not.toMatch(/\[[^\]]*\bsessions\b[^\]]*\]/);
+  });
+
   it("conta os cancelados por quem desmarcou; sem origem é 'sem registro'", () => {
     expect(
       contarPorQuemDesmarcou([

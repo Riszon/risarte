@@ -37,13 +37,20 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.521.1 — DOCUMENTOS: A FICHA DO POP VOLTA A ABRIR (16/12/2026; migração 5005; Documentos 0.4.1; AP229)
+> ## 🧭 0.521.2 — DOCUMENTOS: A FICHA DO POP VOLTA A ABRIR (16/12/2026; migração 5005; Documentos 0.4.1; AP229)
 >
 > Achado testando a DOC4a no treino: a regra de leitura das tabelas `doc_norm_*`
 > chamava uma função fechada para o usuário logado, e a ficha abria 404. A 5005
 > troca por uma porta aberta (`doc_norm_i_edit`). Detalhe e o teste na tela em
 > `docs/documentos/ESTADO.md`. 5005 nos dois bancos (produção pelo dono em
 > 17/12/2026, true·false·0·5; conferido de fora).
+> ## 🧭 0.521.1 — O DETALHE DO CANCELADO MOSTRA QUEM DESMARCOU (16/12/2026; sem migração)
+>
+> Achado no teste na tela do treino da 0.520.0: a linha "Quem desmarcou" não
+> aparecia no detalhe do agendamento, com o banco gravado certo. Era corrida:
+> a leitura ficava no mesmo efeito das sessões, que roda de novo quando elas
+> chegam e descartava a resposta. Agora tem efeito próprio (régua em
+> `sala-cancelamento-envio.test.ts`, provada quebrando).
 
 > ## 🧭 0.521.0 — DOCUMENTOS, DOC4a: POPs E ORIENTAÇÕES (16/12/2026; migração 5004; Documentos 0.4.0)
 >
@@ -90,6 +97,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   quebraria.
 > - Ensaio no treino 12/12 (desfeito). Régua
 >   `sala-cancelamento-envio.test.ts`, provada quebrando. Não visto na tela.
+>   ✅ 0447 no treino e na PRODUÇÃO (o dono, 16/12/2026, 4·true·1·false; não
+>   conferido de fora). OC-00053, OC-00054 e OC-00055 respondidos; AP225–AP227
+>   fechados.
 
 > ## 🧭 0.519.1 — DOSSIÊ: EM RENOVAÇÃO QUE AINDA VALE NÃO SAI COMO VENCIDO (16/12/2026; sem migração)
 >
