@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.524.1",
+    data: "2026-12-18",
+    migracao: "0448",
+    titulo: "Documentos: a fila de conferência diz que o documento da pessoa vale em todas as unidades dela",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na fila \"Para conferir\" dos Documentos, o documento de uma pessoa da equipe aparecia com uma unidade só, mesmo valendo em todas as unidades onde ela trabalha. Agora a linha mostra o nome e o código da pessoa e diz que o documento vale em todas as unidades dela.",
+        papeis: ["unit_manager"],
+        manual: "13j.2. No checklist da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.524.0",
     data: "2026-12-18",
     migracao: "0448",

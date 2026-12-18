@@ -174,6 +174,17 @@ export type ConfiguracaoDePessoas = {
   people_counting: boolean;
 };
 
+/**
+ * Onde vale a versão na fila "Para conferir" (AP237). O documento de pessoa
+ * vale em todas as unidades dela, mas o banco guarda UMA unidade
+ * (`doc_documents.clinic_id`, a do primeiro envio): mostrar essa unidade
+ * fazia parecer que o documento era só dela.
+ */
+export function ondeValeNaFila(v: { clinic_name: string; staff_code?: string | null; staff_name?: string | null }): string {
+  if (!v.staff_code) return v.clinic_name;
+  return `Documento de ${v.staff_name ?? "uma pessoa da equipe"} (${v.staff_code}) · vale em todas as unidades onde a pessoa trabalha`;
+}
+
 /** O texto da data de entrada na nota (H9). */
 export function textoDaImplantacao(cfg: ConfiguracaoDePessoas | null, formatar: (iso: string) => string): string {
   if (!cfg) return "Não foi possível ler a configuração.";
