@@ -114,11 +114,18 @@ export async function abrirArquivo(versionId: string): Promise<Resultado<{ url: 
   await getSessionContext();
   if (!UUID.test(versionId)) return { ok: false, error: "Pedido inválido." };
   const supabase = await createClient();
-  const { data: v } = await supabase
+  // AP231: há DUAS ligações entre doc_versions e doc_documents (document_id e
+  // current_version_id). Sem o nome da ligação o banco recusa (PGRST201) — e a
+  // recusa ignorada virava "Arquivo não encontrado" para todo arquivo.
+  const { data: v, error: eLeitura } = await supabase
     .from("doc_versions")
-    .select("id, file_path, document_id, doc_documents ( clinic_id )")
+    .select("id, file_path, document_id, doc_documents!doc_versions_document_id_fkey ( clinic_id )")
     .eq("id", versionId)
     .maybeSingle<{ id: string; file_path: string | null; document_id: string; doc_documents: { clinic_id: string } | null }>();
+  if (eLeitura) {
+    console.error("documentos: leitura da versão falhou:", eLeitura.code);
+    return { ok: false, error: "Não foi possível abrir o arquivo agora. Tente de novo em instantes." };
+  }
   if (!v?.file_path) return { ok: false, error: "Arquivo não encontrado." };
   const { data: link, error } = await supabase.storage.from(BUCKET).createSignedUrl(v.file_path, 300);
   if (error || !link?.signedUrl) return { ok: false, error: "Você não tem acesso a este arquivo." };

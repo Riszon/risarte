@@ -4,6 +4,22 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## Correção — o arquivo enviado não abria (Documentos 0.5.2, core 0.522.2, sem migração; AP231, relato OC-00057)
+
+**Relato do Admin Master (produção, 17/12/2026, DOC-000018):** depois do upload,
+o documento não abria, não aparecia e não baixava. Repetido no treino
+(18/12/2026, DOC-000021): o arquivo estava na pasta, e `abrirArquivo` respondia
+`{"ok":false,"error":"Arquivo não encontrado."}`. ⚠️ **Causa:** há DUAS ligações
+entre `doc_versions` e `doc_documents` (`doc_versions_document_id_fkey` e
+`doc_documents_current_version_fkey`); o embed `doc_documents ( clinic_id )` sem
+o nome da ligação é recusado (PGRST201), e o erro ignorado virava "não
+encontrado". **Correção:** `doc_documents!doc_versions_document_id_fkey (…)` e
+a falha de leitura agora aparece como falha. ⚠️ **Embed entre doc_versions e
+doc_documents leva o nome da ligação** — régua `embed-ambiguo.test.ts`
+(o par entrou; ela passou a pegar também `tabela (` com espaço, que deixava o
+caso escapar; provada: sem a correção acusa `actions.ts`). Abrir já grava
+`view` em `audit_logs`; "baixar" é o mesmo link.
+
 ## DOC4b, teste na tela e correção (Documentos 0.5.1, core 0.522.1, sem migração; AP233)
 
 Testado no treino publicado (17/12/2026, contas `agente-consultor` e
