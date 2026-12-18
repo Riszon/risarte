@@ -105,7 +105,7 @@ describe("textos", () => {
 describe("D2: o módulo nasce só com o Admin Master", () => {
   it("nenhuma permissão de Documentos tem papel no padrão", () => {
     const doModulo = CAPACIDADES.filter((c) => c.id.includes("documentos"));
-    expect(doModulo.length).toBe(14); // 9 da DOC1 + "conferir" (DOC2, 5002) + "painel_rede" (DOC3, 5003) + escrever e aprovar normativos (DOC4a, 5004) + adotar (DOC4b, 5006)
+    expect(doModulo.length).toBe(16); // + ver e enviar documentos da equipe (DOC5a, 5007); 9 da DOC1 + "conferir" (DOC2, 5002) + "painel_rede" (DOC3, 5003) + escrever e aprovar normativos (DOC4a, 5004) + adotar (DOC4b, 5006)
     for (const c of doModulo) expect(c.padrao).toEqual([]);
   });
   it("o banco semeia as mesmas, vazias, e nenhuma linha na matriz", () => {
@@ -113,7 +113,8 @@ describe("D2: o módulo nasce só com o Admin Master", () => {
     const sql5003 = readFileSync("supabase/migrations/5003_documentos_paineis_e_nota.sql", "utf8");
     const sql5004 = readFileSync("supabase/migrations/5004_documentos_normativos.sql", "utf8");
     const sql5006 = readFileSync("supabase/migrations/5006_documentos_normativos_adocao.sql", "utf8");
-    const todas = sql + sql5002 + sql5003 + sql5004 + sql5006;
+    const sql5007 = readFileSync("supabase/migrations/5007_documentos_pessoas.sql", "utf8");
+    const todas = sql + sql5002 + sql5003 + sql5004 + sql5006 + sql5007;
     for (const c of CAPACIDADES.filter((x) => x.id.includes("documentos"))) {
       expect(todas).toContain(`('${c.id}'`);
     }

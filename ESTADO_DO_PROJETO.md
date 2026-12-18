@@ -44,10 +44,19 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > `ppr_adhesions`), sem 1ª mensalidade na assinatura, ativa só com o contrato;
 > marcar (Gerente/Admin Master) e corrigir (só Admin Master) com histórico.
 > - 0448 no treino: aplica, roda de novo, desfaz (`docs/ppr/desfazer-0448.sql`)
->   e reaplica em CRLF; ensaio `scripts/ppr-ensaio-0448-membro-desde.mjs` 27/27
+>   e reaplica em CRLF; ensaio `scripts/ppr-ensaio-0448-membro-desde.mjs` 28/28
 >   (quebrado: 0/5). Testes `ppr-membro-desde.test.ts`.
-> - ⚠️ Versão 0.524.0 porque a 0.523.0 está numa branch da nuvem (DOC5a);
->   renumerar sobre o `main` na publicação se preciso.
+> - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
+>   renumerar se outra sessão publicar antes.
+
+> ## 🧭 0.523.0 — DOCUMENTOS, DOC5a: OS DOCUMENTOS DE CADA PESSOA DA EQUIPE (18/12/2026; migração 5007; Documentos 0.6.0)
+>
+> CRO, ASO, vacinação e contratos por pessoa (a ficha do Risartano), com uma
+> linha por tipo no checklist ("7 de 8 em dia"), a tela Equipe, Meus
+> documentos e o sigilo "pessoal" com permissão própria. Nasce **em
+> implantação** (não muda a nota) e com as permissões desligadas. Detalhe,
+> avisos para a próxima sessão e provas em `docs/documentos/ESTADO.md`.
+> ✅ 5007 no treino e na produção (o dono, 18/12/2026; conferido de fora). Não visto na tela.
 
 > ## 🧭 0.522.1 — POPs: QUEM ERRA A PERGUNTA RELÊ (17/12/2026; sem migração; Documentos 0.5.1; AP233)
 >

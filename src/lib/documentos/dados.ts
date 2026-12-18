@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { normalizarSituacao, type Situacao, type TipoDeValidade } from "./regras";
+import type { CartaoDaPessoa, ConfiguracaoDePessoas, ContagemPorTipo, ItemDaPessoa, PessoaDaEquipe } from "./pessoas";
 import { lerNota, type ItemDoDossie, type Nota, type Orgao, type Ponto, type UnidadeNoPainel } from "./nota";
 
 /**
@@ -99,6 +100,9 @@ export type VersaoParaConferir = {
   sent_by: string | null;
   sent_by_name: string | null;
   sent_at: string;
+  // DOC5a (5007): documento de pessoa. Antes da migração o banco não os devolve.
+  staff_code?: string | null;
+  staff_name?: string | null;
 };
 
 /** A fila "Para conferir" (5002): o banco recorta pelas unidades em que a pessoa confere. */
@@ -319,4 +323,68 @@ export async function itensDoDossie(clinicId: string, orgao: Orgao): Promise<{ i
     renewal_file_size: i.renewal_file_size === null ? null : Number(i.renewal_file_size),
   }));
   return { itens, erro: Boolean(error) };
+}
+
+// ---------------------------------------------------------------------------
+// DOCUMENTOS POR PESSOA (DOC5a, 5007)
+// ---------------------------------------------------------------------------
+// Antes de a 5007 rodar num banco, as portas não existem (PGRST202): a tela
+// trata como "ainda não disponível" em vez de quebrar.
+
+type ErroDoBanco = { code?: string; message?: string } | null;
+const semA5007 = (e: ErroDoBanco) => e?.code === "PGRST202" || /could not find the function/i.test(e?.message ?? "");
+
+export type Leitura<T> = { dados: T; erro: boolean; semMigracao: boolean; recusado: boolean };
+
+function leitura<T>(dados: T, error: ErroDoBanco, onde: string): Leitura<T> {
+  const semMigracao = semA5007(error);
+  const recusado = Boolean(error?.message?.includes("NOT_ALLOWED"));
+  if (error && !semMigracao && !recusado) console.error(`documentos: ${onde}:`, error.message);
+  return { dados, erro: Boolean(error) && !semMigracao && !recusado, semMigracao, recusado };
+}
+
+const situacaoOuNula = (s: string | null | undefined): Situacao | null => (s ? normalizarSituacao(s) : null);
+
+/** A contagem por tipo de pessoa na unidade (só números). */
+export async function contagemPorTipo(clinicId: string): Promise<Leitura<ContagemPorTipo[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_people_summary", { p_clinic_id: clinicId });
+  const linhas = ((data ?? []) as (ContagemPorTipo & { pior: string })[]).map((l) => ({ ...l, pior: normalizarSituacao(l.pior) }));
+  return leitura(linhas, error, "contagem por tipo");
+}
+
+/** A equipe da unidade (só para quem vê ou cuida dos documentos da equipe). */
+export async function equipe(clinicId: string): Promise<Leitura<PessoaDaEquipe[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_people", { p_clinic_id: clinicId });
+  return leitura((data ?? []) as PessoaDaEquipe[], error, "equipe");
+}
+
+export async function cartaoDaPessoa(codigo: string): Promise<Leitura<CartaoDaPessoa | null>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_person_card", { p_code: codigo });
+  return leitura(((data ?? []) as CartaoDaPessoa[])[0] ?? null, error, "pessoa");
+}
+
+export async function itensDaPessoa(staffId: string): Promise<Leitura<ItemDaPessoa[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_person_items", { p_staff_id: staffId });
+  const itens = ((data ?? []) as (ItemDaPessoa & { situacao: string | null })[]).map((i) => ({
+    ...i,
+    situacao: situacaoOuNula(i.situacao),
+  }));
+  return leitura(itens, error, "itens da pessoa");
+}
+
+/** A(s) ficha(s) de quem está logado, e se "Meus documentos" está liberado. */
+export async function minhasFichas(): Promise<Leitura<{ staff_id: string; staff_code: string; is_open: boolean }[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_my_person");
+  return leitura((data ?? []) as { staff_id: string; staff_code: string; is_open: boolean }[], error, "minha ficha");
+}
+
+export async function configuracaoDePessoas(): Promise<Leitura<ConfiguracaoDePessoas | null>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_settings_get");
+  return leitura(((data ?? []) as ConfiguracaoDePessoas[])[0] ?? null, error, "configuração");
 }

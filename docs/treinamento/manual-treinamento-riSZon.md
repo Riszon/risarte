@@ -41,6 +41,7 @@
 13g. [A Central de Configuração](#13g-a-central-de-configuração)
 13h. [Documentos da unidade](#13h-documentos-da-unidade)
 13i. [POPs e orientações: ler e confirmar](#13i-pops-e-orientações-ler-e-confirmar)
+13j. [Documentos da equipe (por pessoa)](#13j-documentos-da-equipe-por-pessoa)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -9236,6 +9237,130 @@ Em **Documentos → Painel da rede**, dois quadros novos:
 
 A fotografia diária da nota passa a guardar também a leitura e as adoções que
 faltam de cada unidade.
+
+---
+
+## 13j. Documentos da equipe (por pessoa)
+
+Alguns documentos não são da unidade: são de **cada pessoa** que trabalha
+nela. A inscrição no CRO de cada dentista, TSB e ASB, o ASO, a vacinação, o
+contrato de trabalho. O sistema controla um documento por pessoa, com
+validade e aviso, e mostra no checklist da unidade só a contagem.
+
+> **Enquanto a rede não liberar** (seção 13j.6), só o Admin Master vê estas
+> telas, e os documentos por pessoa ficam **em implantação**: aparecem no
+> checklist, mas não mudam a nota de ninguém.
+
+### 13j.1. O que o sistema pede de cada pessoa
+
+O sistema monta a lista sozinho, a partir de duas coisas:
+
+- a **categoria profissional**: dentista, TSB, ASB ou "não é da odontologia".
+  O sistema sugere pela função da pessoa (Dentista, Dentista Planner e
+  Coordenador Clínico contam como dentista). Quem cuida da equipe corrige na
+  tela da pessoa, por exemplo no caso do Gerente que também é dentista;
+- o **vínculo** que está na ficha em Risartanos: CLT, PJ, autônomo.
+
+| Documento | Pedido de quem |
+|---|---|
+| Inscrição e regularidade no CRO | Dentistas |
+| Inscrição de TSB e ASB | TSB e ASB |
+| Contrato com dentista | Dentista PJ, autônomo ou outro vínculo |
+| Treinamento em proteção radiológica | Dentista, TSB e ASB, em unidade com raio X |
+| ASO, vacinação, NR-32, instruções com recibo, EPI, PPP, contrato de trabalho | Quem é CLT |
+| Termo de confidencialidade | Toda a equipe |
+| Especialidade, habilitação em sedação, dosímetro | **Só quando informado** (veja abaixo) |
+
+A lista é o cadastro inicial e pode ser ajustada pela franqueadora em
+**Tipos de documento**, no quadro **Vale para quem** de cada tipo.
+
+**Só quando informado.** Nem todo dentista tem especialidade registrada ou
+faz sedação. Esses documentos só passam a ser pedidos depois que alguém
+clica em **Esta pessoa tem**, na tela da pessoa.
+
+**Ficha sem vínculo.** Se a ficha em Risartanos não diz se a pessoa é CLT, PJ
+ou autônoma, o sistema **não pede** os documentos de CLT, e o checklist
+mostra a linha **Vínculo informado na ficha de cada pessoa** como pendente,
+com quantas fichas faltam. Preencha o vínculo em Risartanos.
+
+**Quem trabalha em mais de uma unidade** tem um documento só. Ele vale em
+todas as unidades onde a pessoa trabalha.
+
+### 13j.2. No checklist da unidade
+
+Cada tipo aparece em **uma linha**, com a contagem:
+
+> Inscrição e regularidade de cada dentista · 7 de 8 em dia; 1 vencido
+
+A situação da linha é a **pior** entre as pessoas: um vencido deixa a linha
+vencida; um faltando, pendente. A linha não tem botão Enviar: o envio é
+feito na tela **Equipe** (link **ver a equipe**, para quem pode).
+
+Antes da data de entrada na nota, a linha aparece como **Em implantação** e
+não conta.
+
+### 13j.3. A tela Equipe
+
+Em **Documentos → Equipe** (para quem tem a permissão):
+
+1. Escolha a unidade. Aparece cada pessoa, com a categoria, o vínculo e o
+   resumo ("3 de 5 em dia · 1 vencido").
+2. Clique no nome para abrir os documentos da pessoa.
+3. Em cada documento: **Enviar** (ou **Nova versão**), **Abrir arquivo** e,
+   quando a pessoa enviou algo, **Aceitar** ou **Devolver**.
+4. No quadro **Só quando a pessoa tem**, ligue o que vale para ela.
+
+O endereço da tela leva o código da ficha, nunca o nome. Cada abertura de
+arquivo e de tela de pessoa fica registrada na Auditoria.
+
+### 13j.4. Quem vê o quê
+
+| Quem | Vê |
+|---|---|
+| A própria pessoa | Os documentos dela (em Meus documentos, quando liberado) |
+| Quem tem **Ver documentos pessoais da equipe** | A tela Equipe e os documentos de sigilo **Pessoal**: ASO, vacinação, PPP, contratos, dosímetro, termo de confidencialidade |
+| Quem tem **Enviar e conferir documentos da equipe** | Envia no lugar da pessoa, confere o que ela enviou, corrige a categoria. Só nos tipos cujo sigilo enxerga |
+| Quem vê o módulo, sem essas permissões (por exemplo, o Franqueado) | Só os números do checklist, sem nomes nem arquivos |
+
+Os documentos de CRO, radiologia, NR-32, instruções e EPI têm sigilo
+**Gestão da unidade**. As duas permissões nascem desligadas para todas as
+funções: quem liga é o Admin Master, em Administração → Permissões.
+
+### 13j.5. Meus documentos
+
+Quando a rede liberar, cada pessoa encontra em **Para ler** o botão **Meus
+documentos**: o que é pedido dela, a situação, a validade e o botão
+**Enviar**.
+
+- O que a própria pessoa envia fica **Em conferência** e só vale depois de
+  aceito por quem cuida dos documentos da equipe. O documento que impede a
+  unidade de funcionar (o CRO do dentista) é conferido pela franqueadora.
+- Se for devolvido, a pessoa recebe o motivo no sino e envia de novo.
+- Quem não tem a ficha ligada ao login vê o aviso para procurar o Gerente.
+
+**Avisos.** A pessoa recebe no sino o aviso de vencimento do próprio
+documento (com 90, 60 e 30 dias, conforme o tipo) e quando ele vence. Quem
+cuida da equipe recebe o aviso **sem o nome** ("um documento pessoal de
+alguém da equipe vence em…").
+
+### 13j.6. Para a franqueadora: a implantação
+
+Em **Documentos → Tipos de documento**, no quadro **Documentos da equipe:
+implantação**:
+
+- **Contam na nota a partir de:** enquanto estiver em branco ou no futuro,
+  as linhas de pessoa ficam em implantação. Defina a data quando as unidades
+  já tiverem tido tempo de enviar.
+- **Liberar "Meus documentos" para a equipe:** liga a tela de cada pessoa e
+  os avisos pessoais.
+
+**Quem saiu.** Quando a ficha fica inativa, ou a pessoa deixa de ter função
+na unidade, os documentos dela saem do checklist. Os arquivos continuam
+guardados.
+
+**O que ainda não entra:** documentos por equipamento, a ciência da equipe
+sobre a Série (SAN-04) ligada a cada pessoa e os quadros de equipe nos
+painéis ficam para a próxima etapa.
 
 ---
 

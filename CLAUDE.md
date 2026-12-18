@@ -420,7 +420,20 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–17/12/2026 (módulo Documentos, DOC0 a DOC4b) — sessão na nuvem (core 0.522.1; Documentos 0.5.1, migrações 5000 a 5006; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–18/12/2026 (módulo Documentos, DOC0 a DOC5a) — sessão na nuvem (core 0.523.0; Documentos 0.6.0, migrações 5000 a 5007; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- 🟡 **DOC5a (documentos por pessoa) no branch** (plano
+  `docs/documentos/DOC5-PLANO.md`, H1–H14 aprovados em 18/12/2026; bloco DOC5a
+  no `docs/documentos/ESTADO.md`; core 0.523.0, Documentos 0.6.0, migração
+  **5007**). ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_daily_run`,
+  `doc_register_version`, `doc_review_version`, `doc_review_queue` ou
+  `_doc_user_sees_secrecy`, partir da 5007.** ⚠️ Situação nova
+  `em_implantacao` (fora da nota até `doc_settings.people_count_from`).
+  ⚠️ O sigilo "pessoal" tem permissão própria (`pessoas_ver`); as duas
+  permissões novas nascem sem papel. ⚠️ PES-18 = confidencialidade, PES-19 =
+  vínculo na ficha. Ensaio 59/59, desfeito; ✅ 5007 no TREINO e na PRODUÇÃO (o
+  dono, 18/12/2026, "resultado esperado"; conferido de fora). Não visto na tela. Depois: DOC5b (5008: equipamentos, SAN-04,
+  painéis).
 
 - 🟡 **DOC4b (adoção, pergunta, Série no checklist, leitura nos painéis) no
   branch** (bloco DOC4b no `docs/documentos/ESTADO.md`; migração **5006**,

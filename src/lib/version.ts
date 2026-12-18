@@ -31,5 +31,5 @@ export const ASAAS_MIGRATION = "4035";
 // Documentos (conformidade e documentos das unidades) — tabelas `doc_*` no
 // schema `public`, faixa de migração 5000+.
 // Estado em `docs/documentos/ESTADO.md`; plano em `docs/documentos/DOCUMENTOS-PLANO.md`.
-export const DOCUMENTOS_VERSION = "0.5.2";
-export const DOCUMENTOS_MIGRATION = "5006";
+export const DOCUMENTOS_VERSION = "0.6.0";
+export const DOCUMENTOS_MIGRATION = "5007";

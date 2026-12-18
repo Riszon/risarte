@@ -7,7 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
 import { canViewDocumentos } from "@/lib/documentos/access";
-import { candidatosAResponsavel, checklist, poderesNaUnidade } from "@/lib/documentos/dados";
+import { candidatosAResponsavel, checklist, poderesNaUnidade, type ItemDoChecklist } from "@/lib/documentos/dados";
 import { CERTEZA_ROTULO, PESO_ROTULO, SITUACAO_ROTULO, SITUACAO_TOM, SIGILO_ROTULO, type Sigilo } from "@/lib/documentos/regras";
 import { createClient } from "@/lib/supabase/server";
 import { AbrirArquivo } from "../abrir-arquivo";
@@ -96,6 +96,16 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
   // "não existe" (não revela que o documento existe).
   if (!doc || !doc.doc_types) notFound();
 
+  // DOC5a (5007): documento de PESSOA. Lido à parte (antes da migração a
+  // coluna não existe); o nome só aparece para quem a ficha deixa ver.
+  const { data: daPessoa } = await supabase
+    .from("doc_documents")
+    .select("staff_member_id, staff_members ( code, full_name )")
+    .eq("id", doc.id)
+    .maybeSingle<{ staff_member_id: string | null; staff_members: { code: string; full_name: string } | null }>();
+  const staffId = daPessoa?.staff_member_id ?? null;
+  const ficha = daPessoa?.staff_members ?? null;
+
   const [versoes, eventos, lista, conferencias, protocolos] = await Promise.all([
     supabase
       .from("doc_versions")
@@ -103,15 +113,16 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
       .eq("document_id", doc.id)
       .order("version_no", { ascending: false })
       .returns<Versao[]>(),
-    supabase
-      .from("doc_events")
-      .select("id, kind, note, actor, at")
-      .eq("clinic_id", doc.clinic_id)
-      .eq("type_id", doc.type_id)
+    // A linha do tempo de um documento de pessoa é só a dele (o tipo é o
+    // mesmo para várias pessoas da unidade).
+    (staffId
+      ? supabase.from("doc_events").select("id, kind, note, actor, at").eq("document_id", doc.id)
+      : supabase.from("doc_events").select("id, kind, note, actor, at").eq("clinic_id", doc.clinic_id).eq("type_id", doc.type_id)
+    )
       .order("at", { ascending: false })
       .limit(200)
       .returns<Evento[]>(),
-    checklist(doc.clinic_id),
+    staffId ? Promise.resolve({ itens: [] as ItemDoChecklist[], erro: false }) : checklist(doc.clinic_id),
     // DOC2 (5002): antes da migração as duas leituras falham e a ficha segue como na DOC1.
     supabase
       .from("doc_version_reviews")
@@ -154,11 +165,15 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <CabecalhoDeModulo
-        chapeu={`${doc.code} · ${doc.clinics?.name ?? ""}`}
+        chapeu={staffId ? `${doc.code} · documento de ${ficha?.full_name ?? "uma pessoa da equipe"}` : `${doc.code} · ${doc.clinics?.name ?? ""}`}
         icone={FileText}
         titulo={t.name}
-        descricao={`Tipo ${t.code}. Toda versão enviada fica guardada; nenhuma se apaga.`}
-        voltar={{ href: `/documentos?unidade=${doc.clinic_id}`, rotulo: "Documentos" }}
+        descricao={`Tipo ${t.code}. Toda versão enviada fica guardada; nenhuma se apaga.${staffId ? " Para enviar uma versão nova, use a tela Equipe." : ""}`}
+        voltar={
+          staffId && ficha
+            ? { href: `/documentos/equipe/${encodeURIComponent(ficha.code)}`, rotulo: "Documentos da pessoa" }
+            : { href: `/documentos?unidade=${doc.clinic_id}`, rotulo: "Documentos" }
+        }
       >
         {item?.can_send && item.situacao !== "nao_se_aplica" && (
           <EnviarDocumento
@@ -249,7 +264,7 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
                   {SITUACAO_ROTULO[item.situacao]}
                 </span>
               ) : (
-                <p className="text-muted-foreground">Fora do checklist desta unidade.</p>
+                <p className="text-muted-foreground">{staffId ? "Documento de pessoa: a situação aparece na tela Equipe." : "Fora do checklist desta unidade."}</p>
               )}
               {item?.days_left != null && item.days_left >= 0 && (
                 <p>
