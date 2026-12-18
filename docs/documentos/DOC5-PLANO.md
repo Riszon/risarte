@@ -1,6 +1,11 @@
 # DOC5 — Pessoas e equipamentos (plano para aprovação)
 
-Escrito em 18/12/2026. Depende da DOC1 a DOC4 (5000 a 5006, no ar). Junta o
+Escrito em 18/12/2026. **Aprovado pelo dono em 18/12/2026 (H1 a H14 como
+recomendado).** A DOC5a foi entregue na migração 5007; o termo de
+confidencialidade nasceu como **PES-18** e a linha do vínculo como **PES-19**
+(PES-16 e PES-17 já existiam). Estado em `ESTADO.md`.
+
+Depende da DOC1 a DOC4 (5000 a 5006, no ar). Junta o
 que o plano geral reserva para a DOC5 (seções 3.2 "de quem é", 7 nível
 "Pessoal", 8 e 11) e o que as etapas anteriores deixaram para ela:
 

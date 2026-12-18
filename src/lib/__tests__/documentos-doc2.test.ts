@@ -44,9 +44,9 @@ describe("situações", () => {
     expect(normalizarSituacao("qualquer")).toBe("pendente");
     expect(normalizarSituacao(null)).toBe("pendente");
   });
-  it("exigidos não contam dispensa nem o que não vale ali", () => {
+  it("exigidos não contam dispensa, o que não vale ali, nem o que está em implantação (DOC5a)", () => {
     const r = resumoDoChecklist(SITUACOES.map((situacao) => ({ situacao })));
-    expect(r.exigidos).toBe(SITUACOES.length - 2);
+    expect(r.exigidos).toBe(SITUACOES.length - 3);
     expect(r.em_renovacao).toBe(1);
   });
 });

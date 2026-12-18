@@ -26,7 +26,7 @@ import {
   type TipoDeValidade,
 } from "@/lib/documentos/regras";
 import { formatIsoDateBr } from "@/lib/dates";
-import { prepararEnvio, registrarVersao } from "./actions";
+import { prepararEnvio, prepararEnvioDaPessoa, registrarVersao } from "./actions";
 
 const BUCKET = "documentos";
 
@@ -55,6 +55,8 @@ export function EnviarDocumento({
   noCabecalho = false,
   conferencia = false,
   proximaVersao = null,
+  staffId = null,
+  quemConfere = "da franqueadora",
 }: {
   clinicId: string;
   typeId: string;
@@ -71,6 +73,10 @@ export function EnviarDocumento({
   conferencia?: boolean;
   /** O número que a versão vai ter, quando já há uma mais nova que a atual (em conferência ou devolvida). */
   proximaVersao?: number | null;
+  /** Documento de PESSOA (DOC5a): a ficha do Risartano. O banco decide quem pode enviar. */
+  staffId?: string | null;
+  /** Quem confere, por extenso ("da franqueadora", "de quem cuida da equipe"). */
+  quemConfere?: string;
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
@@ -113,11 +119,10 @@ export function EnviarDocumento({
     if (!previa.ok) return void toast.error(ERRO_DA_VALIDADE[previa.erro]);
 
     iniciar(async () => {
-      const prep = await prepararEnvio({
-        clinicId,
-        typeId,
-        arquivo: arquivo ? { tipo: arquivo.type, tamanho: arquivo.size } : null,
-      });
+      const dados = arquivo ? { tipo: arquivo.type, tamanho: arquivo.size } : null;
+      const prep = staffId
+        ? await prepararEnvioDaPessoa({ staffId, typeId, arquivo: dados })
+        : await prepararEnvio({ clinicId, typeId, arquivo: dados });
       if (!prep.ok) return void toast.error(prep.error);
 
       if (arquivo && prep.path && prep.token) {
@@ -169,8 +174,8 @@ export function EnviarDocumento({
                 : "Envie o arquivo e as datas do documento."}{" "}
               {conferencia &&
                 (versaoAtual
-                  ? `Este documento passa pela conferência da franqueadora: até ela aceitar, continua valendo a versão ${versaoAtual}.`
-                  : "Este documento passa pela conferência da franqueadora antes de contar como em dia.")}{" "}
+                  ? `Este documento passa pela conferência ${quemConfere}: até ser aceito, continua valendo a versão ${versaoAtual}.`
+                  : `Este documento passa pela conferência ${quemConfere} antes de contar como em dia.`)}{" "}
               {VALIDADE_ROTULO[validade]}
               {validade === "prazo_padrao" && dias ? ` (${prazoPorExtenso(dias)}).` : "."}
             </DialogDescription>

@@ -10,9 +10,10 @@ import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { atendeABusca } from "@/lib/busca";
 import { canViewDocumentos } from "@/lib/documentos/access";
-import { poderesNaUnidade } from "@/lib/documentos/dados";
+import { configuracaoDePessoas, poderesNaUnidade } from "@/lib/documentos/dados";
 import { DONO_ROTULO, PESO_ROTULO, prazoPorExtenso, type Dono } from "@/lib/documentos/regras";
 import { createClient } from "@/lib/supabase/server";
+import { Implantacao } from "./implantacao";
 import { Subcategorias } from "./subcategorias";
 
 export const metadata: Metadata = { title: "Tipos de documento" };
@@ -43,7 +44,7 @@ export default async function TiposPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
   const supabase = await createClient();
-  const [cats, tipos, poderes] = await Promise.all([
+  const [cats, tipos, poderes, cfg] = await Promise.all([
     supabase.from("doc_categories").select("id, key, parent_id, name, position, is_clinical, active").order("position").returns<Categoria[]>(),
     supabase
       .from("doc_types")
@@ -51,6 +52,7 @@ export default async function TiposPage({ searchParams }: { searchParams: Promis
       .order("code")
       .returns<Tipo[]>(),
     poderesNaUnidade(null),
+    configuracaoDePessoas(),
   ]);
 
   const categorias = cats.data ?? [];
@@ -80,6 +82,21 @@ export default async function TiposPage({ searchParams }: { searchParams: Promis
         <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
           {propostas} tipo{propostas > 1 ? "s ainda são" : " ainda é"} <strong>proposta</strong> da pesquisa, esperando a validação do contador, do responsável técnico e do jurídico (etapa DOC0). Ao revisar e salvar um tipo, ele deixa de ser proposta.
         </p>
+      )}
+
+      {cfg.dados && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Documentos da equipe: implantação</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Implantacao
+              contaDesde={cfg.dados.people_count_from}
+              liberado={cfg.dados.people_self_service}
+              podeEditar={poderes.configurar}
+            />
+          </CardContent>
+        </Card>
       )}
 
       <FilterForm className="flex text-sm">

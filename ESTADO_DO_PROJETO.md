@@ -37,6 +37,15 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.523.0 — DOCUMENTOS, DOC5a: OS DOCUMENTOS DE CADA PESSOA DA EQUIPE (18/12/2026; migração 5007; Documentos 0.6.0)
+>
+> CRO, ASO, vacinação e contratos por pessoa (a ficha do Risartano), com uma
+> linha por tipo no checklist ("7 de 8 em dia"), a tela Equipe, Meus
+> documentos e o sigilo "pessoal" com permissão própria. Nasce **em
+> implantação** (não muda a nota) e com as permissões desligadas. Detalhe,
+> avisos para a próxima sessão e provas em `docs/documentos/ESTADO.md`.
+> ✅ 5007 no treino; ⏳ produção com o dono. Não visto na tela.
+
 > ## 🧭 0.522.1 — POPs: QUEM ERRA A PERGUNTA RELÊ (17/12/2026; sem migração; Documentos 0.5.1; AP233)
 >
 > Achado testando a DOC4b no treino publicado: depois de errar a pergunta de

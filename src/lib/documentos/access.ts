@@ -38,3 +38,11 @@ export function canEditNormativos(session: SessionContext): boolean {
 export function canAdoptNormativos(session: SessionContext): boolean {
   return pode(session, "acao.documentos.normativos_adotar");
 }
+
+/**
+ * Documentos da equipe (DOC5a, 5007). Por unidade; o banco confere de novo em
+ * `doc_people` e nas portas `doc_person_*`. Aqui é para mostrar a entrada.
+ */
+export function canSeePeopleDocs(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.pessoas_ver") || pode(session, "acao.documentos.pessoas_enviar");
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpenCheck, CalendarClock, FolderCheck, Gauge, ListChecks, Network, PenLine, Settings2 } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FolderCheck, Gauge, ListChecks, Network, PenLine, Settings2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -9,10 +9,11 @@ import { CampoDeBusca } from "@/components/campo-de-busca";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
-import { canEditNormativos, canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
+import { canEditNormativos, canSeePeopleDocs, canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
 import {
   candidatosAResponsavel,
   checklist,
+  contagemPorTipo,
   escolherUnidade,
   filaDeConferencia,
   poderesNaUnidade,
@@ -30,6 +31,7 @@ import {
   type Situacao,
 } from "@/lib/documentos/regras";
 import { SERIE_NO_CHECKLIST } from "@/lib/documentos/normativos";
+import { ehTipoDePessoa } from "@/lib/documentos/pessoas";
 import { createClient } from "@/lib/supabase/server";
 import { AbrirArquivo } from "./abrir-arquivo";
 import { ConferirVersao } from "./conferencia";
@@ -90,10 +92,10 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
   const unidade = escolherUnidade(unidades, sp.unidade, session.activeClinic?.id);
   const supabase = await createClient();
 
-  const [lista, poderes, tipos, pedidos, achados, fila, candidatos] = await Promise.all([
+  const [lista, poderes, tipos, pedidos, achados, fila, candidatos, porTipo] = await Promise.all([
     unidade ? checklist(unidade.id) : Promise.resolve({ itens: [] as ItemDoChecklist[], erro: false }),
     poderesNaUnidade(unidade?.id ?? null),
-    supabase.from("doc_types").select("id, requires_file").returns<{ id: string; requires_file: boolean }[]>(),
+    supabase.from("doc_types").select("id, requires_file, owner_kind").returns<{ id: string; requires_file: boolean; owner_kind: string }[]>(),
     supabase
       .from("doc_waivers")
       .select("id, reason, requested_at, clinic_id, clinics ( name ), doc_types ( code, name )")
@@ -106,9 +108,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
       : Promise.resolve(null),
     filaDeConferencia(),
     unidade ? candidatosAResponsavel(unidade.id) : Promise.resolve([]),
+    unidade ? contagemPorTipo(unidade.id) : Promise.resolve(null),
   ]);
 
   const exigeArquivo = new Map((tipos.data ?? []).map((t) => [t.id, t.requires_file]));
+  // DOC5a: a linha de PESSOA traz só a contagem; quem envia é a tela Equipe.
+  const dePessoa = new Set((tipos.data ?? []).filter((t) => ehTipoDePessoa(t.owner_kind)).map((t) => t.id));
+  const abreEquipe = canSeePeopleDocs(session) && (porTipo?.dados ?? []).some((c) => c.can_open);
+  const semEnvio = (i: ItemDoChecklist) => i.family === "normativo" || dePessoa.has(i.type_id);
   const itens = lista.itens;
   const resumo = resumoDoChecklist(itens);
   const exigidos = itens.filter((i) => i.situacao !== "fora" && (!venc || noFiltroDeVencimento(i, venc, hoje)));
@@ -157,6 +164,11 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/tipos" />}>
             <Settings2 className="size-4" /> Tipos de documento
           </Button>
+          {unidade && abreEquipe && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/equipe${qs(unidade.id)}`} />}>
+              <Users className="size-4" /> Equipe
+            </Button>
+          )}
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/leitura" />}>
             <BookOpenCheck className="size-4" /> Para ler
           </Button>
@@ -235,14 +247,14 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
       {poderes.conferir && fila.erro && (
         <p className="text-sm text-destructive">Não foi possível ler a fila de conferência. Tente de novo em instantes.</p>
       )}
-      {poderes.conferir && fila.itens.length > 0 && (
+      {(poderes.conferir || fila.itens.some((v) => v.staff_code)) && fila.itens.length > 0 && (
         <Card className="border-sky-300 dark:border-sky-500/40">
           <CardHeader>
             <CardTitle className="text-base">Para conferir ({fila.itens.length})</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="mb-2 text-xs text-muted-foreground">
-              Documentos que impedem a unidade de funcionar. Até a conferência, vale a versão anterior de cada um (se houver).
+              Documentos que impedem a unidade de funcionar e documentos que a própria pessoa enviou. Até a conferência, vale a versão anterior de cada um (se houver).
             </p>
             <ul className="divide-y text-sm">
               {fila.itens.map((v) => (
@@ -255,7 +267,10 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                       </Link>{" "}
                       <span className="text-xs text-muted-foreground">versão {v.version_no}</span>
                     </p>
-                    <p className="text-muted-foreground">{v.clinic_name}</p>
+                    <p className="text-muted-foreground">
+                      {v.clinic_name}
+                      {v.staff_code ? ` · documento de ${v.staff_name ?? "—"} (${v.staff_code})` : ""}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       Enviada por {v.sent_by_name ?? "—"} em {formatBrDateTime(v.sent_at)}
                       {v.issued_on ? ` · emissão ${formatIsoDateBr(v.issued_on)}` : ""}
@@ -317,6 +332,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                 ["Pendentes ou devolvidos", resumo.pendente + resumo.devolvido, "text-amber-700 dark:text-amber-300"],
                 ["Vencidos", resumo.vencido, "text-red-700 dark:text-red-300"],
                 ["Não se aplica", resumo.nao_se_aplica, "text-muted-foreground"],
+                ...(resumo.em_implantacao ? ([["Em implantação", resumo.em_implantacao, "text-indigo-700 dark:text-indigo-300"]] as [string, number, string][]) : []),
               ] as const
             ).map(([rotulo, n, cor]) => (
               <Card key={rotulo}>
@@ -393,6 +409,15 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                                 </Link>
                               </>
                             )}
+                            {dePessoa.has(i.type_id) && i.motivo && ` · ${i.motivo}`}
+                            {dePessoa.has(i.type_id) && abreEquipe && (
+                              <>
+                                {" · "}
+                                <Link href={`/documentos/equipe${qs(unidade.id)}`} className="text-primary hover:underline">
+                                  ver a equipe
+                                </Link>
+                              </>
+                            )}
                             {i.assignee_name && ` · responsável: ${i.assignee_name}`}
                           </p>
                           {i.review_state === "em_conferencia" && i.situacao !== "em_conferencia" && (
@@ -417,7 +442,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                           {i.situacao === "nao_se_aplica" && i.waiver_id && poderes.aprovarDispensa && (
                             <DesfazerDispensa waiverId={i.waiver_id} />
                           )}
-                          {i.situacao !== "nao_se_aplica" && i.can_send && i.family !== "normativo" && (
+                          {i.situacao !== "nao_se_aplica" && i.can_send && !semEnvio(i) && (
                             <EnviarDocumento
                               clinicId={unidade.id}
                               typeId={i.type_id}
@@ -435,7 +460,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                           {(i.situacao === "a_vencer" || i.situacao === "vencido") && i.document_id && i.can_send && (
                             <AnexarProtocolo documentId={i.document_id} nomeDoTipo={i.type_name} hoje={hoje} />
                           )}
-                          {i.can_send && i.family !== "normativo" && (
+                          {i.can_send && !semEnvio(i) && (
                             <DefinirResponsavel
                               clinicId={unidade.id}
                               typeId={i.type_id}
@@ -444,7 +469,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                               candidatos={candidatos}
                             />
                           )}
-                          {(i.situacao === "pendente" || i.situacao === "devolvido") && !i.waiver_status && poderes.pedirDispensa && i.family !== "normativo" && (
+                          {(i.situacao === "pendente" || i.situacao === "devolvido") && !i.waiver_status && poderes.pedirDispensa && !semEnvio(i) && (
                             <PedirDispensa clinicId={unidade.id} typeId={i.type_id} nomeDoTipo={i.type_name} />
                           )}
                         </div>

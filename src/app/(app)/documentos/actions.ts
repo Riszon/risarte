@@ -440,3 +440,111 @@ export async function definirOrgaos(typeId: string, orgaos: string[]): Promise<R
   revalidatePath("/documentos", "layout");
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// DOC5a (5007): documentos por pessoa
+// ---------------------------------------------------------------------------
+
+/**
+ * Passo 1 do envio de um documento de PESSOA. O banco confere quem envia (a
+ * própria pessoa, quando "Meus documentos" está liberado, ou quem cuida da
+ * equipe) e garante o documento; a pasta é a da unidade da ficha.
+ */
+export async function prepararEnvioDaPessoa(input: {
+  staffId: string;
+  typeId: string;
+  arquivo: { tipo: string; tamanho: number } | null;
+}): Promise<Resultado<{ documentId: string; path: string | null; token: string | null }>> {
+  await getSessionContext();
+  if (!UUID.test(input.staffId) || !UUID.test(input.typeId)) return { ok: false, error: "Pedido inválido." };
+  if (input.arquivo) {
+    const recusa = recusaDoArquivo({ size: input.arquivo.tamanho, type: input.arquivo.tipo });
+    if (recusa) return { ok: false, error: recusa };
+  }
+
+  const supabase = await createClient();
+  const { data: documentId, error } = await supabase.rpc("doc_person_prepare_upload", {
+    p_staff_id: input.staffId,
+    p_type_id: input.typeId,
+  });
+  if (error || !documentId) return erro(error, "Não foi possível preparar o envio.");
+  if (!input.arquivo) return { ok: true, documentId: documentId as string, path: null, token: null };
+
+  // A unidade da pasta vem do documento (lido com a sessão da pessoa).
+  const { data: doc } = await supabase
+    .from("doc_documents")
+    .select("clinic_id")
+    .eq("id", documentId as string)
+    .maybeSingle<{ clinic_id: string }>();
+  if (!doc?.clinic_id) return { ok: false, error: "Não foi possível preparar o envio do arquivo." };
+
+  const path = caminhoDoArquivo(doc.clinic_id, documentId as string, randomUUID(), input.arquivo.tipo);
+  const { data: assinado, error: e2 } = await createAdminClient().storage.from(BUCKET).createSignedUploadUrl(path);
+  if (e2 || !assinado?.token) {
+    console.error("documentos: upload url failed:", e2?.message);
+    return { ok: false, error: "Não foi possível preparar o envio do arquivo. Tente de novo em instantes." };
+  }
+  return { ok: true, documentId: documentId as string, path, token: assinado.token };
+}
+
+const CATEGORIAS_VALIDAS = new Set(["dentista", "tsb", "asb", "outro"]);
+const VINCULOS_VALIDOS = new Set(["clt", "pj", "freelancer", "intern", "other"]);
+
+/** A categoria profissional corrigida à mão; `null` volta à sugerida pela função. */
+export async function definirCategoria(staffId: string, categoria: string | null): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(staffId) || (categoria !== null && !CATEGORIAS_VALIDAS.has(categoria))) {
+    return { ok: false, error: "Pedido inválido." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_person_set_category", { p_staff_id: staffId, p_category: categoria });
+  if (error) return erro(error, "Não foi possível salvar a categoria.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** Liga ou desliga um documento "só quando informado" para a pessoa. */
+export async function ligarDocumentoDaPessoa(staffId: string, typeId: string, ligado: boolean): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(staffId) || !UUID.test(typeId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_person_set_item", { p_staff_id: staffId, p_type_id: typeId, p_active: ligado });
+  if (error) return erro(error, "Não foi possível salvar.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** "Vale para quem" de um tipo de pessoa (H2). Lista vazia = todos. */
+export async function salvarPublicoDoTipo(input: {
+  typeId: string;
+  categorias: string[];
+  vinculos: string[];
+  soQuandoInformado: boolean;
+}): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(input.typeId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_set_type_audience", {
+    p_type_id: input.typeId,
+    p_categories: [...new Set(input.categorias.filter((c) => CATEGORIAS_VALIDAS.has(c)))],
+    p_contracts: [...new Set(input.vinculos.filter((v) => VINCULOS_VALIDOS.has(v)))],
+    p_on_demand: input.soQuandoInformado,
+  });
+  if (error) return erro(error, "Não foi possível salvar para quem o tipo vale.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** A data de entrada na nota (H9) e a liberação de "Meus documentos" (D2). */
+export async function salvarConfiguracaoDePessoas(contaDesde: string | null, liberarMeus: boolean): Promise<Resultado> {
+  await getSessionContext();
+  if (contaDesde !== null && !DATA.test(contaDesde)) return { ok: false, error: "Data inválida." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_save_people_settings", {
+    p_count_from: contaDesde,
+    p_self_service: liberarMeus,
+  });
+  if (error) return erro(error, "Não foi possível salvar a configuração.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}

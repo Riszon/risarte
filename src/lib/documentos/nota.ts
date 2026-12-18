@@ -259,6 +259,8 @@ export function planoDoDossie(itens: ItemDoDossie[], hoje: string): { linhas: Li
     const base = { code: i.type_code, name: i.type_name, situacao: i.situacao, valid_until: i.valid_until, ja_venceu: jaVenceu };
     if (!i.visible) return { ...base, anexos: [], nota: "Sob guarda da unidade (documento com acesso restrito)." };
     if (i.situacao === "nao_se_aplica") return { ...base, anexos: [], nota: `Motivo: ${i.motivo ?? "dispensa aprovada"}.` };
+    // DOC5a: linha de pessoa em implantação traz só a contagem (o motivo).
+    if (i.situacao === "em_implantacao") return { ...base, anexos: [], nota: i.motivo ?? "Documentos por pessoa, em implantação." };
     if (i.situacao === "pendente") return { ...base, anexos: [], nota: "Ainda não enviado." };
     if (i.situacao === "devolvido") return { ...base, anexos: [], nota: "A versão enviada foi devolvida pela franqueadora; falta a nova." };
     if (i.situacao === "em_conferencia") return { ...base, anexos: [], nota: "Enviado, aguardando a conferência da franqueadora." };
