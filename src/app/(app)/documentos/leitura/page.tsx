@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpenCheck, Library, PenLine } from "lucide-react";
+import { BookOpenCheck, Building2, Library, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -8,7 +8,7 @@ import { CampoDeBusca } from "@/components/campo-de-busca";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
-import { canEditNormativos } from "@/lib/documentos/access";
+import { canAdoptNormativos, canEditNormativos, canViewDocumentos } from "@/lib/documentos/access";
 import { prazoDaLeitura, rotuloDaRevisao, textoDoPrazo } from "@/lib/documentos/normativos";
 import { createClient } from "@/lib/supabase/server";
 
@@ -78,12 +78,20 @@ export default async function ParaLerPage({ searchParams }: { searchParams: Prom
         titulo="Para ler"
         descricao="POPs, orientações e regras da rede publicados para você. Leia e confirme cada um dentro do prazo."
       >
-        {canEditNormativos(session) && (
-          <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/normativos" />}>
-            <PenLine className="size-4" />
-            Escrever e aprovar
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {(canAdoptNormativos(session) || canViewDocumentos(session) || canEditNormativos(session)) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/normativos/unidade" />}>
+              <Building2 className="size-4" />
+              POPs na unidade
+            </Button>
+          )}
+          {canEditNormativos(session) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/normativos" />}>
+              <PenLine className="size-4" />
+              Escrever e aprovar
+            </Button>
+          )}
+        </div>
       </CabecalhoDeModulo>
 
       {falhou && (

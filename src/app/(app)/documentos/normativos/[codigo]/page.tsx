@@ -20,10 +20,12 @@ import {
   revisaoEmAndamento,
   rotuloDaRevisao,
   situacaoNaLista,
+  textoDaLeitura,
 } from "@/lib/documentos/normativos";
 import type { UserRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { Fluxo } from "./fluxo";
+import { Pergunta } from "./pergunta";
 import { Publico } from "./publico";
 import { Rascunho } from "./rascunho";
 
@@ -64,6 +66,21 @@ type Revisao = {
   published_at: string | null;
 };
 
+type UnidadeDoNormativo = {
+  clinic_id: string;
+  clinic_name: string;
+  publico: number;
+  leram: number;
+  atrasados: number;
+  adopted: boolean;
+  adopted_rev_no: number | null;
+  adopted_at: string | null;
+  adopted_by_name: string | null;
+  has_note: boolean;
+};
+
+type PerguntaDoRascunho = { check_question: string | null; check_options: string[] | null; check_answer: number | null; critical: boolean };
+
 type Evento = { id: string; kind: string; note: string | null; rev_no: number | null; actor_name: string | null; at: string };
 type Lugar = { id: string; name: string; state: string | null; city: string | null; is_franchisor: boolean };
 
@@ -88,7 +105,7 @@ export default async function NormativoPage({ params }: { params: Promise<{ codi
     .maybeSingle<Norma>();
   if (!norma) notFound();
 
-  const [revs, eventos, lugaresDb, lista, contagens, revisores, locais] = await Promise.all([
+  const [revs, eventos, lugaresDb, lista, contagens, revisores, locais, porUnidade] = await Promise.all([
     supabase.rpc("doc_norm_revisions_list", { p_norm_id: norma.id }),
     supabase.rpc("doc_norm_events_list", { p_norm_id: norma.id }),
     supabase.from("doc_norm_audience_units").select("level, state, city, clinic_id").eq("norm_id", norma.id),
@@ -96,6 +113,7 @@ export default async function NormativoPage({ params }: { params: Promise<{ codi
     norma.current_revision_id ? supabase.rpc("doc_norm_reading_counts", { p_norm_id: norma.id }) : Promise.resolve({ data: null }),
     supabase.rpc("doc_norm_reviewers"),
     supabase.rpc("doc_norm_places"),
+    norma.current_revision_id ? supabase.rpc("doc_norm_units", { p_norm_id: norma.id }) : Promise.resolve({ data: null, error: null }),
   ]);
   await logAudit({ action: "view", entityType: "doc_norm", entityId: norma.id });
 
@@ -116,6 +134,10 @@ export default async function NormativoPage({ params }: { params: Promise<{ codi
     const { data } = await supabase.from("doc_norm_revisions").select("body_text").eq("id", andamento.id).maybeSingle<{ body_text: string | null }>();
     corpo = data?.body_text ?? null;
   }
+  const pergunta = andamento
+    ? (((await supabase.rpc("doc_norm_draft_question", { p_revision_id: andamento.id })).data ?? []) as PerguntaDoRascunho[])[0] ?? null
+    : null;
+  const unidadesDoNormativo = (porUnidade.data ?? []) as UnidadeDoNormativo[];
   const { data: autores } = andamento
     ? await supabase
         .from("doc_norm_revisions")
@@ -216,6 +238,18 @@ export default async function NormativoPage({ params }: { params: Promise<{ codi
               nomeDoArquivo={andamento.file_name}
               podeEditar={acoes.editar}
             />
+            {!norma.for_patients && (
+              <Pergunta
+                key={`${andamento.id}:${pergunta?.check_question ?? ""}`}
+                codigo={norma.code}
+                revisionId={andamento.id}
+                pergunta={pergunta?.check_question ?? null}
+                opcoes={pergunta?.check_options ?? null}
+                certa={pergunta?.check_answer ?? null}
+                critico={!!pergunta?.critical}
+                podeEditar={acoes.editar}
+              />
+            )}
             <Fluxo
               codigo={norma.code}
               normId={norma.id}
@@ -237,6 +271,42 @@ export default async function NormativoPage({ params }: { params: Promise<{ codi
               revisores={[]}
               revisorAtual={null}
             />
+          </CardContent>
+        </Card>
+      )}
+
+      {norma.current_revision_id && !norma.retired_at && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Nas unidades: adoção e leitura</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {porUnidade.error ? (
+              <p className="text-sm text-destructive">Não foi possível ler as unidades agora. Tente de novo em instantes.</p>
+            ) : unidadesDoNormativo.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nenhuma unidade ativa no público deste documento.</p>
+            ) : (
+              <ul className="divide-y text-sm">
+                {unidadesDoNormativo.map((u) => (
+                  <li key={u.clinic_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <span className="font-medium">{u.clinic_name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {norma.for_patients
+                        ? "para pacientes"
+                        : u.adopted
+                          ? `adotado (rev. ${String(u.adopted_rev_no ?? 0).padStart(2, "0")}${u.adopted_by_name ? `, por ${u.adopted_by_name}` : ""}${u.adopted_at ? ` em ${formatBrDateTime(u.adopted_at)}` : ""})`
+                          : u.adopted_rev_no
+                            ? `falta adotar a revisão nova (adotou a rev. ${String(u.adopted_rev_no).padStart(2, "0")})`
+                            : "falta adotar"}
+                      {" · "}
+                      {textoDaLeitura(u.leram, u.publico)}
+                      {u.atrasados > 0 ? ` · ${u.atrasados} atrasada${u.atrasados === 1 ? "" : "s"}` : ""}
+                      {u.has_note ? " · tem complemento da unidade" : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       )}

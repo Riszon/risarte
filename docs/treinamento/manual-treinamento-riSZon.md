@@ -8983,7 +8983,8 @@ módulo. Os POPs e orientações em si estão na seção 13i.
 
 ## 13i. POPs e orientações: ler e confirmar
 
-*(desde a versão 0.521.0)*
+*(desde a versão 0.521.0; adoção pela unidade, pergunta de verificação e
+leitura nos painéis desde a 0.522.0)*
 
 **Para que serve:** a rede escreve uma vez os POPs, planos, protocolos,
 manifesto, regimento, cartilhas e orientações, publica para quem precisa
@@ -9012,6 +9013,18 @@ até quando confirmar.
 
 A confirmação fica registrada com data e hora, não se desfaz e vale para
 aquela revisão.
+
+**Pergunta de verificação:** alguns documentos (os críticos, e outros em que
+quem escreveu quis) trazem uma pergunta de múltipla escolha no fim. Escolha a
+resposta e clique em **Responder e confirmar**.
+- Acertou: a leitura fica confirmada.
+- Errou: a tela volta ao começo do documento. Releia, role até o fim de novo
+  e escolha outra vez. Não há limite de tentativas; o número de tentativas
+  fica registrado.
+
+**Na unidade:** quando a sua unidade escreveu um complemento (ramal do
+plantão, onde fica o kit, nome da coletora…), ele aparece no fim do texto, no
+quadro **Na unidade**. O texto acima dele é o da rede.
 
 **Prazo:** 15 dias a partir da publicação (ou de quando você ganhou a
 função, se chegou depois).
@@ -9112,10 +9125,82 @@ pessoas do público leram (e quantas estão atrasadas), todas as revisões
 O conteúdo técnico (esterilização, acidente com perfurocortante…) é do
 responsável técnico: o sistema organiza, não escreve.
 
-**Ainda não existe nesta versão:** a unidade adotar o documento da rede (com
-a seção "Na unidade"), a ligação da Série com o checklist da unidade, a
-pergunta de verificação nos documentos críticos e a leitura nos painéis.
-Fazem parte da próxima etapa.
+**A pergunta de verificação:** na ficha, abaixo do texto do rascunho, em
+**Pergunta de verificação**. Escreva a pergunta, de 2 a 6 opções e marque a
+bolinha da opção certa; **Salvar a pergunta**. É **obrigatória** quando o
+tipo do documento é crítico (peso 5): sem ela, o envio é recusado. Nos outros
+é opcional. A revisão nova leva a pergunta junto; dá para mudar no rascunho.
+Quem lê nunca vê qual é a certa.
+
+**Nas unidades: adoção e leitura** (na ficha do documento publicado): cada
+unidade do público, se adotou (qual revisão, quem e quando), quantos leram,
+quantos estão atrasados e se a unidade escreveu complemento.
+
+### 13i.3. Na unidade: adotar e acompanhar a leitura
+
+**Onde:** **POPs na unidade**, botão no alto de **Para ler** (e o cartão
+**POPs e orientações na unidade** no Painel da unidade, em Documentos).
+
+**Quem:**
+- **vê:** quem tem o módulo Documentos, quem escreve ou aprova os POPs, e quem
+  tem a permissão **Adotar POPs e orientações na unidade**;
+- **adota e escreve o complemento:** só quem tem essa permissão, na unidade.
+  Ela nasce **sem nenhuma função marcada** (o plano sugere Gerente e
+  Franqueado; ligar em Administração → Permissões, grupo Documentos). Até lá,
+  só o Admin Master adota.
+
+**Adotar:** a norma (RDC 1.002) pede que a Série de Boas Práticas seja
+aprovada pelo responsável do serviço. O POP da rede é o modelo; a unidade diz
+que adota:
+1. Em cada documento, clique **Adoto este documento na unidade**.
+2. Leia a frase e clique **Confirmar a adoção**.
+
+A adoção fica registrada com o seu nome e a data, por revisão, e não se
+desfaz. Quando a rede publica uma **revisão que pede nova leitura**, a
+adoção também precisa ser feita de novo (aparece **a revisão nova pede
+adoção**). Correção de digitação não pede.
+
+**Na unidade (complemento):** abra **Na unidade** abaixo do documento,
+escreva o que só vale aí (até 5 mil letras) e **Salvar o complemento**. O
+texto da rede não muda: a equipe lê os dois juntos. Apagar o texto e salvar
+tira o complemento.
+
+**O que a tela mostra:**
+- quantos documentos foram publicados para a unidade e quantos faltam adotar;
+- a **leitura da equipe** (em percentual e "X de Y leram"), contando cada
+  pessoa uma vez por documento que precisa ler;
+- a **ciência da equipe sobre a Série**: o mesmo percentual, só dos documentos
+  da Série de Boas Práticas;
+- a **leitura por função** ("ASB: 3 de 4 leram");
+- **Leitura atrasada:** quem passou dos 15 dias, com a função, o documento e
+  desde quando.
+
+### 13i.4. A Série no checklist e na nota
+
+- **Série de Documentos de Boas Práticas** (item `SAN-03` do checklist): fica
+  **em dia** quando todos os documentos da Série que a rede cadastrou estão
+  **publicados para a unidade, adotados por ela e com a revisão em dia**.
+  Enquanto faltar algum, continua pendente, e a linha diz quantos faltam e
+  quais. Se todos foram adotados mas algum está com a revisão da rede vencida,
+  fica **vencido**. A unidade que já anexou a Série em papel continua valendo
+  até a data do papel.
+- **Os POPs e orientações publicados para a unidade** aparecem no checklist,
+  uma linha por tipo (POP, plano da Série, protocolo da Série, regimento…):
+  **em dia** ou **vencido**, quando algum deles está com a revisão periódica
+  vencida. Entram na nota com o peso do tipo. Não há arquivo a enviar: o link
+  **ver os POPs na unidade** leva à tela de adoção.
+- **A leitura da equipe não entra na nota.** Ela aparece nos painéis.
+
+### 13i.5. No painel da rede
+
+Em **Documentos → Painel da rede**, dois quadros novos:
+- **leitura e adoção por unidade:** percentual de leitura, quantas leituras
+  atrasadas, quantos documentos sem adoção e a Série ("Série 10 de 14");
+- **POPs e orientações com pior leitura:** os com revisão vencida primeiro,
+  depois os de menor leitura, com em quantas unidades foram adotados.
+
+A fotografia diária da nota passa a guardar também a leitura e as adoções que
+faltam de cada unidade.
 
 ---
 
