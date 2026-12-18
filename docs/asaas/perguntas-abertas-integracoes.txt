@@ -123,6 +123,10 @@ Perguntas: quando o cartão do paciente vence ou é reemitido pelo banco, o toke
 29. A cobrança com token: quando é cobrada
 Perguntas: uma cobrança CREDIT_CARD criada com creditCardToken é cobrada na hora da criação, qualquer que seja o dueDate? Dá para criá-la antes e o Asaas cobrar só no vencimento? O desconto (discount) vale na cobrança com token criada no dia do vencimento?
 
+30. O token de uma assinatura criada no painel
+Contexto: há pacientes que já pagam por uma assinatura com cartão criada no painel do Asaas, na conta da unidade. Queremos trazer a cobrança para o riSZon sem o paciente digitar o cartão de novo: ler o token, cancelar a assinatura e cobrar as próximas mensalidades com POST /v3/payments e creditCardToken (com split).
+Perguntas: o GET /v3/payments/{id} de uma cobrança paga da assinatura devolve o creditCardToken? Esse token pode ser usado numa cobrança avulsa (fora da assinatura), do mesmo cliente e da mesma conta? Se o cartão foi digitado antes de a tokenização ser liberada na conta, o token existe? Cancelar a assinatura (DELETE /v3/subscriptions/{id}) invalida o token?
+
 24. Autorização do estorno de cartão pela API
 Contexto: em 16/11 vocês nos disseram que a autorização (token de ações críticas) é exigida no estorno quando o titular tem o token ativo, inclusive pela API. No sandbox, em 04/12/2026, pela conta principal: o estorno do Pix ficou aguardando a autorização (AWAITING_CRITICAL_ACTION_AUTHORIZATION), mas os estornos do cartão à vista e do parcelado (com value igual ao valor pago) saíram na hora, sem pedir autorização.
 Perguntas: na produção, o estorno de cartão pela API pede a autorização do titular, como o do Pix? Por que o do cartão não pediu no sandbox? Existe aviso (webhook) enquanto o estorno espera a autorização?

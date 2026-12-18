@@ -7547,3 +7547,33 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 **O número:** a 4040, reservada no `CLAUDE.md` do `main`.
 
 **A construção espera:** a tokenização liberada nas contas de Cambé e Londrina; as respostas às perguntas 26 a 29; e o "pode" do dono. **Não espera** nenhuma resposta sobre o Pix Automático.
+
+### 29.9 Acréscimo: quem já paga o PPR+ por uma assinatura do Asaas (pedido do dono, 18/12/2026)
+
+**A situação:** há clientes do PPR+ que já pagam com cartão recorrente por uma **assinatura criada no painel do Asaas**, na conta da unidade, fora do riSZon. O dono quer trazê-los para o riSZon sem refazer a adesão. Respondido ao dono em 18/12/2026; ele pediu para acrescentar ao plano.
+
+**1. Já hoje (sem construir nada), o registro da adesão.**
+- A unidade cadastra a adesão com o meio "cartão recorrente", o mesmo dia de cobrança, o valor, o titular e os dependentes; marca "Contrato assinado" (com o contrato já assinado anexado) e "1ª mensalidade confirmada". A adesão fica ativa.
+- **Não há cobrança em dobro:** o riSZon não gera mensalidade para o cartão recorrente hoje (29.1); a assinatura do Asaas continua cobrando, como "por fora".
+- ⚠️ **A carência:** o riSZon grava a ativação com a data de hoje, e a carência dos benefícios (`grace_period_days`, contada de `activated_at` em `src/lib/ppr/benefits.ts`) recomeça. Para quem é membro há tempo, isso tira benefícios a que já tem direito. Resolvido no item 2.
+
+**2. A data original da adesão (entra nesta entrega, ou antes, se o dono quiser).**
+- A adesão ganha o campo **"Membro do PPR+ desde"** (`member_since`), preenchido só no cadastro de quem já era membro, com a data do contrato original. Não pode ser futura.
+- **A carência passa a contar dessa data** quando ela existir; sem ela, de `activated_at`, como hoje.
+- **Quem pode:** Gerente e Admin Master, com o motivo e a auditoria (quem, quando, a data). A tela da adesão mostra "Membro desde dd/mm/aaaa (adesão trazida para o riSZon em dd/mm/aaaa)".
+- Nada muda nas mensalidades, na suspensão nem nos relatórios de vendas (a venda continua sendo a data do cadastro; a adesão trazida **não conta como venda nova** para comissão, com a marca "trazida de fora").
+
+**3. Com o cartão recorrente construído, a passagem da assinatura (sem o paciente digitar o cartão de novo).**
+- Na adesão, o botão "**Trazer a assinatura do Asaas**" (Gerente e Admin Master):
+  1. o riSZon procura no Asaas, pelo CPF do pagador, o cliente e as assinaturas dele na conta da unidade (`GET /v3/subscriptions?customer=`), e mostra: valor, dia, cartão (bandeira e final), última cobrança paga;
+  2. a pessoa confere e escolhe a assinatura;
+  3. o riSZon lê o token na última cobrança paga da assinatura (`GET /v3/payments/{id}`, pergunta 30) e o guarda como o cartão da adesão;
+  4. **o riSZon cancela a assinatura no Asaas** (`DELETE /v3/subscriptions/{id}`) **só depois** de a mensalidade do mês dela estar paga, e cobra a partir da seguinte, no mesmo dia; as cobranças pendentes da assinatura são canceladas junto, e o riSZon confere que nenhuma ficou viva.
+- **Sem o token** (a pergunta 30 diz que não vem, a tokenização não estava liberada quando o cartão foi digitado, ou o pagador do riSZon não é o mesmo cliente do Asaas): o caminho de 29.2 item 7 (a próxima mensalidade pelo link, o paciente digita o cartão uma vez), com a assinatura cancelada pela unidade antes.
+- **O pagador precisa ser o mesmo:** o riSZon só oferece o token se o cliente do Asaas da assinatura for o mesmo do pagador da adesão (o responsável financeiro, senão o titular). Se não for, o caminho é o link.
+- **Os dois registros:** a assinatura cancelada fica anotada na adesão (o id, o valor, a data), e a confirmação "Cancelei a cobrança recorrente fora do riSZon" de 29.2 item 7 é marcada sozinha, porque foi o riSZon que cancelou.
+- A chave de API da unidade precisa ler e cancelar assinaturas (permissão a conferir com a chave mínima, 4022).
+
+**4. As provas.** No sandbox: criar uma assinatura com cartão de teste pelo painel, pagar a 1ª, trazer para o riSZon (o token lido, a assinatura cancelada, a mensalidade seguinte cobrada com o token e o split). No ensaio do treino: a carência contada de `member_since`, a adesão trazida fora da comissão.
+
+**5. Decisões aprovadas junto com o pedido ("Sim, acrescente", 18/12/2026):** a data original para a carência, e a passagem da assinatura com o riSZon cancelando a assinatura no Asaas. **Proposto, a confirmar na construção:** a adesão trazida não conta como venda nova para a comissão.
