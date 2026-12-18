@@ -62,9 +62,9 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.522.1",
+    versao: "0.522.2",
     data: "2026-12-18",
-    // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.5.1).
+    // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.5.2).
     migracao: null,
     titulo: "Documentos da unidade: o arquivo enviado volta a abrir",
     mudancas: [
@@ -74,6 +74,22 @@ export const CHANGELOG: Versao[] = [
           "Em Documentos da unidade, o botão \"Abrir arquivo\" respondia \"Arquivo não encontrado\" mesmo com o arquivo enviado. Agora o arquivo abre numa aba nova, de onde também dá para baixar, e cada abertura fica registrada na Auditoria.",
         papeis: [],
         manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.522.1",
+    data: "2026-12-17",
+    // Sem migração (correção de tela do módulo Documentos).
+    migracao: null,
+    titulo: "POPs e orientações: quem erra a pergunta relê o documento",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na leitura de um documento com pergunta, depois de errar a resposta a pergunta voltava logo, sem precisar ler de novo. Agora a tela volta ao começo e a pergunta só reaparece depois de rolar o documento até o fim.",
+        papeis: "todos",
+        manual: "13i. POPs e orientações: ler e confirmar",
       },
     ],
   },

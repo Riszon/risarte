@@ -193,3 +193,17 @@ describe("mensagens", () => {
     expect(codigos.size).toBeGreaterThan(5); // a régua achou o que medir
   });
 });
+
+describe("errou a pergunta: precisa reler (achado no teste da 0.522.0)", () => {
+  const tela = readFileSync("src/app/(app)/documentos/leitura/[codigo]/confirmar.tsx", "utf8").replace(/\r\n/g, "\n");
+  it("sobe de uma vez ANTES de exigir chegar ao fim de novo", () => {
+    const i = tela.indexOf("if (!r.certa) {");
+    expect(i, "o ramo da resposta errada").toBeGreaterThan(0);
+    const ramo = tela.slice(i, tela.indexOf("return;", i));
+    const sobe = ramo.indexOf('window.scrollTo({ top: 0, behavior: "auto" })');
+    const exige = ramo.indexOf("setChegouAoFim(false)");
+    expect(sobe).toBeGreaterThanOrEqual(0);
+    expect(exige).toBeGreaterThan(sobe);
+    expect(ramo).not.toContain('"smooth"');
+  });
+});

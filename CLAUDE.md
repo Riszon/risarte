@@ -420,7 +420,7 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–17/12/2026 (módulo Documentos, DOC0 a DOC4b) — sessão na nuvem (core 0.522.0; Documentos 0.5.0, migrações 5000 a 5006; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–17/12/2026 (módulo Documentos, DOC0 a DOC4b) — sessão na nuvem (core 0.522.1; Documentos 0.5.1, migrações 5000 a 5006; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC4b (adoção, pergunta, Série no checklist, leitura nos painéis) no
   branch** (bloco DOC4b no `docs/documentos/ESTADO.md`; migração **5006**,
@@ -430,8 +430,10 @@ Syncthing se comportarem de forma estranha.**
   não levanta erro (o registro da tentativa precisa ficar). ⚠️ A permissão
   `acao.documentos.normativos_adotar` nasce sem papel (D2). Ensaio 43/43,
   desfeito; ✅ 5006 no TREINO e na PRODUÇÃO (o dono, 17/12/2026, "resultado
-  esperado"; conferido de fora: sem login as portas novas recusam). Falta: PR
-  e teste na tela.
+  esperado"; conferido de fora). ✅ No `main` (PR #21). ✅ Testada na tela do
+  treino (17/12/2026, DOC-000136, retirado no fim; contas de teste
+  desativadas): achou o AP233 (errar a pergunta não obrigava a reler),
+  corrigido na 0.522.1 (sem migração; régua em `documentos-doc4b.test.ts`).
 
 - 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
   G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,

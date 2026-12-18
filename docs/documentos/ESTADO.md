@@ -4,7 +4,7 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
-## Correção — o arquivo enviado não abria (Documentos 0.5.1, core 0.522.1, sem migração; AP231, relato OC-00057)
+## Correção — o arquivo enviado não abria (Documentos 0.5.2, core 0.522.2, sem migração; AP231, relato OC-00057)
 
 **Relato do Admin Master (produção, 17/12/2026, DOC-000018):** depois do upload,
 o documento não abria, não aparecia e não baixava. Repetido no treino
@@ -19,6 +19,33 @@ doc_documents leva o nome da ligação** — régua `embed-ambiguo.test.ts`
 (o par entrou; ela passou a pegar também `tabela (` com espaço, que deixava o
 caso escapar; provada: sem a correção acusa `actions.ts`). Abrir já grava
 `view` em `audit_logs`; "baixar" é o mesmo link.
+
+## DOC4b, teste na tela e correção (Documentos 0.5.1, core 0.522.1, sem migração; AP233)
+
+Testado no treino publicado (17/12/2026, contas `agente-consultor` e
+`agente-admin2`, Admin Master só para o teste): criado o POP-DOCQB-001 /
+DOC-000136 com pergunta de 3 opções e público Consultor Comercial · Risarte
+Franqueadora Teste; o autor não aprova e vê a pergunta com a "(certa)"; a
+outra conta aprovou; em POPs na unidade adotou (rev. 01, com nome e hora) e
+escreveu o complemento; quem lê viu o quadro "Na unidade: Risarte Franqueadora
+Teste"; a pergunta só aparece depois de rolar até o fim, o botão fica travado
+sem escolher, a resposta errada avisa e registra 1 tentativa, a certa
+confirma; a ficha mostra "adotado (rev. 01, por …) · 1 de 2 leram · tem
+complemento"; POPs na unidade e o Painel da unidade mostram 1 publicado, 0
+por adotar, leitura 50%, Consultor Comercial 1 de 2; o checklist da
+Franqueadora Teste mostra a linha POP "Em dia · vale até 17/12/2027 · ver os
+POPs na unidade", sem Enviar; o Painel da rede mostra os dois quadros novos.
+
+**Achado AP233 (corrigido na 0.522.1):** depois de errar, a tela subia com
+rolagem suave e zerava o "chegou ao fim" na mesma hora; o observador renascia
+com o fim ainda à vista e a pergunta voltava sem a pessoa reler. Agora sobe de
+uma vez antes de exigir o fim (régua em `documentos-doc4b.test.ts`, provada
+quebrando).
+
+Não visto na tela: SAN-03 pela Série (a Franqueadora não tem SAN-03; provado
+no ensaio), revisão vencida na nota, o atrasado. Resíduo no treino:
+DOC-000136 (retirado no fim do teste), 1 adoção, 1 complemento, 2 tentativas,
+1 leitura e os avisos de publicar e ler.
 
 ## DOC4b — a unidade adota, a pergunta de verificação, a Série no checklist e a leitura nos painéis (Documentos 0.5.0, core 0.522.0, migração 5006)
 
