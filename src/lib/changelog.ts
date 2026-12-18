@@ -62,6 +62,36 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.524.2",
+    data: "2026-12-18",
+    // Sem migração (a 0448 é da 0.524.0; a 0.524.1 é do módulo Documentos). Empresarial 0.116.1 (o termo de inclusão).
+    migracao: null,
+    titulo: "Agenda, termo de inclusão e função de apoio no treino",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na Agenda, o atendimento que termina exatamente no horário em que começa o próximo na mesma sala era recusado com \"sala já está ocupada\", com a sala livre. Agora agenda normalmente; e um encaixe (urgência ou emergência) não ocupa mais a sala para quem agenda.",
+        papeis: [],
+        manual: "6.1. Recepcionista",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "No Empresarial, o botão \"Abrir\" do termo de inclusão levava quem não cuida da carteira de empresas (como o Financeiro) para a tela do Empresarial. Agora quem vê a empresa abre o termo e salva o PDF; aceitar e cancelar continuam com quem cuida da empresa.",
+        papeis: [],
+        manual: "Manual do Empresarial, 11. Quantidade contratada e termo de inclusão",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Quem recebe uma função de apoio passa a tê-la também no riSZon TREINO, onde cumpre a missão da certificação. Antes ela só existia no sistema real, fechada até certificar, e não havia onde praticar.",
+        papeis: [],
+        manual: "2.5. Risartanos: a equipe e o acesso na mesma ficha",
+      },
+    ],
+  },
+  {
     versao: "0.524.1",
     data: "2026-12-18",
     migracao: "0448",

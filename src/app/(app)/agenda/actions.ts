@@ -148,6 +148,7 @@ import {
 import type { UserRole } from "@/lib/roles";
 import type { JourneyPhase, JourneyStatus } from "@/lib/journey";
 import type { OrtoNaAgenda } from "@/lib/ortodontia/agenda";
+import { ocupaASala } from "@/lib/sala-ocupada";
 
 export type ActionResult = { ok: boolean; error?: string; warning?: string };
 
@@ -669,18 +670,15 @@ async function checkAgendaRules(
     ).toISOString();
     const { data: appts } = await supabase
       .from("appointments")
-      .select("id, starts_at, ends_at, status, room_id")
+      .select("id, starts_at, ends_at, status, room_id, type, is_fit_in")
       .eq("clinic_id", clinicId)
       .eq("room_id", roomId)
       .gte("starts_at", dayStartIso)
       .lt("starts_at", dayEndIso);
-    const overlapping = (appts ?? []).filter(
-      (a) =>
-        a.id !== excludeId &&
-        a.status !== "cancelled" &&
-        a.status !== "no_show" &&
-        a.starts_at < endISO &&
-        a.ends_at > startISO
+    // AP234 (OC-00058): a mesma régua do banco (`check_appointment_conflict`,
+    // 0424) — pelo INSTANTE, nunca pelo texto, e o encaixe não ocupa a sala.
+    const overlapping = (appts ?? []).filter((a) =>
+      ocupaASala(a, { inicio: startISO, fim: endISO, ignorar: excludeId })
     );
     if (overlapping.length > 0) {
       const { data: room } = await supabase

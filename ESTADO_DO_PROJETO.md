@@ -37,6 +37,25 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.524.2 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
+>
+> - **AP234 (OC-00058):** a tela comparava horário como TEXTO e recusava
+>   "sala ocupada" quando o atendimento terminava na hora em que o próximo
+>   começava. ⚠️ **Conferência de sala na tela = `ocupaASala`**
+>   (`src/lib/sala-ocupada.ts`), a mesma régua do banco (0424, sem os
+>   encaixes). Régua `sala-ocupada.test.ts`.
+> - **AP235 (OC-00042):** o termo de inclusão abre para quem vê a empresa
+>   (`canViewEmpresarial`, como o banco); aceitar e cancelar seguem com
+>   `canWorkOnCompanies`. Régua `termo-de-inclusao-leitura.test.ts`.
+> - **AP220 (OC-00050):** ⚠️ **a função de apoio VAI ao treino** (a 0414 a
+>   deixava de fora): `espelharFuncoesDeApoio` copia as coberturas ativas e
+>   agendadas (`coberturasParaOTreino`) como cobertura ativa + função
+>   `apoio`. Dar, encerrar e cancelar chamam `agendarEspelho`. Ensaio no
+>   treino desfeito (o banco aceita; a janela mostra). Régua
+>   `espelho-apoio.test.ts`. ⚠️ Quem já tem função de apoio só a recebe no
+>   treino na próxima cópia daquela pessoa (ou em "Copiar tudo").
+> - Não visto na tela.
+
 > ## 🧭 0.524.0 — PPR+: "MEMBRO DO PPR+ DESDE" (18/12/2026; migração 0448; spec docs/integracao-asaas.md seção 30)
 >
 > Pedido e aprovação do dono (18/12/2026). Cadastrar quem já era do PPR+ fora
