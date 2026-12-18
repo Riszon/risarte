@@ -1,0 +1,79 @@
+Olá! Obrigado pelos retornos anteriores, eles ajudaram muito.
+
+Relembrando o contexto: somos a Risarte, rede de clínicas odontológicas em franquia. Cada unidade tem a própria conta Asaas, no CNPJ dela, e a franqueadora opera essas contas pelo nosso sistema, o riSZon, com a chave de API de cada unidade. As cobranças saem com split para a conta da franqueadora.
+
+Reuni abaixo as perguntas que ainda estão em aberto. Mantive a numeração das mensagens anteriores. Em anexo vai um arquivo com o contexto de cada uma e o que já medimos no sandbox.
+
+PARTE 1 — PIX AUTOMÁTICO
+
+Vamos usar a autorização com pagamento imediato (POST /v3/pix/automatic/authorizations, paymentCreationMode MANUAL, retryPolicy ALLOW_THREE_IN_SEVEN_DAYS), criando cada cobrança com pixAutomaticAuthorizationId.
+
+13. Desconto e nova tentativa: uma cobrança com desconto até o vencimento (discount) pode ser vinculada à autorização? O débito no vencimento é feito pelo valor com desconto? Se o débito for recusado, a nova tentativa que pedimos (depois do vencimento) é feita pelo valor com desconto ou pelo valor cheio? E se o pagador pagar pela fatura depois do vencimento, vale o valor cheio?
+
+14. Split na 1ª cobrança da assinatura: na assinatura com oferta automática de Pix Automático (POST /v3/subscriptions com split), a primeira cobrança, a que carrega o QR Code da oferta, já sai com o split da assinatura? E se alterarmos o split da assinatura depois, a autorização continua ativa?
+
+15. Aviso de elegibilidade: a documentação diz que o evento PIX_AUTOMATIC_RECURRING_ELIGIBILITY_UPDATED é usado com subcontas. As nossas contas não são subcontas. Esse aviso chega a elas quando perdem ou recuperam a elegibilidade? Se não, como sabemos (por exemplo, pelo erro que a criação da autorização devolve)?
+
+16. Valor máximo do pagador: é possível ler, pela API, o valor máximo que o pagador definiu no banco (em algum campo da autorização ou da instrução de pagamento)? Recebemos aviso quando ele muda esse valor? O minLimitValue que enviamos na autorização continua valendo se o pagador mudar o valor máximo depois?
+
+17. Split na devolução pelo MED: quando a devolução é efetivada numa cobrança com split já repassado, o split é devolvido pela conta que o recebeu, ou o valor inteiro sai da conta que emitiu? O bloqueio (BALANCE_VALUE_BLOCKED, PIX_INFRACTION) atinge só a conta que emitiu? O paymentId vem sempre preenchido nesse bloqueio?
+
+18. Permissão da chave de API: a referência pede a permissão PIX_AUTOMATIC:WRITE. Quais permissões a chave precisa para criar e cancelar a autorização, ler as instruções de pagamento e pedir as novas tentativas? A PIX_AUTOMATIC:WRITE permite alguma movimentação de saldo (transferência, Pix enviado, saque)? Queremos manter a chave sem nenhuma permissão de movimentação.
+
+19. Reconhecer o pagamento do QR Code inicial (esta é a que trava a nossa construção): a resposta da criação da autorização traz o id da autorização, o QR Code (payload e encodedImage) e o immediateQrCode.conciliationIdentifier, mas nenhum id de cobrança, e o immediateQrCode não aceita externalReference. Quando o pagador paga o QR Code inicial, o Asaas cria uma cobrança? Quais avisos chegam, e em que ordem? Por qual campo ligamos esse pagamento à autorização (o id da autorização, o conciliationIdentifier ou outro)? Dá para consultar essa cobrança a partir da autorização?
+
+20. Validade do QR Code inicial: qual o valor máximo de expirationSeconds? Queremos que o QR Code valha até o vencimento da mensalidade (às vezes 10 a 15 dias). Se o pagador não pagar nesse prazo, recebemos PIX_AUTOMATIC_RECURRING_AUTHORIZATION_REFUSED?
+
+21. Split no pagamento inicial: o QR Code inicial não aceita split. Depois de pago, dá para incluir o split nessa cobrança (PUT /v3/payments/{id}) antes do crédito? (Numa cobrança paga no débito, o PUT do split foi recusado com invalid_action.)
+
+22. Identificador do contrato: o contractId precisa ser único por autorização, ou pode se repetir numa nova autorização do mesmo contrato depois de uma cancelada? Um mesmo pagador pode ter mais de uma autorização ativa na mesma conta (por exemplo, duas mensalidades diferentes)?
+
+23. Página do QR Code: existe uma página do Asaas com o QR Code inicial, como a fatura (invoiceUrl), para enviarmos o link ao pagador? Se não, podemos mostrar a imagem (encodedImage) e o copia e cola (payload) numa página nossa?
+
+25. Vencimento das cobranças da autorização: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? (A lista de motivos de recusa traz DUE_DATE_MISMATCH.) Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro.
+
+PARTE 2 — CARTÃO DE CRÉDITO RECORRENTE
+
+Vamos guardar o cartão pela tokenização (a liberação nas contas das unidades foi pedida ao comercial): o paciente paga a 1ª cobrança digitando o cartão na fatura do Asaas, lemos o creditCardToken pelo GET /v3/payments/{id} e criamos cada cobrança seguinte com o token e o split, sem remoteIp.
+
+26. Nova tentativa no cartão com token: no cartão recorrente, criamos a cobrança CREDIT_CARD com creditCardToken no vencimento. Se for recusada, a cobrança aceita nova tentativa com o mesmo token (por exemplo, POST /v3/payments/{id}/payWithCreditCard), ou é preciso cancelar e criar outra? A nova tentativa mantém o split e o desconto? Há limite por cobrança, além de 2 por hora com o mesmo cartão?
+
+27. Token de pagamento no débito: se o paciente pagar a fatura CREDIT_CARD no cartão de débito, o GET /v3/payments/{id} devolve creditCardToken? Ele serve para cobranças seguintes no crédito? Como saber que foi pago no débito?
+
+28. Cartão vencido ou reemitido: o token continua valendo (há atualização automática do cartão)? Há aviso de token inválido, ou só a recusa? Em que campo vem o motivo da recusa?
+
+29. Quando a cobrança com token é cobrada: na criação, qualquer que seja o dueDate, ou dá para criá-la antes e o Asaas cobrar só no vencimento? O desconto vale na cobrança com token criada no dia do vencimento?
+
+30. Token de uma assinatura criada no painel: há pacientes que pagam por uma assinatura com cartão criada no painel, na conta da unidade. O GET /v3/payments/{id} de uma cobrança paga dessa assinatura devolve o creditCardToken? Ele serve numa cobrança avulsa (POST /v3/payments, com split) do mesmo cliente e da mesma conta? Se o cartão foi digitado antes de a tokenização ser liberada, o token existe? Cancelar a assinatura invalida o token?
+
+PARTE 3 — CARTÃO DE DÉBITO
+
+1. Débito no parcelamento: a fatura de um parcelamento no cartão (installmentCount) oferece a opção de débito? Se o pagador escolher o débito, o que acontece com as parcelas (vira um pagamento só, à vista?) e com o split de cada parcela?
+
+2. Correção do split: o split vai na criação da cobrança, calculado pela tarifa do crédito. Numa cobrança paga no débito (30/11, R$ 10,00), o PUT /v3/payments/{id} com o split novo, 2 segundos depois do PAYMENT_CONFIRMED e antes do crédito, foi recusado com invalid_action. Existe algum momento ou outra chamada em que o split dessa cobrança pode ser alterado? Se não, dá para informar na criação um split diferente para o caso de o pagador escolher o débito?
+
+3. Aviso e arredondamento: no PAYMENT_CONFIRMED de uma cobrança CREDIT_CARD paga no débito, o billingType veio como DEBIT_CARD. Podemos contar com isso sempre? E a tarifa: em R$ 10,00 foram cobrados R$ 0,47 (1,89% + R$ 0,29 daria R$ 0,479). A tarifa é cortada no centavo, e não arredondada?
+
+4. Prazo: recebemos duas informações para o débito: 3 dias úteis (o suporte) e 1 dia (debitCard.daysToReceive na consulta de tarifas). Na prova, o débito pago em 30/11 às 20h47 foi recebido em 01/12 às 00h03. Qual prazo vale? O crédito e o boleto também contam em dias úteis?
+
+5. (A parte fixa de R$ 0,29 do débito estamos tratando com o comercial.)
+
+6. Chamada do estorno: qual chamada da API faz o estorno de uma cobrança paga no débito e gera o link para o pagador informar os dados bancários (POST /v3/payments/{id}/refund, a do boleto /bankSlip/refund, ou outra)? Ela devolve o link? O que acontece se for pedida antes de a cobrança estar Recebida? Existe estorno parcial no débito?
+
+7. Custo do estorno: os R$ 5,00 do estorno no débito são cobrados no pedido ou só quando o estorno conclui? Aparecem em qual aviso ou lançamento do extrato? A tarifa do recebimento (1,89% + a parte fixa) fica cobrada além dos R$ 5,00? E se o pagador não preencher o link?
+
+PARTE 4 — ESTORNO, CONTESTAÇÃO E BOLETO
+
+8. Contestação perdida: recebemos três informações diferentes. (a) O split é estornado de todas as contas que receberam. (b) O valor é debitado só da conta que emitiu, que pode ficar negativa. (c) No parcelamento, o split das parcelas é cancelado. Qual é a regra, à vista e parcelado (nas parcelas já liquidadas e nas ainda não liquidadas)? Recebemos algum aviso que diga quanto foi debitado de cada conta?
+
+9. Estorno com valor no débito: no cartão de débito, podemos enviar o estorno com value e sem splitRefunds para que a parte do split fique com quem a recebeu? Ou o débito sempre reverte o split?
+
+10. Boleto apagado e pago: o atendimento ficou de confirmar o que acontece quando o pagador paga, pelo código de barras, um boleto já removido (DELETE). Há regra definida? Quando o valor cai na conta, a cobrança é restaurada e recebemos o aviso de pagamento, ou chega outro aviso?
+
+11. Estorno com o valor cheio: vocês informaram que o estorno com value, mesmo cheio, e sem splitRefunds, sai só da conta que emitiu, sem mexer no split. No sandbox (04/12, conta principal, 17% de split para outra carteira), um Pix de R$ 50,00 com o split já liquidado foi estornado com value 50: a cobrança ficou REFUNDED e os R$ 8,16 do split voltaram da carteira que recebeu. Nos cartões ainda não creditados, o split ficou CANCELLED. Qual comportamento vale na produção? Existe forma de estornar o valor total ao pagador mantendo o split com quem o recebeu?
+
+24. Autorização do estorno de cartão pela API: no sandbox, em 04/12, o estorno de Pix ficou aguardando a autorização do titular (token de ações críticas), e os de cartão (à vista e parcelado) saíram na hora, sem pedir. Na produção, o estorno de cartão pela API exige essa autorização? Recebemos algum aviso enquanto o estorno espera a autorização?
+
+Obrigado!
+Jeferson Lopes
+Risarte Odontologia
