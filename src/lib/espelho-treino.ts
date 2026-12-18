@@ -6,6 +6,11 @@ import { isTreino } from "@/lib/environment";
 import { STAFF_PHOTO_BUCKET } from "@/lib/staff";
 import { acharNoTreino, clienteDoTreino, treinoConfigurado } from "@/lib/treino";
 import {
+  coberturasParaOTreino,
+  fimDaFuncaoDeApoio,
+  type CoberturaDaProducao,
+} from "@/lib/espelho-apoio";
+import {
   AMBIENTES_DO_ESPELHO,
   ambientesNoTreino,
   codigoAfastado,
@@ -256,8 +261,8 @@ async function espelharPessoaCtx(ctx: Ctx, idProd: string): Promise<string | nul
       .from("user_clinic_roles")
       .select("clinic_id, role, unit_scope, role_unit_access ( clinic_id )")
       .eq("user_id", idProd)
-      // 0414: só a função PRINCIPAL vai ao treino. A de apoio depende de uma
-      // cobertura (que não é copiada) e não tem tranca lá para praticar.
+      // A PRINCIPAL vem daqui; a de APOIO vem da cobertura, logo abaixo
+      // (AP220: é no treino que a pessoa pratica para certificar a função).
       .eq("assignment_kind", "principal")
       .returns<
         {
@@ -355,6 +360,10 @@ async function espelharPessoaCtx(ctx: Ctx, idProd: string): Promise<string | nul
     }
   }
 
+  // AP220 (OC-00050): as funções de APOIO também vão ao treino, cada uma com
+  // a sua cobertura (o banco exige: `user_clinic_roles_support_needs_coverage`).
+  await espelharFuncoesDeApoio(ctx, idProd, local, funcoes);
+
   // Os ambientes, como o treino precisa enxergá-los — e, guardados na ponte,
   // como estão na produção (é o que a ficha de lá mostra).
   exigir(
@@ -390,6 +399,77 @@ async function espelharPessoaCtx(ctx: Ctx, idProd: string): Promise<string | nul
 // -----------------------------------------------------------------------------
 // O Risartano (ficha, foto, histórico, dias de atendimento)
 // -----------------------------------------------------------------------------
+
+/**
+ * AP220: as coberturas ativas e agendadas da pessoa viram, no treino, uma
+ * cobertura ativa + a função de apoio. Roda DEPOIS das funções principais (o
+ * banco recusa apoio sem a principal na unidade). A cobertura guarda o mesmo
+ * id da produção; o código também, salvo se o treino já usar aquele código.
+ */
+async function espelharFuncoesDeApoio(
+  ctx: Ctx,
+  idProd: string,
+  local: string,
+  principais: { clinic_id: string; role: string }[]
+): Promise<void> {
+  const coberturas =
+    exigir(
+      await ctx.prod
+        .from("role_coverages")
+        .select(
+          "id, code, clinic_id, role, kind, starts_on, ends_on, reason_category, reason, hiring_forecast, status"
+        )
+        .eq("user_id", idProd)
+        .in("status", ["agendada", "ativa"])
+        .returns<CoberturaDaProducao[]>(),
+      "ler as funções de apoio na produção"
+    ) ?? [];
+
+  for (const c of coberturasParaOTreino(coberturas, principais)) {
+    const unidade = ctx.unidades.get(c.clinic_id);
+    if (!unidade) {
+      ctx.avisos.push("uma função de apoio ficou fora do treino: a unidade não existe lá");
+      continue;
+    }
+    const linha = {
+      id: c.id,
+      code: c.code,
+      user_id: local,
+      clinic_id: unidade,
+      role: c.role,
+      kind: c.kind,
+      starts_on: c.starts_on,
+      ends_on: c.ends_on,
+      reason_category: c.reason_category,
+      reason: c.reason,
+      hiring_forecast: c.hiring_forecast,
+      status: "ativa",
+      activated_at: new Date().toISOString(),
+      granted_by: null,
+    };
+    let { error } = await ctx.treino.from("role_coverages").upsert(linha, { onConflict: "id" });
+    if (error?.code === "23505") {
+      // O código já existe no treino (cobertura criada lá por teste): o
+      // treino dá outro. O que liga as duas é o id, não o código.
+      ({ error } = await ctx.treino
+        .from("role_coverages")
+        .upsert({ ...linha, code: null }, { onConflict: "id" }));
+    }
+    if (error) throw new FalhaDoEspelho(falhaSemDados("gravar uma cobertura no treino", error.code));
+
+    exigir(
+      await ctx.treino.from("user_clinic_roles").insert({
+        user_id: local,
+        clinic_id: unidade,
+        role: c.role,
+        assignment_kind: "apoio",
+        coverage_id: c.id,
+        ends_at: fimDaFuncaoDeApoio(c.ends_on),
+      }),
+      "gravar uma função de apoio no treino"
+    );
+  }
+}
 
 async function espelharRisartanoCtx(ctx: Ctx, staffId: string): Promise<void> {
   const linha = exigir(

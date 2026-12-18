@@ -131,6 +131,9 @@ doc_documents leva o nome da ligação** — régua `embed-ambiguo.test.ts`
 (o par entrou; ela passou a pegar também `tabela (` com espaço, que deixava o
 caso escapar; provada: sem a correção acusa `actions.ts`). Abrir já grava
 `view` em `audit_logs`; "baixar" é o mesmo link.
+✅ No `main` (PR #22). Visto no treino em 18/12/2026 (0.522.2, DOC-000021):
+a ação devolve o link, a aba abre e o link entrega o PDF (HTTP 200).
+AP231 fechado e OC-00057 respondido como resolvido.
 
 ## DOC4b, teste na tela e correção (Documentos 0.5.1, core 0.522.1, sem migração; AP233)
 
