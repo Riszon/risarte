@@ -7406,7 +7406,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 
 **A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
 
-## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PLANO (18/12/2026; nada construído)
+## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PLANO APROVADO (18/12/2026; migração 4040 reservada; nada construído)
 
 Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o token com a cobrança criada pelo riSZon), 24.10.4 (sem IP; o item "Tokenização liberada") e 24.10.10. **Não depende do Pix Automático**: usa o caminho genérico das cobranças (4018) e o cartão que já existe (4031). Pode ser construída antes das entregas 1 a 3, se o dono quiser (decisão 1).
 
@@ -7506,7 +7506,7 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 ### 29.6 Tamanho e números
 
 - **Média:** o caminho das cobranças já existe; entram o token, a cobrança no vencimento, as tentativas, a troca do cartão, a chave, a prontidão e as telas de três produtos.
-- **Uma migração**, a próxima livre do Asaas na aprovação (hoje a 4040; reservada no `CLAUDE.md` na aprovação).
+- **Uma migração: a 4040**, reservada no `CLAUDE.md` do `main` na aprovação (18/12/2026). As outras sessões passam a usar a 4041.
 - Mexe em telas do PPR+, da Ortodontia e do comercial (frentes do core): sem sessão ativa nelas hoje.
 
 ### 29.7 Decisões para o dono
@@ -7519,3 +7519,20 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 6. **Pago no débito ou sem token:** a cobrança seguinte sai pelo link de novo, com o aviso "o cartão não ficou guardado"?
 7. **Os avisos** à Recepção e ao Gerente; no plano, também a quem fechou a venda?
 8. **A frase nova no termo de privacidade** (item 12)?
+
+### 29.8 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro ("Aprovo"), com as decisões 2 a 8 de 29.7 como propostas:**
+2. a cobrança com o token no dia do vencimento, às 7h;
+3. a recusa: 3 novas tentativas (dias 2, 4 e 6) com o mesmo cartão; depois, o Pix avulso pelo link (com o valor cheio onde há desconto ou benefício) e o link para trocar o cartão;
+4. quem já tem cartão recorrente só entra depois de a unidade confirmar que cancelou a recorrência fora do riSZon;
+5. vale no PPR+, na Ortodontia e no plano de tratamento (regra nova); venda direta e Empresarial ficam fora;
+6. pago no débito ou sem token: a cobrança seguinte sai pelo link de novo, com o aviso;
+7. os avisos à Recepção e ao Gerente; no plano, também a quem fechou a venda;
+8. a frase nova no termo de privacidade (o PDF gerado de novo).
+
+**A decisão 1 (a ordem) ficou para o dono confirmar:** ela foi posta como escolha (construir o cartão recorrente antes das entregas do Pix Automático, ou manter por último), e o "Aprovo" não diz qual. Até a confirmação, vale a ordem de 24.10.10 (por último).
+
+**O número:** a 4040, reservada no `CLAUDE.md` do `main`.
+
+**A construção espera:** a tokenização liberada nas contas de Cambé e Londrina; as respostas às perguntas 26 a 29; e o "pode" do dono.
