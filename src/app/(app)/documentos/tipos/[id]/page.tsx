@@ -10,7 +10,9 @@ import { poderesNaUnidade, unidadesVisiveis } from "@/lib/documentos/dados";
 import { createClient } from "@/lib/supabase/server";
 import type { TipoParaSalvar } from "../../actions";
 import { lerOrgao, type Orgao } from "@/lib/documentos/nota";
+import { ehTipoDePessoa } from "@/lib/documentos/pessoas";
 import { QuemFiscaliza } from "./fiscaliza";
+import { ValeParaQuem } from "./publico";
 import { Regras, type Regra } from "./regras";
 import { TipoForm } from "./tipo-form";
 
@@ -62,6 +64,16 @@ export default async function TipoPage({ params }: { params: Promise<{ id: strin
         .eq("id", id)
         .maybeSingle<{ inspected_by: string[] | null }>()
         .then((r) => (r.error ? null : ((r.data?.inspected_by ?? []).map(lerOrgao).filter(Boolean) as Orgao[])));
+  // Para quem vale (5007) também é lido à parte, só nos tipos de pessoa.
+  const publico =
+    novo || !ehTipoDePessoa(tipo.data?.owner_kind)
+      ? null
+      : await supabase
+          .from("doc_types")
+          .select("person_categories, person_contracts, on_demand")
+          .eq("id", id)
+          .maybeSingle<{ person_categories: string[] | null; person_contracts: string[] | null; on_demand: boolean }>()
+          .then((r) => (r.error ? null : r.data));
   if (!novo && !tipo.data) notFound();
   if (novo && !poderes.configurar) redirect("/documentos/tipos");
 
@@ -127,6 +139,23 @@ export default async function TipoPage({ params }: { params: Promise<{ id: strin
           </CardHeader>
           <CardContent>
             <QuemFiscaliza typeId={id} inicial={fiscaliza} podeEditar={poderes.configurar} />
+          </CardContent>
+        </Card>
+      )}
+
+      {!novo && publico && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Vale para quem</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ValeParaQuem
+              typeId={id}
+              categorias={publico.person_categories ?? []}
+              vinculos={publico.person_contracts ?? []}
+              soQuandoInformado={publico.on_demand}
+              podeEditar={poderes.configurar}
+            />
           </CardContent>
         </Card>
       )}

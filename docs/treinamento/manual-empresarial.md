@@ -1651,7 +1651,7 @@ ninguém sem termo aceito.
    da primeira mensalidade** das pessoas incluídas, e elas passam a usar o
    programa depois desse pagamento.
 3. **Abrir** mostra o documento, curto, pronto para PDF. Quem vê a empresa
-   consegue abrir — inclusive o Financeiro *(desde a 0.522.3)*; **aceitar** e
+   consegue abrir — inclusive o Financeiro *(desde a 0.524.1)*; **aceitar** e
    **cancelar** continuam com quem cuida da empresa.
 4. **Aceitar** libera exatamente aquela quantidade.
 

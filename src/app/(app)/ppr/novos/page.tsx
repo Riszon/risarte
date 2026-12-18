@@ -50,7 +50,7 @@ export default async function PprNewBeneficiariesPage() {
   let query = supabase
     .from("ppr_beneficiaries")
     .select(
-      "id, role, relationship, joined_at, clinic_id, client:clients!ppr_beneficiaries_client_id_fkey ( id, full_name, code, phone ), membership:ppr_memberships ( id, status, activated_at, created_at, holder_client_id, plan:ppr_plans ( name ), holder:clients!ppr_memberships_holder_client_id_fkey ( id, full_name ) ), clinic:clinics!ppr_beneficiaries_clinic_id_fkey ( name )"
+      "id, role, relationship, joined_at, clinic_id, client:clients!ppr_beneficiaries_client_id_fkey ( id, full_name, code, phone ), membership:ppr_memberships ( id, status, activated_at, member_since, created_at, holder_client_id, plan:ppr_plans ( name ), holder:clients!ppr_memberships_holder_client_id_fkey ( id, full_name ) ), clinic:clinics!ppr_beneficiaries_clinic_id_fkey ( name )"
     )
     .is("left_at", null)
     .order("joined_at", { ascending: true });
@@ -72,6 +72,7 @@ export default async function PprNewBeneficiariesPage() {
           id: string;
           status: string;
           activated_at: string | null;
+          member_since: string | null;
           created_at: string;
           plan: { name: string } | { name: string }[] | null;
           holder: { id: string; full_name: string } | { id: string; full_name: string }[] | null;
@@ -80,6 +81,7 @@ export default async function PprNewBeneficiariesPage() {
           id: string;
           status: string;
           activated_at: string | null;
+          member_since: string | null;
           created_at: string;
           plan: { name: string } | { name: string }[] | null;
           holder: { id: string; full_name: string } | { id: string; full_name: string }[] | null;
@@ -189,6 +191,14 @@ export default async function PprNewBeneficiariesPage() {
                     >
                       {isHolder ? "titular" : (b.relationship ?? "dependente")}
                     </span>
+                    {m?.member_since && (
+                      <span
+                        className="rounded-full border border-gold/40 bg-gold/10 px-1.5 py-0.5 text-[10px] text-gold-tinta"
+                        title="Já era do PPR+ antes do riSZon: não conta como venda nova"
+                      >
+                        trazido de fora
+                      </span>
+                    )}
                     {m && m.status !== "ativo" && (
                       <span className="rounded-full border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] text-amber-800">
                         {PPR_STATUS_LABELS[m.status as PprStatus]}

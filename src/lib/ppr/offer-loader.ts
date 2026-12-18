@@ -1,7 +1,7 @@
 import "server-only";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { canSellPpr } from "./rules";
+import { canManagePpr, canSellPpr } from "./rules";
 import type { PprSaleOrigin, PprStatus } from "./constants";
 
 export type PprOfferPlan = {
@@ -35,6 +35,8 @@ export type PprPreviousMembership = {
 export type PprOfferContext = {
   /** O usuário pode vender o PPR+ por este fluxo? */
   canSell: boolean;
+  /** Pode cadastrar "Este cliente já era do PPR+" (Gerente e Admin Master, 0448)? */
+  canBring: boolean;
   plans: PprOfferPlan[];
   /** Adesão viva do cliente (se já participa). */
   membership: {
@@ -203,5 +205,6 @@ export async function loadPprOffer(
     }
   }
 
-  return { canSell, plans, membership, units, previous };
+  const canBring = canManagePpr(session.rolesByClinic[clinicId] ?? [], session.isAdminMaster);
+  return { canSell, canBring, plans, membership, units, previous };
 }

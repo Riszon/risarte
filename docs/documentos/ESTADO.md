@@ -4,6 +4,87 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC5a — documentos por pessoa (Documentos 0.6.0, core 0.523.0, migração 5007)
+
+Plano `DOC5-PLANO.md` (H1 a H14, aprovado em 18/12/2026). Entrega em duas
+partes (H14): esta é a **DOC5a (pessoas)**; a DOC5b (equipamentos, SAN-04 e
+painéis) usa a 5008.
+
+**O que entrou**
+
+- **A pessoa é a ficha do Risartano** (H1). A categoria profissional
+  (dentista, TSB, ASB, outro) é sugerida pela função e corrigida à mão em
+  `doc_person_profiles`. A ficha não é alterada (no treino ela é cópia).
+- **Para quem cada tipo vale** (H2): `doc_types.person_categories`,
+  `person_contracts` e `on_demand`; ajuste pela tela em Tipos, quadro "Vale
+  para quem" (`doc_set_type_audience`). "Só quando informado":
+  `doc_person_items`.
+- **Ficha sem vínculo** (H3): não gera documento de CLT; o tipo novo
+  **PES-19** fica pendente no checklist, contado pelas fichas.
+- **Documento único da pessoa** (H4): `doc_documents.staff_member_id`,
+  `subject_key = 'staff:<id>'`, unidade = a da ficha. Vale em toda unidade
+  onde a pessoa trabalha (`_doc_person_units`).
+- **Sigilo "pessoal" de verdade** (H5): permissão própria
+  `acao.documentos.pessoas_ver`; a própria pessoa sempre vê o dela
+  (`_doc_user_sees_person`). 7 tipos pessoais; 8 passaram a "gestão".
+- **A pessoa envia** (H6): "Meus documentos"; o envio próprio espera a
+  conferência de quem tem `acao.documentos.pessoas_enviar` (peso 5: da
+  franqueadora). A própria pessoa não confere o dela.
+- **Checklist** (H8): uma linha por tipo, com a contagem; situação = a pior.
+- **Implantação** (H9): situação nova `em_implantacao` até
+  `doc_settings.people_count_from`; não conta na nota. "Meus documentos" só
+  abre com `doc_settings.people_self_service` (D2).
+- **Avisos**: à própria pessoa e, sem nome, a quem cuida da equipe
+  (`_doc_people_daily`, chamado pela rotina diária).
+- Telas: Documentos › Equipe, a tela da pessoa (`/documentos/equipe/[código
+  da ficha]`), Meus documentos, o quadro de implantação em Tipos.
+
+**Para a próxima sessão**
+
+- ⚠️ **`_doc_checklist_raw` foi recriada na 5007** (terceiro `return query`,
+  as linhas de pessoa). Ao recriar, partir DELA. A 5008 acrescenta as de
+  equipamento.
+- ⚠️ **`doc_daily_run` foi recriada na 5007** (a partir da 5004).
+  **`doc_register_version`, `doc_review_version` e `doc_review_queue`**
+  também (a partir da 5002; a fila ganhou `staff_code` e `staff_name`).
+  **`_doc_user_sees_secrecy`** idem ("pessoal" deixou de ser "restrito").
+- ⚠️ **A linha de pessoa do checklist sai com sigilo "equipe" de propósito**:
+  ela só traz números (H5). O sigilo de verdade está em cada documento.
+- ⚠️ **Situação nova `em_implantacao`**: a nota a ignora (não está em
+  `_doc_earned`/`_doc_possible`); o retrato do painel não a guarda; a tela
+  não a soma nos "exigidos".
+- ⚠️ **A regra de linha de `doc_documents` e `doc_events` mudou**: documento
+  de pessoa segue `doc_can_see_person_doc` (aberta a quem está logado, AP229).
+- ⚠️ **PES-18** é o termo de confidencialidade (o plano dizia PES-16, que já
+  era o laudo de insalubridade). **PES-19** é a linha do vínculo na ficha.
+- ⚠️ **O catálogo só recebe o público na primeira passada**: rodar a 5007 de
+  novo não desfaz o ajuste feito pela tela.
+- **SAN-04 continua fora** (`t.code not in ('SAN-04', 'PES-19')`): DOC5b.
+- **Sem "não se aplica" por pessoa**: quem não deve um documento sai pela
+  categoria corrigida ou pelo "só quando informado".
+- **Protocolo de renovação** em documento de pessoa: a tela não oferece.
+- As permissões novas nascem sem papel (D2). O "teto" do plano é sugestão no
+  texto da permissão; o módulo não tem trava de teto.
+
+**Provas**
+
+- `check-migrations 5007`: sem problemas. Ensaio no treino em transação
+  desfeita: **59 de 59** (sem login recusa; categoria; para quem vale; H3;
+  checklist e nota com e sem a data; quem abre a Equipe; sigilo pessoal com e
+  sem a permissão; envio pelo gerente e pela própria pessoa; quem confere;
+  H4 nas duas unidades; só quando informado; franqueado só com números;
+  avisos uma vez e sem nome; documento da unidade como antes; ficha inativa).
+  Quebrando a migração de propósito (sigilo pessoal aberto, implantação
+  ignorada, envio próprio sem a liberação) o ensaio reprova 4; sem a
+  conferência do envio próprio, ele para em erro.
+- Régua `documentos-doc5a.test.ts` (22 testes), provada com 5 quebras.
+- ✅ 5007 aplicada no **TREINO** (18/12/2026; conferência 3 · 14 · 7 · 2 ·
+  true · false · true). Na Unidade Teste: 12 linhas em implantação, nota
+  igual à de antes.
+- ✅ 5007 na **PRODUÇÃO** (o dono, 18/12/2026, "resultado esperado"; conferido de fora: sem login as seis portas novas e a interna `_doc_people_rows` recusam com "permission denied"; uma função inexistente, de controle, responde "não encontrada").
+- **Não visto na tela** (a nuvem só abre o treino publicado, depois do
+  `main`).
+
 ## Correção — o arquivo enviado não abria (Documentos 0.5.2, core 0.522.2, sem migração; AP231, relato OC-00057)
 
 **Relato do Admin Master (produção, 17/12/2026, DOC-000018):** depois do upload,

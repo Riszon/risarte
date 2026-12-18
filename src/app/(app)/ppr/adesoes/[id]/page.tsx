@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MensalidadeDaAdesao } from "./mensalidade-da-adesao";
+import { MembroDesdeDaAdesao } from "./membro-desde";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -23,7 +24,7 @@ import {
   type PprStatus,
 } from "@/lib/ppr/constants";
 import { PprChargeRow } from "../../mensalidades/billing-client";
-import { canManagePpr, canSellPpr } from "@/lib/ppr/rules";
+import { canManagePpr, canSellPpr, pprDayLabel } from "@/lib/ppr/rules";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatBRL } from "@/lib/pricing";
@@ -58,7 +59,7 @@ export default async function PprMembershipPage(
   const { data: m } = await supabase
     .from("ppr_memberships")
     .select(
-      "id, clinic_id, status, monthly_cents, extra_dependents, payment_method, billing_day, overdue_alert_at, overdue_kept_at, contract_signed, contract_signed_at, first_payment_confirmed, first_payment_at, activated_at, cancelled_at, cancel_reason, sale_origin, created_at, notes, plan:ppr_plans ( id, name, description, allows_dependents, included_dependents, allows_extra_dependents, extra_dependent_cents, max_dependents ), clinic:clinics!ppr_memberships_clinic_id_fkey ( name ), seller:profiles!ppr_memberships_sold_by_fkey ( full_name )"
+      "id, clinic_id, status, monthly_cents, extra_dependents, payment_method, billing_day, overdue_alert_at, overdue_kept_at, contract_signed, contract_signed_at, first_payment_confirmed, first_payment_at, activated_at, member_since, brought_reason, brought_at, cancelled_at, cancel_reason, sale_origin, created_at, notes, brought:profiles!ppr_memberships_brought_by_fkey ( full_name ), plan:ppr_plans ( id, name, description, allows_dependents, included_dependents, allows_extra_dependents, extra_dependent_cents, max_dependents ), clinic:clinics!ppr_memberships_clinic_id_fkey ( name ), seller:profiles!ppr_memberships_sold_by_fkey ( full_name )"
     )
     .eq("id", id)
     .maybeSingle();
@@ -165,6 +166,20 @@ export default async function PprMembershipPage(
   const day = (iso: string | null) =>
     iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: BRAZIL_TIME_ZONE }) : null;
 
+  // 0448: a adesão trazida de fora do riSZon ("Membro do PPR+ desde").
+  const memberSince = (m.member_since as string | null) ?? null;
+  const broughtBy = one(
+    m.brought as unknown as { full_name: string } | { full_name: string }[] | null
+  );
+  // O riSZon cobra a partir da mensalidade do mês seguinte ao da ativação.
+  const primeiraPeloRiszon = (() => {
+    const ativ = m.activated_at as string | null;
+    if (!ativ) return null;
+    const [y, mo] = new Intl.DateTimeFormat("en-CA", { timeZone: BRAZIL_TIME_ZONE }).format(new Date(ativ)).split("-").map(Number);
+    const prox = mo === 12 ? { y: y + 1, mo: 1 } : { y, mo: mo + 1 };
+    return `${String(prox.mo).padStart(2, "0")}/${prox.y}`;
+  })();
+
   return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-6">
       {/* Cabeçalho ------------------------------------------------------- */}
@@ -216,11 +231,19 @@ export default async function PprMembershipPage(
       <Card>
         <CardHeader className="gap-1">
           <CardTitle className="text-base">Ativação do plano</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            O plano só fica ativo com <strong>contrato assinado</strong> e{" "}
-            <strong>primeira mensalidade confirmada</strong>. A carência começa a
-            contar da ativação.
-          </p>
+          {memberSince ? (
+            <p className="text-sm text-muted-foreground">
+              O cliente já era do PPR+: a adesão fica ativa com o{" "}
+              <strong>contrato assinado</strong> (a 1ª mensalidade foi paga fora do
+              riSZon). A carência conta de <strong>{pprDayLabel(memberSince)}</strong>.
+            </p>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              O plano só fica ativo com <strong>contrato assinado</strong> e{" "}
+              <strong>primeira mensalidade confirmada</strong>. A carência começa a
+              contar da ativação.
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-2 sm:grid-cols-2">
@@ -232,7 +255,7 @@ export default async function PprMembershipPage(
             />
             <StepBox
               icon={<CreditCard className="size-4" />}
-              label="1ª mensalidade"
+              label={memberSince ? "1ª mensalidade (paga fora)" : "1ª mensalidade"}
               done={m.first_payment_confirmed as boolean}
               at={day(m.first_payment_at as string | null)}
             />
@@ -282,15 +305,38 @@ export default async function PprMembershipPage(
               {m.sale_origin === "comercial" ? "fluxo comercial" : "venda direta"}
             </Info>
             <Info label="Adesão em">{day(m.created_at as string)}</Info>
-            <Info label="Ativado em">
+            <Info label={memberSince ? "No riSZon desde" : "Ativado em"}>
               {day(m.activated_at as string | null) ?? "—"}
             </Info>
+            {memberSince && (
+              <Info label="Membro do PPR+ desde">
+                {pprDayLabel(memberSince)} · trazida por {broughtBy?.full_name ?? "—"}
+                {m.brought_reason ? ` (${m.brought_reason as string})` : ""}
+              </Info>
+            )}
             {m.cancelled_at && (
               <Info label="Cancelado em">
                 {day(m.cancelled_at as string)} — {m.cancel_reason as string}
               </Info>
             )}
           </dl>
+          {memberSince && status !== "cancelado" && (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900">
+              Já era do PPR+: não conta como venda nova e a carência conta de{" "}
+              {pprDayLabel(memberSince)}.{" "}
+              {primeiraPeloRiszon
+                ? `O riSZon cobra a partir da mensalidade de ${primeiraPeloRiszon}`
+                : "O riSZon cobra a partir da mensalidade do mês seguinte à ativação"}
+              ; confira que o cliente não vai pagar essa também fora do riSZon.
+            </p>
+          )}
+          <MembroDesdeDaAdesao
+            membershipId={id}
+            status={status}
+            memberSince={memberSince}
+            canMark={canManage}
+            isAdminMaster={session.isAdminMaster}
+          />
         </CardContent>
       </Card>
 

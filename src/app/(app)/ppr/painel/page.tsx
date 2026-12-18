@@ -19,7 +19,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logAudit } from "@/lib/audit";
 import { canViewPpr } from "@/lib/ppr/access";
 import { PPR_STATUS_LABELS, type PprStatus } from "@/lib/ppr/constants";
-import { growthPercent } from "@/lib/ppr/rules";
+import { growthPercent, pprDayLabel, pprIsNewSale } from "@/lib/ppr/rules";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RisarteMark } from "@/components/risarte-logo";
@@ -194,7 +194,7 @@ export default async function PprDashboardPage(
   let memQuery = supabase
     .from("ppr_memberships")
     .select(
-      "id, clinic_id, plan_id, status, monthly_cents, created_at, activated_at, cancelled_at, transferred_from_id, holder_client_id, plan:ppr_plans ( name ), holder:clients!ppr_memberships_holder_client_id_fkey ( id, full_name, code ), clinic:clinics!ppr_memberships_clinic_id_fkey ( name )"
+      "id, clinic_id, plan_id, status, monthly_cents, created_at, activated_at, member_since, cancelled_at, transferred_from_id, holder_client_id, plan:ppr_plans ( name ), holder:clients!ppr_memberships_holder_client_id_fkey ( id, full_name, code ), clinic:clinics!ppr_memberships_clinic_id_fkey ( name )"
     );
   if (clinicFilter) memQuery = memQuery.eq("clinic_id", clinicFilter);
   const { data: memRows } = await memQuery;
@@ -208,6 +208,7 @@ export default async function PprDashboardPage(
     monthly_cents: number;
     created_at: string;
     activated_at: string | null;
+    member_since: string | null;
     transferred_from_id: string | null;
     cancelled_at: string | null;
     holder_client_id: string;
@@ -232,12 +233,19 @@ export default async function PprDashboardPage(
   // (`activated_at`); a criada e nunca ativada não é venda. E a transferência
   // cria outra linha (`transferred_from_id`): não é adesão nova nem
   // cancelamento. É a MESMA regra do indicador das Metas (0319) — o painel e
-  // a meta não podem dizer números diferentes do mesmo mês.
+  // a meta não podem dizer números diferentes do mesmo mês. A adesão TRAZIDA de
+  // fora do riSZon ("Membro do PPR+ desde", 0448) também não é venda nova.
   const transferidas = new Set(
     memberships.map((m) => m.transferred_from_id).filter((x): x is string => !!x)
   );
-  const adesaoNova = (m: { transferred_from_id: string | null }) =>
-    !m.transferred_from_id;
+  const adesaoNova = (m: { transferred_from_id: string | null; member_since: string | null }) =>
+    pprIsNewSale(m);
+  const desdeDe = (m: Mem) =>
+    m.member_since
+      ? `Membro desde ${pprDayLabel(m.member_since)}`
+      : m.activated_at
+        ? `Ativo desde ${fmtDate(m.activated_at)}`
+        : null;
   const saiuDeVerdade = (m: { id: string }) => !transferidas.has(m.id);
   const newInPeriod = memberships.filter(
     (m) => adesaoNova(m) && inPeriod(m.activated_at)
@@ -504,9 +512,7 @@ export default async function PprDashboardPage(
   const plansItems = liveMemberships.map((m) =>
     memItem(
       m,
-      m.activated_at
-        ? `Ativo desde ${fmtDate(m.activated_at)}`
-        : `Adesão em ${fmtDate(m.created_at)}`
+      desdeDe(m) ?? `Adesão em ${fmtDate(m.created_at)}`
     )
   );
 
@@ -1006,9 +1012,7 @@ export default async function PprDashboardPage(
                       .map((m) =>
                         memItem(
                           m,
-                          m.activated_at
-                            ? `Ativo desde ${fmtDate(m.activated_at)}`
-                            : null
+                          desdeDe(m)
                         )
                       );
                     return (

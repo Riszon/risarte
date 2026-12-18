@@ -99,6 +99,7 @@ export function PprOfferButton({
       plans={plans}
       units={context.units}
       previous={context.previous}
+      canBring={context.canBring}
       size={size}
     />
   );
@@ -112,6 +113,7 @@ function PprOfferDialog({
   plans,
   units,
   previous,
+  canBring,
   size,
 }: {
   clientId: string;
@@ -121,6 +123,7 @@ function PprOfferDialog({
   plans: PprOfferPlan[];
   units: { id: string; name: string }[];
   previous: PprPreviousMembership | null;
+  canBring: boolean;
   size: "sm" | "default";
 }) {
   const router = useRouter();
@@ -131,6 +134,11 @@ function PprOfferDialog({
   const [method, setMethod] = useState<PprRecurringMethod>("credito_recorrente");
   const [billingDay, setBillingDay] = useState("10");
   const [continuing, setContinuing] = useState(false);
+  // "Este cliente já era do PPR+" (0448): Gerente e Admin Master.
+  const [brought, setBrought] = useState(false);
+  const [memberSince, setMemberSince] = useState("");
+  const [broughtReason, setBroughtReason] = useState("");
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
   /** Continuidade: puxa o plano e os dependentes da adesão da outra unidade. */
   function pullPrevious() {
@@ -235,6 +243,10 @@ function PprOfferDialog({
       toast.error(blocked.blocked ?? "Dependente já faz parte do PPR+.");
       return;
     }
+    if (brought && (!memberSince || !broughtReason.trim())) {
+      toast.error("Informe a data \"Membro do PPR+ desde\" e o motivo.");
+      return;
+    }
     startTransition(async () => {
       const r = await createPprMembership({
         clinicId,
@@ -252,12 +264,19 @@ function PprOfferDialog({
           clinicId: d.clinicId,
         })),
         transferredFromId: continuing ? (previous?.id ?? undefined) : undefined,
+        brought: brought
+          ? { memberSince, reason: broughtReason.trim() }
+          : undefined,
       });
       if (!r.ok) {
         toast.error(r.error ?? "Não foi possível registrar a adesão.");
         return;
       }
-      toast.success("Adesão registrada! Falta o contrato e a 1ª mensalidade.");
+      toast.success(
+        brought
+          ? "Adesão registrada! Falta só o contrato assinado (a 1ª mensalidade foi paga fora)."
+          : "Adesão registrada! Falta o contrato e a 1ª mensalidade."
+      );
       if (r.aviso) toast.warning(r.aviso);
       setOpen(false);
       if (r.membershipId) router.push(`/ppr/adesoes/${r.membershipId}`);
@@ -305,6 +324,59 @@ function PprOfferDialog({
               <strong>Continuidade</strong> do plano anterior — a nova adesão
               fica ligada à antiga no histórico.
             </p>
+          )}
+
+          {/* Já era do PPR+ (0448): Gerente e Admin Master ------------------ */}
+          {canBring && !continuing && (
+            <div className="rounded-xl border p-3">
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={brought}
+                  onChange={(e) => setBrought(e.target.checked)}
+                />
+                <span>
+                  <span className="font-medium">
+                    Este cliente já era do PPR+ (adesão feita fora do riSZon)
+                  </span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    A carência conta da data original; não conta como venda nova
+                    (fica fora do Painel e da meta); a 1ª mensalidade fica marcada
+                    como paga fora, e o riSZon cobra a partir da do mês seguinte.
+                  </span>
+                </span>
+              </label>
+              {brought && (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <label className="text-xs">
+                    <span className="text-muted-foreground">Membro do PPR+ desde</span>
+                    <Input
+                      type="date"
+                      max={hoje}
+                      value={memberSince}
+                      onChange={(e) => setMemberSince(e.target.value)}
+                    />
+                  </label>
+                  <label className="text-xs">
+                    <span className="text-muted-foreground">Motivo</span>
+                    <Input
+                      value={broughtReason}
+                      onChange={(e) => setBroughtReason(e.target.value)}
+                      placeholder="ex.: assinatura do Asaas desde 2025"
+                    />
+                  </label>
+                  <p className="flex items-start gap-1.5 rounded-md border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900 sm:col-span-2">
+                    <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
+                    <span>
+                      Confira que o cliente não vai pagar a mesma mensalidade também
+                      fora do riSZon. A adesão ativa quando o contrato assinado for
+                      anexado.
+                    </span>
+                  </p>
+                </div>
+              )}
+            </div>
           )}
 
           {/* Planos ------------------------------------------------------- */}
@@ -549,8 +621,16 @@ function PprOfferDialog({
           </Button>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          A adesão só fica <strong>ativa</strong> com o contrato assinado e a
-          primeira mensalidade confirmada.
+          {brought ? (
+            <>
+              A adesão trazida fica <strong>ativa</strong> com o contrato assinado.
+            </>
+          ) : (
+            <>
+              A adesão só fica <strong>ativa</strong> com o contrato assinado e a
+              primeira mensalidade confirmada.
+            </>
+          )}
         </p>
       </DialogContent>
     </Dialog>

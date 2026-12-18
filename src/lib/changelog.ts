@@ -62,9 +62,9 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.522.3",
+    versao: "0.524.1",
     data: "2026-12-18",
-    // Sem migração. Empresarial 0.116.1 (o termo de inclusão).
+    // Sem migração (a 0448 é da 0.524.0). Empresarial 0.116.1 (o termo de inclusão).
     migracao: null,
     titulo: "Agenda, termo de inclusão e função de apoio no treino",
     mudancas: [
@@ -88,6 +88,72 @@ export const CHANGELOG: Versao[] = [
           "Quem recebe uma função de apoio passa a tê-la também no riSZon TREINO, onde cumpre a missão da certificação. Antes ela só existia no sistema real, fechada até certificar, e não havia onde praticar.",
         papeis: [],
         manual: "2.5. Risartanos: a equipe e o acesso na mesma ficha",
+      },
+    ],
+  },
+  {
+    versao: "0.524.0",
+    data: "2026-12-18",
+    migracao: "0448",
+    titulo: "PPR+: cadastrar quem já era membro sem recomeçar a carência",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Ao oferecer o PPR+, o Gerente e o Admin Master podem marcar \"Este cliente já era do PPR+\", com a data \"Membro do PPR+ desde\" e o motivo. A carência conta da data original, a 1ª mensalidade fica marcada como paga fora (a adesão ativa só com o contrato) e o riSZon cobra a partir da mensalidade do mês seguinte.",
+        papeis: ["unit_manager"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "A adesão trazida não conta como venda nova: fica fora das adesões novas do Painel do PPR+ e da meta \"Adesões ao PPR+\". O cartão do beneficiário, a validação, o selo do cliente e o Painel mostram \"Membro desde\", e a lista de novos beneficiários mostra o selo \"trazido de fora\".",
+        papeis: ["unit_manager", "receptionist", "clinical_coordinator"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Numa adesão já ativa, o Gerente e o Admin Master podem marcar \"Já era membro desde…\". Mudar a data ou desmarcar é só do Admin Master, e cada mudança fica no histórico da adesão.",
+        papeis: ["unit_manager"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+    ],
+  },
+  {
+    versao: "0.523.0",
+    data: "2026-12-18",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5007, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos da equipe: o CRO, o ASO e os outros documentos de cada pessoa",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "O módulo Documentos passa a controlar os documentos de cada pessoa da equipe: inscrição no CRO, ASO, vacinação, contrato e outros. O sistema monta a lista de cada um pela categoria (dentista, TSB, ASB) e pelo vínculo da ficha em Risartanos. No checklist da unidade aparece uma linha por tipo, com a contagem (por exemplo, 7 de 8 em dia).",
+        papeis: [],
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Nova tela Documentos, Equipe: a situação de cada pessoa da unidade, o envio do documento, a conferência do que a pessoa enviou e os documentos que só alguns têm (especialidade, sedação, dosímetro). Só para quem tem a permissão; as duas permissões novas nascem desligadas.",
+        papeis: [],
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Os documentos por pessoa começam em implantação: aparecem no checklist e ainda não mudam a nota. A franqueadora define a data de entrada na nota em Tipos de documento. ASO, vacinação e contratos passam a ter sigilo Pessoal: só a própria pessoa e quem tem a permissão de ver documentos pessoais abrem o arquivo.",
+        papeis: [],
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Quando a rede liberar, aparece em Para ler o botão Meus documentos: cada pessoa vê o que é pedido dela, a validade, e envia o próprio documento, que vale depois de conferido.",
+        papeis: "todos",
+        manual: "13j. Documentos da equipe (por pessoa)",
       },
     ],
   },

@@ -41,6 +41,7 @@
 13g. [A Central de Configuração](#13g-a-central-de-configuração)
 13h. [Documentos da unidade](#13h-documentos-da-unidade)
 13i. [POPs e orientações: ler e confirmar](#13i-pops-e-orientações-ler-e-confirmar)
+13j. [Documentos da equipe (por pessoa)](#13j-documentos-da-equipe-por-pessoa)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -1257,7 +1258,7 @@ O que vale:
 - **O acúmulo fixo** passa pelo portão como qualquer função (missão) e é
   **revisto a cada 90 dias**: o botão **Revisado** empurra a próxima revisão.
   Revisão vencida aparece em vermelho.
-- **A função de apoio também aparece no riSZon TREINO** *(desde a 0.522.3)*,
+- **A função de apoio também aparece no riSZon TREINO** *(desde a 0.524.1)*,
   já a partir do dia em que é dada (mesmo a agendada): é lá que a pessoa
   pratica e cumpre a missão daquela função. Encerrar ou cancelar a cobertura
   tira a função do treino também.
@@ -3332,7 +3333,7 @@ trabalha. **Duração estimada:** 60 minutos.
 > cliente no mesmo instante, só a primeira entra; a segunda vê **"Esta sala já
 > está ocupada neste horário"** (ou a mensagem do profissional / do cliente).
 > Urgência e emergência continuam encaixando. **Encostar não é ocupar**
-> *(desde a 0.522.3)*: o atendimento que termina às 10h00 e o próximo que
+> *(desde a 0.524.1)*: o atendimento que termina às 10h00 e o próximo que
 > começa às 10h00 na mesma sala cabem os dois; e um encaixe já marcado não
 > ocupa a sala para quem agenda depois. A lista de **Próximos horários
 > disponíveis** passou a seguir o calendário brasileiro: antes, no servidor,
@@ -8383,6 +8384,41 @@ concordância do cliente (fica registrada).
 
 **Evidência:** EV-356; `scripts/asaas-ensaio-asa4-mensalidades.mjs`.
 
+#### Quem já era do PPR+ antes do riSZon ("Membro do PPR+ desde")
+
+*(desde a versão 0.524.0)*
+
+Para cadastrar no riSZon um cliente que **já participava do PPR+** (por
+exemplo, pagando por uma assinatura antiga no Asaas), sem recomeçar a carência:
+
+- **Quem pode:** só o **Gerente da unidade** e o **Admin Master**.
+- **No cadastro:** em **Oferecer PPR+**, marque **"Este cliente já era do PPR+
+  (adesão feita fora do riSZon)"** e preencha **Membro do PPR+ desde** (a data
+  do contrato original; não aceita data futura) e o **motivo** (ex.:
+  "assinatura do Asaas desde 2025").
+- **A 1ª mensalidade** fica marcada sozinha como **paga fora**: a adesão
+  **ativa só com o contrato assinado**. O riSZon **não gera mensalidade na
+  assinatura**; a cobrança começa na mensalidade do **mês seguinte**. A adesão
+  avisa o mês. ⚠️ Confira que o cliente **não vai pagar a mesma mensalidade
+  também fora** (cancele a assinatura antiga quando o riSZon passar a cobrar).
+- **A carência** conta da data **"Membro do PPR+ desde"**, para o titular e os
+  dependentes que entraram junto. O dependente incluído depois segue a regra
+  de sempre (da ativação).
+- **Não é venda nova:** a adesão fica fora das **adesões novas** do Painel do
+  PPR+ e da meta **"Adesões ao PPR+"**. Ela conta normalmente nos ativos, nas
+  vidas e na receita.
+- **O que se vê:** o cartão do beneficiário, a validação do cartão, o selo do
+  cliente e o Painel mostram **"Membro desde"** com a data original. A adesão
+  mostra "Membro do PPR+ desde … · trazida por … (motivo)" e "No riSZon
+  desde …". Na lista de novos beneficiários aparece o selo **"trazido de fora"**.
+- **Corrigir depois:** numa adesão já ativa (por exemplo, cadastrada antes
+  deste recurso), o Gerente e o Admin Master usam **"Já era membro desde…"**
+  na adesão. A adesão sai da meta do mês em que foi ativada (meta já fechada
+  não muda). **Mudar a data** ou **desmarcar** é só do **Admin Master**. Cada
+  mudança fica no histórico da adesão (quem, quando, de, para e o motivo).
+
+**Evidência:** EV-429; `scripts/ppr-ensaio-0448-membro-desde.mjs`.
+
 ### 13g.17. Distrato com checklist
 
 *(desde a versão 0.459.1)*
@@ -9208,6 +9244,130 @@ Em **Documentos → Painel da rede**, dois quadros novos:
 
 A fotografia diária da nota passa a guardar também a leitura e as adoções que
 faltam de cada unidade.
+
+---
+
+## 13j. Documentos da equipe (por pessoa)
+
+Alguns documentos não são da unidade: são de **cada pessoa** que trabalha
+nela. A inscrição no CRO de cada dentista, TSB e ASB, o ASO, a vacinação, o
+contrato de trabalho. O sistema controla um documento por pessoa, com
+validade e aviso, e mostra no checklist da unidade só a contagem.
+
+> **Enquanto a rede não liberar** (seção 13j.6), só o Admin Master vê estas
+> telas, e os documentos por pessoa ficam **em implantação**: aparecem no
+> checklist, mas não mudam a nota de ninguém.
+
+### 13j.1. O que o sistema pede de cada pessoa
+
+O sistema monta a lista sozinho, a partir de duas coisas:
+
+- a **categoria profissional**: dentista, TSB, ASB ou "não é da odontologia".
+  O sistema sugere pela função da pessoa (Dentista, Dentista Planner e
+  Coordenador Clínico contam como dentista). Quem cuida da equipe corrige na
+  tela da pessoa, por exemplo no caso do Gerente que também é dentista;
+- o **vínculo** que está na ficha em Risartanos: CLT, PJ, autônomo.
+
+| Documento | Pedido de quem |
+|---|---|
+| Inscrição e regularidade no CRO | Dentistas |
+| Inscrição de TSB e ASB | TSB e ASB |
+| Contrato com dentista | Dentista PJ, autônomo ou outro vínculo |
+| Treinamento em proteção radiológica | Dentista, TSB e ASB, em unidade com raio X |
+| ASO, vacinação, NR-32, instruções com recibo, EPI, PPP, contrato de trabalho | Quem é CLT |
+| Termo de confidencialidade | Toda a equipe |
+| Especialidade, habilitação em sedação, dosímetro | **Só quando informado** (veja abaixo) |
+
+A lista é o cadastro inicial e pode ser ajustada pela franqueadora em
+**Tipos de documento**, no quadro **Vale para quem** de cada tipo.
+
+**Só quando informado.** Nem todo dentista tem especialidade registrada ou
+faz sedação. Esses documentos só passam a ser pedidos depois que alguém
+clica em **Esta pessoa tem**, na tela da pessoa.
+
+**Ficha sem vínculo.** Se a ficha em Risartanos não diz se a pessoa é CLT, PJ
+ou autônoma, o sistema **não pede** os documentos de CLT, e o checklist
+mostra a linha **Vínculo informado na ficha de cada pessoa** como pendente,
+com quantas fichas faltam. Preencha o vínculo em Risartanos.
+
+**Quem trabalha em mais de uma unidade** tem um documento só. Ele vale em
+todas as unidades onde a pessoa trabalha.
+
+### 13j.2. No checklist da unidade
+
+Cada tipo aparece em **uma linha**, com a contagem:
+
+> Inscrição e regularidade de cada dentista · 7 de 8 em dia; 1 vencido
+
+A situação da linha é a **pior** entre as pessoas: um vencido deixa a linha
+vencida; um faltando, pendente. A linha não tem botão Enviar: o envio é
+feito na tela **Equipe** (link **ver a equipe**, para quem pode).
+
+Antes da data de entrada na nota, a linha aparece como **Em implantação** e
+não conta.
+
+### 13j.3. A tela Equipe
+
+Em **Documentos → Equipe** (para quem tem a permissão):
+
+1. Escolha a unidade. Aparece cada pessoa, com a categoria, o vínculo e o
+   resumo ("3 de 5 em dia · 1 vencido").
+2. Clique no nome para abrir os documentos da pessoa.
+3. Em cada documento: **Enviar** (ou **Nova versão**), **Abrir arquivo** e,
+   quando a pessoa enviou algo, **Aceitar** ou **Devolver**.
+4. No quadro **Só quando a pessoa tem**, ligue o que vale para ela.
+
+O endereço da tela leva o código da ficha, nunca o nome. Cada abertura de
+arquivo e de tela de pessoa fica registrada na Auditoria.
+
+### 13j.4. Quem vê o quê
+
+| Quem | Vê |
+|---|---|
+| A própria pessoa | Os documentos dela (em Meus documentos, quando liberado) |
+| Quem tem **Ver documentos pessoais da equipe** | A tela Equipe e os documentos de sigilo **Pessoal**: ASO, vacinação, PPP, contratos, dosímetro, termo de confidencialidade |
+| Quem tem **Enviar e conferir documentos da equipe** | Envia no lugar da pessoa, confere o que ela enviou, corrige a categoria. Só nos tipos cujo sigilo enxerga |
+| Quem vê o módulo, sem essas permissões (por exemplo, o Franqueado) | Só os números do checklist, sem nomes nem arquivos |
+
+Os documentos de CRO, radiologia, NR-32, instruções e EPI têm sigilo
+**Gestão da unidade**. As duas permissões nascem desligadas para todas as
+funções: quem liga é o Admin Master, em Administração → Permissões.
+
+### 13j.5. Meus documentos
+
+Quando a rede liberar, cada pessoa encontra em **Para ler** o botão **Meus
+documentos**: o que é pedido dela, a situação, a validade e o botão
+**Enviar**.
+
+- O que a própria pessoa envia fica **Em conferência** e só vale depois de
+  aceito por quem cuida dos documentos da equipe. O documento que impede a
+  unidade de funcionar (o CRO do dentista) é conferido pela franqueadora.
+- Se for devolvido, a pessoa recebe o motivo no sino e envia de novo.
+- Quem não tem a ficha ligada ao login vê o aviso para procurar o Gerente.
+
+**Avisos.** A pessoa recebe no sino o aviso de vencimento do próprio
+documento (com 90, 60 e 30 dias, conforme o tipo) e quando ele vence. Quem
+cuida da equipe recebe o aviso **sem o nome** ("um documento pessoal de
+alguém da equipe vence em…").
+
+### 13j.6. Para a franqueadora: a implantação
+
+Em **Documentos → Tipos de documento**, no quadro **Documentos da equipe:
+implantação**:
+
+- **Contam na nota a partir de:** enquanto estiver em branco ou no futuro,
+  as linhas de pessoa ficam em implantação. Defina a data quando as unidades
+  já tiverem tido tempo de enviar.
+- **Liberar "Meus documentos" para a equipe:** liga a tela de cada pessoa e
+  os avisos pessoais.
+
+**Quem saiu.** Quando a ficha fica inativa, ou a pessoa deixa de ter função
+na unidade, os documentos dela saem do checklist. Os arquivos continuam
+guardados.
+
+**O que ainda não entra:** documentos por equipamento, a ciência da equipe
+sobre a Série (SAN-04) ligada a cada pessoa e os quadros de equipe nos
+painéis ficam para a próxima etapa.
 
 ---
 

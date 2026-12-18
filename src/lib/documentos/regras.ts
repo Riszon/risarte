@@ -19,10 +19,12 @@ export type Situacao =
   | "em_renovacao"
   | "vencido"
   | "nao_se_aplica"
-  | "fora";
+  | "fora"
+  // DOC5a (5007, H9): linha de pessoa antes da data de entrada na nota.
+  | "em_implantacao";
 
 export const SITUACOES: Situacao[] = [
-  "pendente", "em_conferencia", "devolvido", "em_dia", "a_vencer", "em_renovacao", "vencido", "nao_se_aplica", "fora",
+  "pendente", "em_conferencia", "devolvido", "em_dia", "a_vencer", "em_renovacao", "vencido", "nao_se_aplica", "fora", "em_implantacao",
 ];
 
 /** O que o banco devolveu, no vocabulário da DOC2. Desconhecido vira "pendente" (nunca "em dia"). */
@@ -48,6 +50,7 @@ export const SITUACAO_ROTULO: Record<Situacao, string> = {
   vencido: "Vencido",
   nao_se_aplica: "Não se aplica",
   fora: "Não exigido aqui",
+  em_implantacao: "Em implantação",
 };
 
 /** Cor do selo (classes do tema; com modo escuro). */
@@ -61,6 +64,7 @@ export const SITUACAO_TOM: Record<Situacao, string> = {
   vencido: "bg-red-100 text-red-900 dark:bg-red-500/20 dark:text-red-200",
   nao_se_aplica: "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-200",
   fora: "bg-slate-100 text-slate-500 dark:bg-slate-500/10 dark:text-slate-400",
+  em_implantacao: "bg-indigo-100 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-200",
 };
 
 export const VALIDADE_ROTULO: Record<TipoDeValidade, string> = {
@@ -215,7 +219,8 @@ export function resumoDoChecklist(itens: { situacao: Situacao }[]): ResumoDoChec
   r.exigidos = 0;
   for (const i of itens) {
     r[i.situacao] += 1;
-    if (i.situacao !== "fora" && i.situacao !== "nao_se_aplica") r.exigidos += 1;
+    // "Em implantação" (DOC5a, H9) aparece, mas ainda não é cobrado.
+    if (i.situacao !== "fora" && i.situacao !== "nao_se_aplica" && i.situacao !== "em_implantacao") r.exigidos += 1;
   }
   return r;
 }
@@ -339,6 +344,12 @@ const MENSAGENS: Record<string, string> = {
   REQUESTED_ON_REQUIRED: "Informe a data do pedido de renovação.",
   REQUESTED_IN_FUTURE: "A data do pedido não pode ser no futuro.",
   ASSIGNEE_NOT_ALLOWED: "Esta pessoa não tem acesso ao módulo Documentos nesta unidade.",
+  // DOC5a (5007)
+  TYPE_NOT_FOR_PERSON: "Este documento não é pedido desta pessoa.",
+  NOT_A_PERSON_TYPE: "Só os tipos de profissional e de trabalhador têm \"vale para quem\".",
+  BAD_AUDIENCE: "Categoria ou vínculo inválido.",
+  BAD_CATEGORY: "Categoria inválida.",
+  NOT_ON_DEMAND: "Este tipo é pedido de todos do grupo: não se liga pessoa a pessoa.",
 };
 
 /** Traduz o código do banco; `null` quando não reconhece (nunca inventa). */

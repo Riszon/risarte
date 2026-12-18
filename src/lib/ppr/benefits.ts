@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { benefitAvailability, type PprInstallmentTier, type PprPlan } from "./rules";
+import { benefitAvailability, pprGraceStart, type PprInstallmentTier, type PprPlan } from "./rules";
 import type { PprStatus } from "./constants";
 
 /**
@@ -156,7 +156,7 @@ export async function loadPprProgram(clientId: string): Promise<PprProgram> {
   const { data: benRow } = await supabase
     .from("ppr_beneficiaries")
     .select(
-      "id, membership_id, left_at, membership:ppr_memberships ( id, status, clinic_id, activated_at, plan_id )"
+      "id, membership_id, left_at, membership:ppr_memberships ( id, status, clinic_id, activated_at, member_since, plan_id ), joined_at"
     )
     .eq("client_id", clientId)
     .is("left_at", null)
@@ -167,11 +167,13 @@ export async function loadPprProgram(clientId: string): Promise<PprProgram> {
     status: string;
     clinic_id: string;
     activated_at: string | null;
+    member_since: string | null;
     plan_id: string;
   };
   type Row = {
     id: string;
     membership_id: string;
+    joined_at: string | null;
     membership: MembershipEmbed | MembershipEmbed[] | null;
   };
   let live: { row: Row; m: MembershipEmbed } | null = null;
@@ -271,7 +273,12 @@ export async function loadPprProgram(clientId: string): Promise<PprProgram> {
     socialPointsPerCents: 5000,
   };
   const status = live.m.status as PprStatus;
-  const activatedAt = live.m.activated_at ? new Date(live.m.activated_at) : null;
+  // A carência conta da ativação ou, na adesão trazida, de "Membro desde" (0448).
+  const activatedAt = pprGraceStart({
+    activatedAt: live.m.activated_at ? new Date(live.m.activated_at) : null,
+    memberSince: live.m.member_since,
+    joinedAt: live.row.joined_at ? new Date(live.row.joined_at) : null,
+  });
 
   const byProcedure: Record<string, PprProgramBenefit> = {};
   const push = (procedureId: string, b: BenefitRow) => {

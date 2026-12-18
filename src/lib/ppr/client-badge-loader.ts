@@ -21,6 +21,8 @@ export type PprClientBadge = {
   cardCode: string | null;
   monthlyCents: number;
   activatedAt: string | null;
+  /** "Membro do PPR+ desde" (AAAA-MM-DD), na adesão trazida de fora do riSZon (0448). */
+  memberSince: string | null;
   /** Preenchido quando o cliente é DEPENDENTE. */
   holder: PprFamilyMember | null;
   /** Preenchido quando o cliente é TITULAR. */
@@ -75,7 +77,7 @@ export async function loadPprClientBadge(clientId: string): Promise<{
   const { data: rows, error } = await supabase
     .from("ppr_beneficiaries")
     .select(
-      "id, membership_id, role, relationship, card_code, left_at, membership:ppr_memberships ( id, status, monthly_cents, activated_at, cancelled_at, cancel_reason, plan:ppr_plans ( name ) )"
+      "id, membership_id, role, relationship, card_code, left_at, membership:ppr_memberships ( id, status, monthly_cents, activated_at, member_since, cancelled_at, cancel_reason, plan:ppr_plans ( name ) )"
     )
     .eq("client_id", clientId);
   if (error) {
@@ -96,6 +98,7 @@ export async function loadPprClientBadge(clientId: string): Promise<{
           status: string;
           monthly_cents: number;
           activated_at: string | null;
+          member_since: string | null;
           cancelled_at: string | null;
           cancel_reason: string | null;
           plan: { name: string } | { name: string }[] | null;
@@ -105,6 +108,7 @@ export async function loadPprClientBadge(clientId: string): Promise<{
           status: string;
           monthly_cents: number;
           activated_at: string | null;
+          member_since: string | null;
           cancelled_at: string | null;
           cancel_reason: string | null;
           plan: { name: string } | { name: string }[] | null;
@@ -160,6 +164,7 @@ export async function loadPprClientBadge(clientId: string): Promise<{
       cardCode: live.card_code,
       monthlyCents: m.monthly_cents,
       activatedAt: m.activated_at,
+      memberSince: m.member_since ?? null,
       holder:
         live.role === "dependente" && holderRow ? toMember(holderRow) : null,
       dependents: live.role === "titular" ? dependents : [],
