@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ShoppingCart, Users } from "lucide-react";
 import { CaixaVendaDireta, type AlvoDoCaixa } from "@/components/venda-direta/caixa";
+import { CancelarAgendamentoDialog, type AlvoDoCancelamento } from "./cancelar-agendamento-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,7 +20,9 @@ import {
   situacoesParaMudar,
   APPOINTMENT_STATUS_LABELS,
   APPOINTMENT_TYPE_LABELS,
+  CANCEL_ORIGIN_LABELS,
   type AppointmentStatus,
+  type CancelOrigin,
 } from "@/lib/appointments";
 import { PILLAR_LABELS, displayedPillar } from "@/lib/journey";
 import { PhaseBadge } from "@/components/phase-badge";
@@ -29,6 +32,8 @@ import {
   getAppointmentSessionOptions,
   updateAppointmentStatus,
   type PendingSession,
+  quemDesmarcou,
+  type QuemDesmarcou,
 } from "./actions";
 import { STATUS_DOT, type AgendaAppointment } from "./week-grid";
 import { BRAZIL_TIME_ZONE } from "@/lib/dates";
@@ -76,6 +81,9 @@ export function AppointmentInfoDialog({
   >(null);
   // VD3 (plano §2, a 2ª porta): o caixa da venda direta a partir da Agenda.
   const [vender, setVender] = useState<AlvoDoCaixa | null>(null);
+  // AP227: cancelar pergunta quem desmarcou.
+  const [cancelando, setCancelando] = useState<AlvoDoCancelamento | null>(null);
+  const [desmarcou, setDesmarcou] = useState<QuemDesmarcou | null>(null);
   const podeVender =
     canManage &&
     !!appointment.clients &&
@@ -84,6 +92,11 @@ export function AppointmentInfoDialog({
     appointment.status !== "no_show";
 
   function changeStatus(status: AppointmentStatus) {
+    if (status === "cancelled") {
+      setOpen(false);
+      setCancelando({ appointmentId: appointment.id, clientName: appointment.clients?.full_name ?? null });
+      return;
+    }
     startTransition(async () => {
       const result = await updateAppointmentStatus(appointment.id, status);
       if (result.ok) {
@@ -110,6 +123,21 @@ export function AppointmentInfoDialog({
       cancelled = true;
     };
   }, [open, sessions, appointment.id]);
+  // AP227: quem desmarcou, num efeito PRÓPRIO. No efeito de cima a resposta se
+  // perdia: quando as sessões chegam, ele roda de novo e descarta o que ainda
+  // estava a caminho (visto na tela do treino em 16/12/2026).
+  useEffect(() => {
+    if (!open || appointment.status !== "cancelled") return;
+    let vivo = true;
+    quemDesmarcou(appointment.id)
+      .then((r) => {
+        if (vivo) setDesmarcou(r);
+      })
+      .catch(() => undefined);
+    return () => {
+      vivo = false;
+    };
+  }, [open, appointment.id, appointment.status]);
 
   const time = (iso: string) =>
     new Date(iso).toLocaleTimeString("pt-BR", { timeZone: BRAZIL_TIME_ZONE,
@@ -188,6 +216,37 @@ export function AppointmentInfoDialog({
               </span>
             }
           />
+          {desmarcou && (
+            <Row
+              label="Quem desmarcou"
+              value={
+                <span className="text-right">
+                  {CANCEL_ORIGIN_LABELS[desmarcou.origem as CancelOrigin] ?? desmarcou.origem}
+                  {desmarcou.motivo && (
+                    <span className="block text-xs text-muted-foreground">{desmarcou.motivo}</span>
+                  )}
+                  {(desmarcou.quem || desmarcou.quando) && (
+                    <span className="block text-xs text-muted-foreground">
+                      {[
+                        desmarcou.quem ? `por ${desmarcou.quem}` : null,
+                        desmarcou.quando
+                          ? new Date(desmarcou.quando).toLocaleString("pt-BR", {
+                              timeZone: BRAZIL_TIME_ZONE,
+                              day: "2-digit",
+                              month: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  )}
+                </span>
+              }
+            />
+          )}
           {appointment.clients && (
             <Row
               label="Fase / Pilar"
@@ -283,6 +342,7 @@ export function AppointmentInfoDialog({
       </DialogContent>
     </Dialog>
     <CaixaVendaDireta alvo={vender} onClose={() => setVender(null)} />
+    <CancelarAgendamentoDialog alvo={cancelando} onClose={() => setCancelando(null)} />
     </>
   );
 }

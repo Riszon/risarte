@@ -3,6 +3,7 @@
 import { SeloEmAtraso } from "@/components/selo-em-atraso";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { CancelarAgendamentoDialog, type AlvoDoCancelamento } from "./cancelar-agendamento-dialog";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -212,9 +213,15 @@ export function DayRoomGrid({
     warn: string | null;
   } | null>(null);
   const [dragError, setDragError] = useState<string | null>(null);
+  // AP227: cancelar pergunta quem desmarcou.
+  const [cancelando, setCancelando] = useState<AlvoDoCancelamento | null>(null);
   const [isSaving, startSaving] = useTransition();
 
   function setStatus(appointment: AgendaAppointment, status: AppointmentStatus) {
+    if (status === "cancelled") {
+      setCancelando({ appointmentId: appointment.id, clientName: appointment.clients?.full_name ?? null });
+      return;
+    }
     startTransition(async () => {
       const result = await updateAppointmentStatus(appointment.id, status);
       if (result.ok) {
@@ -727,6 +734,7 @@ export function DayRoomGrid({
 
   return (
     <div className="space-y-2">
+      <CancelarAgendamentoDialog alvo={cancelando} onClose={() => setCancelando(null)} />
       <p className="text-sm font-medium">
         {day.toLocaleDateString("pt-BR", { timeZone: BRAZIL_TIME_ZONE,
           weekday: "long",

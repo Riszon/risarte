@@ -25,6 +25,7 @@ import {
   Bot,
   Landmark,
   Users,
+  FolderCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -61,6 +62,7 @@ const CATEGORY_ICON: Record<NotificationCategory, React.ComponentType<{ classNam
   rita: Bot,
   dividas: Landmark,
   equipe: Users,
+  documentos: FolderCheck,
   outras: Bell,
 };
 

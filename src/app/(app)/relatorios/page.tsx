@@ -27,6 +27,9 @@ import {
   APPOINTMENT_TYPE_LABELS,
   APPOINTMENT_STATUSES,
   APPOINTMENT_TYPES,
+  CANCEL_ORIGINS,
+  CANCEL_ORIGIN_LABELS,
+  contarPorQuemDesmarcou,
   type AppointmentStatus,
   type AppointmentType,
 } from "@/lib/appointments";
@@ -261,7 +264,21 @@ export default async function ReportsPage(props: PageProps<"/relatorios">) {
     reviewed_at: string | null;
   };
 
-  const [leituraAg, leituraCli, leituraPla, { data: units }] = await Promise.all([
+  // AP227 (0447): os cancelados do período, por quem desmarcou. Leitura à
+  // parte: se o banco ainda não tem a coluna, o quadro simplesmente não aparece.
+  const consultaDeCancelados = () => {
+    let q = supabase
+      .from("appointments")
+      .select("cancel_origin")
+      .eq("status", "cancelled");
+    if (range.from) q = q.gte("starts_at", range.from);
+    if (range.to) q = q.lte("starts_at", range.to);
+    if (scopeIds) q = q.in("clinic_id", scopeIds);
+    if (unidade) q = q.eq("clinic_id", unidade);
+    return q;
+  };
+
+  const [leituraAg, leituraCli, leituraPla, { data: units }, leituraCanc] = await Promise.all([
     lerTodasAsPaginas<LinhaDeAgendamento>((de, ate) =>
       consultaDeAgendamentos().order("id").range(de, ate).returns<LinhaDeAgendamento[]>()
     ),
@@ -272,7 +289,14 @@ export default async function ReportsPage(props: PageProps<"/relatorios">) {
       consultaDePlanos().order("id").range(de, ate).returns<LinhaDePlano[]>()
     ),
     unitsQuery,
+    lerTodasAsPaginas<{ cancel_origin: string | null }>((de, ate) =>
+      consultaDeCancelados()
+        .order("id")
+        .range(de, ate)
+        .returns<{ cancel_origin: string | null }[]>()
+    ),
   ]);
+  const porQuemDesmarcou = leituraCanc.ok ? contarPorQuemDesmarcou(leituraCanc.linhas) : null;
   const appts = leituraAg.ok ? leituraAg.linhas : null;
   const clientRows = leituraCli.ok ? leituraCli.linhas : null;
   const planRows = leituraPla.ok ? leituraPla.linhas : null;
@@ -451,6 +475,27 @@ export default async function ReportsPage(props: PageProps<"/relatorios">) {
                 </span>
               ))}
             </div>
+            {porQuemDesmarcou && byStatus.cancelled > 0 && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Cancelados, por quem desmarcou:{" "}
+                {CANCEL_ORIGINS.map((o) => (
+                  <span key={o} className="mr-3">
+                    {CANCEL_ORIGIN_LABELS[o]}{" "}
+                    <span className="font-medium tabular-nums text-foreground">
+                      {porQuemDesmarcou[o]}
+                    </span>
+                  </span>
+                ))}
+                {porQuemDesmarcou.sem_registro > 0 && (
+                  <span>
+                    Sem registro{" "}
+                    <span className="font-medium tabular-nums text-foreground">
+                      {porQuemDesmarcou.sem_registro}
+                    </span>
+                  </span>
+                )}
+              </p>
+            )}
           </div>
 
           {/* Tipo / profissional / unidade em barras (peso relativo). */}

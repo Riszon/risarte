@@ -160,7 +160,7 @@ describe("preencher e importar (o caminho da tela)", () => {
           uf: "pr",
         },
         {
-          documento: "22.333.444/0001-90",
+          documento: "22.333.444/0001-81",
           razao: "Cooperativa B",
           inicio: "05/08/2026",
           quem_paga: "Empresa paga parcial",
@@ -176,7 +176,7 @@ describe("preencher e importar (o caminho da tela)", () => {
           formas: "Boleto, Pix",
         },
       ],
-      [["Cooperativa B — 22.333.444/0001-90", "", "22.333.444/0002-71", "Filial"]]
+      [["Cooperativa B — 22.333.444/0001-81", "", "22.333.444/0002-62", "Filial"]]
     );
     const r = conferirPlanilhaDeEmpresas(empresas, documentos, ctx());
     expect(r.erros).toEqual([]);
@@ -224,7 +224,7 @@ describe("preencher e importar (o caminho da tela)", () => {
     expect(b.precos).toMatchObject({ holder_fee_cents: 3500, dependent_individual_fee_cents: null });
     expect(b.documentos[1]).toEqual({
       doc_type: "CNPJ",
-      doc_number: "22333444000271",
+      doc_number: "22333444000262",
       holder_cpf: null,
       is_primary: false,
       nickname: "Filial",
@@ -260,10 +260,10 @@ describe("preencher e importar (o caminho da tela)", () => {
   it("regras que dependem de outra coluna", async () => {
     const { empresas, documentos } = await preencherELer([
       { ...basica, quem_paga: "Empresa paga parcial" },
-      { ...basica, documento: "33.444.555/0001-01", mensalidade: "Valor fixo por empresa" },
-      { ...basica, documento: "44.555.666/0001-02", boletos: "Um boleto por CNPJ" },
-      { ...basica, documento: "55.666.777/0001-03", unidade_principal: "Unidade que não existe", vencimento: 31 },
-      { ...basica, documento: "66.777.888/0001-04", inicio: "amanhã", tipo_doc: "CAEPF" },
+      { ...basica, documento: "33.444.555/0001-81", mensalidade: "Valor fixo por empresa" },
+      { ...basica, documento: "44.555.666/0001-81", boletos: "Um boleto por CNPJ" },
+      { ...basica, documento: "55.666.777/0001-81", unidade_principal: "Unidade que não existe", vencimento: 31 },
+      { ...basica, documento: "66.777.888/0001-93", inicio: "amanhã", tipo_doc: "CAEPF" },
     ]);
     const r = conferirPlanilhaDeEmpresas(empresas, documentos, ctx());
     const m = (i: number) => r.erros.filter((e) => e.linha === PRIMEIRA_LINHA_EMPRESAS + i).map((e) => e.motivo).join(" | ");

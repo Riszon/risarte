@@ -53,6 +53,8 @@ export function EnviarDocumento({
   versaoAtual,
   compacto = false,
   noCabecalho = false,
+  conferencia = false,
+  proximaVersao = null,
 }: {
   clinicId: string;
   typeId: string;
@@ -65,6 +67,10 @@ export function EnviarDocumento({
   compacto?: boolean;
   /** O botão mora no cabeçalho escuro da tela: usa a tradução do contorno para fundo forte. */
   noCabecalho?: boolean;
+  /** Peso 5: a versão vai para a conferência da franqueadora (decisão 6, E1). */
+  conferencia?: boolean;
+  /** O número que a versão vai ter, quando já há uma mais nova que a atual (em conferência ou devolvida). */
+  proximaVersao?: number | null;
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
@@ -159,8 +165,12 @@ export function EnviarDocumento({
             <DialogTitle>{nomeDoTipo}</DialogTitle>
             <DialogDescription>
               {versaoAtual
-                ? `Vai virar a versão ${versaoAtual + 1}. A versão ${versaoAtual} fica no histórico.`
+                ? `Vai virar a versão ${proximaVersao ?? versaoAtual + 1}. A versão ${versaoAtual} fica no histórico.`
                 : "Envie o arquivo e as datas do documento."}{" "}
+              {conferencia &&
+                (versaoAtual
+                  ? `Este documento passa pela conferência da franqueadora: até ela aceitar, continua valendo a versão ${versaoAtual}.`
+                  : "Este documento passa pela conferência da franqueadora antes de contar como em dia.")}{" "}
               {VALIDADE_ROTULO[validade]}
               {validade === "prazo_padrao" && dias ? ` (${prazoPorExtenso(dias)}).` : "."}
             </DialogDescription>

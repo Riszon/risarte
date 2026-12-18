@@ -70,7 +70,7 @@ describe("arquivo (espelho da pasta documentos)", () => {
 describe("checklist", () => {
   it("conta só o exigido (não conta dispensa nem o que não vale ali)", () => {
     const r = resumoDoChecklist([
-      { situacao: "pendente" }, { situacao: "enviado" }, { situacao: "vencido" },
+      { situacao: "pendente" }, { situacao: "em_dia" }, { situacao: "vencido" },
       { situacao: "nao_se_aplica" }, { situacao: "fora" },
     ]);
     expect(r.exigidos).toBe(3);
@@ -78,8 +78,11 @@ describe("checklist", () => {
   });
   it("característica sem resposta mantém o documento exigido (D3)", () => {
     // Só o "não" explícito tira: `char_value is false`, nunca `is not true`.
+    // A conta mora na 5002 desde a DOC2 (`_doc_checklist_raw`).
+    const sql5002 = readFileSync("supabase/migrations/5002_documentos_validade_e_alertas.sql", "utf8").replace(/\r\n/g, "\n");
     expect(sql).toContain("b.requires_characteristic is not null and b.char_value is false then 'fora'");
-    expect(sql).not.toMatch(/char_value is not true/);
+    expect(sql5002).toContain("l.requires_characteristic is not null and l.char_value is false then 'fora'");
+    expect(sql + sql5002).not.toMatch(/char_value is not true/);
   });
 });
 
@@ -102,14 +105,19 @@ describe("textos", () => {
 describe("D2: o módulo nasce só com o Admin Master", () => {
   it("nenhuma permissão de Documentos tem papel no padrão", () => {
     const doModulo = CAPACIDADES.filter((c) => c.id.includes("documentos"));
-    expect(doModulo.length).toBe(9);
+    expect(doModulo.length).toBe(14); // 9 da DOC1 + "conferir" (DOC2, 5002) + "painel_rede" (DOC3, 5003) + escrever e aprovar normativos (DOC4a, 5004) + adotar (DOC4b, 5006)
     for (const c of doModulo) expect(c.padrao).toEqual([]);
   });
-  it("o banco semeia as mesmas nove, vazias, e nenhuma linha na matriz", () => {
+  it("o banco semeia as mesmas, vazias, e nenhuma linha na matriz", () => {
+    const sql5002 = readFileSync("supabase/migrations/5002_documentos_validade_e_alertas.sql", "utf8");
+    const sql5003 = readFileSync("supabase/migrations/5003_documentos_paineis_e_nota.sql", "utf8");
+    const sql5004 = readFileSync("supabase/migrations/5004_documentos_normativos.sql", "utf8");
+    const sql5006 = readFileSync("supabase/migrations/5006_documentos_normativos_adocao.sql", "utf8");
+    const todas = sql + sql5002 + sql5003 + sql5004 + sql5006;
     for (const c of CAPACIDADES.filter((x) => x.id.includes("documentos"))) {
-      expect(sql).toContain(`('${c.id}')`);
+      expect(todas).toContain(`('${c.id}'`);
     }
-    expect(sql).not.toMatch(/insert into public\.permission_matrix/);
+    expect(todas).not.toMatch(/insert into public\.permission_matrix/);
   });
 });
 

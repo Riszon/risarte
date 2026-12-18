@@ -6,11 +6,11 @@
 // CLAUDE.md). Cada agente edita SÓ as suas duas linhas — nunca as do outro.
 
 // Core (MVP / riSZon) — faixa de migração 0106+ (0–999).
-export const APP_VERSION = "0.516.0";
-export const LATEST_MIGRATION = "0446";
+export const APP_VERSION = "0.522.2";
+export const LATEST_MIGRATION = "0447";
 
 // Risarte Empresarial (B2B) — faixa de migração 1000+.
-export const EMPRESARIAL_VERSION = "0.115.0";
+export const EMPRESARIAL_VERSION = "0.116.0";
 export const EMPRESARIAL_MIGRATION = "1053";
 
 // Indica +Risos (programa de indicação) — faixa de migração 2000+.
@@ -25,11 +25,11 @@ export const RITA_MIGRATION = "3006";
 // Integração Asaas e Central de Configuração — tabelas `gateway_*` e
 // `central_*` no schema `public`, faixa de migração 4000+.
 // Estado em `docs/asaas/ESTADO.md`; especificação em `docs/integracao-asaas.md`.
-export const ASAAS_VERSION = "0.35.0";
-export const ASAAS_MIGRATION = "4034";
+export const ASAAS_VERSION = "0.36.0";
+export const ASAAS_MIGRATION = "4035";
 
 // Documentos (conformidade e documentos das unidades) — tabelas `doc_*` no
 // schema `public`, faixa de migração 5000+.
 // Estado em `docs/documentos/ESTADO.md`; plano em `docs/documentos/DOCUMENTOS-PLANO.md`.
-export const DOCUMENTOS_VERSION = "0.1.0";
-export const DOCUMENTOS_MIGRATION = "5001";
+export const DOCUMENTOS_VERSION = "0.5.2";
+export const DOCUMENTOS_MIGRATION = "5006";

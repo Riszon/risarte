@@ -1,5 +1,6 @@
 "use client";
 
+import { RotuloDoEnvio } from "@/components/envio-de-arquivos";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -329,7 +330,7 @@ export function PainelDoDinheiro({
               Voltar
             </Button>
             <Button onClick={salvar} disabled={ocupado || !arquivo || !conta || valorCents <= 0}>
-              Registrar
+              <RotuloDoEnvio enviando={ocupado}>Registrar</RotuloDoEnvio>
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -45,6 +45,8 @@ type Leitura = {
 
 const PROBLEMA: Record<string, string> = {
   sem_documento_aceito: "CAEPF, CNO ou NIF sem o CNPJ da matriz e sem o CPF do responsável",
+  // 4034 (OC-00052): se for um CAEPF, trocar o tipo na aba Documentos.
+  documento_invalido: "o documento do tipo CNPJ não é um CNPJ válido (se for um CAEPF, troque o tipo na aba Documentos)",
   sem_contato: "sem e-mail e sem celular do responsável",
   outro_pagador_sem_contato: "titular com outro pagador dos dependentes, sem e-mail e sem celular",
 };

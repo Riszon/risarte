@@ -4,6 +4,414 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## Correção — o arquivo enviado não abria (Documentos 0.5.2, core 0.522.2, sem migração; AP231, relato OC-00057)
+
+**Relato do Admin Master (produção, 17/12/2026, DOC-000018):** depois do upload,
+o documento não abria, não aparecia e não baixava. Repetido no treino
+(18/12/2026, DOC-000021): o arquivo estava na pasta, e `abrirArquivo` respondia
+`{"ok":false,"error":"Arquivo não encontrado."}`. ⚠️ **Causa:** há DUAS ligações
+entre `doc_versions` e `doc_documents` (`doc_versions_document_id_fkey` e
+`doc_documents_current_version_fkey`); o embed `doc_documents ( clinic_id )` sem
+o nome da ligação é recusado (PGRST201), e o erro ignorado virava "não
+encontrado". **Correção:** `doc_documents!doc_versions_document_id_fkey (…)` e
+a falha de leitura agora aparece como falha. ⚠️ **Embed entre doc_versions e
+doc_documents leva o nome da ligação** — régua `embed-ambiguo.test.ts`
+(o par entrou; ela passou a pegar também `tabela (` com espaço, que deixava o
+caso escapar; provada: sem a correção acusa `actions.ts`). Abrir já grava
+`view` em `audit_logs`; "baixar" é o mesmo link.
+
+## DOC4b, teste na tela e correção (Documentos 0.5.1, core 0.522.1, sem migração; AP233)
+
+Testado no treino publicado (17/12/2026, contas `agente-consultor` e
+`agente-admin2`, Admin Master só para o teste): criado o POP-DOCQB-001 /
+DOC-000136 com pergunta de 3 opções e público Consultor Comercial · Risarte
+Franqueadora Teste; o autor não aprova e vê a pergunta com a "(certa)"; a
+outra conta aprovou; em POPs na unidade adotou (rev. 01, com nome e hora) e
+escreveu o complemento; quem lê viu o quadro "Na unidade: Risarte Franqueadora
+Teste"; a pergunta só aparece depois de rolar até o fim, o botão fica travado
+sem escolher, a resposta errada avisa e registra 1 tentativa, a certa
+confirma; a ficha mostra "adotado (rev. 01, por …) · 1 de 2 leram · tem
+complemento"; POPs na unidade e o Painel da unidade mostram 1 publicado, 0
+por adotar, leitura 50%, Consultor Comercial 1 de 2; o checklist da
+Franqueadora Teste mostra a linha POP "Em dia · vale até 17/12/2027 · ver os
+POPs na unidade", sem Enviar; o Painel da rede mostra os dois quadros novos.
+
+**Achado AP233 (corrigido na 0.522.1):** depois de errar, a tela subia com
+rolagem suave e zerava o "chegou ao fim" na mesma hora; o observador renascia
+com o fim ainda à vista e a pergunta voltava sem a pessoa reler. Agora sobe de
+uma vez antes de exigir o fim (régua em `documentos-doc4b.test.ts`, provada
+quebrando).
+
+Não visto na tela: SAN-03 pela Série (a Franqueadora não tem SAN-03; provado
+no ensaio), revisão vencida na nota, o atrasado. Resíduo no treino:
+DOC-000136 (retirado no fim do teste), 1 adoção, 1 complemento, 2 tentativas,
+1 leitura e os avisos de publicar e ler.
+
+## DOC4b — a unidade adota, a pergunta de verificação, a Série no checklist e a leitura nos painéis (Documentos 0.5.0, core 0.522.0, migração 5006)
+
+Plano: `DOC4-PLANO.md`, seções 4.2, 6, 7 e 8 (G4, G7, G9, G12 parte 2). A
+migração prevista era a 5005; ela foi usada na correção do AP229, e a DOC4b
+virou a **5006**.
+
+### O que existe
+
+- **Adoção (G4):** `doc_norm_adoptions` (por revisão e unidade, só cresce) e
+  `doc_norm_adopt`. Quem adota: a permissão nova
+  `acao.documentos.normativos_adotar`, **na unidade**, que **nasce sem papel**
+  (D2; o plano sugere Gerente e Franqueado). Vale a adoção de uma revisão
+  **igual ou mais nova que a última que exigiu leitura** (`_doc_norm_adopted`):
+  correção não pede adoção nova. Orientação para pacientes não se adota.
+- **Complemento "Na unidade":** `doc_norm_unit_notes` (uma por normativo e
+  unidade, auditada) e `doc_norm_set_unit_note`; texto vazio tira. Aparece a
+  quem lê no fim do texto (`doc_norm_read_view` devolve `unit_name` e
+  `unit_note` da unidade da pessoa). O texto da rede não muda.
+- **Pergunta de verificação (G7):** colunas `check_question`, `check_options`,
+  `check_answer` na revisão (check de 5–500 letras, 2–6 opções, resposta entre
+  elas); `doc_norm_set_question` no rascunho; **obrigatória no envio quando o
+  tipo é peso 5** (`QUESTION_REQUIRED`), opcional nos outros; a revisão nova
+  leva a pergunta; publicada, não muda (guarda recriada). Quem lê recebe a
+  pergunta sem a resposta; quem escreve lê a resposta por
+  `doc_norm_draft_question`. Confirmar: `doc_norm_confirm_reading(rev,
+  resposta)` registra cada tentativa em `doc_norm_read_attempts` (só cresce) e
+  devolve `ok = false` quando erra (não é erro: o registro precisa ficar). A
+  porta antiga `doc_norm_confirm_read` continua para documento sem pergunta e
+  pede a resposta (`ANSWER_REQUIRED`) quando há.
+- **SAN-03 pelos normativos (G9):** `_doc_norm_serie_summary`; na
+  `_doc_checklist_raw` (recriada a partir da 5004), a linha `SAN-03` fica
+  **em dia** quando todos os normativos da Série (não retirados) estão
+  publicados para a unidade, adotados e com a revisão em dia; **vencido**
+  quando todos foram adotados e algum está com a revisão vencida; senão segue
+  o papel (pendente/devolvido/vencido). **O papel que vale continua valendo**
+  (em dia, a vencer, em renovação). A linha diz quantos e quais faltam.
+- **A revisão vencida na nota (G9):** um segundo `return query` da
+  `_doc_checklist_raw` traz **uma linha por TIPO normativo** com algo
+  publicado para a unidade: em dia, ou vencido quando algum está com a
+  revisão vencida; `valid_until` = a próxima revisão; sem documento. Entra na
+  nota com o peso do tipo. A rotina diária não manda aviso por essas linhas
+  (o de revisão já sai da 5004). Leitura pendente não entra na nota.
+- **SAN-04:** continua fora do checklist (é por trabalhador; DOC5). A tela
+  mostra a **ciência da equipe sobre a Série** como percentual de leitura dos
+  normativos da Série (`cienciaDaSerie`).
+- **Painéis:** `doc_norm_unit_view`, `doc_norm_unit_reading` (por função,
+  pares pessoa × documento), `doc_norm_unit_late`, `doc_norm_unit_choices`
+  (quem vê: módulo, adotar ou escrever/aprovar), `doc_norm_network_by_unit` e
+  `doc_norm_network_by_norm` (painel da rede, com o alcance), `doc_norm_units`
+  (ficha do normativo). A conta de pares mora em `_doc_norm_all_targets`
+  (o prazo de 15 dias da 5004).
+- **Fotografia:** `doc_score_snapshots` ganhou `reading_total`,
+  `reading_done`, `reading_late` e `adoptions_missing`, preenchidas por
+  `_doc_snapshot_all` (recriada) numa passada só; erro aí não desfaz as notas.
+- **Telas:** `/documentos/normativos/unidade` (POPs na unidade: números,
+  leitura por função, atrasados, documentos com Adotar e Na unidade); a
+  pergunta na ficha (`pergunta.tsx`) e na leitura (`confirmar.tsx`: errou,
+  volta ao topo e exige rolar até o fim de novo); "Nas unidades: adoção e
+  leitura" na ficha; cartão no Painel da unidade; dois quadros no Painel da
+  rede; no checklist a linha normativa não tem Enviar/Responsável/Não se
+  aplica e leva aos POPs na unidade. Manual 13i.1 a 13i.5; EV-426.
+
+### ⚠️ Regras para quem mexer
+
+- **Ao recriar `_doc_checklist_raw`, partir da 5006** (a Série e as linhas
+  normativas). Ao recriar `_doc_snapshot_all`, `doc_norm_submit`,
+  `doc_norm_new_revision`, `doc_norm_confirm_read`, `doc_norm_read_view` ou
+  `_doc_norm_revision_guard`, partir da 5006.
+- **A resposta certa nunca sai na leitura** (`doc_norm_read_view` não tem
+  `check_answer`; régua em `documentos-doc4b.test.ts`).
+- **Resposta errada não levanta erro**: um `raise` desfaria a tentativa.
+- As regras de linha das tabelas novas chamam só `doc_norm_i_edit()` (AP229).
+
+### Provas
+
+- Ensaio no treino em transação desfeita: **43/43** (sem login recusa; crítico
+  sem pergunta não envia; pergunta ruim recusada; a ASB não lê a resposta;
+  errar registra sem confirmar, acertar confirma; tentativa não se edita; sem
+  a permissão não adota; adotar duas vezes não duplica; não adota fora do
+  público; complemento lido pela ASB e não editável por ela; painéis da
+  unidade, da rede e da ficha com a recusa a quem não pode; correção mantém a
+  adoção, revisão que pede leitura pede adoção nova; pergunta publicada não
+  muda; SAN-03 em dia pela Série e vencido com a revisão vencida; Londrina
+  fora do público continua pendente; a nota conta os dois vencidos;
+  fotografia com a leitura; rotina diária sem erro).
+- **Prova de quebra:** com a conferência da resposta e a regra da revisão
+  arrancadas, o ensaio reprova 3. `documentos-doc4b.test.ts` (22) provado
+  quebrando: com o código da Série e o limite de opções trocados, 3 reprovam.
+- ✅ 5006 gravada no TREINO (17/12/2026; conferência 3·3·0·3·1·false).
+- ✅ 5006 na PRODUÇÃO (o dono, 17/12/2026, "resultado esperado"; conferido de
+  fora: sem login `doc_norm_adopt`, `doc_norm_unit_view`,
+  `doc_norm_confirm_reading`, `doc_norm_unit_choices` e
+  `doc_norm_network_by_unit` recusam com 42501). Falta: PR e o teste na tela.
+
+### Limites declarados
+
+- A adoção nasce sem papel (D2): até o dono ligar, só o Admin Master adota.
+- Uma pessoa com função em duas unidades conta numa só (a mesma regra do
+  público da 5004).
+- Os painéis recalculam a leitura a cada abertura (uma passada por normativo
+  publicado). Com muitas unidades pode ficar lento: aí a leitura da rede deve
+  passar a ler a fotografia.
+- A pergunta é uma só por revisão, de múltipla escolha.
+
+## DOC4a, correção — a ficha do normativo abria "página não encontrada" (Documentos 0.4.1, core 0.521.2, migração 5005; AP229)
+
+**Achado testando a DOC4a na tela do treino (16/12/2026).** Criar um documento
+em POPs e orientações levava a uma ficha 404. ⚠️ **Causa:** as cinco regras de
+leitura (RLS) das tabelas `doc_norm_*` da 5004 chamavam `_doc_norm_editor(uuid)`,
+fechada para `authenticated`; regra de linha roda com a permissão de quem lê,
+então toda leitura direta dessas tabelas falhava. O ensaio da 5004 passou
+porque as funções `doc_norm_*` rodam como donas do banco.
+**Correção (5005):** porta `doc_norm_i_edit()` (sem parâmetro, só sobre quem
+está logado, aberta a `authenticated`); as cinco regras usam ela. ⚠️ **Regra de
+linha nova do módulo não chama função interna fechada** — régua
+`documentos-regra-de-linha.test.ts` (provada: sem a 5005 acusa as cinco).
+De carona: o motivo da retirada não sai mais com ponto duplo na ficha.
+✅ 5005 no TREINO (ensaio true·false·0·5, depois aplicada) e na PRODUÇÃO (o
+dono, 17/12/2026, true·false·0·5; conferido de fora: sem login
+`doc_norm_i_edit` recusa com "permission denied"). Falta: PR.
+
+**Testado na tela do treino pela nuvem (16/12/2026), com a 5005:** criar
+(POP-TESTE-001 / DOC-000133), escrever, definir o público (Consultor Comercial ·
+Franqueadora Teste), enviar; **o autor não vê "Aprovar"** e lê o aviso; a outra
+conta aprova e publica ("Leitura: 0 de 2"); o aviso "Documento para aprovar"
+foi a quem aprova (4 pessoas: 2 contas de teste, o Edson e o dono) e o
+"Documento para ler" às 2 contas de Consultor de teste; na lista "Para ler"
+com "Confirmar até 31/12/2026 · Faltam 15 dias"; **"Li e entendi" desligado
+até rolar ao fim** e ligado depois; "Leitura confirmada" e "Lido em" na
+biblioteca; "Leitura: 1 de 2"; Retirar com motivo tira da biblioteca.
+**Não visto:** o cartão no Início antes de ler, revisor, devolver, anexar
+arquivo, revisão nova. Resíduo no treino: DOC-000133 retirado (o histórico
+fica), 6 avisos. Contas de teste desativadas; a senha da `agente-admin2` foi
+trocada (só no treino; guardada fora do repositório).
+
+## DOC4a — POPs e orientações: escrever, aprovar, publicar, ler e revisar (Documentos 0.4.0, core 0.521.0, migração 5004)
+
+**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC4-PLANO.md`
+(G1–G12 aprovadas pelo dono em 16/12/2026; esta é a 1ª parte, G12).
+✅ **5004 aplicada no TREINO** (16/12/2026; conferência 8·16·16·2·0·0).
+✅ **5004 aplicada na PRODUÇÃO** (o dono, 16/12/2026, conferência 8·16·16·2·0·0;
+conferido de fora: sem login `doc_my_reading` e `doc_norm_admin_list` recusam com
+"permission denied"). **Falta:** o PR e o teste na tela do treino.
+
+### O que existe
+
+- **Tipos normativos** (`doc_types.family = 'normativo'`, `norm_prefix`):
+  POP-01 (POP), POP-02 (plano da Série), POP-03 (protocolo da Série), ORI-01 a
+  ORI-05 (manifesto, regimento, cartilha, orientação ao paciente, manual).
+  ⚠️ **Normativo não entra no checklist da unidade**: `_doc_checklist_raw` foi
+  recriada a partir da 5002 com `and t.family <> 'normativo'`. Ao recriar,
+  partir da 5004.
+- **Tabelas:** `doc_norms` (código DOC- do mesmo contador + código próprio
+  `PREFIXO-SIGLA-NNN`), `doc_norm_revisions` (uma aberta por vez; publicada é
+  imutável por gatilho), `doc_norm_audience_units` (os lugares do público),
+  `doc_norm_reads` (só cresce) e `doc_norm_events` (só cresce). Nenhuma policy
+  de escrita; leitura direta só para quem escreve ou aprova.
+- **O público é uma regra** (funções + lugares): `_doc_norm_targets(norma,
+  pessoa?)`. ⚠️ Com a pessoa informada, recorta só as funções dela: é o que
+  `doc_my_reading`, `doc_norm_library` e `doc_norm_read_view` usam (não pode
+  custar o público inteiro com 1.000 unidades).
+- **G2 no banco:** `doc_norm_approve` recusa quem criou, enviou ou editou a
+  revisão (`AUTHOR_CANNOT_APPROVE`); `doc_norm_review` só para o revisor
+  escolhido. Devolver exige motivo.
+- **Avisos** (`_doc_norm_daily`, passo 5 da `doc_daily_run`, recriada a
+  partir da 5003): leitura publicada / 10 dias / 15 dias (pessoa) + 1 aviso
+  por unidade e revisão ao Gerente; revisão periódica aos 60/30 dias e no
+  vencimento. Chaves em `doc_notices` (`ler:…`, `revisao:…`). O aviso de
+  publicação sai na hora, pelo mesmo caminho.
+- **Permissões novas, sem papel (D2):** `acao.documentos.normativos_escrever` e
+  `acao.documentos.normativos_aprovar`. Não dependem de `modulo.documentos`.
+- **G1:** "Para ler" no menu de quem não tem o módulo, cartão no Início
+  (também no portal) e `/documentos/leitura` no `caminhoDoPortal`.
+- **Telas:** `/documentos/leitura` (lista + biblioteca com busca no texto),
+  `/documentos/leitura/[codigo]` (texto pelo leitor do manual, arquivo por
+  link temporário, "Li e entendi" liberado ao chegar ao fim / abrir o
+  arquivo), `/documentos/normativos` (lista, filtro, novo) e
+  `/documentos/normativos/[codigo]` (rascunho com prévia e anexo, público,
+  caminho da aprovação, revisões, linha do tempo, quantos leram).
+- **Pacote inicial (G10):** 16 rascunhos com o esqueleto: 14 da Série (itens 2,
+  3, 5 a 16 da RDC 1.002, art. 113; `serie_item`), manifesto e regimento. Os
+  itens 1, 4 e 17 não são texto escrito pela rede (já estão no checklist).
+- **Regras de tela** em `src/lib/documentos/normativos.ts`, testadas em
+  `documentos-doc4.test.ts` (22).
+
+### Provas
+
+- Ensaio no treino em transação desfeita **47/47**: sem login, pacote, código
+  próprio em ordem, sigla, esqueleto, sem público não envia, revisor, devolver
+  com motivo, autor não aprova, publicar avisa o público pela regra, revisão
+  imutável, quem está fora não vê, confirmar não se desfaz, busca no texto,
+  revisão sem e com nova leitura, marcos 10/15 dias e Gerente sem repetir,
+  público por município sem acento, revisão periódica, orientação ao
+  paciente, quem editou não aprova, retirar, nada se apaga, rotina sem erro.
+  Com a trava do autor arrancada, o ensaio reprova.
+- `documentos-doc4.test.ts` provado quebrando (2 reprovam).
+
+### Limites declarados
+
+- A unidade adotar, a ligação com SAN-03/SAN-04, a pergunta de verificação e a
+  leitura nos painéis são a DOC4b (5005).
+- O botão "Li e entendi" se libera ao rolar até o fim: não prova que a pessoa
+  leu (decisão 10).
+- No portal não há menu: a leitura chega pelo cartão do Início e pelo sino.
+
+## DOC3 — painéis e nota (Documentos 0.3.0, core 0.519.0, migração 5003)
+
+**Situação:** no branch `claude/beautiful-thompson-7gp8zd`. Plano `DOC3-PLANO.md`
+(F1–F7 aprovadas pelo dono em 16/12/2026). **5003 aplicada no TREINO**
+(16/12/2026, `treino:sql -- aplicar`). ✅ **5003 na PRODUÇÃO** (o dono,
+16/12/2026, conferência 15·86·39·true·1·0; conferido de fora: sem login
+`doc_network_panel` e `doc_network_snapshot_now` recusam com "permission
+denied" e `doc_score_snapshots` não entrega nada). Falta o PR e o teste na
+tela. ✅ **No `main` (PR #15, core 0.519.0).** ✅ **Testada na tela do treino pela
+nuvem (16/12/2026, contas `agente-*`, desativadas no fim):** painel da unidade
+(Unidade Teste: 4,0%, vermelho, o porquê e o que fazer agora), dossiê de
+Bombeiros, Vigilância, CRO e Trabalho (capa, índice, anexos; órgão inválido
+recusado com 400), painel da rede (mapa, quem ligar hoje, filtro por município,
+Apurar agora gravando a fotografia), planilha (3 abas) e Quem fiscaliza (marcar,
+o dossiê do Trabalho passar a trazer o SOC-04, desmarcar). Achado **AP228**: o
+índice do dossiê diz "venceu em" e "Versão anterior (vencida)" para documento em
+renovação que ainda não venceu, e repete o rótulo ("Pendente. Pendente: …"). ✅ **AP228 corrigido na 0.519.1** (sem migração): `planoDoDossie(itens, hoje)`
+marca `ja_venceu` pela data do dossiê; "Versão em vigor" antes do vencimento.
+No `main` (PR #16) e visto no treino publicado (16/12/2026); AP228 fechado.
+Resíduo no treino: fotografias de hoje refeitas; uma regra "SOC-04 vale no PR"
+criada por clique errado e apagada pela tela (fica na trilha de alterações).
+
+### O que existe
+
+- **A nota é do banco, uma conta só:** `_doc_score_of(linhas)` sobre as linhas
+  de `_doc_checklist_raw` (`_doc_score_rows`). Peso ganho `_doc_earned`, peso
+  possível `_doc_possible`, cor `_doc_band`. Em conferência sem versão
+  anterior valendo fica fora das duas pontas (F1); vermelho abaixo de 70% ou
+  com peso 5 vencido, pendente ou devolvido (F2); verde a partir de 90%.
+- **Fotografia diária** (`doc_score_snapshots`, unidade × dia) e **retrato de
+  hoje** (`doc_status_cache`, unidade × tipo), gravados juntos por
+  `_doc_snapshot_clinic` (uma passada no checklist). A rotina
+  `doc_daily_run` (recriada a partir da 5002) grava antes dos avisos; o botão
+  "Apurar agora" usa `doc_network_snapshot_now` (só as unidades do alcance).
+  As duas tabelas ficam fora da auditoria (derivadas). Evolução a partir da
+  5003 (F3). ⚠️ No ensaio, `doc_daily_run(p_today)` grava a fotografia no dia
+  pedido, mas a conta usa o checklist de HOJE.
+- **Portas:** `doc_score_now` e `doc_score_history` (quem vê o módulo na
+  unidade); `doc_network_panel`, `doc_network_history`,
+  `doc_network_adherence`, `doc_network_upcoming`, `doc_regularization_stats`
+  (F6) e `doc_network_snapshot_now` (permissão nova
+  `acao.documentos.painel_rede`, sem papel: D2; alcance pela matriz);
+  `doc_dossier_items` (o nível pessoal nunca entra; o que a pessoa não vê
+  vem sem arquivo).
+- **Quem fiscaliza:** `doc_types.inspected_by` (vigilancia, cro, bombeiros,
+  trabalho, prefeitura), preenchido pela categoria + SOC-04, SOC-11 e CRO-03 na
+  Vigilância (F7); `doc_set_inspected_by` (quem configura).
+- **Telas:** `/documentos/painel` (nota de agora, frase da cor, contagens, o que
+  fazer agora, nota por categoria, evolução semanal, próximos vencimentos,
+  dossiê); `/documentos/rede` (média e distribuição, mapa de calor com ordem,
+  quem ligar hoje, conferência e regularização, evolução, pior adesão,
+  vencimentos por mês, filtros estado/município/cor) e
+  `/documentos/rede/planilha` (3 abas, mesmo recorte); `/documentos/dossie`
+  (PDF gerado na hora com pdf-lib e Helvetica, folha "Anexo N" antes de cada
+  arquivo, limite de 40 MB, registro `doc_dossier`); quadro "Quem fiscaliza"
+  na tela do tipo (lido à parte: sem a 5003, a tela abre igual).
+- **Regras de tela** em `src/lib/documentos/nota.ts` (cores, frase, o que fazer
+  agora, pontos semanais, plano do dossiê, filtros e ordem do mapa), testadas
+  em `documentos-doc3.test.ts` (22).
+
+### Provas
+
+- Ensaio no treino (transação desfeita) **37/37**: regras puras, a conta (6,5
+  de 9 = 72,2%), crítico vermelho, sem nota, recusas sem login e sem a
+  permissão, dossiê (texto do sistema, nível pessoal, órgão inválido, sem
+  "fora"), apurar e substituir no mesmo dia, adesão, vencimentos, estatísticas,
+  evolução, quem fiscaliza, rotina. Com o limite de 70% trocado por 60% de
+  propósito, 2 reprovam.
+- `documentos-doc3.test.ts`: provado quebrando a ordem do "o que fazer agora" e
+  o sigilo do dossiê (2 reprovam).
+- Dossiê de exemplo gerado pelo código (capa, índice, 2 anexos: 6 páginas).
+
+### Limites declarados
+
+- O filtro de supervisor fica para a DOC8 (F5); a leitura dos POPs, para a
+  DOC4 (F4).
+- "Apurar agora" roda pela API, com o limite de tempo dela: com a rede muito
+  grande, pode passar do tempo. A rotina das 8h não tem esse limite.
+- A adesão por tipo e os vencimentos da rede leem o retrato de hoje; se uma
+  unidade nunca foi apurada, ela não aparece neles.
+
+## DOC2 — validade e alertas (Documentos 0.2.0, core 0.517.0, migração 5002)
+
+**Situação:** no `main` (PR #12, 15/12/2026). Plano
+`DOC2-PLANO.md` (E1–E7 aprovadas pelo dono em 15/12/2026). **5002 aplicada no
+TREINO** (15/12/2026, `treino:sql -- aplicar`, e de novo com `--de-novo`). ✅ **5002 na PRODUÇÃO** (o dono, 15/12/2026, conferência 13·112·111·raio_x_extraoral·1·0; conferido de fora: sem login `doc_review_queue` e `doc_daily_run` recusam com "permission denied" e `doc_renewals` existe e não entrega nada).
+✅ **Testado na tela do treino pela nuvem (16/12/2026, 0.517.0)**, com as contas
+`agente-consultor` e `agente-admin2` (Admin Master), na Risarte Unidade Teste:
+envio do BOM-01 → "Em conferência" e quadro "Para conferir"; devolver com
+motivo → "Devolvido" com o motivo na linha e aviso no sino (aba Documentos) só
+para quem enviou; versão 2 → aceita → "A vencer · faltam 60 dias", fila vazia;
+protocolo → "Em renovação" com o número e "segura os avisos até"; "Abrir
+protocolo" abre por link assinado (PDF, 200); filtro "Vencem em 90 dias";
+Vencimentos (fevereiro de 2027 com alvará e bombeiros); ficha com as duas
+versões, o quadro de protocolos e a linha do tempo. Nenhum erro de página.
+**Não provado:** o Responsável (lista vazia, o esperado pela D2: ninguém da
+unidade vê o módulo) e a rotina diária na tela. Achado: a confirmação do
+"Devolver" dizia só "Feito." (corrigido na 0.517.1, Documentos 0.2.1).
+⚠️ **Resíduo no treino:** DOC-000021 (BOM-01, vale até 13/02/2027, protocolo
+PROT-TESTE-777 até 15/03/2027) e DOC-000005 (alvará, até 10/02/2027), ambos de
+teste e de peso 5: quando vencerem, a rotina do treino avisa o Admin Master
+"Documento que impede funcionar venceu". Contas de teste desativadas de novo.
+
+### O que existe
+
+- **Checklist** (`_doc_checklist_raw`, uma conta só; `doc_checklist` é a porta
+  com o sigilo): pendente, em_conferencia, devolvido, em_dia, a_vencer
+  (dentro da maior antecedência do tipo), em_renovacao (protocolo aberto e não
+  caducado), vencido, nao_se_aplica, fora. Colunas novas: `alert_days`,
+  `days_left`, `review_*`, `renewal_*`, `assignee_*`.
+- **Conferência (decisão 6):** `doc_versions.needs_review` nasce `true` nos
+  tipos de peso 5. A decisão mora em `doc_version_reviews` (imutável). A versão
+  em conferência **não vira a atual** (E1). `doc_review_version` (quem enviou
+  não confere; o Admin Master pode, E2), `doc_review_queue`. Devolver avisa na
+  hora quem enviou e o Gerente.
+- **Protocolo (E4):** `doc_renewals` (arquivo na pasta do documento; um aberto
+  por documento; não se apaga). `doc_attach_renewal` só em documento a vencer
+  ou vencido; vale 90 dias a partir do anexo. Versão nova (ou aceita) conclui o
+  protocolo (`_doc_conclude_renewal`).
+- **Responsável (E6):** `doc_assignees` (unidade + tipo), `doc_set_assignee`,
+  `doc_assignee_candidates` (função na unidade e acesso ao módulo).
+- **Avisos (E3, E5, E7):** `doc_daily_run`, cron `risarte-docs-daily` às 11h05
+  UTC. Um aviso por fato em `doc_notices` (porta `_doc_notify`): marco de
+  antecedência (o menor já alcançado; no último, também o Franqueado), vencido
+  (peso 5 também quem confere), protocolo caducou, resumo da fila de conferência
+  (diário) e resumo semanal da rede (segunda). Destinatários:
+  `_doc_unit_recipients` e `_doc_conferers`.
+- **Calendário:** `doc_upcoming` e a tela `/documentos/vencimentos`.
+- **Catálogo:** SAN-22, SAN-23, PES-16, PES-17, SOC-14, SOC-15, LGP-08, LGP-09
+  (proposta); FRA-13 = seguro; FRA-15 inativo (DOC8); RAD-12 exige
+  `raio_x_extraoral` (RDC 1.002/2025, art. 16, lido no texto). Antecedência:
+  SAN-01/BOM-01/BOM-02 120·90·60·30; certidões 30·10; FGTS 10·3. Itens de
+  contabilidade fora do módulo (decisão do dono): `ANALISE-LEVANTAMENTO-08-12.md`.
+- **Permissão nova:** `acao.documentos.conferir`, sem papel (D2).
+
+### ⚠️ Regras para quem mexer
+
+- **A permissão do banco é uma conta POR PESSOA** (`_doc_user_clinic_ids`,
+  `_doc_user_can`, `_doc_user_sees_secrecy`); `doc_clinic_ids`, `doc_can` e
+  `doc_can_see_secrecy` são atalhos para `auth.uid()`. A rotina usa a mesma
+  conta para saber quem recebe. Ao recriar qualquer uma, partir da 5002.
+- **Aviso só pela porta `_doc_notify`** (régua `documentos-doc2.test.ts`).
+- **A tela, o calendário e a rotina leem `_doc_checklist_raw`** (régua).
+- **Situação nova** = o `case` da raw + `SITUACOES`/rótulo/cor em `regras.ts`
+  (régua). A tela aceita o nome antigo "enviado" (`normalizarSituacao`).
+- O marco de aviso tem espelho em `marcoDeAviso` (régua).
+
+### Provas
+
+- Ensaio no treino em transação desfeita, 39/39: sem login nada; a vencer e
+  vencido; peso 5 em conferência, devolver (com motivo, aviso na hora), aceitar,
+  versão já decidida, E1 (v3 em conferência mantém a v2), quem enviou não
+  confere; protocolo (data futura, documento em dia, em renovação 90 dias, um
+  por vez, caduca e volta a avisar, versão nova conclui); responsável só com o
+  módulo; vencimentos; rotina sem erro, marco avisa o gerente e o responsável,
+  franqueado só no último marco, protocolo segura o aviso, resumo da fila, não
+  repete no mesmo dia, resumo semanal; catálogo. Com a regra E1 quebrada de
+  propósito, 4 reprovam.
+- `documentos-doc2.test.ts` (21), provado quebrando o marco de aviso.
+
 ## DOC1 — alicerce (Documentos 0.1.0, core 0.514.0, migrações 5000 e 5001)
 
 **Situação:** no branch `claude/beautiful-thompson-7gp8zd`. 5000 e 5001

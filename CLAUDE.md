@@ -420,7 +420,52 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15/12/2026 (módulo Documentos, DOC0 e DOC1) — sessão na nuvem (core 0.514.0; Documentos 0.1.0, migrações 5000 e 5001; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–17/12/2026 (módulo Documentos, DOC0 a DOC4b) — sessão na nuvem (core 0.522.1; Documentos 0.5.1, migrações 5000 a 5006; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- 🟡 **DOC4b (adoção, pergunta, Série no checklist, leitura nos painéis) no
+  branch** (bloco DOC4b no `docs/documentos/ESTADO.md`; migração **5006**,
+  a 5005 foi da correção do AP229). ⚠️ **Ao recriar `_doc_checklist_raw`,
+  partir da 5006** (SAN-03 pela Série + uma linha por tipo normativo).
+  ⚠️ **A resposta certa nunca sai em `doc_norm_read_view`**; resposta errada
+  não levanta erro (o registro da tentativa precisa ficar). ⚠️ A permissão
+  `acao.documentos.normativos_adotar` nasce sem papel (D2). Ensaio 43/43,
+  desfeito; ✅ 5006 no TREINO e na PRODUÇÃO (o dono, 17/12/2026, "resultado
+  esperado"; conferido de fora). ✅ No `main` (PR #21). ✅ Testada na tela do
+  treino (17/12/2026, DOC-000136, retirado no fim; contas de teste
+  desativadas): achou o AP233 (errar a pergunta não obrigava a reler),
+  corrigido na 0.522.1 (sem migração; régua em `documentos-doc4b.test.ts`).
+
+- 🟡 **DOC4a (POPs e orientações) no branch** (`docs/documentos/DOC4-PLANO.md`,
+  G1–G12; bloco DOC4a no `docs/documentos/ESTADO.md`). ⚠️ **Quem escreveu,
+  editou ou enviou não aprova** (`doc_norm_approve`). ⚠️ **O público é uma
+  regra** (`_doc_norm_targets(norma, pessoa?)`; com a pessoa, recorta só as
+  funções dela). ⚠️ **Normativo fora do checklist**: `_doc_checklist_raw` e
+  `doc_daily_run` recriadas na 5004; ao recriar, partir dela. ✅ 5004 no TREINO
+  (ensaio 47/47) e na PRODUÇÃO (o dono, 16/12/2026, 8·16·16·2·0·0; conferido
+  de fora). ✅ No `main` (PR #18). Testada na tela do treino (16/12/2026): achou
+  o AP229 (ficha 404: regra de linha chamava função fechada), corrigido na
+  0.521.2 / **5005** (nos dois bancos; produção pelo dono em 17/12/2026,
+  true·false·0·5). ⚠️ **Regra de linha não
+  chama função interna fechada** (régua `documentos-regra-de-linha.test.ts`). depois a DOC4b
+  (5005: adoção pela unidade, SAN-03/04, pergunta, painéis).
+
+- 🟡 **DOC3 (painéis e nota) no branch** (`docs/documentos/DOC3-PLANO.md`, F1–F7;
+  bloco DOC3 no `docs/documentos/ESTADO.md`). ⚠️ **A nota é do banco**
+  (`_doc_score_of`); a rotina `doc_daily_run` foi recriada na 5003 (fotografia
+  antes dos avisos): ao recriar, partir dela. ✅ 5003 no TREINO (ensaio 37/37)
+  e na PRODUÇÃO (o dono, 16/12/2026, 15·86·39·true·1·0; conferido de fora).
+  ✅ No `main` (PR #15, 0.519.0: a 0.518.0 foi do CAEPF). ✅ Testada na tela do
+  treino pela nuvem (16/12/2026): painel, dossiê (3 órgãos + recusa de órgão
+  inválido), painel da rede, Apurar agora, planilha, filtro, Quem fiscaliza.
+  Achado AP228 (texto do índice do dossiê em renovação), corrigido na 0.519.1
+  (sem migração; `planoDoDossie(itens, hoje)`; PR #16 no `main`, visto no treino
+  publicado em 16/12/2026; AP228 fechado). Contas de teste desativadas.
+- **DOC2 (validade e alertas) no `main`** (PR #12; `docs/documentos/DOC2-PLANO.md`, E1–E7;
+  bloco DOC2 no `docs/documentos/ESTADO.md`). ⚠️ **A permissão do módulo no banco
+  é conta por pessoa** (`_doc_user_can`); aviso só por `_doc_notify`; checklist,
+  calendário e rotina leem `_doc_checklist_raw`. ✅ 5002 no TREINO (ensaio 39/39) e na
+  PRODUÇÃO (o dono, 15/12/2026; conferido de fora). ✅ Testada na tela do treino pela nuvem (16/12/2026); 0.517.1 = a confirmação do "Devolver". Levantamento de 08/12 comparado
+  (`ANALISE-LEVANTAMENTO-08-12.md`; itens de contabilidade fora, decisão do dono).
 
 - **Plano do módulo Documentos aprovado** (14 decisões; `docs/documentos/DOCUMENTOS-PLANO.md`,
   com a lista de referência pesquisada nas normas e a planilha da DOC0) e **DOC1 entregue
@@ -517,12 +562,55 @@ Syncthing se comportarem de forma estranha.**
   a senha não foi guardada: para reusar, reativar e pôr senha nova. Resíduo no
   treino: RUT-00037 com o plano aprovado, em Apresentados, resumo de teste, e
   9 avisos a 8 pessoas.
-- 🟡 **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
+- ✅ **AP207 (15/12/2026, nuvem; core 0.513.0, migração **0446**; bloco 0.513.0
   no ESTADO).** "Iniciar follow-up" encerra a apresentação em atendimento.
   ⚠️ **Ao recriar `commercial_start_followup`, partir da 0446** (a chamada a
   `update_attendance`; régua `follow-up-encerra-a-apresentacao.test.ts`).
-  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). Só no branch:
-  falta o PR, a PRODUÇÃO (o dono roda) e o teste na tela. Não visto na tela.
+  Ensaio 11/11, desfeito; ✅ 0446 no TREINO (1·true·false·true·0). ✅ No `main` (PR #9, 15/12/2026).
+  ✅ 0446 na PRODUÇÃO (o dono, 15/12/2026, "resultado esperado"; não
+  conferido de fora). ✅ Testado na tela do treino pela nuvem (15/12/2026,
+  conta `agente-consultor@example.com`, reativada e desativada de novo):
+  "Follow-up iniciado.", cartão em Follow-up e atendimento concluído por quem
+  chamou. AP207 fechado. Não visto: a tela de Atendimento da recepção e a
+  recusa a quem não chamou (essa só pelo ensaio). Resíduo no treino: RUT-00037
+  em Follow-up, 1 apresentação de teste concluída, 2 avisos a 1 pessoa.
+- 🟡 **Triagem dos relatos de 16/12 (nuvem; core 0.520.0, migração **0447**; bloco
+  0.520.0 no ESTADO).** OC-00055/AP225 (chamar em outra sala), OC-00053/AP227
+  (quem desmarcou, obrigatório) e OC-00054/AP226 (andamento do envio de
+  arquivos). ⚠️ **Cancelar agendamento exige a origem** (gatilho
+  `appointments_cancel_origin_guard`, só para quem cancela pela API): função
+  nova que cancele é `security definer` ou grava a origem. ⚠️ **Ordem: código
+  no `main` ANTES da 0447** (o código aguenta sem ela; o código antigo com ela
+  não cancela). Ensaio 12/12, desfeito. ✅ No `main` (PR #17) e ✅ 0447 no
+  TREINO (4·true·1·false) e ✅ na PRODUÇÃO (o dono, 16/12/2026, 4·true·1·false;
+  não conferido de fora). OC-00053/54/55 respondidos e AP225–AP227 fechados.
+  ✅ Testado na tela do treino (16/12/2026, conta
+  `agente-admin2@example.com`, Admin Master só para o teste): chamar com a
+  sala ocupada abre a escolha (marcada em atendimento, reservada, livre) e
+  chama na livre; cancelar exige quem desmarcou e grava; Relatórios mostra.
+  Achado e corrigido na 0.521.1: o detalhe não mostrava quem desmarcou
+  (corrida no efeito); visto no treino em 17/12/2026 (a linha aparece com
+  origem, motivo, quem e quando). Não medido: a recusa sem origem pela API (a rede da
+  sessão não deixa entrar como usuário no Supabase) e o envio de arquivos.
+  Resíduo no treino: 3 agendamentos "TESTE AP225/AP227" na Unidade Teste
+  (um em atendimento na Sala 3, um cancelado, um atendimento antigo em aberto).
+- 🟡 **OC-00052 / AP224 (16/12/2026, nuvem; core 0.518.0, Empresarial 0.116.0,
+  Asaas 0.36.0, migração **4035**; bloco 0.518.0 no ESTADO).** CAEPF com o tipo
+  CNPJ ia ao Asaas e era recusado. ⚠️ **O cadastro confere os dígitos**
+  (`validateDocument`); ⚠️ **"Tentar de novo" lê de novo quem paga**: ao
+  recriar `corporate_charge_retry`, partir da 4035. Ensaio 8/8, desfeito;
+  ✅ 4035 no TREINO. ✅ No `main` (PR #14, 16/12/2026). ✅ 4035 na
+  PRODUÇÃO (o dono, 16/12/2026, "resultado esperado"; não conferido de fora).
+  OC-00052 respondido e AP224 fechado; falta a equipe trocar o tipo da empresa
+  do relato para CAEPF e usar "Tentar de novo". Não visto na tela.
+  ⚠️ Nasceu como 4034 e foi renumerada na junção (a 4034 é o MED do Pix); no
+  treino ficou a linha órfã `4034_asa5_caepf…` no registro de migrações.
+- ✅ **Varredura dos relatos (15/12/2026, nuvem; core 0.517.2, sem migração; bloco
+  0.517.2 no ESTADO).** 37 relatos (produção + treino) respondidos; ficaram 6 em
+  aberto/análise de propósito (defeitos com AP e o OC-00038). Novos AP209–AP222.
+  ⚠️ **`backlog -- ligar` liga o relato do TREINO por padrão**: relato da
+  produção leva `--banco-do-relato producao`. ✅ **0.517.2 (OC-00038) no `main`**
+  (PR #14, 16/12/2026); OC-00038 respondido e resolvido.
 - 🟡 **AP206, correção (14/12/2026, nuvem; core 0.512.0, migração **0445**; bloco
   0.512.0 no ESTADO).** Pedido do dono: o atendimento conclui quando a
   apresentação é FINALIZADA (botão **Finalizar apresentação** no cockpit, aba

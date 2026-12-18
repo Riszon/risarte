@@ -62,9 +62,303 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.522.2",
+    data: "2026-12-18",
+    // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.5.2).
+    migracao: null,
+    titulo: "Documentos da unidade: o arquivo enviado volta a abrir",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Em Documentos da unidade, o botão \"Abrir arquivo\" respondia \"Arquivo não encontrado\" mesmo com o arquivo enviado. Agora o arquivo abre numa aba nova, de onde também dá para baixar, e cada abertura fica registrada na Auditoria.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.522.1",
+    data: "2026-12-17",
+    // Sem migração (correção de tela do módulo Documentos).
+    migracao: null,
+    titulo: "POPs e orientações: quem erra a pergunta relê o documento",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na leitura de um documento com pergunta, depois de errar a resposta a pergunta voltava logo, sem precisar ler de novo. Agora a tela volta ao começo e a pergunta só reaparece depois de rolar o documento até o fim.",
+        papeis: "todos",
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
+    versao: "0.522.0",
+    data: "2026-12-17",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5006, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "POPs e orientações: a unidade adota, a pergunta de verificação e a leitura nos painéis",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Nova tela POPs na unidade (botão no alto de Para ler): os documentos que a rede publicou para a unidade, o botão Adoto este documento na unidade e a seção Na unidade, para escrever o que só vale aí (ramal do plantão, onde fica o kit). A permissão de adotar nasce sem nenhuma função marcada.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Alguns documentos trazem uma pergunta no fim. Escolha a resposta e clique em Responder e confirmar; se errar, releia e tente de novo. A leitura só conta depois do acerto.",
+        papeis: "todos",
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No checklist, a Série de Boas Práticas fica em dia quando os documentos da Série estão publicados para a unidade, adotados e com a revisão em dia. Os POPs publicados para a unidade aparecem no checklist e a revisão vencida entra na nota.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "A leitura da equipe aparece no Painel da unidade (por função e quem está atrasado), no Painel da rede (por unidade e os documentos com pior leitura) e na ficha de cada documento (adoção e leitura por unidade).",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
+    versao: "0.521.2",
+    data: "2026-12-17",
+    // Sem migração do CORE: a correção é do módulo Documentos (5005, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "POPs e orientações: a ficha do documento volta a abrir",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Em POPs e orientações, abrir um documento para escrever, enviar ou aprovar mostrava \"página não encontrada\". Agora a ficha abre normalmente. A lista, o Para ler e a confirmação da leitura não tinham o problema.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
+    versao: "0.521.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "O detalhe do agendamento cancelado mostra quem desmarcou",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na Agenda, ao abrir um agendamento cancelado, a linha \"Quem desmarcou\" (paciente, clínica ou comercial, com o motivo, quem cancelou e quando) não aparecia; agora aparece.",
+        papeis: ["receptionist", "sdr", "unit_manager", "clinical_coordinator", "commercial_consultant"],
+        manual: "6.1. Recepcionista",
+      },
+    ],
+  },
+  {
+    versao: "0.521.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5004, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "POPs e orientações: a rede escreve, aprova e publica, e cada pessoa lê e confirma",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Novo item Para ler no menu: os POPs, planos, protocolos, manifesto, regimento e orientações publicados para a sua função e a sua unidade. Leia até o fim e clique em Li e entendi; o prazo é de 15 dias, com lembrete aos 10. Também aparece um cartão no Início quando há algo para ler.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Para quem tem as permissões novas, POPs e orientações: escrever o documento no sistema (ou anexar o arquivo pronto), definir o público por função e lugar, enviar para revisão e aprovação, publicar e acompanhar quem leu. Quem escreveu não aprova.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A revisão periódica avisa quem elaborou e quem aprovou aos 60 e aos 30 dias. Revisado, sem mudanças registra a data sem pedir nova leitura à equipe.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
+    versao: "0.520.0",
+    data: "2026-12-16",
+    migracao: "0447",
+    titulo: "Chamar em outra sala, dizer quem desmarcou e ver o andamento do envio de arquivos",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "No Atendimento, se a sala marcada estiver ocupada (o atendimento anterior atrasou) ou em manutenção, dá para chamar o paciente em outra sala: ao clicar em Chamar com a sala ocupada, a escolha da sala abre sozinha; ou use Chamar em outra sala, no menu do cartão. Só aparecem para escolher as salas livres agora.",
+        papeis: ["clinical_coordinator", "dentist", "commercial_consultant", "tsb"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao cancelar um agendamento, na Agenda ou no Atendimento, o sistema pergunta quem desmarcou: paciente, clínica ou comercial (obrigatório), e um motivo, se quiser. Quem desmarcou aparece no detalhe do agendamento e em Relatórios.",
+        papeis: ["receptionist", "sdr", "unit_manager", "clinical_coordinator", "commercial_consultant"],
+        manual: "6.1. Recepcionista",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao enviar fotos e arquivos, a tela mostra \"Enviando 2 de 5\" com uma barra, avisa quando há arquivo escolhido que ainda não foi salvo (é preciso clicar em Enviar) e o navegador pergunta antes de fechar a página no meio do envio.",
+        papeis: "todos",
+        manual: "6.2. Coordenador Clínico",
+      },
+    ],
+  },
+  {
+    versao: "0.519.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "Dossiê de fiscalização: documento em renovação que ainda vale não aparece mais como vencido",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No índice do dossiê, o documento em renovação que ainda está dentro da validade passou a sair como \"válido até\" e com a \"Versão em vigor\" anexada; antes saía como \"venceu em\" e \"Versão anterior (vencida)\" mesmo antes de vencer. O índice também deixou de repetir a situação (\"Pendente. Pendente: …\").",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.519.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5003, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: nota de conformidade, painel da unidade, painel da rede e dossiê de fiscalização (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Cada unidade ganhou uma nota de conformidade, com cor: verde a partir de 90%, vermelha abaixo de 70% ou com documento que impede funcionar vencido, pendente ou devolvido. O botão Painel, em Documentos, mostra a nota, o porquê da cor, o que fazer agora, a nota por categoria e a evolução.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "No painel da unidade, Gerar dossiê monta um PDF para a fiscalização (Vigilância, CRO, Bombeiros, Trabalho ou Prefeitura): capa, índice com a situação de cada documento e os documentos em vigor anexados.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Para a franqueadora, o Painel da rede mostra a nota de cada unidade num mapa de calor por categoria, quem ligar hoje, os vencimentos da rede por mês, os tipos com pior adesão e baixa tudo em planilha.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.518.0",
+    data: "2026-12-16",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "Empresa de produtor rural (CAEPF): a cobrança sai pelo Asaas no documento certo",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Um CAEPF cadastrado com o tipo CNPJ fazia o Asaas recusar a cobrança (\"O CPF/CNPJ informado é inválido\"). Agora a cobrança para antes, com o aviso para trocar o tipo do documento para CAEPF na aba Documentos; feito isso, \"Tentar de novo\" lê o cadastro de novo e a cobrança sai pelo CNPJ da matriz ou pelo CPF do responsável.",
+        papeis: ["finance_franchisor"],
+        manual: "13g.21. O Risarte Empresarial pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "O cadastro da empresa confere os dígitos do CNPJ, do CAEPF e do CPF, e avisa quando o número digitado como CNPJ é um CAEPF. A lista \"Antes de ligar: o cadastro das empresas\", na Central, mostra as empresas com o documento nessa situação.",
+        papeis: ["finance_franchisor"],
+        manual: "13g.21. O Risarte Empresarial pelo Asaas",
+      },
+    ],
+  },
+  {
+    versao: "0.517.2",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "A observação da conta a pagar aparece na lista",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "A observação escrita ao lançar uma conta a pagar era guardada, mas não aparecia em lugar nenhum. Agora ela aparece na própria linha da conta, em Contas a pagar, logo abaixo de quem lançou.",
+        papeis: ["unit_manager", "finance_franchisor"],
+        manual: "2.3. A porta do Financeiro",
+      },
+    ],
+  },
+  {
+    versao: "0.517.1",
+    data: "2026-12-16",
+    migracao: null,
+    titulo: "Documentos: a confirmação diz o que aconteceu (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "Ao devolver uma versão, recusar ou pedir um \"não se aplica\" e voltar a exigir um documento, a mensagem de confirmação passou a dizer o que aconteceu (por exemplo, \"Versão devolvida: a unidade recebe o motivo no sino\"), em vez de só \"Feito\".",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.517.0",
+    data: "2026-12-15",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5002, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: avisos de vencimento, conferência pela franqueadora e protocolo de renovação (por enquanto, só o Admin Master vê)",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "O checklist passou a mostrar quando um documento está a vencer, em renovação, em conferência ou devolvido. Todo dia o sistema avisa no sino, na aba Documentos, quem cuida de cada documento antes de ele vencer (em geral 90, 60 e 30 dias antes) e no dia em que vence.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Os documentos que impedem a unidade de funcionar passam pela conferência da franqueadora: ela aceita ou devolve com o motivo. Enquanto a versão nova é conferida, continua valendo a anterior.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Num documento a vencer ou vencido dá para anexar o protocolo de renovação: os avisos param por até 90 dias. Cada documento pode ter um responsável, que recebe os avisos junto com o Gerente. E a tela Vencimentos mostra o que vence nos próximos 12 meses.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Oito tipos de documento novos no catálogo (por exemplo, a comunicação de troca do responsável técnico à vigilância e o laudo de insalubridade). O projeto de blindagem do raio X passou a ser pedido só de quem tem raio X panorâmico ou tomógrafo.",
+        papeis: [],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.516.0",
     data: "2026-12-15",
-    // Sem migração do CORE: a desta entrega é da integração Asaas (4034, ASAAS_MIGRATION).
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4035, ASAAS_MIGRATION).
     migracao: null,
     titulo: "Pix contestado pelo pagador (MED): o bloqueio aparece na cobrança e no Painel de cobranças",
     mudancas: [

@@ -8,3 +8,33 @@ import { pode, type SessionContext } from "@/lib/auth";
 export function canViewDocumentos(session: SessionContext): boolean {
   return pode(session, "modulo.documentos");
 }
+
+/** O painel da rede (DOC3). O banco confere de novo (`doc_network_panel`). */
+export function canViewDocumentosRede(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.painel_rede");
+}
+
+/**
+ * Normativos (DOC4a, 5004): escrever e aprovar. Não dependem do módulo:
+ * quem escreve POP pode não ver o checklist das unidades (D2). O banco
+ * confere de novo em cada função `doc_norm_*`.
+ */
+export function canWriteNormativos(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.normativos_escrever");
+}
+
+export function canApproveNormativos(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.normativos_aprovar");
+}
+
+export function canEditNormativos(session: SessionContext): boolean {
+  return canWriteNormativos(session) || canApproveNormativos(session);
+}
+
+/**
+ * Adotar na unidade (DOC4b, 5006). Por unidade: o banco confere de novo em
+ * `doc_norm_adopt` e `doc_norm_set_unit_note`. Aqui é para mostrar a entrada.
+ */
+export function canAdoptNormativos(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.normativos_adotar");
+}

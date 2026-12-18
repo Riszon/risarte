@@ -238,6 +238,31 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Aparece a fila de pedidos de \"não se aplica\". Quem pediu não aprova o próprio pedido.",
     seDesligado: "A pessoa vê o pedido, mas não decide.",
   },
+  "acao.documentos.conferir": {
+    descricao: "Permite aceitar ou devolver, com o motivo, os documentos de peso 5 (os que impedem a unidade de funcionar) que as unidades enviam.",
+    seLigado: "Aparece a fila Para conferir no alto de Documentos. A pessoa recebe o resumo diário da fila, o aviso de documento de peso 5 vencido e o resumo semanal da rede. Ela não confere a versão que ela mesma enviou (o Admin Master pode).",
+    seDesligado: "A versão de peso 5 enviada fica esperando outra pessoa conferir; enquanto isso, vale a versão anterior.",
+  },
+  "acao.documentos.painel_rede": {
+    descricao: "Permite ver o painel da rede no módulo Documentos: a nota de cada unidade do alcance da pessoa, o mapa de calor por categoria, as unidades com documento crítico falhando, os vencimentos da rede e a adesão por tipo.",
+    seLigado: "Aparece o botão Painel da rede em Documentos, com o botão Apurar agora e a planilha. O painel mostra só as unidades do alcance da pessoa.",
+    seDesligado: "A pessoa vê só o painel das unidades em que tem o módulo Documentos, uma de cada vez.",
+  },
+  "acao.documentos.normativos_escrever": {
+    descricao: "Permite escrever os POPs, planos, protocolos e orientações da rede: criar o rascunho, editar o texto, anexar o arquivo pronto, definir o público antes da primeira publicação e enviar para revisão ou aprovação.",
+    seLigado: "Aparece o botão POPs e orientações em Para ler, com o botão Novo documento. A pessoa não aprova o que ela mesma escreveu ou editou.",
+    seDesligado: "A pessoa só lê e confirma o que foi publicado para ela.",
+  },
+  "acao.documentos.normativos_aprovar": {
+    descricao: "Permite aprovar e publicar os POPs e orientações escritos por outra pessoa, devolver para ajuste, mudar o público do que já foi publicado, registrar \"Revisado, sem mudanças\" e retirar um documento (obsoleto).",
+    seLigado: "Na ficha do documento aparecem Aprovar e publicar, Devolver, Revisado sem mudanças e Retirar. Ao publicar, o público recebe o aviso para ler.",
+    seDesligado: "Os documentos escritos ficam esperando outra pessoa com esta permissão.",
+  },
+  "acao.documentos.normativos_adotar": {
+    descricao: "Permite adotar na unidade os POPs e orientações publicados pela rede (\"Adoto este documento na unidade\") e escrever a seção \"Na unidade\", com o que só vale ali: ramal do plantão, onde fica o kit, nome da coletora.",
+    seLigado: "Aparece a tela POPs na unidade, com o botão Adotar e o complemento de cada documento. A adoção dos documentos da Série é o que deixa a Série de Boas Práticas em dia no checklist.",
+    seDesligado: "A pessoa não adota nem escreve o complemento. Os documentos continuam publicados e a equipe continua lendo.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",

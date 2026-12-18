@@ -37,6 +37,172 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.522.1 — POPs: QUEM ERRA A PERGUNTA RELÊ (17/12/2026; sem migração; Documentos 0.5.1; AP233)
+>
+> Achado testando a DOC4b no treino publicado: depois de errar a pergunta de
+> verificação, a pergunta voltava sem a pessoa rolar o documento de novo (a
+> subida suave deixava o fim à vista quando a tela voltava a vigiá-lo). Agora
+> sobe de uma vez antes. Teste completo na tela em `docs/documentos/ESTADO.md`.
+
+> ## 🧭 0.522.0 — DOCUMENTOS, DOC4b: A UNIDADE ADOTA, A PERGUNTA E A LEITURA NOS PAINÉIS (17/12/2026; migração 5006; Documentos 0.5.0)
+>
+> A unidade adota cada POP da rede por revisão (permissão nova, nasce sem
+> papel) e escreve a seção "Na unidade"; a pergunta de verificação é
+> obrigatória no documento crítico e a leitura só conta depois do acerto;
+> SAN-03 fica em dia pelos normativos da Série publicados, adotados e com a
+> revisão em dia; a revisão vencida entra na nota (uma linha por tipo
+> normativo); leitura nos painéis da unidade, da rede e da ficha; colunas de
+> leitura na fotografia. `_doc_checklist_raw` recriada a partir da 5004.
+> Ensaio 43/43; EV-426; manual 13i.1 a 13i.5. Detalhe em
+> `docs/documentos/ESTADO.md`. 5006 nos dois bancos (produção pelo dono em
+> 17/12/2026; conferido de fora). Falta o PR e o teste na tela.
+
+> ## 🧭 0.521.2 — DOCUMENTOS: A FICHA DO POP VOLTA A ABRIR (16/12/2026; migração 5005; Documentos 0.4.1; AP229)
+>
+> Achado testando a DOC4a no treino: a regra de leitura das tabelas `doc_norm_*`
+> chamava uma função fechada para o usuário logado, e a ficha abria 404. A 5005
+> troca por uma porta aberta (`doc_norm_i_edit`). Detalhe e o teste na tela em
+> `docs/documentos/ESTADO.md`. 5005 nos dois bancos (produção pelo dono em
+> 17/12/2026, true·false·0·5; conferido de fora).
+> ## 🧭 0.521.1 — O DETALHE DO CANCELADO MOSTRA QUEM DESMARCOU (16/12/2026; sem migração)
+>
+> Achado no teste na tela do treino da 0.520.0: a linha "Quem desmarcou" não
+> aparecia no detalhe do agendamento, com o banco gravado certo. Era corrida:
+> a leitura ficava no mesmo efeito das sessões, que roda de novo quando elas
+> chegam e descartava a resposta. Agora tem efeito próprio (régua em
+> `sala-cancelamento-envio.test.ts`, provada quebrando).
+
+> ## 🧭 0.521.0 — DOCUMENTOS, DOC4a: POPs E ORIENTAÇÕES (16/12/2026; migração 5004; Documentos 0.4.0)
+>
+> A rede escreve (no formato do manual, ou com o arquivo pronto), envia para
+> revisão (opcional) e aprovação, e publica para um **público que é uma
+> regra** (funções + lugares); cada pessoa lê e confirma "Li e entendi" por
+> revisão, em 15 dias, com lembrete aos 10 e aviso ao Gerente no atraso.
+> Quem escreveu, editou ou enviou não aprova (no banco). Revisão periódica
+> com aviso aos 60/30 dias e "Revisado, sem mudanças". "Para ler" no menu de
+> quem não tem o módulo e no portal (G1). Pacote inicial de 16 rascunhos.
+> Normativo fora do checklist (`_doc_checklist_raw` recriada a partir da
+> 5002). Ensaio 47/47; EV-424; manual 13i. Detalhe em
+> `docs/documentos/ESTADO.md`. 5004 na produção (o dono, 16/12/2026,
+> 8·16·16·2·0·0; conferido de fora). Falta: PR e teste na tela.
+
+> ## 🧭 0.520.0 — CHAMAR EM OUTRA SALA, QUEM DESMARCOU E O ANDAMENTO DO ENVIO (16/12/2026; migração 0447)
+>
+> **Triagem dos relatos de 16/12 (OC-00055, OC-00053, OC-00054; AP225, AP227,
+> AP226; decisões do dono no mesmo dia).**
+> - **Chamar em outra sala (AP225).** O banco já chamava numa sala escolhida
+>   (`call_attendance_with_room`, 0424); a tela só oferecia ao agendamento sem
+>   sala. Agora a sala marcada ocupada (`ROOM_BUSY`) abre **Em qual sala?**, e o
+>   menu do cartão em espera tem **Chamar em outra sala**. As salas vêm de
+>   `rooms_for_call` (0447): em atendimento, **reservada** (outro agendamento no
+>   mesmo horário — o gatilho `check_appointment_conflict` recusaria) ou livre;
+>   só a livre se escolhe. O encaixe passa por cima da reserva, como no gatilho.
+> - **Quem desmarcou (AP227).** ⚠️ **Cancelar exige a origem** (paciente,
+>   clínica, comercial; motivo opcional): `appointments.cancel_origin`,
+>   `cancel_note`, `cancelled_at`, `cancelled_by` e o gatilho
+>   `appointments_cancel_origin_guard` (`security invoker`, só cobra de quem
+>   cancela pela API: CANCEL_ORIGIN_REQUIRED). ⚠️ **Função nova que cancele
+>   agendamento: ou é `security definer`, ou grava a origem.** Tela nova que
+>   cancele usa `CancelarAgendamentoDialog` (a régua reprova
+>   `updateAppointmentStatus(…, "cancelled")` sem a origem). Aparece no detalhe
+>   do agendamento e em Relatórios (sem origem = "Sem registro").
+> - **Envio de arquivos (AP226).** `src/components/envio-de-arquivos.tsx`:
+>   andamento "Enviando 2 de 5" com barra, aviso do escolhido e não salvo e
+>   aviso do navegador ao sair — na avaliação, na ficha clínica e nos pedidos do
+>   prontuário; "Enviando…" no botão de cinco telas de um arquivo só. O que
+>   falha fica na lista para tentar de novo.
+> - ⚠️ **O código aguenta a janela da publicação** (sem a 0447, cancela sem a
+>   origem e lista as salas como antes). Ordem: o código no `main` primeiro,
+>   depois a 0447 nos bancos — com a 0447 e o código antigo, cancelar
+>   quebraria.
+> - Ensaio no treino 12/12 (desfeito). Régua
+>   `sala-cancelamento-envio.test.ts`, provada quebrando. Não visto na tela.
+>   ✅ 0447 no treino e na PRODUÇÃO (o dono, 16/12/2026, 4·true·1·false; não
+>   conferido de fora). OC-00053, OC-00054 e OC-00055 respondidos; AP225–AP227
+>   fechados.
+
+> ## 🧭 0.519.1 — DOSSIÊ: EM RENOVAÇÃO QUE AINDA VALE NÃO SAI COMO VENCIDO (16/12/2026; sem migração)
+>
+> **AP228**, achado no teste da DOC3 no treino. `planoDoDossie(itens, hoje)`
+> marca `ja_venceu` pela validade contra o dia do dossiê (`todayInBrazil()`);
+> o índice só diz "venceu em" com ele, e o anexo do documento em renovação sai
+> "Versão em vigor" antes do vencimento. As notas do índice não repetem mais o
+> rótulo da situação. EV-422; manual 13h. Testes provados quebrando. No `main`
+> (PR #16) e visto no treino publicado em 16/12/2026: o dossiê dos Bombeiros
+> diz "Em renovação · válido até 13/02/2027" e "Versão em vigor". AP228 fechado.
+
+> ## 🧭 0.519.0 — DOCUMENTOS, DOC3: PAINÉIS E NOTA (16/12/2026; migração 5003; Documentos 0.3.0)
+>
+> Plano aprovado com F1–F7 (`docs/documentos/DOC3-PLANO.md`); estado no
+> `docs/documentos/ESTADO.md`. A nota de conformidade é do banco
+> (`_doc_score_of` sobre o checklist), com fotografia diária e retrato de hoje
+> gravados pela rotina das 8h; painel da unidade, painel da rede (permissão
+> nova `acao.documentos.painel_rede`, sem papel), dossiê de fiscalização em PDF
+> e "quem fiscaliza" por tipo. ⚠️ **`doc_daily_run` recriada na 5003**: ao
+> recriar, partir dela. Ensaio no treino 37/37, desfeito; 5003 no treino e na produção (o dono,
+> 16/12/2026, 15·86·39·true·1·0; conferido de fora).
+> Não visto na tela. (Era 0.518.0; virou 0.519.0 na junção com o `main`.)
+
+> ## 🧭 0.518.0 — EMPRESA COM CAEPF SAI PELO ASAAS NO DOCUMENTO CERTO (16/12/2026; Empresarial 0.116.0, Asaas 0.36.0, migração 4035)
+>
+> **OC-00052 (produção) / AP224.** A mensalidade da empresa de produtor rural
+> voltava do Asaas com "CPF/CNPJ inválido": o documento era um **CAEPF
+> cadastrado com o tipo CNPJ** (o padrão da tela, que só conferia o tamanho).
+> A regra do CAEPF (decisão 4 da 4023: CNPJ da matriz, senão o CPF do
+> responsável — confirmada pelo dono em 16/12) só vale com o tipo CAEPF.
+> ⚠️ **`validateDocument` confere os dígitos** de CNPJ, CAEPF (`isValidCaepf`)
+> e CPF, e diz quando o CNPJ é um CAEPF (cadastro, aba Documentos, planilha):
+> empresa antiga com documento errado só salva os Dados Gerais depois de
+> corrigir. ⚠️ **"Tentar de novo" lê de novo quem paga** (`corporate_charge_retry`,
+> 4035): ao recriar, partir da 4035. `corporate_charge_prepare` devolve
+> `documento_invalido` (inserido por âncora, que aceita CRLF: o treino estava
+> gravado assim). A Central lista `documento_invalido` (no treino, 7 empresas
+> de teste). Ensaio 8/8 (`docs/asaas/ensaio-4035.sql`), desfeito; ✅ 4035 no
+> TREINO (true·true·true·0·true). ⏳ Falta: PR, a 4035 na produção pelo dono e
+> o "Tentar de novo" na cobrança da empresa do relato depois de trocar o tipo
+> para CAEPF. Não visto na tela.
+
+> ## 🧭 0.517.2 — A OBSERVAÇÃO DA CONTA A PAGAR APARECE + VARREDURA DOS RELATOS (16/12/2026; sem migração)
+>
+> **OC-00038:** a observação gravada ao lançar a conta a pagar (`payables.notes`,
+> já lida em `PayableView.notes`) não aparecia em tela nenhuma; agora sai na
+> linha da conta, abaixo de "lançada por" (`payables-board.tsx`). Manual 2.3,
+> EV-416. Não visto na tela. ⏳ No branch, aguarda PR/merge; o OC-00038 fica
+> aberto até ir ao ar.
+>
+> **Varredura dos relatos (pedido do dono), produção e treino:** dos 37 em
+> aberto/em análise ficaram 6 — os defeitos reais OC-00051 (AP209), OC-00050
+> (AP220), OC-00035 (AP213), OC-00178 treino (AP189), OC-00199 treino (AP200) e
+> o OC-00038. Itens novos AP209–AP222 (AP218, AP221 e AP222 são tarefas do
+> dono). ⚠️ `backlog -- ligar` sem `--banco-do-relato` liga o relato do TREINO:
+> para relato da produção, `--banco-do-relato producao` (o OC-00047 do treino
+> ficou ligado ao AP218 por engano, anotado no item).
+> ⚠️ **Renumerada de 4034 para 4035 na junção com o `main`** (16/12/2026): a 4034 é
+> o MED do Pix, da sessão do Asaas, já na produção. No treino a minha foi
+> registrada como `4034_asa5_caepf_do_empresarial_no_asaas.sql` (linha órfã no
+> registro; a 4035 é idempotente e reaplicada por cima).
+
+> ## 🧭 0.517.1 — DOCUMENTOS: A CONFIRMAÇÃO DIZ O QUE ACONTECEU (16/12/2026; sem migração; Documentos 0.2.1)
+>
+> Achado no teste da DOC2 na tela: devolver uma versão mostrava só "Feito.".
+> `DialogoDeMotivo` ganhou `sucesso` (obrigatório): cada uso diz o que
+> aconteceu (devolver, pedir/recusar/desfazer o "não se aplica").
+
+> ## 🧭 0.517.0 — DOCUMENTOS, DOC2: VALIDADE E ALERTAS (15/12/2026; migração 5002; Documentos 0.2.0)
+>
+> Plano aprovado com E1–E7 (`docs/documentos/DOC2-PLANO.md`); estado no
+> `docs/documentos/ESTADO.md`. Situações novas no checklist (em dia, a vencer, em
+> renovação, em conferência, devolvido), conferência pela franqueadora dos tipos
+> de peso 5 (vale a versão anterior enquanto isso), protocolo de renovação (90
+> dias), responsável por item, rotina diária de avisos `risarte-docs-daily` (um
+> aviso por fato, só para quem vê o módulo), tela Vencimentos e aba Documentos
+> no sino. Catálogo: 8 tipos novos, FRA-13 = seguro, FRA-15 inativo, RAD-12 só
+> com raio X extraoral (RDC 1.002/2025, art. 16). ⚠️ **A permissão do banco virou
+> conta por pessoa** (`_doc_user_can`, `_doc_user_clinic_ids`); `doc_can` e
+> companhia são atalhos para quem chama. Ao recriar, partir da 5002. Ensaio no
+> treino 39/39, desfeito; 5002 aplicada no treino e na produção (o dono, 15/12/2026; conferido de fora).
+> ✅ Testado na tela do treino em 16/12/2026 (bloco DOC2 no ESTADO do módulo).
+
 > ## 🧭 0.514.1 — DOCUMENTOS: O BOTÃO "NOVA VERSÃO" DA FICHA (15/12/2026; sem migração)
 >
 > Achado no teste da DOC1 na tela do treino: na ficha do documento o botão
@@ -77,8 +243,12 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - **Provas:** ensaio no treino em transação desfeita 11/11
 >   (`docs/comercial/ensaio-0446.sql`; sem a migração, 2 falham); régua
 >   `follow-up-encerra-a-apresentacao.test.ts`, provada quebrando. ✅ 0446 no
->   TREINO (1·true·false·true·0). ⏳ Falta a PRODUÇÃO (o dono roda). **Não
->   visto na tela.**
+>   TREINO (1·true·false·true·0). ✅ No `main` pelo PR #9 (15/12/2026).
+>   ✅ **0446 na PRODUÇÃO** (o dono, 15/12/2026, "resultado esperado"; não
+>   conferido de fora). ✅ **Visto na tela do treino** (15/12/2026, Consultor
+>   de teste): iniciar a apresentação e clicar em Iniciar follow-up → "Follow-up
+>   iniciado.", cartão em Follow-up, atendimento `done` por quem chamou. Não
+>   visto: a tela de Atendimento da recepção.
 >
 > ## 🧭 0.512.0 — FINALIZAR A APRESENTAÇÃO LIBERA O LUGAR E EXIGE O RESUMO (14/12/2026; migração 0445; AP206, correção)
 >

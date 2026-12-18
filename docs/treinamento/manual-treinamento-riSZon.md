@@ -40,6 +40,7 @@
 13f. [A assistente virtual (Rita)](#13f-a-assistente-virtual-rita)
 13g. [A Central de Configuração](#13g-a-central-de-configuração)
 13h. [Documentos da unidade](#13h-documentos-da-unidade)
+13i. [POPs e orientações: ler e confirmar](#13i-pops-e-orientações-ler-e-confirmar)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -372,7 +373,7 @@ lançamento:
 
 | Onde | O que aparece |
 |---|---|
-| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo** |
+| **Contas a pagar** | Na linha: *"lançada por Fulano"*. Autorizada, recusada ou cancelada: *"Cancelada por Beltrano em 09/11/2026 às 14:32: motivo"*. O botão do **relógio** abre quem lançou, cada pagamento (com quem deu a baixa e quando foi registrada) e o **Histórico completo**. A **observação** escrita ao lançar aparece na própria linha, abaixo de quem lançou *(desde a 0.517.2)* |
 | **Relatório de contas pagas** (PDF e planilha) | Colunas **Lançada por** e **Baixa por** |
 | **Recebíveis → Visão geral** | Coluna **Lançada / baixa**: quem lançou a parcela e quem deu a última baixa, com o **Histórico** |
 | **Conciliação** | *"Conciliada por…"*, *"Ignorada por…"*, *"Conciliação desfeita por…"* (data e hora), o **Histórico** de cada linha do extrato e, nas importações, quem importou e quem desfez |
@@ -3386,6 +3387,16 @@ tratamento"** (a venda fechou) e **"Agendar apresentação comercial"**.
 3. Botão **Registrar chegada** → confira profissional, horário e sala com o
    paciente na frente → **Confirmar chegada**.
 4. **Quem chama é o profissional**, não a recepção.
+5. **O paciente desmarcou?** No menu **⋯** do cartão, **Cancelar agendamento**
+   (ou, na **Agenda**, clique no agendamento → **Cancelado**). A janela pergunta
+   **Quem desmarcou?** — **Paciente**, **Clínica** ou **Comercial**, obrigatório
+   — e tem um **Motivo** opcional. *(Desde a versão 0.520.0, relato OC-00053;
+   antes o menu dizia só "Cancelou em cima da hora" e não guardava quem
+   desmarcou.)* Quem desmarcou aparece no detalhe do agendamento (com quem
+   cancelou e quando) e em **Relatórios**, embaixo dos agendamentos por
+   situação: **Cancelados, por quem desmarcou**. Os cancelados antes desta
+   versão, e os que o sistema cancela sozinho (a transferência de unidade, por
+   exemplo), aparecem como **Sem registro**.
 
 > **O Atendimento mostra os atendimentos de HOJE** (e as pendências de dias
 > anteriores). **Cliente que chegou adiantado** — o horário era de outro dia —
@@ -3541,6 +3552,20 @@ clicar em **Chamar** num atendimento presencial sem sala marcada, abre
 alguém em atendimento fica bloqueada. Unidade sem sala cadastrada chama como
 antes.
 
+**Chamar em outra sala** *(desde a versão 0.520.0, relato OC-00055)*: o
+paciente chegou, mas a sala marcada está ocupada (o atendimento anterior
+atrasou) ou em manutenção. Quem chama tem duas saídas:
+
+- Clicar em **Chamar** como sempre: se a sala marcada estiver ocupada, a
+  janela **Em qual sala?** abre sozinha, dizendo isso.
+- Ou, antes, no menu **⋯** do cartão, **Chamar em outra sala**.
+
+A janela mostra cada sala e a situação dela agora: livre, **em atendimento**
+ou **reservada neste horário** (outro paciente marcado nela no mesmo horário).
+Só a **livre** pode ser escolhida: uma sala atende um paciente por vez, e o
+banco recusa a reservada. O paciente vai para a sala escolhida e o atendimento
+começa nela. Encaixe e urgência passam por cima da reserva, como na agenda.
+
 **Venda concluída** *(desde a versão 0.472.0)*: **Enviar comprovante por
 WhatsApp** abre a conversa com o cliente e o texto pronto (unidade,
 procedimentos, total, como pagou, data, código). Revise e envie.
@@ -3688,7 +3713,15 @@ tela pede para escolher a unidade no seletor do menu lateral.
 > **Quem vê o alerta:** só quem já pode ler a anamnese — equipe clínica,
 > Planner, Gerente da unidade e Dentista. A recepção não vê (dado de saúde).
 5. Área **Fotos e exames**: subir fotos, radiografias e exames, ou colar o
-   link do escaneamento.
+   link do escaneamento. **São dois cliques:** escolher os arquivos monta a
+   lista; só **Enviar arquivo(s)** salva. Enquanto houver arquivo escolhido e
+   não salvo, aparece em âmbar *"Os 3 arquivos escolhidos ainda não foram
+   salvos. Clique em …"*, e o navegador pergunta antes de fechar a página.
+   Durante o envio, a tela mostra **"Enviando 2 de 5 · nome do arquivo"**, com
+   uma barra — vídeo grande pode levar alguns minutos; não feche a tela. O que
+   falhar fica na lista para tentar de novo, com o motivo num aviso. *(Desde a
+   versão 0.520.0, relato OC-00054: antes o único sinal era o botão dizer
+   "Enviando...".)*
 5a. **Ortodontia — indicar o tratamento?** No alto da área **Exame clínico**:
    marque **Indicar tratamento ortodôntico para este paciente** e **Salvar
    indicação**. É uma sugestão para o Planner, que define o caso no plano. Não
@@ -8710,7 +8743,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 
 **Na ficha da empresa (aba Financeiro):** cada cobrança mostra se está no Asaas, quem emitiu (RisLife ou Franqueadora), o link da fatura, o boleto, o Pix e, na mensalidade, o **Relatório do mês**.
 - **Emitir no Asaas:** para a cobrança em aberto gerada antes da data de início.
-- **Tentar de novo:** quando a cobrança não saiu no Asaas.
+- **Tentar de novo:** quando a cobrança não saiu no Asaas. Ele lê de novo **quem paga pelo cadastro de agora**: corrigiu o documento da empresa, é só tentar de novo *(desde a 0.518.0)*.
 - **Editar, cancelar ou excluir:** o riSZon cancela no Asaas primeiro (e, ao editar, emite de novo já corrigida).
 - **Recebeu por fora:** com a cobrança no Asaas, o botão "Marcar pago" vira "Recebeu por fora": a cobrança do Asaas é cancelada e a baixa é feita aqui.
 - **Estornar uma cobrança paga pelo Asaas:** o estorno sai pelo Asaas (o saldo da conta e o da RisLife são conferidos antes).
@@ -8718,6 +8751,7 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 **Quem paga:**
 - A empresa, no CNPJ do documento da cobrança.
 - Empresa com **CAEPF, CNO ou NIF:** a cobrança sai no **CNPJ da matriz**; sem matriz, no **CPF do responsável**.
+- **O tipo do documento manda.** Um CAEPF cadastrado com o tipo **CNPJ** vai ao Asaas como CNPJ e é recusado (*"O CPF/CNPJ informado é inválido"*). Desde a 0.518.0 o cadastro confere os dígitos e avisa *"Este número não é um CNPJ, é um CAEPF"*; a cobrança de uma empresa cadastrada antes disso para com o aviso *"O documento da empresa não é um CNPJ válido…"*. O conserto: na ficha da empresa, aba **Documentos**, trocar o tipo para **CAEPF** (com o CPF do titular), conferir o **CPF do responsável** e usar **Tentar de novo**. A lista **"Antes de ligar: o cadastro das empresas"** da Central mostra as empresas nessa situação.
 - **Dependentes pagos à parte:** no CPF do titular ou de outro pagador. Para o outro pagador, informe o **e-mail ou o celular** (é para lá que o Asaas manda a cobrança).
 
 **O relatório do mês:** a foto do "Relatório detalhado" (titulares e dependentes) do dia em que a mensalidade foi gerada. O link vai na própria cobrança; a empresa abre sem login e imprime em PDF.
@@ -8730,7 +8764,9 @@ aberto. A aba **Divergências com o Asaas** mostra o que não bate:
 
 ## 13h. Documentos da unidade
 
-*(desde a versão 0.514.0; por enquanto só o Admin Master vê)*
+*(desde a versão 0.514.0; validade, avisos, conferência e protocolo desde a
+0.517.0; nota, painéis e dossiê desde a 0.519.0; por enquanto só o Admin
+Master vê)*
 
 **Para que serve:** guardar num lugar só os documentos que cada unidade
 precisa ter (alvará, licença sanitária, CRO, bombeiros, laudos, contratos...),
@@ -8754,8 +8790,12 @@ lista à mão: ela vem dos **tipos de documento** cruzados com as
 | Situação | O que quer dizer |
 |---|---|
 | **Pendente** | A unidade precisa ter e ainda não enviou |
-| **Enviado** | Tem versão enviada e dentro da validade |
-| **Vencido** | A validade da versão atual já passou |
+| **Em conferência** | Foi enviado e espera a franqueadora conferir (só os documentos que impedem funcionar) |
+| **Devolvido** | A franqueadora devolveu, com o motivo: envie de novo |
+| **Em dia** | Tem versão valendo, fora do prazo de aviso |
+| **A vencer** | Tem versão valendo, mas já está no prazo de aviso (por exemplo, faltam menos de 90 dias) |
+| **Em renovação** | Está a vencer ou vencido, mas o protocolo de renovação foi anexado |
+| **Vencido** | A validade da versão atual já passou e não há protocolo |
 | **Não se aplica** | A franqueadora aprovou que este documento não vale para a unidade |
 | **Não exigido aqui** | A regra do lugar ou uma característica da unidade tira o documento (aparece no fim da tela, com o motivo) |
 
@@ -8771,9 +8811,136 @@ mostra até quando o documento vale antes de enviar:
   Se o papel tiver outra data escrita, preencha: ela vale.
 
 **Nada se apaga.** Cada envio vira uma versão nova; a anterior fica no
-histórico, marcada como substituída. Cada documento ganha um código que não
+histórico, marcada como substituída (ou como devolvida, quando a franqueadora
+recusou). Cada documento ganha um código que não
 muda nunca (`DOC-000123`): clique nele para abrir a **ficha**, com o arquivo
 de cada versão, quem enviou e quando, e a linha do tempo.
+
+**Conferência pela franqueadora.** Os documentos que **impedem a unidade de
+funcionar** (alvará, licença sanitária, bombeiros, CRO, responsável técnico,
+levantamento radiométrico, Série de Boas Práticas e os principais da
+franquia) passam pela conferência. Ao enviar, a versão fica **Em conferência**.
+**Enquanto isso, continua valendo a versão anterior**, se houver: o alvará
+vigente não some do checklist por causa da conferência. Quem tem **Conferir
+documentos** vê a fila **Para conferir** no alto da tela, abre o arquivo e
+clica em **Aceitar** ou **Devolver** (devolver pede o motivo). A versão
+devolvida avisa na hora quem enviou e o Gerente. Quem enviou não confere a
+própria versão; a exceção é o Admin Master. Os outros documentos entram direto,
+sem conferência.
+
+**Protocolo de renovação.** Num documento **a vencer** ou **vencido**, o botão
+**Anexar protocolo** pede o comprovante, o número, a data do pedido e o órgão.
+Use quando a renovação já foi pedida e o documento novo ainda não chegou. O
+documento passa a **Em renovação** e **os avisos param por até 90 dias**.
+Quando o documento renovado chegar, envie como versão nova: o protocolo se
+encerra sozinho. Se passarem 90 dias sem o documento novo, o protocolo
+**caduca**, o documento volta a vencido (ou a vencer) e os avisos voltam.
+
+**Avisos.** Todo dia, por volta das 8h, o sistema confere os prazos e manda
+**um aviso por documento em cada marco**, sem repetir:
+
+| Quando | Quem recebe |
+|---|---|
+| Cada antecedência do documento (em geral 90, 60 e 30 dias antes) | O Gerente da unidade; no último marco, também o Franqueado |
+| No dia em que vence | O Gerente e o Franqueado |
+| Protocolo que caducou | O Gerente e o Franqueado |
+| Documento que impede funcionar e venceu | Também quem confere na franqueadora |
+| Versões esperando conferência | Quem confere, num resumo por dia |
+| Toda segunda-feira | Quem confere recebe o resumo da rede: vencidos, a vencer em 30 dias e pendentes que impedem funcionar, por unidade |
+
+A antecedência muda conforme o documento: a licença sanitária e os bombeiros
+avisam com 120 dias; as certidões, com 30 e 10; o FGTS (que vale 30 dias),
+com 10 e 3. Na tela de cada tipo dá para mudar. Os avisos chegam no sino, na
+aba **Documentos**, e levam à ficha do documento. **Só recebe quem vê o módulo
+naquela unidade.** Enquanto o acesso não for liberado, os Gerentes não recebem
+nada; o Admin Master recebe só a parte da franqueadora.
+
+**Responsável pelo documento.** Em cada linha, **Responsável** escolhe uma
+pessoa da unidade que recebe todos os avisos daquele documento, além do
+Gerente. Só aparecem pessoas com acesso ao módulo.
+
+**Vencimentos.** O botão **Vencimentos**, no alto, mostra o que vence nos
+próximos 12 meses, mês a mês, com os vencidos em cima. Dá para filtrar por
+unidade, categoria e situação. No checklist, o filtro **Vencimento** mostra só
+os vencidos, os que vencem este mês ou os que vencem em 90 dias.
+
+**A nota de conformidade.** Cada documento exigido pesa conforme o quanto
+importa: **5** impede a unidade de funcionar, **3** pode dar autuação, **1** é
+boa prática. A nota é quanto desse peso está em dia:
+
+| Situação | Como conta na nota |
+|---|---|
+| Em dia, a vencer | Conta inteiro |
+| Em renovação | Conta metade (o protocolo vale por até 90 dias) |
+| Pendente, devolvido, vencido | Conta zero |
+| Em conferência (sem versão anterior valendo) | Fica fora da conta e aparece ao lado da nota |
+| Não se aplica, não exigido aqui | Fica fora da conta |
+
+A cor da unidade:
+
+- **Verde:** nota de 90% ou mais, sem nenhum documento de peso 5 falhando.
+- **Vermelho:** qualquer documento de peso 5 vencido, pendente ou devolvido,
+  ou nota abaixo de 70%. Uma unidade com 95% e o alvará vencido está vermelha.
+- **Amarelo:** o que fica no meio.
+
+A nota **só mostra e avisa**: não trava nada na unidade.
+
+**Painel da unidade.** Botão **Painel**, no alto do checklist. Mostra:
+
+- a nota de agora, a cor e o porquê (por exemplo, "Vermelho: Alvará de
+  funcionamento vencido");
+- quantos documentos estão em dia, a vencer, vencidos e pendentes; em
+  renovação e em conferência aparecem à parte;
+- **O que fazer agora**: os documentos que estão tirando nota, do que mais
+  pesa ao que menos pesa;
+- a nota por categoria;
+- a evolução da nota, com um ponto por semana. Ela começa no dia em que esta
+  versão entrou: o sistema não reconstrói o passado;
+- os próximos vencimentos.
+
+**Dossiê de fiscalização.** No painel da unidade, escolha o órgão (Vigilância
+Sanitária, CRO, Bombeiros, Fiscalização do Trabalho ou Prefeitura) e clique em
+**Gerar dossiê**. Sai um PDF com:
+
+1. a capa;
+2. o índice de todos os documentos que aquele órgão costuma pedir, com a
+   situação de cada um;
+3. os documentos em vigor, cada um depois de uma folha "Anexo N".
+
+Regras do dossiê:
+
+- **Vencido** aparece só no índice, como vencido.
+- **Em renovação** entra o protocolo junto com a versão atual: "Versão em
+  vigor" enquanto a validade não passou, "Versão anterior (vencida)" depois
+  *(desde a 0.519.1; antes saía sempre como vencida)*.
+- Documento de **acesso restrito** fica "sob guarda da unidade".
+- **Word** e texto escrito no sistema aparecem no índice, com o código da ficha.
+- Acima de 40 MB somados, o dossiê sai só com capa e índice.
+- O PDF **não fica guardado** no sistema, e cada geração fica registrada.
+
+Quem fiscaliza cada tipo é marcado na tela do tipo, no quadro **Quem
+fiscaliza**.
+
+**Painel da rede (franqueadora).** Botão **Painel da rede**, para quem tem a
+permissão **Ver o painel da rede**. Mostra as unidades do seu alcance:
+
+- a nota média e quantas unidades estão verdes, amarelas e vermelhas;
+- o **mapa de calor**: uma linha por unidade, uma coluna por categoria, cada
+  célula com a nota e a cor. A ordem pode ser pior primeiro, melhor primeiro ou
+  por nome;
+- **Quem ligar hoje**: as unidades com documento de peso 5 falhando, e quais
+  documentos são;
+- o tempo médio de conferência e o tempo médio de regularização (dias entre o
+  vencimento e a chegada da versão nova que vale);
+- a evolução da nota média;
+- os tipos com pior adesão;
+- os vencimentos previstos por mês na rede (para negociar em lote).
+
+Os filtros são estado, município e cor, e a **Planilha** baixa o que a tela
+mostra.
+
+O painel da rede lê a **fotografia** que o sistema tira todo dia às 8h, e
+mostra a hora da última. **Apurar agora** tira uma fotografia nova na hora.
 
 **Quem envia:** quem tem **Enviar documentos** envia todos. Quem tem só
 **Enviar documentos clínicos** envia os de Sanitário, Radiologia e CRO (é a
@@ -8785,7 +8952,7 @@ assinada?". Responder **Não** tira do checklist os documentos que dependem
 daquilo. **Pergunta sem resposta mantém o documento exigido:** na dúvida, ele
 aparece. Estado e cidade vêm do cadastro da unidade.
 
-**"Não se aplica".** Num documento pendente, **Não se aplica** pede, com o
+**"Não se aplica".** Num documento pendente (ou devolvido), **Não se aplica** pede, com o
 motivo, que ele deixe de ser exigido. **Até a franqueadora aprovar, ele
 continua pendente.** Quem aprova vê os pedidos no alto da tela, com
 **Aprovar** e **Recusar** (recusar pede o motivo). Quem pediu não aprova o
@@ -8807,10 +8974,233 @@ regra mais específica ganha.
 O cadastro inicial veio da pesquisa nas normas e aparece como **proposta**
 até ser revisado. Ao salvar um tipo pela tela, ele deixa de ser proposta.
 
-**Ainda não existe nesta versão:** avisos de vencimento, "a vencer", a
-conferência do documento pela franqueadora, a nota de conformidade e o painel
-da rede. Documentos de cada profissional, trabalhador e equipamento também
-chegam depois. Fazem parte das próximas etapas do módulo.
+**Ainda não existe nesta versão:** a leitura dos POPs no painel, documentos
+de cada profissional, trabalhador e equipamento, contratos da franquia e o
+filtro por supervisor no painel da rede. Fazem parte das próximas etapas do
+módulo. Os POPs e orientações em si estão na seção 13i.
+
+---
+
+## 13i. POPs e orientações: ler e confirmar
+
+*(desde a versão 0.521.0; adoção pela unidade, pergunta de verificação e
+leitura nos painéis desde a 0.522.0)*
+
+**Para que serve:** a rede escreve uma vez os POPs, planos, protocolos,
+manifesto, regimento, cartilhas e orientações, publica para quem precisa
+seguir e sabe quem leu.
+
+### 13i.1. Para toda a equipe: "Para ler"
+
+**Onde:**
+- **Para ler**, no menu principal (para quem tem o módulo Documentos, o botão
+  **Para ler** fica no alto de Documentos);
+- o cartão **"documentos da rede para ler"** no Início, que aparece só quando
+  há algo;
+- o aviso no sino.
+
+Quem está no modo portal também lê, pelo cartão do Início.
+
+**O que aparece:** só o que foi **publicado para a sua função e a sua
+unidade**. A lista mostra o código (por exemplo, `POP-ESTER-001 rev. 02`) e
+até quando confirmar.
+
+**Como confirmar:**
+1. Clique em **Ler**.
+2. Leia o texto até o fim. Se o documento tem um arquivo (PDF ou Word),
+   clique em **Abrir o arquivo**.
+3. O botão **Li e entendi** só se libera depois disso. Clique nele.
+
+A confirmação fica registrada com data e hora, não se desfaz e vale para
+aquela revisão.
+
+**Pergunta de verificação:** alguns documentos (os críticos, e outros em que
+quem escreveu quis) trazem uma pergunta de múltipla escolha no fim. Escolha a
+resposta e clique em **Responder e confirmar**.
+- Acertou: a leitura fica confirmada.
+- Errou: a tela volta ao começo do documento. Releia, role até o fim de novo
+  e escolha outra vez. Não há limite de tentativas; o número de tentativas
+  fica registrado.
+
+**Na unidade:** quando a sua unidade escreveu um complemento (ramal do
+plantão, onde fica o kit, nome da coletora…), ele aparece no fim do texto, no
+quadro **Na unidade**. O texto acima dele é o da rede.
+
+**Prazo:** 15 dias a partir da publicação (ou de quando você ganhou a
+função, se chegou depois).
+- Na publicação: aviso no sino.
+- Aos 10 dias sem confirmar: lembrete.
+- Aos 15 dias: aviso de atraso para você e, para o Gerente da unidade, um
+  aviso com quantas pessoas ainda não leram.
+
+**Revisão nova:** quando a rede publica uma revisão que muda o sentido, o
+documento volta para a sua lista. Correção de digitação não volta.
+
+**Biblioteca:** abaixo da lista, tudo o que está publicado para você,
+separado por categoria, com busca pelo título, pelo código ou por uma palavra
+do texto. Os já lidos mostram **Lido em …**.
+
+**Orientação para pacientes:** aparece na biblioteca com o selo **Para
+pacientes** e não pede confirmação. Imprima ou baixe para entregar.
+
+### 13i.2. Para quem escreve e aprova
+
+**Onde:** **Documentos → POPs e orientações** (botão em **Para ler**, ou no
+alto do módulo Documentos).
+
+**Quem:** duas permissões em Administração → Permissões (grupo
+**Documentos**), que nascem sem nenhuma função marcada:
+- **Escrever POPs e orientações:** cria o rascunho, escreve, anexa o arquivo
+  pronto, define o público antes da primeira publicação e envia.
+- **Aprovar e publicar POPs e orientações:** aprova e publica, devolve para
+  ajuste, muda o público do que já está publicado, registra "Revisado, sem
+  mudanças" e retira.
+
+Elas **não dependem** do módulo Documentos: dá para escrever POP sem ver o
+checklist das unidades.
+
+**Quem escreveu não aprova.** Quem criou, editou ou enviou a revisão não
+consegue aprová-la: outra pessoa com a permissão de aprovar precisa fazer
+isso. A tela mostra o aviso no lugar do botão.
+
+**Criar:** **Novo documento** → escolha o tipo (POP, plano ou protocolo da
+Série de Boas Práticas, manifesto, regimento, cartilha, orientação ao
+paciente, manual de operação), o título e a **sigla** (2 a 8 letras ou
+números). O código sai sozinho: `POP-ESTER-001`, `POP-ESTER-002`… O POP nasce
+com as seções de costume (objetivo, onde se aplica, responsáveis, materiais,
+passo a passo, registros, referências).
+
+**Escrever o texto:** no mesmo formato do manual:
+- `## Título` para cada seção;
+- `- item` para lista e `1. passo` para passo numerado;
+- `**negrito**`;
+- `> aviso` para um destaque;
+- tabela com `| coluna | coluna |`.
+
+**Ver como a equipe lê** mostra o resultado. Ou anexe o arquivo pronto (PDF
+ou Word, até 20 MB). **Salvar rascunho** grava.
+
+**O público:** **Definir o público** → marque as funções (nenhuma marcada =
+todas) e acrescente os lugares: a rede toda, um estado, um município ou
+unidades. Quem ganhar a função depois recebe o documento para ler sozinho.
+Para orientação ao paciente, marque **Orientação para pacientes**.
+
+**O caminho até publicar:**
+1. **Enviar para aprovação** (ou escolha um **revisor**: ele recebe o aviso,
+   revisa e segue para a aprovação ou devolve).
+2. Quem aprova abre a ficha e clica **Aprovar e publicar**, ou **Devolver
+   para ajuste** com o motivo.
+3. Publicado, o público recebe o aviso para ler na hora.
+
+Devolvido, o documento volta a rascunho, e quem escreveu recebe o motivo no
+sino.
+
+**Mudar um documento publicado:** **Abrir revisão nova**. A revisão em vigor
+continua valendo até a nova ser aprovada. No rascunho da revisão nova:
+- deixe **Exigir nova leitura da equipe** marcado quando o sentido mudou;
+- desmarque só para correção de digitação ou formatação;
+- **Descartar o rascunho** desiste da revisão nova.
+
+**Revisão periódica:** cada tipo tem um prazo. O POP e o regimento são
+revistos a cada 12 meses; os planos e protocolos da Série, a cada 24 (o
+máximo da norma). Quem elaborou e quem aprovou recebem aviso aos 60 e aos 30
+dias, e no vencimento. Se nada mudou, **Revisado, sem mudanças** registra a
+data e ninguém precisa ler de novo. Revisão vencida **não tira o documento do
+ar**: ele aparece com o selo **Revisão vencida**.
+
+**Retirar (obsoleto):** tira o documento da biblioteca e da lista "Para ler",
+com motivo. O histórico fica; não dá para desfazer.
+
+**A ficha mostra:** a situação, a última e a próxima revisão, quantas
+pessoas do público leram (e quantas estão atrasadas), todas as revisões
+(quem elaborou, revisou e aprovou cada uma) e a linha do tempo.
+
+**O pacote inicial:** já existem em **rascunho**, só com as seções vazias:
+- 14 documentos da **Série de Boas Práticas** (RDC 1.002/2025, art. 113).
+  São os itens 2, 3, 5 a 16; os itens 1, 4 e 17 são papéis que a unidade
+  junta e já estão no checklist;
+- o manifesto cultural;
+- o regimento interno.
+
+O conteúdo técnico (esterilização, acidente com perfurocortante…) é do
+responsável técnico: o sistema organiza, não escreve.
+
+**A pergunta de verificação:** na ficha, abaixo do texto do rascunho, em
+**Pergunta de verificação**. Escreva a pergunta, de 2 a 6 opções e marque a
+bolinha da opção certa; **Salvar a pergunta**. É **obrigatória** quando o
+tipo do documento é crítico (peso 5): sem ela, o envio é recusado. Nos outros
+é opcional. A revisão nova leva a pergunta junto; dá para mudar no rascunho.
+Quem lê nunca vê qual é a certa.
+
+**Nas unidades: adoção e leitura** (na ficha do documento publicado): cada
+unidade do público, se adotou (qual revisão, quem e quando), quantos leram,
+quantos estão atrasados e se a unidade escreveu complemento.
+
+### 13i.3. Na unidade: adotar e acompanhar a leitura
+
+**Onde:** **POPs na unidade**, botão no alto de **Para ler** (e o cartão
+**POPs e orientações na unidade** no Painel da unidade, em Documentos).
+
+**Quem:**
+- **vê:** quem tem o módulo Documentos, quem escreve ou aprova os POPs, e quem
+  tem a permissão **Adotar POPs e orientações na unidade**;
+- **adota e escreve o complemento:** só quem tem essa permissão, na unidade.
+  Ela nasce **sem nenhuma função marcada** (o plano sugere Gerente e
+  Franqueado; ligar em Administração → Permissões, grupo Documentos). Até lá,
+  só o Admin Master adota.
+
+**Adotar:** a norma (RDC 1.002) pede que a Série de Boas Práticas seja
+aprovada pelo responsável do serviço. O POP da rede é o modelo; a unidade diz
+que adota:
+1. Em cada documento, clique **Adoto este documento na unidade**.
+2. Leia a frase e clique **Confirmar a adoção**.
+
+A adoção fica registrada com o seu nome e a data, por revisão, e não se
+desfaz. Quando a rede publica uma **revisão que pede nova leitura**, a
+adoção também precisa ser feita de novo (aparece **a revisão nova pede
+adoção**). Correção de digitação não pede.
+
+**Na unidade (complemento):** abra **Na unidade** abaixo do documento,
+escreva o que só vale aí (até 5 mil letras) e **Salvar o complemento**. O
+texto da rede não muda: a equipe lê os dois juntos. Apagar o texto e salvar
+tira o complemento.
+
+**O que a tela mostra:**
+- quantos documentos foram publicados para a unidade e quantos faltam adotar;
+- a **leitura da equipe** (em percentual e "X de Y leram"), contando cada
+  pessoa uma vez por documento que precisa ler;
+- a **ciência da equipe sobre a Série**: o mesmo percentual, só dos documentos
+  da Série de Boas Práticas;
+- a **leitura por função** ("ASB: 3 de 4 leram");
+- **Leitura atrasada:** quem passou dos 15 dias, com a função, o documento e
+  desde quando.
+
+### 13i.4. A Série no checklist e na nota
+
+- **Série de Documentos de Boas Práticas** (item `SAN-03` do checklist): fica
+  **em dia** quando todos os documentos da Série que a rede cadastrou estão
+  **publicados para a unidade, adotados por ela e com a revisão em dia**.
+  Enquanto faltar algum, continua pendente, e a linha diz quantos faltam e
+  quais. Se todos foram adotados mas algum está com a revisão da rede vencida,
+  fica **vencido**. A unidade que já anexou a Série em papel continua valendo
+  até a data do papel.
+- **Os POPs e orientações publicados para a unidade** aparecem no checklist,
+  uma linha por tipo (POP, plano da Série, protocolo da Série, regimento…):
+  **em dia** ou **vencido**, quando algum deles está com a revisão periódica
+  vencida. Entram na nota com o peso do tipo. Não há arquivo a enviar: o link
+  **ver os POPs na unidade** leva à tela de adoção.
+- **A leitura da equipe não entra na nota.** Ela aparece nos painéis.
+
+### 13i.5. No painel da rede
+
+Em **Documentos → Painel da rede**, dois quadros novos:
+- **leitura e adoção por unidade:** percentual de leitura, quantas leituras
+  atrasadas, quantos documentos sem adoção e a Série ("Série 10 de 14");
+- **POPs e orientações com pior leitura:** os com revisão vencida primeiro,
+  depois os de menor leitura, com em quantas unidades foram adotados.
+
+A fotografia diária da nota passa a guardar também a leitura e as adoções que
+faltam de cada unidade.
 
 ---
 
