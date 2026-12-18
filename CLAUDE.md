@@ -434,7 +434,8 @@ Syncthing se comportarem de forma estranha.**
   vínculo na ficha. Ensaio 59/59, desfeito; ✅ 5007 no TREINO e na PRODUÇÃO (o
   dono, 18/12/2026, "resultado esperado"; conferido de fora). ✅ Testada na tela do treino (18/12/2026; contas de
   teste desativadas; resíduo DOC-000154/155 nas fichas de teste): achou o
-  AP237 (a fila mostra uma unidade só no documento de pessoa). Depois: DOC5b (5008: equipamentos, SAN-04,
+  AP237 (a fila mostra uma unidade só no documento de pessoa), corrigido na
+  0.524.1 (sem migração; o aviso de devolvida fica para a 5008). Depois: DOC5b (5008: equipamentos, SAN-04,
   painéis).
 
 - 🟡 **DOC4b (adoção, pergunta, Série no checklist, leitura nos painéis) no

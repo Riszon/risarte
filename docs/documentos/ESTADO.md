@@ -4,6 +4,22 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## Correção — a fila de conferência e o documento de pessoa (Documentos 0.6.1, core 0.524.1, sem migração; AP237)
+
+Achado no teste da DOC5a na tela do treino (18/12/2026, DOC-000155): a fila
+"Para conferir" mostrava "Risarte Unidade Fake" no CRO-05 do Dentista de
+Teste, que trabalha em três unidades. O banco guarda uma unidade só no
+documento de pessoa (`doc_documents.clinic_id`, a do primeiro envio). A linha
+agora usa `ondeValeNaFila`: nome e código da pessoa e "vale em todas as
+unidades onde a pessoa trabalha". Régua em `documentos-doc5a.test.ts`
+(provada quebrando).
+
+- ⚠️ **Para a 5008 (DOC5b):** o aviso de versão devolvida
+  (`doc_review_version`, `v_unit`) ainda cita uma unidade. Ao recriar a
+  função, tirar a unidade do texto quando `staff_member_id` não for nulo.
+- Os avisos diários de pessoa (`_doc_people_daily`) já saem por unidade da
+  pessoa: não têm o defeito.
+
 ## DOC5a — documentos por pessoa (Documentos 0.6.0, core 0.523.0, migração 5007)
 
 Plano `DOC5-PLANO.md` (H1 a H14, aprovado em 18/12/2026). Entrega em duas

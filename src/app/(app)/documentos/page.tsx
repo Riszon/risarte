@@ -31,7 +31,7 @@ import {
   type Situacao,
 } from "@/lib/documentos/regras";
 import { SERIE_NO_CHECKLIST } from "@/lib/documentos/normativos";
-import { ehTipoDePessoa } from "@/lib/documentos/pessoas";
+import { ehTipoDePessoa, ondeValeNaFila } from "@/lib/documentos/pessoas";
 import { createClient } from "@/lib/supabase/server";
 import { AbrirArquivo } from "./abrir-arquivo";
 import { ConferirVersao } from "./conferencia";
@@ -268,8 +268,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                       <span className="text-xs text-muted-foreground">versão {v.version_no}</span>
                     </p>
                     <p className="text-muted-foreground">
-                      {v.clinic_name}
-                      {v.staff_code ? ` · documento de ${v.staff_name ?? "—"} (${v.staff_code})` : ""}
+                      {ondeValeNaFila(v)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Enviada por {v.sent_by_name ?? "—"} em {formatBrDateTime(v.sent_at)}
