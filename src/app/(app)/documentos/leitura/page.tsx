@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpenCheck, Building2, Library, PenLine } from "lucide-react";
+import { BookOpenCheck, Building2, IdCard, Library, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -10,6 +10,7 @@ import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
 import { canAdoptNormativos, canEditNormativos, canViewDocumentos } from "@/lib/documentos/access";
 import { prazoDaLeitura, rotuloDaRevisao, textoDoPrazo } from "@/lib/documentos/normativos";
+import { minhasFichas } from "@/lib/documentos/dados";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Para ler" };
@@ -55,10 +56,13 @@ export default async function ParaLerPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const hoje = todayInBrazil();
 
-  const [paraLer, biblioteca] = await Promise.all([
+  const [paraLer, biblioteca, fichas] = await Promise.all([
     supabase.rpc("doc_my_reading"),
     supabase.rpc("doc_norm_library", { p_q: busca || null }),
+    minhasFichas(),
   ]);
+  // DOC5a: "Meus documentos" só aparece quando o dono liberou (o banco diz).
+  const meusLiberado = fichas.dados.some((f) => f.is_open);
   const falhou = paraLer.error || biblioteca.error;
   const pendentes = (paraLer.data ?? []) as ParaLer[];
   const livros = (biblioteca.data ?? []) as DaBiblioteca[];
@@ -79,6 +83,12 @@ export default async function ParaLerPage({ searchParams }: { searchParams: Prom
         descricao="POPs, orientações e regras da rede publicados para você. Leia e confirme cada um dentro do prazo."
       >
         <div className="flex flex-wrap gap-2">
+          {meusLiberado && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/meus" />}>
+              <IdCard className="size-4" />
+              Meus documentos
+            </Button>
+          )}
           {(canAdoptNormativos(session) || canViewDocumentos(session) || canEditNormativos(session)) && (
             <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/normativos/unidade" />}>
               <Building2 className="size-4" />

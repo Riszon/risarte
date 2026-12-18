@@ -62,6 +62,43 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.523.0",
+    data: "2026-12-18",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5007, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos da equipe: o CRO, o ASO e os outros documentos de cada pessoa",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "O módulo Documentos passa a controlar os documentos de cada pessoa da equipe: inscrição no CRO, ASO, vacinação, contrato e outros. O sistema monta a lista de cada um pela categoria (dentista, TSB, ASB) e pelo vínculo da ficha em Risartanos. No checklist da unidade aparece uma linha por tipo, com a contagem (por exemplo, 7 de 8 em dia).",
+        papeis: [],
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Nova tela Documentos, Equipe: a situação de cada pessoa da unidade, o envio do documento, a conferência do que a pessoa enviou e os documentos que só alguns têm (especialidade, sedação, dosímetro). Só para quem tem a permissão; as duas permissões novas nascem desligadas.",
+        papeis: [],
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "Os documentos por pessoa começam em implantação: aparecem no checklist e ainda não mudam a nota. A franqueadora define a data de entrada na nota em Tipos de documento. ASO, vacinação e contratos passam a ter sigilo Pessoal: só a própria pessoa e quem tem a permissão de ver documentos pessoais abrem o arquivo.",
+        papeis: [],
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Quando a rede liberar, aparece em Para ler o botão Meus documentos: cada pessoa vê o que é pedido dela, a validade, e envia o próprio documento, que vale depois de conferido.",
+        papeis: "todos",
+        manual: "13j. Documentos da equipe (por pessoa)",
+      },
+    ],
+  },
+  {
     versao: "0.522.2",
     data: "2026-12-18",
     // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.5.2).

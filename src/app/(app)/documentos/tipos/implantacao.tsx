@@ -1,0 +1,65 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { salvarConfiguracaoDePessoas } from "../actions";
+
+/**
+ * DOCUMENTOS DA EQUIPE: A IMPLANTAÇÃO (DOC5a, H9 e D2). Duas chaves da rede:
+ * a data em que as linhas de pessoa passam a contar na nota, e a liberação de
+ * "Meus documentos" para a equipe. O banco confere quem pode
+ * (`doc_save_people_settings`: quem configura o módulo).
+ */
+export function Implantacao({
+  contaDesde,
+  liberado,
+  podeEditar,
+}: {
+  contaDesde: string | null;
+  liberado: boolean;
+  podeEditar: boolean;
+}) {
+  const router = useRouter();
+  const [data, setData] = useState(contaDesde ?? "");
+  const [meus, setMeus] = useState(liberado);
+  const [pendente, iniciar] = useTransition();
+  const mudou = data !== (contaDesde ?? "") || meus !== liberado;
+
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="text-muted-foreground">
+        Os documentos por pessoa (CRO de cada dentista, ASO, vacinação…) aparecem no checklist de cada unidade com a contagem. Enquanto a data
+        abaixo estiver em branco ou no futuro, eles ficam <strong>em implantação</strong> e não derrubam a nota de ninguém.
+      </p>
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Contam na nota a partir de</span>
+          <Input type="date" className="w-44" disabled={!podeEditar || pendente} value={data} onChange={(e) => setData(e.target.value)} />
+        </label>
+        <label className="flex items-center gap-2 pb-2">
+          <input type="checkbox" disabled={!podeEditar || pendente} checked={meus} onChange={(e) => setMeus(e.target.checked)} />
+          Liberar &quot;Meus documentos&quot; para a equipe (cada um vê e envia os próprios)
+        </label>
+      </div>
+      {podeEditar && (
+        <Button
+          size="sm"
+          disabled={!mudou || pendente}
+          onClick={() =>
+            iniciar(async () => {
+              const r = await salvarConfiguracaoDePessoas(data || null, meus);
+              if (!r.ok) return void toast.error(r.error);
+              toast.success("Configuração salva.");
+              router.refresh();
+            })
+          }
+        >
+          {pendente ? "Salvando…" : "Salvar"}
+        </Button>
+      )}
+    </div>
+  );
+}

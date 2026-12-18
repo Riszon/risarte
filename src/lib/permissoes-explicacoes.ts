@@ -263,6 +263,16 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Aparece a tela POPs na unidade, com o botão Adotar e o complemento de cada documento. A adoção dos documentos da Série é o que deixa a Série de Boas Práticas em dia no checklist.",
     seDesligado: "A pessoa não adota nem escreve o complemento. Os documentos continuam publicados e a equipe continua lendo.",
   },
+  "acao.documentos.pessoas_ver": {
+    descricao: "Permite abrir a tela Equipe, com os nomes, e ver os documentos pessoais (ASO, vacinação, contrato de trabalho, contrato com dentista) de quem trabalha na unidade.",
+    seLigado: "Aparece Documentos, Equipe, com a situação de cada pessoa e os arquivos pessoais. Cada arquivo aberto fica registrado na Auditoria. O banco lê esta mesma permissão.",
+    seDesligado: "A pessoa vê no checklist só os números (\"7 de 8 em dia\"), sem nomes nem arquivos pessoais. Cada um continua vendo os próprios documentos.",
+  },
+  "acao.documentos.pessoas_enviar": {
+    descricao: "Permite cuidar dos documentos da equipe: enviar no lugar da pessoa, conferir o que ela enviou, corrigir a categoria (dentista, TSB, ASB) e ligar os documentos que só alguns têm (especialidade, sedação, dosímetro).",
+    seLigado: "Na tela Equipe aparecem Enviar, Aceitar e Devolver, a categoria e os documentos \"só quando informado\". Vale só para os tipos cujo sigilo a pessoa enxerga. Documento de peso 5 (CRO do dentista) continua conferido pela franqueadora.",
+    seDesligado: "A pessoa não envia nem confere documentos da equipe. Quem tem só a permissão de ver continua consultando.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",
