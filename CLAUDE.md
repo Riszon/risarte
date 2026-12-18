@@ -539,9 +539,10 @@ Syncthing se comportarem de forma estranha.**
   `gateway_charges_list`: ao recriar uma delas, partir da 4034.
   🔒 **A 4036 e a 4037 estão RESERVADAS** para o Pix Automático no Empresarial (sessão do
   Asaas no PC; plano aprovado pelo dono em 18/12/2026, `docs/integracao-asaas.md` seção 26):
-  a 4036 é a adesão (a base do Pix Automático), a 4037 são os débitos. A próxima migração do
-  Asaas de outra sessão usa a **4038** e mantém na lista as linhas da 4031 em diante (a 4036 e
-  a 4037 entram nas posições 42 e 43).
+  a 4036 é a adesão (a base do Pix Automático), a 4037 são os débitos. 🔒 **A 4038 também está
+  RESERVADA**, para o Pix Automático nas mensalidades do PPR+ e da Ortodontia (plano aprovado em
+  18/12/2026, seção 27). A próxima migração do Asaas de outra sessão usa a **4039** e mantém na
+  lista as linhas da 4031 em diante (a 4036, a 4037 e a 4038 entram nas posições 42, 43 e 44).
 - ✅ **AP201, 2ª parte, no `main`** (PR #6, 11/12/2026, nuvem; core 0.510.0, Asaas 0.33.0,
   migração **4033**; bloco no `docs/asaas/ESTADO.md`). O dono testou a 0.509.0 e o
   contrato dos relatos seguia "Fora do Asaas": era contrato ANTIGO (maquininha). A

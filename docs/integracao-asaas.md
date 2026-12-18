@@ -7180,7 +7180,7 @@ A pergunta 13 (o desconto) não trava: a mensalidade do Empresarial não tem des
 
 **A construção espera:** a resposta à pergunta 19 (como reconhecer o pagamento do QR Code inicial) e às 16, 18 e 20; a conta da franqueadora com o Pix Automático liberado e a chave nova; e o "pode" do dono.
 
-## 27. ASA4B, entrega 2 — O Pix Automático nas mensalidades do PPR+ e da Ortodontia: PLANO (18/12/2026; nada construído)
+## 27. ASA4B, entrega 2 — O Pix Automático nas mensalidades do PPR+ e da Ortodontia: PLANO APROVADO (18/12/2026; migração 4038 reservada; nada construído)
 
 Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorização, os avisos, as novas tentativas, a recusa por teto, a Central) e segue as decisões de 24.9 e 24.10.7 a 24.10.10. **Só começa depois de a entrega 1 estar construída e provada.**
 
@@ -7280,7 +7280,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorizaç�
 ### 27.5 Tamanho e números
 
 - **Média:** a base já existe; entram a chave da unidade, a tradução do meio, a janela de 7 dias úteis, a oferta para quem já tem meio recorrente, o desconto da Ortodontia, os avisos e as telas.
-- **Uma migração**, a próxima livre do Asaas quando o plano for aprovado (a 4038 ficou indicada às outras sessões; o número é reservado no `CLAUDE.md` na aprovação).
+- **Uma migração: a 4038**, reservada no `CLAUDE.md` do `main` na aprovação (18/12/2026). As outras sessões passam a usar a 4039. A linha da lista fica na posição 44.
 - Mexe em telas do PPR+ e da Ortodontia (frentes do core): sem sessão ativa nelas hoje.
 
 ### 27.6 Decisões para o dono
@@ -7291,3 +7291,17 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorizaç�
 4. **Os avisos à Recepção e ao Gerente** da unidade?
 5. **A Ortodontia sem troca de unidade** nesta entrega (não existe transferência de caso hoje)?
 6. **Quem já tem Pix recorrente ou débito recorrente** recebe a oferta na próxima mensalidade quando a unidade ligar a chave, com o débito recorrente passando a Pix Automático?
+
+### 27.7 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro, com as 6 decisões de 27.6 como propostas:**
+1. "PIX recorrente" vira "Pix Automático" nas telas; o valor gravado continua `pix_recorrente`, sem migrar dados;
+2. sem autorização ativa (também depois das 2 ofertas recusadas), a mensalidade sai como Pix avulso pelo link, e não mais cobrada por fora;
+3. o cartão recorrente continua por fora até a entrega 4;
+4. os avisos vão à Recepção e ao Gerente da unidade;
+5. a Ortodontia fica sem troca de unidade nesta entrega;
+6. quem já tem Pix recorrente ou débito recorrente recebe a oferta na próxima mensalidade quando a unidade ligar a chave, e o débito recorrente passa a Pix Automático com a concordância registrada.
+
+**O número:** a 4038, reservada no `CLAUDE.md` do `main`.
+
+**A construção espera:** a entrega 1 (seção 26) construída e provada; a resposta à pergunta 13 e às que travam a entrega 1; as contas de Cambé e Londrina com o Pix Automático liberado e as chaves novas; e o "pode" do dono.
