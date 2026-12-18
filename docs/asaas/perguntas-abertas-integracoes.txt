@@ -109,6 +109,20 @@ Perguntas: o comportamento correto é o do sandbox (value igual ao valor pago = 
 Contexto: a autorização é mensal (frequency MONTHLY, paymentCreationMode MANUAL). Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro (por exemplo, uma parcela no dia 10 e a seguinte no dia 25), e às vezes há duas parcelas no mesmo mês. A lista de motivos de recusa traz DUE_DATE_MISMATCH ("vencimento incompatível com as regras da recorrência").
 Perguntas: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? A startDate da autorização limita o dia do vencimento?
 
+26. Nova tentativa numa cobrança de cartão com token
+Contexto: no cartão recorrente, o riSZon cria a cobrança CREDIT_CARD com creditCardToken no dia do vencimento. Se o cartão for recusado, queremos tentar de novo com o mesmo token 2, 4 e 6 dias depois.
+Perguntas: a cobrança recusada continua pendente e aceita nova tentativa (por exemplo, POST /v3/payments/{id}/payWithCreditCard com o creditCardToken), ou é preciso cancelar e criar outra? A nova tentativa mantém o split e o desconto? Há limite de tentativas por cobrança, além do limite de 2 por hora com o mesmo cartão?
+
+27. Token de pagamento feito no cartão de débito
+Contexto: quando a conta aceita o débito, a fatura de uma cobrança CREDIT_CARD também oferece o cartão de débito.
+Perguntas: se o paciente pagar no débito, o GET /v3/payments/{id} devolve creditCardToken? Esse token serve para cobranças seguintes no crédito? Como saber, na resposta, se foi pago no débito?
+
+28. Cartão vencido, trocado ou cancelado
+Perguntas: quando o cartão do paciente vence ou é reemitido pelo banco, o token continua valendo (o Asaas tem atualização automática do cartão)? Há algum aviso (webhook) de token inválido, ou só a recusa na cobrança? O motivo da recusa vem na cobrança (qual campo)?
+
+29. A cobrança com token: quando é cobrada
+Perguntas: uma cobrança CREDIT_CARD criada com creditCardToken é cobrada na hora da criação, qualquer que seja o dueDate? Dá para criá-la antes e o Asaas cobrar só no vencimento? O desconto (discount) vale na cobrança com token criada no dia do vencimento?
+
 24. Autorização do estorno de cartão pela API
 Contexto: em 16/11 vocês nos disseram que a autorização (token de ações críticas) é exigida no estorno quando o titular tem o token ativo, inclusive pela API. No sandbox, em 04/12/2026, pela conta principal: o estorno do Pix ficou aguardando a autorização (AWAITING_CRITICAL_ACTION_AUTHORIZATION), mas os estornos do cartão à vista e do parcelado (com value igual ao valor pago) saíram na hora, sem pedir autorização.
 Perguntas: na produção, o estorno de cartão pela API pede a autorização do titular, como o do Pix? Por que o do cartão não pediu no sandbox? Existe aviso (webhook) enquanto o estorno espera a autorização?

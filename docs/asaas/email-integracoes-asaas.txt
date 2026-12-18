@@ -32,6 +32,14 @@ Vamos usar a autorização com pagamento imediato (POST /v3/pix/automatic/author
 
 25. Vencimento das cobranças da autorização: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? (A lista de motivos de recusa traz DUE_DATE_MISMATCH.) Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro.
 
+26. Nova tentativa no cartão com token: no cartão recorrente, criamos a cobrança CREDIT_CARD com creditCardToken no vencimento. Se for recusada, a cobrança aceita nova tentativa com o mesmo token (por exemplo, POST /v3/payments/{id}/payWithCreditCard), ou é preciso cancelar e criar outra? A nova tentativa mantém o split e o desconto? Há limite por cobrança, além de 2 por hora com o mesmo cartão?
+
+27. Token de pagamento no débito: se o paciente pagar a fatura CREDIT_CARD no cartão de débito, o GET /v3/payments/{id} devolve creditCardToken? Ele serve para cobranças seguintes no crédito? Como saber que foi pago no débito?
+
+28. Cartão vencido ou reemitido: o token continua valendo (há atualização automática do cartão)? Há aviso de token inválido, ou só a recusa? Em que campo vem o motivo da recusa?
+
+29. Quando a cobrança com token é cobrada: na criação, qualquer que seja o dueDate, ou dá para criá-la antes e o Asaas cobrar só no vencimento? O desconto vale na cobrança com token criada no dia do vencimento?
+
 PARTE 2 — CARTÃO DE DÉBITO
 
 1. Débito no parcelamento: a fatura de um parcelamento no cartão (installmentCount) oferece a opção de débito? Se o pagador escolher o débito, o que acontece com as parcelas (vira um pagamento só, à vista?) e com o split de cada parcela?

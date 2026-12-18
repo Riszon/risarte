@@ -7405,3 +7405,117 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 **O número:** a 4039, reservada no `CLAUDE.md` do `main`.
 
 **A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
+
+## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PLANO (18/12/2026; nada construído)
+
+Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o token com a cobrança criada pelo riSZon), 24.10.4 (sem IP; o item "Tokenização liberada") e 24.10.10. **Não depende do Pix Automático**: usa o caminho genérico das cobranças (4018) e o cartão que já existe (4031). Pode ser construída antes das entregas 1 a 3, se o dono quiser (decisão 1).
+
+### 29.1 Como é hoje (levantado em 18/12/2026)
+
+- **Onde o "cartão recorrente" (`credito_recorrente`) é gravado:**
+  - **PPR+:** é o meio que a tela de venda já traz marcado;
+  - **Ortodontia:** no acordo da venda, no caso e no lote;
+  - **plano de tratamento:** na negociação do consultor;
+  - **venda direta da regra nova:** não é oferecido;
+  - **Empresarial:** não usa.
+- **Em nenhum lugar ele vira cobrança no Asaas:** a mensalidade ou a parcela fica "esperando" e é cobrada por fora pela unidade, com a baixa à mão; a emissão à mão é recusada (`METHOD_NOT_SUPPORTED`).
+- **O cartão à vista pelo link** (`CREDIT_CARD`) já é emitido: o paciente digita o cartão na fatura do Asaas, e **o cartão nunca passa pelo riSZon** (há um teste que proíbe os campos do cartão nas telas). O riSZon **não lê nem guarda** o token; não existe tabela de token.
+- **A baixa do cartão** acontece na confirmação (`PAYMENT_CONFIRMED`); o recebimento (`PAYMENT_RECEIVED`) só liquida.
+- **A recusa do cartão** (4031) é contada por cobrança e avisa o Gerente e quem fechou a venda a partir da 2ª; a cobrança não muda de situação. **O estorno do cartão** tem o limite de 365 dias (4031).
+- **A validade do cartão:** não há nada no riSZon (nem aviso de cartão vencendo).
+- **A prontidão da unidade na Central** tem 11 itens; "Tokenização liberada" ainda não existe.
+
+### 29.2 O desenho
+
+**1. O meio.** O "cartão recorrente" que já existe passa a ser cobrado pelo Asaas no PPR+, na Ortodontia e no plano de tratamento (só na regra nova), **com a chave da unidade ligada**. Venda direta e Empresarial ficam fora (decisão 5).
+
+**2. A chave da unidade e a prontidão.**
+- Central › Cobranças automáticas ganha "**Cartão recorrente a partir de…**", separada das outras chaves.
+- Na prontidão da unidade entra o item **"Tokenização liberada"**, marcado pelo Admin Master quando o Asaas liberar a conta; exigido **só** para ligar esta chave (24.10.4).
+- **A conferência sozinha:** no 1º cartão pago da unidade, se o Asaas não devolver o token, o riSZon desmarca o item, avisa o Admin Master ("a tokenização não está liberada nesta conta") e a cobrança seguinte daquele contrato sai pelo link de novo.
+
+**3. O 1º pagamento (a captura do token).**
+- A 1ª cobrança do contrato com cartão recorrente sai como **cartão pelo link** (o paciente digita o cartão na fatura do Asaas, como hoje):
+  - **PPR+:** a 1ª mensalidade, que nasce na assinatura do contrato e sai na hora; a baixa dela ativa a adesão, como no boleto e no Pix;
+  - **Ortodontia:** a 1ª mensalidade do lote, quando entra na janela;
+  - **plano de tratamento:** a 1ª parcela no cartão recorrente (a entrada pode ter meio próprio).
+- **Na confirmação,** o riSZon consulta a cobrança no Asaas (`GET /v3/payments/{id}`) e guarda o **token**, a **bandeira** e os **4 últimos dígitos**. **O número do cartão nunca passa pelo riSZon.**
+- **Diferente do Pix Automático, esta 1ª cobrança leva o split** (é uma cobrança comum): nada vai "a cobrar".
+- **Pago no débito** (quando a unidade aceita o débito na fatura, 4026), **ou sem token na resposta:** o pagamento vale, a cobrança seguinte sai pelo link de novo, e a tela mostra "o cartão não ficou guardado" (decisão 6).
+
+**4. As cobranças seguintes.**
+- **No dia do vencimento,** na rotina das 7h, o riSZon cria a cobrança no Asaas com o token (`creditCardToken`, sem o cartão e **sem IP**, 24.10.4), com o valor, o desconto e o split do dia. O cartão é cobrado na hora (decisão 2).
+- **Por que no vencimento e não antes:** a cobrança com token é cobrada na criação; criada antes, o paciente pagaria antes do vencimento. A rotina de 15 dias continua valendo para os outros meios.
+- **O paciente vê** a cobrança na fatura do cartão; o riSZon manda o recibo pelo aviso do Asaas, como hoje.
+
+**5. A recusa.**
+- **Novas tentativas com o mesmo cartão nos dias 2, 4 e 6** depois do vencimento (as mesmas do Pix Automático, 24.9 item 5), sempre uma por dia, dentro do limite do Asaas (2 tentativas por hora com o mesmo cartão). Como tentar de novo numa cobrança recusada depende da pergunta 26.
+- **Ortodontia e plano de tratamento com desconto ou benefício:** as tentativas saem pelo valor do vencimento; recusada a 3ª, o valor cheio (sem o benefício, com multa e juros), como no Pix Automático (24.9 item 3 e 28.2 item 5).
+- **Esgotadas as tentativas:** o riSZon cancela a cobrança do cartão e emite um **Pix avulso** pelo link, pelo caminho de hoje, e manda ao cliente junto com "**Trocar o cartão**" (decisão 3). A fatura de cartão não aceita Pix, por isso a troca.
+- **O PPR+ suspende aos 30 dias** como hoje: as tentativas terminam no 6º dia, sem conflito.
+- O aviso da recusa de hoje (4031) continua; a partir da 2ª recusa da mesma cobrança, a unidade é avisada (item 9).
+
+**6. "Trocar o cartão".**
+- Na adesão, no caso, na negociação e na ficha: "**Mandar o link para trocar o cartão**". A **próxima cobrança** do contrato sai como cartão pelo link; paga, o token novo substitui o antigo (o antigo fica guardado como substituído, para a auditoria).
+- **Não existe tela para digitar o cartão no riSZon** (a regra do cartão: o cartão nunca passa pelo riSZon).
+- **O cartão venceu:** o riSZon não sabe a validade; o Asaas recusa, e o caminho é o da recusa (item 5). Se o Asaas atualizar o cartão sozinho (pergunta 28), nada muda.
+
+**7. Quem já tem cartão recorrente (cobrado por fora hoje).**
+- Quando a unidade liga a chave, a tela mostra a lista dos contratos com cartão recorrente (PPR+, Ortodontia, plano) e pede, **para cada um ou para todos**, a confirmação "**Cancelei a cobrança recorrente fora do riSZon**" (a recorrência da maquininha ou de outro sistema), **para não cobrar em dobro** (decisão 4).
+- Confirmado, a próxima mensalidade ou parcela daquele contrato sai como cartão pelo link (a captura do token), e a unidade avisa o cliente. Sem a confirmação, o contrato continua por fora.
+
+**8. O fim, a pausa e a troca de unidade.**
+- **Adesão cancelada, caso finalizado ou interrompido, distrato, plano cancelado:** as cobranças vivas são canceladas como hoje, e **o token é desativado** (nenhuma cobrança nova usa).
+- **PPR+ suspenso:** o token fica; na reativação, as cobranças voltam a usar o token.
+- **Renegociação do plano:** o pagador e a conta são os mesmos; as parcelas novas no cartão recorrente usam o mesmo token.
+- **Troca de unidade:** o token só vale na conta que o criou (24.10.1, item 9). **PPR+:** a adesão nova na unidade nova começa pelo link (o aviso na tela, como no Pix Automático). **Ortodontia:** não há transferência de caso. **Plano de tratamento:** as parcelas e o token seguem na unidade de origem (28.2 item 9).
+
+**9. Os avisos:** à **Recepção e ao Gerente** da unidade; no plano de tratamento, também a **quem fechou a venda** (como nas entregas 2 e 3). Avisos: o cartão não ficou guardado, a recusa esgotada (com o Pix avulso mandado), o token trocado, a tokenização não liberada (ao Admin Master).
+
+**10. O estorno e a contestação:** sem mudança. Cada cobrança do cartão recorrente é uma cobrança de cartão à vista: o estorno de até 365 dias (4031) e a contestação de hoje valem para ela.
+
+**11. As telas.**
+- **Venda** (PPR+, acordo da Ortodontia, negociação do plano): o cartão recorrente passa a dizer "o 1º pagamento é pelo link; os seguintes são cobrados no cartão guardado, no dia do vencimento".
+- **Adesão, caso, negociação e ficha:** "Cartão guardado: Visa final 1234 · desde dd/mm", a próxima cobrança, as recusas e as tentativas, "Mandar o link para trocar o cartão".
+- **Central:** a chave da unidade, o item "Tokenização liberada" e a lista de quem entra.
+
+**12. O termo de privacidade:** ganha uma frase: "No cartão recorrente, o cartão fica guardado no Asaas; o riSZon guarda só um código (token), a bandeira e os 4 últimos dígitos, e o usa para cobrar as mensalidades e parcelas no vencimento." O PDF é gerado de novo.
+
+### 29.3 Os dados (uma migração)
+
+- **`card_tokens`:** a conta, o cliente do Asaas, o pagador, o contrato de origem (adesão, caso, negociação), o **token guardado no cofre do Supabase** (como a chave de API da unidade), a bandeira, os 4 últimos dígitos, a situação (ativo, substituído, desativado) e as datas.
+- **`charges`:** a ligação com o token e o número da tentativa.
+- **`gateway_auto_charge_units`:** a data "cartão recorrente a partir de…".
+- **`gateway_accounts`:** a marca "Tokenização liberada" (quem marcou, quando) e o item na prontidão.
+- **Sem mudar a regra do banco dos meios:** `credito_recorrente` continua o valor gravado.
+
+### 29.4 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: a 1ª mensalidade do PPR+ pelo link (ativa a adesão e guarda o token), a cobrança no vencimento com o token e o split, a recusa e as 3 tentativas, o valor cheio e o Pix avulso, a troca do cartão, o pago no débito sem token, o cancelamento desativando o token, a chave da unidade com a confirmação da recorrência antiga.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista.
+- **Sandbox (dá para provar quase tudo):** a captura do token pela fatura com o cartão de teste, a cobrança com o token e o split, a recusa com o cartão de teste de recusa, a nova tentativa (pergunta 26), o token de uma conta usado em outra (deve recusar).
+- **Homologação:** uma adesão de PPR+ de teste com o cartão do dono, por 2 meses; o estorno das duas.
+- **Testes:** a guarda de hoje (os campos do cartão proibidos nas telas) continua passando.
+
+### 29.5 O que trava
+
+1. **A tokenização liberada** nas contas de Cambé e Londrina (o dono pediu ao Asaas).
+2. **As perguntas 26 a 29** (a nova tentativa, o débito, a atualização do cartão, a cobrança com token no vencimento).
+3. O "pode" do dono.
+
+### 29.6 Tamanho e números
+
+- **Média:** o caminho das cobranças já existe; entram o token, a cobrança no vencimento, as tentativas, a troca do cartão, a chave, a prontidão e as telas de três produtos.
+- **Uma migração**, a próxima livre do Asaas na aprovação (hoje a 4040; reservada no `CLAUDE.md` na aprovação).
+- Mexe em telas do PPR+, da Ortodontia e do comercial (frentes do core): sem sessão ativa nelas hoje.
+
+### 29.7 Decisões para o dono
+
+1. **A ordem:** como não depende do Pix Automático, o cartão recorrente pode vir **antes** das entregas 1 a 3 (o PPR+ já vende com ele marcado, e a tokenização deve sair antes da liberação do Pix Automático). Constrói primeiro o cartão recorrente, ou mantém a ordem (por último)?
+2. **A cobrança com o token no dia do vencimento** (às 7h)?
+3. **A recusa:** 3 novas tentativas (dias 2, 4 e 6) com o mesmo cartão; depois, o Pix avulso pelo link (com o valor cheio onde há desconto ou benefício) e o link para trocar o cartão?
+4. **Quem já tem cartão recorrente** só entra depois de a unidade confirmar que cancelou a recorrência fora do riSZon (contrato a contrato ou todos de uma vez)?
+5. **Onde vale:** PPR+, Ortodontia e plano de tratamento (regra nova); venda direta e Empresarial ficam fora?
+6. **Pago no débito ou sem token:** a cobrança seguinte sai pelo link de novo, com o aviso "o cartão não ficou guardado"?
+7. **Os avisos** à Recepção e ao Gerente; no plano, também a quem fechou a venda?
+8. **A frase nova no termo de privacidade** (item 12)?
