@@ -7577,3 +7577,71 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 **4. As provas.** No sandbox: criar uma assinatura com cartão de teste pelo painel, pagar a 1ª, trazer para o riSZon (o token lido, a assinatura cancelada, a mensalidade seguinte cobrada com o token e o split). No ensaio do treino: a carência contada de `member_since`, a adesão trazida fora da comissão.
 
 **5. Decisões aprovadas junto com o pedido ("Sim, acrescente", 18/12/2026):** a data original para a carência, e a passagem da assinatura com o riSZon cancelando a assinatura no Asaas. **Proposto, a confirmar na construção:** a adesão trazida não conta como venda nova para a comissão.
+
+## 30. "Membro do PPR+ desde": trazer para o riSZon quem já era do PPR+ — PLANO (18/12/2026; nada construído)
+
+Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), não do Asaas: a migração é da faixa do core e a versão é a `APP_VERSION`. Não depende de nenhuma entrega do Asaas e pode ser construído já (decisão 1).
+
+### 30.1 Como é hoje (levantado em 18/12/2026)
+
+- **A adesão ativa** quando a unidade marca "Contrato assinado" e "1ª mensalidade confirmada"; o riSZon grava `activated_at` com a **data de hoje** (`pprCloseStep`, `src/app/(app)/ppr/actions.ts`).
+- **A data de ativação é usada em quatro coisas:**
+  1. **a carência dos benefícios:** conta de `activated_at` (`benefitAvailability`, `src/lib/ppr/rules.ts`; a maior entre a carência do plano e a do benefício);
+  2. **a venda:** o Painel do PPR+ conta como "adesão nova" a ativada no período, e a meta "Adesões ao PPR+" conta pela data de ativação e por quem vendeu (`sold_by`, a pessoa que cadastrou) (`ppr_adhesions` nas Metas, 0318/0427). A transferência de unidade já fica de fora (`transferred_from_id`);
+  3. **o que o cliente e a equipe veem:** "Ativo desde" (Painel, adesão), "ativo desde" (validar o cartão), "Beneficiário desde" (cartão do beneficiário), "desde" (selo do cliente);
+  4. **a 1ª mensalidade:** na unidade ligada, assinado o contrato de boleto ou Pix, a 1ª mensalidade nasce e sai na hora (4018).
+- **Não existe** jeito de registrar quem já era membro: cadastrar hoje recomeça a carência, conta como venda nova (no Painel e na meta, para quem cadastrou) e, no boleto ou Pix com a unidade ligada, gera uma mensalidade na hora, que o cliente pode já ter pago fora.
+
+### 30.2 O desenho
+
+**1. O cadastro "Já é membro".** No cadastro da adesão, a caixa "**Este cliente já era do PPR+ (adesão feita fora do riSZon)**", só para o Gerente e o Admin Master. Marcada, pede:
+- **"Membro do PPR+ desde"** (a data do contrato original; não pode ser futura);
+- **o motivo** (texto curto; ex.: "assinatura do Asaas desde 2025");
+- **o contrato assinado** anexado (o que já existe).
+
+**2. A ativação.** A adesão trazida ativa só com o contrato anexado: o "1ª mensalidade confirmada" é marcado sozinho, com a nota "paga fora do riSZon antes de trazer" (decisão 5). `activated_at` continua a data de hoje (quando entrou no riSZon).
+
+**3. A carência:** conta de "Membro desde" quando existir; sem ele, de `activated_at`, como hoje (decisão 3). Vale para o titular e os dependentes que vieram junto; o dependente incluído depois segue a regra de hoje.
+
+**4. Não é venda nova** (decisão 4):
+- fica fora das "adesões novas" do Painel e da meta "Adesões ao PPR+" (como a transferência);
+- quem cadastrou fica registrado (`sold_by`), mas não ganha a adesão na meta;
+- entra normalmente no estoque (ativos, vidas) e na receita das mensalidades.
+
+**5. A 1ª mensalidade:** a adesão trazida **não gera mensalidade na assinatura do contrato**. A cobrança pelo riSZon começa na geração normal do mês seguinte (boleto ou Pix com a unidade ligada); no cartão recorrente, continua por fora até a entrega 4 (e a passagem da assinatura, 29.9). A tela avisa: "o riSZon cobra a partir da mensalidade de mm/aaaa; confira que o cliente não vai pagar essa também fora".
+
+**6. O que se vê:**
+- **cartão do beneficiário, validar o cartão, selo do cliente, Painel:** "Membro desde dd/mm/aaaa" (a data original);
+- **a adesão:** "Membro desde dd/mm/aaaa · no riSZon desde dd/mm/aaaa · trazida por Fulano (motivo)";
+- **a lista de novos beneficiários:** aparece com o selo "trazido de fora".
+
+**7. Corrigir depois** (decisão 6): numa adesão já ativa, o Gerente e o Admin Master podem marcar "**Já era membro desde…**" (para quem for cadastrado antes deste recurso existir, ou por engano). A meta do mês em que a adesão foi ativada perde essa adesão. Desmarcar ou mudar a data: só o Admin Master. Tudo com auditoria (quem, quando, de, para, motivo).
+
+### 30.3 Os dados (uma migração do core)
+
+- `ppr_memberships`: `member_since` (data), `brought_reason`, `brought_by`, `brought_at`; regra do banco: `member_since` não futura e não depois de `activated_at`.
+- **A meta "Adesões ao PPR+":** a função das Metas (a versão mais recente, 0427) passa a ignorar a adesão com `member_since`, como já ignora a transferida (a mesma regra do Painel, AP70).
+- **A 1ª mensalidade:** o gatilho `ppr_memberships_first_fee` (4018) não gera a mensalidade quando `member_since` existe.
+- **Uma função** `ppr_membership_mark_brought(id, data, motivo)` para marcar e corrigir, com as permissões e a auditoria.
+
+### 30.4 As provas
+
+- **Testes de unidade:** a carência contada de `member_since` (com e sem), a regra de "adesão nova" do Painel.
+- **Ensaio no treino**, em transação desfeita, provado quebrando: a adesão trazida ativa só com o contrato, não gera a 1ª mensalidade, fica fora da meta, aparece no estoque; a correção depois tira da meta; quem não é Gerente nem Admin Master é recusado; data futura é recusada.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha.
+- **Na tela, logado:** cadastrar uma adesão trazida no treino e ver o cartão e o benefício sem carência.
+
+### 30.5 Tamanho, número e o que trava
+
+- **Pequeno:** um campo, uma caixa no cadastro, uma ação de correção, três regras (carência, meta, 1ª mensalidade) e os textos.
+- **Uma migração do core**, a próxima livre no `main` na construção (hoje a **0448**; conferir antes, porque o core é usado por várias sessões).
+- **Trava:** só o "pode" do dono.
+
+### 30.6 Decisões para o dono
+
+1. **Construir já**, separado do cartão recorrente (para a unidade cadastrar os clientes de fora sem perder a carência)?
+2. **Só o Gerente e o Admin Master** cadastram a adesão trazida, com a data, o motivo e o contrato?
+3. **A carência conta da data original**, para o titular e os dependentes que vieram junto?
+4. **Não é venda nova:** fora das adesões novas do Painel e da meta, sem crédito na meta para quem cadastrou?
+5. **Ativa só com o contrato** (o 1º pagamento marcado sozinho como "pago fora")?
+6. **Corrigir depois:** marcar "Já era membro desde…" numa adesão já ativa (Gerente e Admin Master); desmarcar ou mudar a data, só o Admin Master?
