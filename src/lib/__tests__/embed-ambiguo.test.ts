@@ -25,6 +25,11 @@ const AMBIGUOS: { origem: string; destino: string }[] = [
   { origem: "bank_transactions", destino: "profiles" },
   // payables já tinha created_by e approved_by; a 0372 deu cancelled_by.
   { origem: "payables", destino: "profiles" },
+  // 5001 (AP231): doc_versions.document_id → doc_documents E
+  // doc_documents.current_version_id → doc_versions. O "Abrir arquivo" do
+  // Documentos respondia "Arquivo não encontrado" para todo arquivo.
+  { origem: "doc_versions", destino: "doc_documents" },
+  { origem: "doc_documents", destino: "doc_versions" },
 ];
 
 function arquivos(dir: string): string[] {
@@ -45,7 +50,9 @@ describe("embed ambíguo (2ª ligação para a mesma tabela)", () => {
 
   for (const { origem, destino } of AMBIGUOS) {
     it(`${origem} → ${destino} sempre com o nome da ligação`, () => {
-      const semNome = new RegExp(`\\b${destino}\\(`); // "profiles(" sem "!"
+      // "profiles(" ou "profiles (" sem "!": o espaço não desfaz a ambiguidade
+      // (AP231 passou pela régua antiga por causa dele).
+      const semNome = new RegExp(`\\b${destino}\\s*\\(`);
       const achados: string[] = [];
       let consultas = 0;
       for (const { p, t } of fontes) {
