@@ -431,8 +431,8 @@ Syncthing se comportarem de forma estranha.**
   `em_implantacao` (fora da nota até `doc_settings.people_count_from`).
   ⚠️ O sigilo "pessoal" tem permissão própria (`pessoas_ver`); as duas
   permissões novas nascem sem papel. ⚠️ PES-18 = confidencialidade, PES-19 =
-  vínculo na ficha. Ensaio 59/59, desfeito; ✅ 5007 no TREINO; ⏳ produção
-  com o dono. Não visto na tela. Depois: DOC5b (5008: equipamentos, SAN-04,
+  vínculo na ficha. Ensaio 59/59, desfeito; ✅ 5007 no TREINO e na PRODUÇÃO (o
+  dono, 18/12/2026, "resultado esperado"; conferido de fora). Não visto na tela. Depois: DOC5b (5008: equipamentos, SAN-04,
   painéis).
 
 - 🟡 **DOC4b (adoção, pergunta, Série no checklist, leitura nos painéis) no

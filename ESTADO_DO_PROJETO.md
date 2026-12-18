@@ -44,7 +44,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > documentos e o sigilo "pessoal" com permissão própria. Nasce **em
 > implantação** (não muda a nota) e com as permissões desligadas. Detalhe,
 > avisos para a próxima sessão e provas em `docs/documentos/ESTADO.md`.
-> ✅ 5007 no treino; ⏳ produção com o dono. Não visto na tela.
+> ✅ 5007 no treino e na produção (o dono, 18/12/2026; conferido de fora). Não visto na tela.
 
 > ## 🧭 0.522.1 — POPs: QUEM ERRA A PERGUNTA RELÊ (17/12/2026; sem migração; Documentos 0.5.1; AP233)
 >

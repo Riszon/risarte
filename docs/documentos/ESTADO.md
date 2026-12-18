@@ -81,8 +81,7 @@ painéis) usa a 5008.
 - ✅ 5007 aplicada no **TREINO** (18/12/2026; conferência 3 · 14 · 7 · 2 ·
   true · false · true). Na Unidade Teste: 12 linhas em implantação, nota
   igual à de antes.
-- ⏳ **Produção: o dono roda.** O código novo aguenta sem a 5007 (as telas
-  novas dizem "ainda não disponível").
+- ✅ 5007 na **PRODUÇÃO** (o dono, 18/12/2026, "resultado esperado"; conferido de fora: sem login as seis portas novas e a interna `_doc_people_rows` recusam com "permission denied"; uma função inexistente, de controle, responde "não encontrada").
 - **Não visto na tela** (a nuvem só abre o treino publicado, depois do
   `main`).
 
