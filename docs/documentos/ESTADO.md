@@ -4,7 +4,7 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
-## Correção — o arquivo enviado não abria (Documentos 0.4.2, core 0.521.3, sem migração; AP231, relato OC-00057)
+## Correção — o arquivo enviado não abria (Documentos 0.5.1, core 0.522.1, sem migração; AP231, relato OC-00057)
 
 **Relato do Admin Master (produção, 17/12/2026, DOC-000018):** depois do upload,
 o documento não abria, não aparecia e não baixava. Repetido no treino
@@ -19,6 +19,110 @@ doc_documents leva o nome da ligação** — régua `embed-ambiguo.test.ts`
 (o par entrou; ela passou a pegar também `tabela (` com espaço, que deixava o
 caso escapar; provada: sem a correção acusa `actions.ts`). Abrir já grava
 `view` em `audit_logs`; "baixar" é o mesmo link.
+
+## DOC4b — a unidade adota, a pergunta de verificação, a Série no checklist e a leitura nos painéis (Documentos 0.5.0, core 0.522.0, migração 5006)
+
+Plano: `DOC4-PLANO.md`, seções 4.2, 6, 7 e 8 (G4, G7, G9, G12 parte 2). A
+migração prevista era a 5005; ela foi usada na correção do AP229, e a DOC4b
+virou a **5006**.
+
+### O que existe
+
+- **Adoção (G4):** `doc_norm_adoptions` (por revisão e unidade, só cresce) e
+  `doc_norm_adopt`. Quem adota: a permissão nova
+  `acao.documentos.normativos_adotar`, **na unidade**, que **nasce sem papel**
+  (D2; o plano sugere Gerente e Franqueado). Vale a adoção de uma revisão
+  **igual ou mais nova que a última que exigiu leitura** (`_doc_norm_adopted`):
+  correção não pede adoção nova. Orientação para pacientes não se adota.
+- **Complemento "Na unidade":** `doc_norm_unit_notes` (uma por normativo e
+  unidade, auditada) e `doc_norm_set_unit_note`; texto vazio tira. Aparece a
+  quem lê no fim do texto (`doc_norm_read_view` devolve `unit_name` e
+  `unit_note` da unidade da pessoa). O texto da rede não muda.
+- **Pergunta de verificação (G7):** colunas `check_question`, `check_options`,
+  `check_answer` na revisão (check de 5–500 letras, 2–6 opções, resposta entre
+  elas); `doc_norm_set_question` no rascunho; **obrigatória no envio quando o
+  tipo é peso 5** (`QUESTION_REQUIRED`), opcional nos outros; a revisão nova
+  leva a pergunta; publicada, não muda (guarda recriada). Quem lê recebe a
+  pergunta sem a resposta; quem escreve lê a resposta por
+  `doc_norm_draft_question`. Confirmar: `doc_norm_confirm_reading(rev,
+  resposta)` registra cada tentativa em `doc_norm_read_attempts` (só cresce) e
+  devolve `ok = false` quando erra (não é erro: o registro precisa ficar). A
+  porta antiga `doc_norm_confirm_read` continua para documento sem pergunta e
+  pede a resposta (`ANSWER_REQUIRED`) quando há.
+- **SAN-03 pelos normativos (G9):** `_doc_norm_serie_summary`; na
+  `_doc_checklist_raw` (recriada a partir da 5004), a linha `SAN-03` fica
+  **em dia** quando todos os normativos da Série (não retirados) estão
+  publicados para a unidade, adotados e com a revisão em dia; **vencido**
+  quando todos foram adotados e algum está com a revisão vencida; senão segue
+  o papel (pendente/devolvido/vencido). **O papel que vale continua valendo**
+  (em dia, a vencer, em renovação). A linha diz quantos e quais faltam.
+- **A revisão vencida na nota (G9):** um segundo `return query` da
+  `_doc_checklist_raw` traz **uma linha por TIPO normativo** com algo
+  publicado para a unidade: em dia, ou vencido quando algum está com a
+  revisão vencida; `valid_until` = a próxima revisão; sem documento. Entra na
+  nota com o peso do tipo. A rotina diária não manda aviso por essas linhas
+  (o de revisão já sai da 5004). Leitura pendente não entra na nota.
+- **SAN-04:** continua fora do checklist (é por trabalhador; DOC5). A tela
+  mostra a **ciência da equipe sobre a Série** como percentual de leitura dos
+  normativos da Série (`cienciaDaSerie`).
+- **Painéis:** `doc_norm_unit_view`, `doc_norm_unit_reading` (por função,
+  pares pessoa × documento), `doc_norm_unit_late`, `doc_norm_unit_choices`
+  (quem vê: módulo, adotar ou escrever/aprovar), `doc_norm_network_by_unit` e
+  `doc_norm_network_by_norm` (painel da rede, com o alcance), `doc_norm_units`
+  (ficha do normativo). A conta de pares mora em `_doc_norm_all_targets`
+  (o prazo de 15 dias da 5004).
+- **Fotografia:** `doc_score_snapshots` ganhou `reading_total`,
+  `reading_done`, `reading_late` e `adoptions_missing`, preenchidas por
+  `_doc_snapshot_all` (recriada) numa passada só; erro aí não desfaz as notas.
+- **Telas:** `/documentos/normativos/unidade` (POPs na unidade: números,
+  leitura por função, atrasados, documentos com Adotar e Na unidade); a
+  pergunta na ficha (`pergunta.tsx`) e na leitura (`confirmar.tsx`: errou,
+  volta ao topo e exige rolar até o fim de novo); "Nas unidades: adoção e
+  leitura" na ficha; cartão no Painel da unidade; dois quadros no Painel da
+  rede; no checklist a linha normativa não tem Enviar/Responsável/Não se
+  aplica e leva aos POPs na unidade. Manual 13i.1 a 13i.5; EV-426.
+
+### ⚠️ Regras para quem mexer
+
+- **Ao recriar `_doc_checklist_raw`, partir da 5006** (a Série e as linhas
+  normativas). Ao recriar `_doc_snapshot_all`, `doc_norm_submit`,
+  `doc_norm_new_revision`, `doc_norm_confirm_read`, `doc_norm_read_view` ou
+  `_doc_norm_revision_guard`, partir da 5006.
+- **A resposta certa nunca sai na leitura** (`doc_norm_read_view` não tem
+  `check_answer`; régua em `documentos-doc4b.test.ts`).
+- **Resposta errada não levanta erro**: um `raise` desfaria a tentativa.
+- As regras de linha das tabelas novas chamam só `doc_norm_i_edit()` (AP229).
+
+### Provas
+
+- Ensaio no treino em transação desfeita: **43/43** (sem login recusa; crítico
+  sem pergunta não envia; pergunta ruim recusada; a ASB não lê a resposta;
+  errar registra sem confirmar, acertar confirma; tentativa não se edita; sem
+  a permissão não adota; adotar duas vezes não duplica; não adota fora do
+  público; complemento lido pela ASB e não editável por ela; painéis da
+  unidade, da rede e da ficha com a recusa a quem não pode; correção mantém a
+  adoção, revisão que pede leitura pede adoção nova; pergunta publicada não
+  muda; SAN-03 em dia pela Série e vencido com a revisão vencida; Londrina
+  fora do público continua pendente; a nota conta os dois vencidos;
+  fotografia com a leitura; rotina diária sem erro).
+- **Prova de quebra:** com a conferência da resposta e a regra da revisão
+  arrancadas, o ensaio reprova 3. `documentos-doc4b.test.ts` (22) provado
+  quebrando: com o código da Série e o limite de opções trocados, 3 reprovam.
+- ✅ 5006 gravada no TREINO (17/12/2026; conferência 3·3·0·3·1·false).
+- ✅ 5006 na PRODUÇÃO (o dono, 17/12/2026, "resultado esperado"; conferido de
+  fora: sem login `doc_norm_adopt`, `doc_norm_unit_view`,
+  `doc_norm_confirm_reading`, `doc_norm_unit_choices` e
+  `doc_norm_network_by_unit` recusam com 42501). Falta: PR e o teste na tela.
+
+### Limites declarados
+
+- A adoção nasce sem papel (D2): até o dono ligar, só o Admin Master adota.
+- Uma pessoa com função em duas unidades conta numa só (a mesma regra do
+  público da 5004).
+- Os painéis recalculam a leitura a cada abertura (uma passada por normativo
+  publicado). Com muitas unidades pode ficar lento: aí a leitura da rede deve
+  passar a ler a fotografia.
+- A pergunta é uma só por revisão, de múltipla escolha.
 
 ## DOC4a, correção — a ficha do normativo abria "página não encontrada" (Documentos 0.4.1, core 0.521.2, migração 5005; AP229)
 

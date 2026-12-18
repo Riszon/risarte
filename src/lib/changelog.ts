@@ -62,9 +62,9 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.521.3",
+    versao: "0.522.1",
     data: "2026-12-18",
-    // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.4.2).
+    // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.5.1).
     migracao: null,
     titulo: "Documentos da unidade: o arquivo enviado volta a abrir",
     mudancas: [
@@ -74,6 +74,43 @@ export const CHANGELOG: Versao[] = [
           "Em Documentos da unidade, o botão \"Abrir arquivo\" respondia \"Arquivo não encontrado\" mesmo com o arquivo enviado. Agora o arquivo abre numa aba nova, de onde também dá para baixar, e cada abertura fica registrada na Auditoria.",
         papeis: [],
         manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
+    versao: "0.522.0",
+    data: "2026-12-17",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5006, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "POPs e orientações: a unidade adota, a pergunta de verificação e a leitura nos painéis",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Nova tela POPs na unidade (botão no alto de Para ler): os documentos que a rede publicou para a unidade, o botão Adoto este documento na unidade e a seção Na unidade, para escrever o que só vale aí (ramal do plantão, onde fica o kit). A permissão de adotar nasce sem nenhuma função marcada.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Alguns documentos trazem uma pergunta no fim. Escolha a resposta e clique em Responder e confirmar; se errar, releia e tente de novo. A leitura só conta depois do acerto.",
+        papeis: "todos",
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No checklist, a Série de Boas Práticas fica em dia quando os documentos da Série estão publicados para a unidade, adotados e com a revisão em dia. Os POPs publicados para a unidade aparecem no checklist e a revisão vencida entra na nota.",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "A leitura da equipe aparece no Painel da unidade (por função e quem está atrasado), no Painel da rede (por unidade e os documentos com pior leitura) e na ficha de cada documento (adoção e leitura por unidade).",
+        papeis: [],
+        manual: "13i. POPs e orientações: ler e confirmar",
       },
     ],
   },

@@ -42,6 +42,11 @@ type Visao = {
   li: boolean;
   read_at: string | null;
   since: string | null;
+  check_question: string | null;
+  check_options: string[] | null;
+  attempts: number | null;
+  unit_name: string | null;
+  unit_note: string | null;
 };
 
 /**
@@ -113,6 +118,13 @@ export default async function LerDocumentoPage({ params }: { params: Promise<{ c
               <Blocos blocos={blocos} />
             </article>
           )}
+          {v.unit_note && (
+            <section className="space-y-1 rounded-xl border border-sky-500/40 bg-sky-500/5 p-4 text-sm">
+              <h2 className="font-semibold">Na unidade{v.unit_name ? `: ${v.unit_name}` : ""}</h2>
+              <p className="text-xs text-muted-foreground">Complemento escrito pela unidade. O texto acima é o da rede.</p>
+              <p className="whitespace-pre-wrap">{v.unit_note}</p>
+            </section>
+          )}
           <ConfirmarLeitura
             codigo={v.code}
             revisionId={v.revision_id}
@@ -121,6 +133,9 @@ export default async function LerDocumentoPage({ params }: { params: Promise<{ c
             temTexto={blocos.length > 0}
             temArquivo={v.has_file}
             nomeDoArquivo={v.file_name}
+            pergunta={v.check_question}
+            opcoes={v.check_options}
+            tentativas={v.attempts ?? 0}
           />
         </CardContent>
       </Card>

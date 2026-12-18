@@ -236,6 +236,7 @@ export const TABELAS: Record<string, string> = {
   "public.doc_norms": "POP ou orientação da rede (normativo)",
   "public.doc_norm_audience_units": "Público de POP ou orientação",
   "public.doc_norm_revisions": "Revisão de POP ou orientação",
+  "public.doc_norm_unit_notes": "Complemento da unidade em POP ou orientação",
   "public.signature_templates": "Modelo de documento para assinatura",
   "public.signature_kits": "Kit de documentos para assinatura",
   "public.signature_kit_items": "Modelo do kit de assinatura",
