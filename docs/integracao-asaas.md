@@ -7578,7 +7578,7 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 
 **5. Decisões aprovadas junto com o pedido ("Sim, acrescente", 18/12/2026):** a data original para a carência, e a passagem da assinatura com o riSZon cancelando a assinatura no Asaas. **Proposto, a confirmar na construção:** a adesão trazida não conta como venda nova para a comissão.
 
-## 30. "Membro do PPR+ desde": trazer para o riSZon quem já era do PPR+ — PLANO (18/12/2026; nada construído)
+## 30. "Membro do PPR+ desde": trazer para o riSZon quem já era do PPR+ — APROVADO (18/12/2026; nada construído)
 
 Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), não do Asaas: a migração é da faixa do core e a versão é a `APP_VERSION`. Não depende de nenhuma entrega do Asaas e pode ser construído já (decisão 1).
 
@@ -7645,3 +7645,12 @@ Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), 
 4. **Não é venda nova:** fora das adesões novas do Painel e da meta, sem crédito na meta para quem cadastrou?
 5. **Ativa só com o contrato** (o 1º pagamento marcado sozinho como "pago fora")?
 6. **Corrigir depois:** marcar "Já era membro desde…" numa adesão já ativa (Gerente e Admin Master); desmarcar ou mudar a data, só o Admin Master?
+
+### 30.7 Aprovação
+
+**Aprovado pelo dono em 18/12/2026 ("Aprovo"), as 6 decisões como propostas em 30.6.** Nada construído.
+
+- Construir separado do cartão recorrente; é do core e não espera nenhuma entrega do Asaas.
+- **Número:** a próxima livre no `main` na construção. Em 18/12/2026 a última no `main` e em todas as branches remotas é a 0447, então seria a **0448**; conferir de novo antes de construir (o core é usado por várias sessões e não tem reserva no `CLAUDE.md`).
+- **Trava:** só o "pode" do dono para construir.
+- **Continua em aberto (29.9):** a proposta de a adesão trazida não contar para comissão.
