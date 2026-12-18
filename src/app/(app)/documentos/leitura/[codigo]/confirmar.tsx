@@ -77,11 +77,14 @@ export function ConfirmarLeitura(props: {
       if (!r.ok) return void toast.error(r.error);
       if (r.tentativas != null) setTentativas(r.tentativas);
       if (!r.certa) {
+        // Sobe de uma vez ANTES de exigir o fim de novo: com a subida suave,
+        // o observador renascia com o fim ainda à vista e liberava a pergunta
+        // sem a pessoa reler (achado no teste da 0.522.0 no treino).
+        window.scrollTo({ top: 0, behavior: "auto" });
         setErrou(true);
         setResposta(null);
         setChegouAoFim(false);
         toast.error("Resposta errada. Releia o documento e tente de novo.");
-        window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
       setErrou(false);

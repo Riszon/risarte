@@ -62,6 +62,22 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.522.1",
+    data: "2026-12-17",
+    // Sem migração (correção de tela do módulo Documentos).
+    migracao: null,
+    titulo: "POPs e orientações: quem erra a pergunta relê o documento",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na leitura de um documento com pergunta, depois de errar a resposta a pergunta voltava logo, sem precisar ler de novo. Agora a tela volta ao começo e a pergunta só reaparece depois de rolar o documento até o fim.",
+        papeis: "todos",
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+    ],
+  },
+  {
     versao: "0.522.0",
     data: "2026-12-17",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5006, DOCUMENTOS_MIGRATION).
