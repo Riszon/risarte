@@ -32,6 +32,10 @@ Vamos usar a autorização com pagamento imediato (POST /v3/pix/automatic/author
 
 25. Vencimento das cobranças da autorização: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? (A lista de motivos de recusa traz DUE_DATE_MISMATCH.) Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro.
 
+PARTE 2 — CARTÃO DE CRÉDITO RECORRENTE
+
+Vamos guardar o cartão pela tokenização (a liberação nas contas das unidades foi pedida ao comercial): o paciente paga a 1ª cobrança digitando o cartão na fatura do Asaas, lemos o creditCardToken pelo GET /v3/payments/{id} e criamos cada cobrança seguinte com o token e o split, sem remoteIp.
+
 26. Nova tentativa no cartão com token: no cartão recorrente, criamos a cobrança CREDIT_CARD com creditCardToken no vencimento. Se for recusada, a cobrança aceita nova tentativa com o mesmo token (por exemplo, POST /v3/payments/{id}/payWithCreditCard), ou é preciso cancelar e criar outra? A nova tentativa mantém o split e o desconto? Há limite por cobrança, além de 2 por hora com o mesmo cartão?
 
 27. Token de pagamento no débito: se o paciente pagar a fatura CREDIT_CARD no cartão de débito, o GET /v3/payments/{id} devolve creditCardToken? Ele serve para cobranças seguintes no crédito? Como saber que foi pago no débito?
@@ -42,7 +46,7 @@ Vamos usar a autorização com pagamento imediato (POST /v3/pix/automatic/author
 
 30. Token de uma assinatura criada no painel: há pacientes que pagam por uma assinatura com cartão criada no painel, na conta da unidade. O GET /v3/payments/{id} de uma cobrança paga dessa assinatura devolve o creditCardToken? Ele serve numa cobrança avulsa (POST /v3/payments, com split) do mesmo cliente e da mesma conta? Se o cartão foi digitado antes de a tokenização ser liberada, o token existe? Cancelar a assinatura invalida o token?
 
-PARTE 2 — CARTÃO DE DÉBITO
+PARTE 3 — CARTÃO DE DÉBITO
 
 1. Débito no parcelamento: a fatura de um parcelamento no cartão (installmentCount) oferece a opção de débito? Se o pagador escolher o débito, o que acontece com as parcelas (vira um pagamento só, à vista?) e com o split de cada parcela?
 
@@ -58,7 +62,7 @@ PARTE 2 — CARTÃO DE DÉBITO
 
 7. Custo do estorno: os R$ 5,00 do estorno no débito são cobrados no pedido ou só quando o estorno conclui? Aparecem em qual aviso ou lançamento do extrato? A tarifa do recebimento (1,89% + a parte fixa) fica cobrada além dos R$ 5,00? E se o pagador não preencher o link?
 
-PARTE 3 — ESTORNO, CONTESTAÇÃO E BOLETO
+PARTE 4 — ESTORNO, CONTESTAÇÃO E BOLETO
 
 8. Contestação perdida: recebemos três informações diferentes. (a) O split é estornado de todas as contas que receberam. (b) O valor é debitado só da conta que emitiu, que pode ficar negativa. (c) No parcelamento, o split das parcelas é cancelado. Qual é a regra, à vista e parcelado (nas parcelas já liquidadas e nas ainda não liquidadas)? Recebemos algum aviso que diga quanto foi debitado de cada conta?
 

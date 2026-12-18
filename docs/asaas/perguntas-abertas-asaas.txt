@@ -51,7 +51,31 @@ Contexto: no Pix Automático com pagamento imediato não há fatura (invoiceUrl)
 Pergunta: existe alguma página do Asaas (como a fatura) que mostre o QR Code da autorização ao pagador? Se não, podemos exibir a imagem (encodedImage) e o copia e cola (payload) numa página própria, sem restrição?
 
 ======================================================================
-PARTE 2 — CARTÃO DE DÉBITO (equipe de integrações e suporte)
+25. O vencimento das cobranças da autorização
+Contexto: a autorização é mensal (frequency MONTHLY, paymentCreationMode MANUAL). Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro (por exemplo, uma parcela no dia 10 e a seguinte no dia 25), e às vezes há duas parcelas no mesmo mês. A lista de motivos de recusa traz DUE_DATE_MISMATCH ("vencimento incompatível com as regras da recorrência").
+Perguntas: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? A startDate da autorização limita o dia do vencimento?
+
+PARTE 2 — CARTÃO DE CRÉDITO RECORRENTE (equipe de integrações)
+
+26. Nova tentativa numa cobrança de cartão com token
+Contexto: no cartão recorrente, o riSZon cria a cobrança CREDIT_CARD com creditCardToken no dia do vencimento. Se o cartão for recusado, queremos tentar de novo com o mesmo token 2, 4 e 6 dias depois.
+Perguntas: a cobrança recusada continua pendente e aceita nova tentativa (por exemplo, POST /v3/payments/{id}/payWithCreditCard com o creditCardToken), ou é preciso cancelar e criar outra? A nova tentativa mantém o split e o desconto? Há limite de tentativas por cobrança, além do limite de 2 por hora com o mesmo cartão?
+
+27. Token de pagamento feito no cartão de débito
+Contexto: quando a conta aceita o débito, a fatura de uma cobrança CREDIT_CARD também oferece o cartão de débito.
+Perguntas: se o paciente pagar no débito, o GET /v3/payments/{id} devolve creditCardToken? Esse token serve para cobranças seguintes no crédito? Como saber, na resposta, se foi pago no débito?
+
+28. Cartão vencido, trocado ou cancelado
+Perguntas: quando o cartão do paciente vence ou é reemitido pelo banco, o token continua valendo (o Asaas tem atualização automática do cartão)? Há algum aviso (webhook) de token inválido, ou só a recusa na cobrança? O motivo da recusa vem na cobrança (qual campo)?
+
+29. A cobrança com token: quando é cobrada
+Perguntas: uma cobrança CREDIT_CARD criada com creditCardToken é cobrada na hora da criação, qualquer que seja o dueDate? Dá para criá-la antes e o Asaas cobrar só no vencimento? O desconto (discount) vale na cobrança com token criada no dia do vencimento?
+
+30. O token de uma assinatura criada no painel
+Contexto: há pacientes que já pagam por uma assinatura com cartão criada no painel do Asaas, na conta da unidade. Queremos trazer a cobrança para o riSZon sem o paciente digitar o cartão de novo: ler o token, cancelar a assinatura e cobrar as próximas mensalidades com POST /v3/payments e creditCardToken (com split).
+Perguntas: o GET /v3/payments/{id} de uma cobrança paga da assinatura devolve o creditCardToken? Esse token pode ser usado numa cobrança avulsa (fora da assinatura), do mesmo cliente e da mesma conta? Se o cartão foi digitado antes de a tokenização ser liberada na conta, o token existe? Cancelar a assinatura (DELETE /v3/subscriptions/{id}) invalida o token?
+
+PARTE 3 — CARTÃO DE DÉBITO (equipe de integrações e suporte)
 ======================================================================
 
 1. Débito na fatura de um parcelamento no cartão
@@ -84,7 +108,7 @@ Contexto: a resposta diz que o estorno de uma cobrança paga no débito custa R$
 Perguntas: a tarifa do recebimento (1,89% + a parte fixa) é devolvida à conta no estorno, ou fica cobrada além dos R$ 5,00? Os R$ 5,00 são cobrados no pedido ou só quando o estorno conclui? E se o pagador não preencher o link?
 
 ======================================================================
-PARTE 3 — ESTORNO, CONTESTAÇÃO E BOLETO (equipe de integrações)
+PARTE 4 — ESTORNO, CONTESTAÇÃO E BOLETO (equipe de integrações)
 ======================================================================
 
 8. Contestação perdida: de quem sai o valor
@@ -104,28 +128,6 @@ Contexto: a resposta de vocês diz que, mandando o estorno com value (mesmo o va
 - Pix de R$ 50,00 com o split de R$ 8,16 já liquidado (cobrança pay_0_qfhmwnevnvdvo4): pedimos POST /v3/payments/{id}/refund com value 50 e sem splitRefunds. A cobrança ficou REFUNDED, recebemos PAYMENT_REFUNDED, o split ficou REFUNDED e os R$ 8,16 saíram da carteira que recebeu o split.
 - Cartão à vista de R$ 50,00 e parcelado 3x de R$ 30,00, ainda não creditados: com value cheio, as cobranças ficaram REFUNDED e o split CANCELLED.
 Perguntas: o comportamento correto é o do sandbox (value igual ao valor pago = estorno total, o split volta) ou o da resposta (o split fica)? Existe forma de estornar o valor total ao pagador mantendo o split com quem o recebeu? Na produção o comportamento é o mesmo do sandbox?
-
-25. O vencimento das cobranças da autorização
-Contexto: a autorização é mensal (frequency MONTHLY, paymentCreationMode MANUAL). Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro (por exemplo, uma parcela no dia 10 e a seguinte no dia 25), e às vezes há duas parcelas no mesmo mês. A lista de motivos de recusa traz DUE_DATE_MISMATCH ("vencimento incompatível com as regras da recorrência").
-Perguntas: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? A startDate da autorização limita o dia do vencimento?
-
-26. Nova tentativa numa cobrança de cartão com token
-Contexto: no cartão recorrente, o riSZon cria a cobrança CREDIT_CARD com creditCardToken no dia do vencimento. Se o cartão for recusado, queremos tentar de novo com o mesmo token 2, 4 e 6 dias depois.
-Perguntas: a cobrança recusada continua pendente e aceita nova tentativa (por exemplo, POST /v3/payments/{id}/payWithCreditCard com o creditCardToken), ou é preciso cancelar e criar outra? A nova tentativa mantém o split e o desconto? Há limite de tentativas por cobrança, além do limite de 2 por hora com o mesmo cartão?
-
-27. Token de pagamento feito no cartão de débito
-Contexto: quando a conta aceita o débito, a fatura de uma cobrança CREDIT_CARD também oferece o cartão de débito.
-Perguntas: se o paciente pagar no débito, o GET /v3/payments/{id} devolve creditCardToken? Esse token serve para cobranças seguintes no crédito? Como saber, na resposta, se foi pago no débito?
-
-28. Cartão vencido, trocado ou cancelado
-Perguntas: quando o cartão do paciente vence ou é reemitido pelo banco, o token continua valendo (o Asaas tem atualização automática do cartão)? Há algum aviso (webhook) de token inválido, ou só a recusa na cobrança? O motivo da recusa vem na cobrança (qual campo)?
-
-29. A cobrança com token: quando é cobrada
-Perguntas: uma cobrança CREDIT_CARD criada com creditCardToken é cobrada na hora da criação, qualquer que seja o dueDate? Dá para criá-la antes e o Asaas cobrar só no vencimento? O desconto (discount) vale na cobrança com token criada no dia do vencimento?
-
-30. O token de uma assinatura criada no painel
-Contexto: há pacientes que já pagam por uma assinatura com cartão criada no painel do Asaas, na conta da unidade. Queremos trazer a cobrança para o riSZon sem o paciente digitar o cartão de novo: ler o token, cancelar a assinatura e cobrar as próximas mensalidades com POST /v3/payments e creditCardToken (com split).
-Perguntas: o GET /v3/payments/{id} de uma cobrança paga da assinatura devolve o creditCardToken? Esse token pode ser usado numa cobrança avulsa (fora da assinatura), do mesmo cliente e da mesma conta? Se o cartão foi digitado antes de a tokenização ser liberada na conta, o token existe? Cancelar a assinatura (DELETE /v3/subscriptions/{id}) invalida o token?
 
 24. Autorização do estorno de cartão pela API
 Contexto: em 16/11 vocês nos disseram que a autorização (token de ações críticas) é exigida no estorno quando o titular tem o token ativo, inclusive pela API. No sandbox, em 04/12/2026, pela conta principal: o estorno do Pix ficou aguardando a autorização (AWAITING_CRITICAL_ACTION_AUTHORIZATION), mas os estornos do cartão à vista e do parcelado (com value igual ao valor pago) saíram na hora, sem pedir autorização.
