@@ -244,12 +244,26 @@ export async function createPprMembership(input: {
   notes?: string;
   /** Continuidade de um plano de outra unidade (transferência do titular). */
   transferredFromId?: string;
+  /**
+   * "Este cliente já era do PPR+" (0448, spec 30): adesão feita fora do
+   * riSZon. Só Gerente e Admin Master. A carência conta de `memberSince`, não
+   * é venda nova e a 1ª mensalidade fica marcada como paga fora.
+   */
+  brought?: { memberSince: string; reason: string };
 }): Promise<PprActionResult> {
   const session = await getSessionContext();
   if (
     !canSellPpr(rolesAt(session, input.clinicId), input.origin, session.isAdminMaster)
   ) {
     return { ok: false, error: "Você não pode vender o PPR+ por este fluxo." };
+  }
+  if (input.brought) {
+    if (!canManagePpr(rolesAt(session, input.clinicId), session.isAdminMaster))
+      return { ok: false, error: "Só o Gerente da unidade e o Admin Master cadastram quem já era do PPR+." };
+    if (input.transferredFromId)
+      return { ok: false, error: "A continuidade de outra unidade não é adesão trazida de fora." };
+    const problema = broughtInputProblem(input.brought.memberSince, input.brought.reason);
+    if (problema) return { ok: false, error: problema };
   }
 
   const supabase = await createClient();
@@ -419,6 +433,19 @@ export async function createPprMembership(input: {
     `Adesão ao ${plan.name} — ${deps.length} dependente(s)`
   );
 
+  if (input.brought) {
+    const { error: bErro } = await supabase.rpc("ppr_membership_mark_brought", {
+      p_membership_id: membershipId,
+      p_member_since: input.brought.memberSince,
+      p_reason: input.brought.reason.trim(),
+    });
+    if (bErro) {
+      console.error("ppr_membership_mark_brought failed:", bErro.message);
+      await supabase.from("ppr_memberships").delete().eq("id", membershipId);
+      return { ok: false, error: broughtErrorMessage(bErro.message) };
+    }
+  }
+
   // Avisa a unidade: recepção, gerente e coordenador precisam saber da adesão
   // para agendar a primeira limpeza e acompanhar o beneficiário.
   // ⚠️ AP58: pela porta do banco (0316). Gravar direto na tabela de avisos era
@@ -462,7 +489,7 @@ export async function pprCloseStep(
   const { data: m } = await supabase
     .from("ppr_memberships")
     .select(
-      "id, clinic_id, status, contract_signed, first_payment_confirmed, holder_client_id"
+      "id, clinic_id, status, contract_signed, first_payment_confirmed, holder_client_id, member_since"
     )
     .eq("id", membershipId)
     .maybeSingle();
@@ -477,6 +504,12 @@ export async function pprCloseStep(
     canSellPpr(roles, "comercial") ||
     canManagePpr(roles);
   if (!allowed) return { ok: false, error: "Você não pode alterar esta adesão." };
+  if (step === "payment" && !value && m.member_since)
+    return {
+      ok: false,
+      error:
+        "A 1ª mensalidade desta adesão foi paga fora do riSZon (o cliente já era do PPR+). Para mudar, o Admin Master desmarca \"já era do PPR+\".",
+    };
 
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = { updated_at: now };
@@ -512,7 +545,9 @@ export async function pprCloseStep(
     m.clinic_id as string,
     activating ? "ativacao" : step,
     activating
-      ? "Plano ATIVADO (contrato assinado + 1ª mensalidade confirmada)"
+      ? m.member_since
+        ? "Plano ATIVADO (contrato assinado; já era do PPR+, 1ª mensalidade paga fora)"
+        : "Plano ATIVADO (contrato assinado + 1ª mensalidade confirmada)"
       : step === "contract"
         ? value
           ? "Contrato de adesão assinado"
@@ -533,6 +568,76 @@ export async function pprCloseStep(
     const { criarCobrancasAutomaticas } = await import("@/lib/asaas/cobrancas-automaticas");
     await criarCobrancasAutomaticas({ origem: "gatilho", ator: session.userId, clinicId: m.clinic_id as string, mensalidade: { tipo: "ppr_charge" } }).catch(() => null);
   }
+  refresh(membershipId, m.holder_client_id as string);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// "Membro do PPR+ desde" — quem já era do PPR+ antes do riSZon (0448, spec 30)
+// ---------------------------------------------------------------------------
+
+function hojeNoBrasil(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+}
+
+/** Confere a data e o motivo antes de ir ao banco (o banco confere de novo). */
+function broughtInputProblem(memberSince: string, reason: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(memberSince)) return "Informe a data \"Membro do PPR+ desde\".";
+  if (memberSince > hojeNoBrasil()) return "A data \"Membro do PPR+ desde\" não pode ser futura.";
+  if (!reason.trim()) return "Informe o motivo (ex.: assinatura do Asaas desde 2025).";
+  return null;
+}
+
+function broughtErrorMessage(msg: string): string {
+  if (msg.includes("ONLY_ADMIN_MASTER")) return "Só o Admin Master muda a data ou desmarca \"já era do PPR+\".";
+  if (msg.includes("NOT_ALLOWED")) return "Só o Gerente da unidade e o Admin Master marcam \"já era do PPR+\".";
+  if (msg.includes("FUTURE_DATE")) return "A data \"Membro do PPR+ desde\" não pode ser futura.";
+  if (msg.includes("AFTER_ACTIVATION")) return "A data \"Membro do PPR+ desde\" não pode ser depois da ativação no riSZon.";
+  if (msg.includes("REASON_REQUIRED")) return "Informe o motivo.";
+  if (msg.includes("MEMBERSHIP_CANCELLED")) return "Adesão cancelada.";
+  if (msg.includes("NOT_BROUGHT")) return "Esta adesão não está marcada como \"já era do PPR+\".";
+  return "Não foi possível registrar \"Membro do PPR+ desde\".";
+}
+
+/**
+ * Marca, corrige ou desmarca (`memberSince = null`) "já era do PPR+" numa
+ * adesão. Marcar: Gerente e Admin Master; mudar a data ou desmarcar: só o
+ * Admin Master (o banco decide e registra no histórico).
+ */
+export async function markPprBrought(
+  membershipId: string,
+  memberSince: string | null,
+  reason: string
+): Promise<PprActionResult> {
+  const session = await getSessionContext();
+  if (memberSince) {
+    const problema = broughtInputProblem(memberSince, reason);
+    if (problema) return { ok: false, error: problema };
+  } else if (!reason.trim()) return { ok: false, error: "Informe o motivo." };
+  const supabase = await createClient();
+  const { data: m } = await supabase
+    .from("ppr_memberships")
+    .select("id, clinic_id, holder_client_id")
+    .eq("id", membershipId)
+    .maybeSingle();
+  if (!m) return { ok: false, error: "Adesão não encontrada." };
+  if (!canManagePpr(rolesAt(session, m.clinic_id as string), session.isAdminMaster))
+    return { ok: false, error: broughtErrorMessage("NOT_ALLOWED") };
+  const { error } = await supabase.rpc("ppr_membership_mark_brought", {
+    p_membership_id: membershipId,
+    p_member_since: memberSince,
+    p_reason: reason.trim(),
+  });
+  if (error) {
+    console.error("markPprBrought failed:", error.message);
+    return { ok: false, error: broughtErrorMessage(error.message) };
+  }
+  await logAudit({
+    action: "update",
+    entityType: "ppr_membership",
+    entityId: membershipId,
+    clinicId: m.clinic_id as string,
+  });
   refresh(membershipId, m.holder_client_id as string);
   return { ok: true };
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PPR_STATUS_LABELS, type PprStatus } from "@/lib/ppr/constants";
+import { pprDayLabel } from "@/lib/ppr/rules";
 import { PrintButton } from "../../adesoes/[id]/contrato/print-button";
 import { BRAZIL_TIME_ZONE } from "@/lib/dates";
 
@@ -22,7 +23,7 @@ export default async function PprCardPage(
   const { data: b } = await supabase
     .from("ppr_beneficiaries")
     .select(
-      "id, role, relationship, card_code, joined_at, left_at, client:clients!ppr_beneficiaries_client_id_fkey ( full_name, cpf ), membership:ppr_memberships ( status, activated_at, plan:ppr_plans ( name ) ), clinic:clinics!ppr_beneficiaries_clinic_id_fkey ( name )"
+      "id, role, relationship, card_code, joined_at, left_at, client:clients!ppr_beneficiaries_client_id_fkey ( full_name, cpf ), membership:ppr_memberships ( status, activated_at, member_since, plan:ppr_plans ( name ) ), clinic:clinics!ppr_beneficiaries_clinic_id_fkey ( name )"
     )
     .eq("id", beneficiaryId)
     .maybeSingle();
@@ -38,8 +39,8 @@ export default async function PprCardPage(
   );
   const membership = one(
     b.membership as unknown as
-      | { status: string; activated_at: string | null; plan: unknown }
-      | { status: string; activated_at: string | null; plan: unknown }[]
+      | { status: string; activated_at: string | null; member_since: string | null; plan: unknown }
+      | { status: string; activated_at: string | null; member_since: string | null; plan: unknown }[]
       | null
   );
   const plan = one(
@@ -121,7 +122,9 @@ export default async function PprCardPage(
           </div>
 
           <p className="mt-2 text-[9px] leading-tight text-white/50">
-            {membership?.activated_at
+            {membership?.activated_at && membership.member_since
+              ? `Beneficiário desde ${pprDayLabel(membership.member_since)}`
+              : membership?.activated_at
               ? `Beneficiário desde ${new Date(membership.activated_at).toLocaleDateString("pt-BR", { timeZone: BRAZIL_TIME_ZONE })}`
               : "Aguardando ativação"}{" "}
             · benefícios válidos em toda a rede Risarte

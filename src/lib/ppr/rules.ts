@@ -319,9 +319,44 @@ export type PprAvailability = {
 };
 
 /**
+ * De quando conta a carência (0448, spec 30.2 item 3). Sem "Membro do PPR+
+ * desde", da ativação (decisão 5). Com ela (adesão feita fora do riSZon), da
+ * data original — para quem entrou junto com a adesão; o dependente incluído
+ * depois da ativação segue a regra comum (da ativação).
+ */
+export function pprGraceStart(opts: {
+  activatedAt: Date | null;
+  /** "Membro do PPR+ desde" (AAAA-MM-DD), quando a adesão foi trazida. */
+  memberSince: string | null;
+  /** Quando o beneficiário entrou na adesão. */
+  joinedAt?: Date | null;
+}): Date | null {
+  const { activatedAt, memberSince, joinedAt } = opts;
+  if (!activatedAt) return null;
+  if (!memberSince) return activatedAt;
+  if (joinedAt && joinedAt.getTime() > activatedAt.getTime()) return activatedAt;
+  const desde = new Date(`${memberSince.slice(0, 10)}T00:00:00-03:00`);
+  if (Number.isNaN(desde.getTime())) return activatedAt;
+  return desde < activatedAt ? desde : activatedAt;
+}
+
+/**
+ * A adesão conta como VENDA NOVA (Painel e meta "Adesões ao PPR+")? Não conta
+ * a continuidade de outra unidade (transferência) nem a adesão trazida de fora
+ * do riSZon ("Membro do PPR+ desde", 0448).
+ */
+export function pprIsNewSale(m: {
+  transferred_from_id?: string | null;
+  member_since?: string | null;
+}): boolean {
+  return !m.transferred_from_id && !m.member_since;
+}
+
+/**
  * O beneficiário pode usar este benefício agora? Considera a situação da
- * adesão, a carência (contada da ATIVAÇÃO — decisão 5) e a frequência do
- * benefício a partir do último uso.
+ * adesão, a carência (contada da ATIVAÇÃO — decisão 5; na adesão trazida, de
+ * "Membro do PPR+ desde": passe `pprGraceStart` em `activatedAt`) e a
+ * frequência do benefício a partir do último uso.
  */
 export function benefitAvailability(opts: {
   status: PprStatus;
@@ -476,4 +511,11 @@ export function growthPercent(
 ): number | null {
   if (base < minBase || base <= 0) return null;
   return ((current - base) / base) * 100;
+}
+
+/** "AAAA-MM-DD" (coluna date do banco) → "dd/mm/aaaa", sem passar por fuso. */
+export function pprDayLabel(day: string | null | undefined): string | null {
+  if (!day) return null;
+  const [y, m, d] = day.slice(0, 10).split("-");
+  return y && m && d ? `${d}/${m}/${y}` : null;
 }

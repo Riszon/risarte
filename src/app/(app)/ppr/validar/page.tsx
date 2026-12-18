@@ -12,6 +12,7 @@ import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { canViewPpr } from "@/lib/ppr/access";
 import { PPR_STATUS_LABELS, type PprStatus } from "@/lib/ppr/constants";
+import { pprDayLabel } from "@/lib/ppr/rules";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,6 +45,7 @@ export default async function PprValidatePage(
         role: string;
         relationship: string | null;
         activatedAt: string | null;
+        memberSince: string | null;
         left: boolean;
         perks: string[];
       }
@@ -55,7 +57,7 @@ export default async function PprValidatePage(
     const { data: b } = await supabase
       .from("ppr_beneficiaries")
       .select(
-        "id, role, relationship, left_at, client:clients!ppr_beneficiaries_client_id_fkey ( id, full_name ), membership:ppr_memberships ( status, activated_at, plan:ppr_plans ( id, name ) )"
+        "id, role, relationship, left_at, client:clients!ppr_beneficiaries_client_id_fkey ( id, full_name ), membership:ppr_memberships ( status, activated_at, member_since, plan:ppr_plans ( id, name ) )"
       )
       .eq("card_code", code)
       .maybeSingle();
@@ -72,8 +74,8 @@ export default async function PprValidatePage(
       );
       const membership = one(
         b.membership as unknown as
-          | { status: string; activated_at: string | null; plan: unknown }
-          | { status: string; activated_at: string | null; plan: unknown }[]
+          | { status: string; activated_at: string | null; member_since: string | null; plan: unknown }
+          | { status: string; activated_at: string | null; member_since: string | null; plan: unknown }[]
           | null
       );
       const plan = one(
@@ -99,6 +101,7 @@ export default async function PprValidatePage(
         role: b.role as string,
         relationship: b.relationship as string | null,
         activatedAt: membership?.activated_at ?? null,
+        memberSince: membership?.member_since ?? null,
         left: Boolean(b.left_at),
         perks: ((perkRows ?? []) as { label: string }[]).map((p) => p.label),
       };
@@ -194,8 +197,10 @@ export default async function PprValidatePage(
               Situação do plano:{" "}
               <strong>{PPR_STATUS_LABELS[result.status]}</strong>
               {result.left && " · este beneficiário saiu do plano"}
-              {result.activatedAt &&
-                ` · ativo desde ${new Date(result.activatedAt).toLocaleDateString("pt-BR", { timeZone: BRAZIL_TIME_ZONE })}`}
+              {result.memberSince
+                ? ` · membro desde ${pprDayLabel(result.memberSince)}`
+                : result.activatedAt &&
+                  ` · ativo desde ${new Date(result.activatedAt).toLocaleDateString("pt-BR", { timeZone: BRAZIL_TIME_ZONE })}`}
             </p>
 
             {ok && result.perks.length > 0 && (

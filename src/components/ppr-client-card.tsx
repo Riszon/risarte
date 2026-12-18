@@ -3,6 +3,7 @@ import { CreditCard, HeartPulse } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/pricing";
 import { PPR_STATUS_LABELS, type PprStatus } from "@/lib/ppr/constants";
+import { pprDayLabel } from "@/lib/ppr/rules";
 import type {
   PprClientBadge,
   PprPastMembership,
@@ -76,7 +77,9 @@ export function PprClientCard({
             ? "Titular"
             : `Dependente${badge.relationship ? ` · ${badge.relationship}` : ""}`}
           {isHolder && ` · ${formatBRL(badge.monthlyCents)}/mês`}
-          {badge.activatedAt && ` · desde ${dataBr(badge.activatedAt)}`}
+          {badge.memberSince
+            ? ` · membro desde ${pprDayLabel(badge.memberSince)}`
+            : badge.activatedAt && ` · desde ${dataBr(badge.activatedAt)}`}
           {badge.cardCode && (
             <>
               {" · "}

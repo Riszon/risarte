@@ -37,6 +37,18 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.524.0 — PPR+: "MEMBRO DO PPR+ DESDE" (18/12/2026; migração 0448; spec docs/integracao-asaas.md seção 30)
+>
+> Pedido e aprovação do dono (18/12/2026). Cadastrar quem já era do PPR+ fora
+> do riSZon: carência pela data original, fora da venda nova (Painel e meta
+> `ppr_adhesions`), sem 1ª mensalidade na assinatura, ativa só com o contrato;
+> marcar (Gerente/Admin Master) e corrigir (só Admin Master) com histórico.
+> - 0448 no treino: aplica, roda de novo, desfaz (`docs/ppr/desfazer-0448.sql`)
+>   e reaplica em CRLF; ensaio `scripts/ppr-ensaio-0448-membro-desde.mjs` 27/27
+>   (quebrado: 0/5). Testes `ppr-membro-desde.test.ts`.
+> - ⚠️ Versão 0.524.0 porque a 0.523.0 está numa branch da nuvem (DOC5a);
+>   renumerar sobre o `main` na publicação se preciso.
+
 > ## 🧭 0.522.1 — POPs: QUEM ERRA A PERGUNTA RELÊ (17/12/2026; sem migração; Documentos 0.5.1; AP233)
 >
 > Achado testando a DOC4b no treino publicado: depois de errar a pergunta de

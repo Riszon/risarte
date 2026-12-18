@@ -8376,6 +8376,41 @@ concordância do cliente (fica registrada).
 
 **Evidência:** EV-356; `scripts/asaas-ensaio-asa4-mensalidades.mjs`.
 
+#### Quem já era do PPR+ antes do riSZon ("Membro do PPR+ desde")
+
+*(desde a versão 0.524.0)*
+
+Para cadastrar no riSZon um cliente que **já participava do PPR+** (por
+exemplo, pagando por uma assinatura antiga no Asaas), sem recomeçar a carência:
+
+- **Quem pode:** só o **Gerente da unidade** e o **Admin Master**.
+- **No cadastro:** em **Oferecer PPR+**, marque **"Este cliente já era do PPR+
+  (adesão feita fora do riSZon)"** e preencha **Membro do PPR+ desde** (a data
+  do contrato original; não aceita data futura) e o **motivo** (ex.:
+  "assinatura do Asaas desde 2025").
+- **A 1ª mensalidade** fica marcada sozinha como **paga fora**: a adesão
+  **ativa só com o contrato assinado**. O riSZon **não gera mensalidade na
+  assinatura**; a cobrança começa na mensalidade do **mês seguinte**. A adesão
+  avisa o mês. ⚠️ Confira que o cliente **não vai pagar a mesma mensalidade
+  também fora** (cancele a assinatura antiga quando o riSZon passar a cobrar).
+- **A carência** conta da data **"Membro do PPR+ desde"**, para o titular e os
+  dependentes que entraram junto. O dependente incluído depois segue a regra
+  de sempre (da ativação).
+- **Não é venda nova:** a adesão fica fora das **adesões novas** do Painel do
+  PPR+ e da meta **"Adesões ao PPR+"**. Ela conta normalmente nos ativos, nas
+  vidas e na receita.
+- **O que se vê:** o cartão do beneficiário, a validação do cartão, o selo do
+  cliente e o Painel mostram **"Membro desde"** com a data original. A adesão
+  mostra "Membro do PPR+ desde … · trazida por … (motivo)" e "No riSZon
+  desde …". Na lista de novos beneficiários aparece o selo **"trazido de fora"**.
+- **Corrigir depois:** numa adesão já ativa (por exemplo, cadastrada antes
+  deste recurso), o Gerente e o Admin Master usam **"Já era membro desde…"**
+  na adesão. A adesão sai da meta do mês em que foi ativada (meta já fechada
+  não muda). **Mudar a data** ou **desmarcar** é só do **Admin Master**. Cada
+  mudança fica no histórico da adesão (quem, quando, de, para e o motivo).
+
+**Evidência:** EV-429; `scripts/ppr-ensaio-0448-membro-desde.mjs`.
+
 ### 13g.17. Distrato com checklist
 
 *(desde a versão 0.459.1)*

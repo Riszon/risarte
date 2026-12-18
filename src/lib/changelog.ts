@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.524.0",
+    data: "2026-12-18",
+    migracao: "0448",
+    titulo: "PPR+: cadastrar quem já era membro sem recomeçar a carência",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Ao oferecer o PPR+, o Gerente e o Admin Master podem marcar \"Este cliente já era do PPR+\", com a data \"Membro do PPR+ desde\" e o motivo. A carência conta da data original, a 1ª mensalidade fica marcada como paga fora (a adesão ativa só com o contrato) e o riSZon cobra a partir da mensalidade do mês seguinte.",
+        papeis: ["unit_manager"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "A adesão trazida não conta como venda nova: fica fora das adesões novas do Painel do PPR+ e da meta \"Adesões ao PPR+\". O cartão do beneficiário, a validação, o selo do cliente e o Painel mostram \"Membro desde\", e a lista de novos beneficiários mostra o selo \"trazido de fora\".",
+        papeis: ["unit_manager", "receptionist", "clinical_coordinator"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Numa adesão já ativa, o Gerente e o Admin Master podem marcar \"Já era membro desde…\". Mudar a data ou desmarcar é só do Admin Master, e cada mudança fica no histórico da adesão.",
+        papeis: ["unit_manager"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+    ],
+  },
+  {
     versao: "0.522.2",
     data: "2026-12-18",
     // Sem migração: a correção é só do código do módulo Documentos (Documentos 0.5.2).
