@@ -1,0 +1,25 @@
+Perguntas ao Asaas sobre o Pix Automático (terceira rodada, 15/12/2026)
+
+Vamos usar a autorização com pagamento imediato (POST /v3/pix/automatic/authorizations, Jornada 3, paymentCreationMode MANUAL) para cobrar mensalidades de empresas.
+
+19. Como reconhecer o pagamento do QR Code inicial
+Contexto: a resposta da criação da autorização traz o id da autorização, o QR Code (payload e encodedImage) e o immediateQrCode.conciliationIdentifier, mas nenhum id de cobrança. O immediateQrCode não aceita externalReference.
+Perguntas: quando o pagador paga o QR Code inicial, o Asaas cria uma cobrança (payment)? Recebemos PAYMENT_CREATED e PAYMENT_RECEIVED dela? Que campo dessa cobrança liga ao pagamento inicial da autorização (o id da autorização, o conciliationIdentifier, o externalReference)? Dá para consultar essa cobrança pela autorização (GET /v3/pix/automatic/authorizations/{id})?
+
+20. A validade do QR Code inicial
+Contexto: o immediateQrCode pede expirationSeconds. Queremos que o QR Code valha até o vencimento da mensalidade (às vezes 10 a 15 dias).
+Perguntas: qual o valor máximo de expirationSeconds? O QR Code inicial pode ter data de vencimento (como uma cobrança com dueDate)? Quando ele expira sem pagamento, recebemos PIX_AUTOMATIC_RECURRING_AUTHORIZATION_REFUSED (ou outro aviso)?
+
+21. O split depois do pagamento inicial
+Contexto: o QR Code inicial não aceita split.
+Pergunta: depois de pago, dá para incluir o split na cobrança do pagamento inicial (PUT /v3/payments/{id} com split) antes do crédito? Em cobrança Pix paga, isso já foi recusado para nós (invalid_action) em outro caso; confirma que também não é possível aqui?
+
+22. O contractId e as autorizações de um mesmo pagador
+Contexto: o contractId é obrigatório (até 35 caracteres). Uma empresa pode ter vários pagadores (um por CNPJ) e pode cancelar e autorizar de novo.
+Perguntas: o contractId precisa ser único por autorização, ou pode se repetir numa nova autorização do mesmo contrato depois de uma cancelada? Um mesmo cliente (customer) pode ter mais de uma autorização ativa na mesma conta (por exemplo, dois contratos)?
+
+23. A página do QR Code
+Contexto: no Pix Automático com pagamento imediato não há fatura (invoiceUrl) do Asaas. Vamos mostrar o QR Code numa página nossa.
+Pergunta: existe alguma página do Asaas (como a fatura) que mostre o QR Code da autorização ao pagador? Se não, podemos exibir a imagem (encodedImage) e o copia e cola (payload) numa página própria, sem restrição?
+
+Obrigado!

@@ -6603,7 +6603,7 @@ Pedido do dono em 04/12/2026 ("monte o plano"), depois de perguntar se o Empresa
 | Produto | O meio "recorrente" que a venda aceita | O que acontece de fato |
 |---|---|---|
 | Mensalidade do PPR+ (`ppr_memberships.payment_method`) | `credito_recorrente`, `debito_recorrente`, `pix_recorrente` | Cobrada por fora do riSZon. A tela da adesão avisa e oferece passar para boleto ou Pix pelo Asaas, um por mês, com a concordância do cliente (4018). |
-| Mensalidade da Ortodontia (`ortho_case_terms.billing_method`) | Os mesmos três | Na unidade que ligou "Mensalidades pelo Asaas": `pix_recorrente` sai como Pix avulso, `credito_recorrente` como cartão à vista pelo link (o paciente digita o cartão todo mês) e `debito_recorrente` como boleto (19.32.5). Na unidade que não ligou: por fora. |
+| Mensalidade da Ortodontia (`ortho_case_terms.billing_method`) | Os mesmos três | Cobrada por fora do riSZon, com a baixa à mão (o "ajuste 2" da 4018, 19.32.10). ⚠️ *Corrigido em 18/12/2026 (27.1):* esta linha dizia que, na unidade ligada, o Pix recorrente saía como Pix avulso, o cartão recorrente pelo link e o débito recorrente como boleto; essa era a tabela original da 19.32.5, substituída pelo ajuste 2. |
 | Plano de tratamento (`payment_installments.payment_method`) | `credito_recorrente` | A parcela não é cobrada pelo Asaas (`METODOS_SEM_COBRANCA_NA_ASA1`); a tela avisa. |
 | Empresarial (`empresarial.adhesion_billing`) | Não há meio recorrente | Mensalidade e implantação saem avulsas pelo Asaas (link, boleto e Pix), geradas à mão na ficha ou no lote, sem rotina mensal (seção 22). |
 
@@ -7068,3 +7068,589 @@ Construída com o "pode" do dono (15/12/2026), como no plano aprovado (25.3 e 25
 - 15 testes novos; a bateria completa, os tipos, o lint e o build.
 
 **O que NÃO está provado:** o MED de verdade (C19); o que o Asaas faz com o split no MED (pergunta 17; o riSZon lê em vez de supor); as telas abertas no navegador (não há MED no treino).
+
+## 26. ASA4B, entrega 1 — O Pix Automático no Empresarial (e a base para os outros produtos): PLANO APROVADO (18/12/2026; migrações 4036 e 4037 reservadas; nada construído)
+
+Pedido do dono em 15/12/2026 ("monte o plano do Empresarial com Pix Automático"). Segue as decisões de 24.9 e 24.10.7 a 24.10.10: um caminho só (a autorização com pagamento imediato, `MANUAL`), o piso do teto por produto (Empresarial 50%), as 3 novas tentativas, o Empresarial como 1ª entrega.
+
+### 26.1 Como é hoje (levantado em 15/12/2026)
+
+- **A mensalidade nasce à mão:** alguém clica em "Gerar" na ficha da empresa (`generateBilling`) ou no lote (`gerarMensalidadesEmLote`). **Não há rotina mensal.** O valor é recalculado a cada geração (vidas, faixas, termos de inclusão): muda mês a mês. O vencimento é o `companies.due_day` (1 a 28, padrão 5). Um registro por empresa, documento, titular (dependentes à parte) e mês.
+- **Os pagadores de um mês:** o documento principal da empresa; com `billing_model = 'por_cnpj'`, um por documento que paga; e um por titular que paga os próprios dependentes (1049). O cliente do Asaas fica em `gateway_customers`, um por conta e documento.
+- **A cobrança pelo Asaas** (4023): se o Asaas do Empresarial estiver ligado, sai na hora da geração, **sempre boleto** (com o Pix do link), pela **conta da franqueadora**, com split de 50% do líquido para a RisLife; o link do relatório do mês vai na descrição.
+- **A baixa** pelo aviso (`_corporate_event`): `split_at_source = true` e a parte da RisLife nasce quitada no razão (1040). **Sem split**, o razão já cria a **conta a pagar à RisLife** (`split_at_source = false`).
+- **Atraso:** o pg_cron das 4h marca a mensalidade vencida e **suspende a empresa com mais de 5 dias de atraso** (a cobrança à parte suspende só os dependentes dela).
+- **Quem cuida:** a equipe de cobranças do Empresarial (`is_program_finance`) e o Admin Master; a configuração é do Admin Master e do Financeiro da Franqueadora (Central › Empresarial).
+- **Achado à parte** (fora deste plano): a especificação diz que a mensalidade usa a régua da rede (4007), mas o código não aplica a régua no Empresarial (`aplicarRegua: undefined`); ficam só os avisos padrão do Asaas.
+
+### 26.2 O que a documentação mostra do 1º pagamento (15/12/2026)
+
+`POST /v3/pix/automatic/authorizations` com `immediateQrCode` (`originalValue`, `expirationSeconds` obrigatórios; `description` opcional). A resposta traz o id da autorização, o **QR Code** (`payload` copia e cola e `encodedImage`) e o `conciliationIdentifier` do pagamento imediato. **Não há vencimento, referência externa nem split no 1º pagamento**, e não há link de fatura do Asaas: o riSZon tem de mostrar o QR Code ao pagador.
+
+**Ponto aberto que trava a construção:** como o riSZon reconhece o pagamento do QR Code inicial quando ele chega (o aviso `PAYMENT_RECEIVED` de uma cobrança que o riSZon não criou). Pergunta 19.
+
+### 26.3 O desenho
+
+**A. A base do Pix Automático (migração 4036; servirá ao PPR+, à Ortodontia e ao plano de tratamento)**
+
+1. **A autorização** (tabela `payment_authorizations`, a da seção 9): a conta, o cliente do Asaas, o pagador (empresa e documento, ou titular dos dependentes), a origem (o contrato), o id do Asaas, a situação (aguardando o pagador, ativa, recusada, cancelada, expirada, com o motivo), o piso do teto enviado, o QR Code e a validade, quantas vezes foi oferecida.
+2. **As chamadas ao Asaas:** criar e cancelar a autorização (`MANUAL`, sem `value`, `retryPolicy = ALLOW_THREE_IN_SEVEN_DAYS`, `frequency = MONTHLY`, `minLimitValue` = valor × (1 + margem do produto), arredondado para cima no real); criar a cobrança com `pixAutomaticAuthorizationId`; ler a instrução de pagamento; pedir a nova tentativa.
+3. **Os avisos** (assinados, versão 6 da lista): `PIX_AUTOMATIC_RECURRING_AUTHORIZATION_*` (criada, ativada, recusada, cancelada, expirada), `…_PAYMENT_INSTRUCTION_*` (criada, agendada, recusada, cancelada) e `…_ELIGIBILITY_UPDATED`. Tratados antes do filtro dos avisos de cobrança, como na 4034.
+4. **A Central:**
+   - **Rede › Cobrança e comunicação:** o quadro "Pix Automático: o teto do paciente", com a margem por produto (PPR+ 15%, Ortodontia 15%, Empresarial 50%, plano de tratamento 20%), editável só pelo Admin Master, com o texto aprovado (24.10.8);
+   - **na conta Asaas** (a da franqueadora primeiro): o item "**Pix Automático liberado no painel do Asaas**", marcado à mão pelo Admin Master, com quem e quando; inclui trocar a chave de API pela que tem a permissão do Pix Automático (pergunta 18). Sem a marca, nada oferece o Pix Automático. Se o aviso de elegibilidade chegar (pergunta 15) e disser "inelegível", a marca cai e o Admin Master é avisado.
+5. **A recusa do débito** (`PAYMENT_INSTRUCTION_REFUSED`):
+   - **sem saldo** (`PAYMENT_OVERDUE`): a rotina pede as novas tentativas nos dias 2, 4 e 6 depois do vencimento (o pedido vai até as 23h59 da véspera); esgotadas, a cobrança fica vencida e o pagador paga pelo link;
+   - **acima do teto** (`MAXIMUM_AMOUNT_EXCEEDED`): sem novas tentativas (repetiriam o mesmo valor); aviso com o valor e o motivo; a tela oferece "Mandar o Pix deste mês" e "Gerar boleto deste mês";
+   - **conta do pagador encerrada ou bloqueada:** aviso; a autorização é tratada como perdida e o pagador volta ao boleto;
+   - **erro de data ou valor do riSZon** (`DUE_DATE_MISMATCH`, `AMOUNT_MISMATCH`, `RECEIVED_TOO_EARLY`/`LATE`): aviso ao Admin Master; é defeito a corrigir.
+6. **A autorização cancelada pelo pagador:** aviso; o pagador volta ao boleto a partir da próxima mensalidade; a oferta pode ser feita de novo.
+
+**B. O Empresarial (migração 4037, faixa do Asaas; o Empresarial em si muda pouco)**
+
+1. **A escolha por pagador.** Na aba Cobranças da empresa, cada pagador (o documento, ou o titular dos dependentes) mostra "Boleto" ou "Pix Automático", com a situação da autorização. O botão "**Oferecer Pix Automático**" (só com a conta da franqueadora liberada) prepara a oferta.
+2. **O 1º pagamento é a mensalidade do mês da adesão.**
+   - Ao oferecer, o riSZon **cancela o boleto vivo** dessa mensalidade (se houver) e cria a autorização com o QR Code imediato no valor dela, válido até o fim do dia do vencimento (pergunta 20).
+   - **A página da autorização** (pública, por link seguro, como o relatório do mês): o QR Code, o copia e cola, o valor, a explicação ("ao pagar, o seu banco pede para autorizar os próximos débitos; você pode definir um valor máximo, que não pode ficar abaixo de R$ X") e o contato da Risarte. A equipe manda o link por WhatsApp ou e-mail (botões "Copiar link" e "Enviar pelo WhatsApp").
+   - **Pago e autorizado:** a baixa sai pelo aviso, como hoje, mas **sem split**: a parte da RisLife vai para a **conta a pagar à RisLife** pelo caminho que o razão já tem (1040). A tela mostra "1º pagamento do Pix Automático: o Asaas não permite o split aqui; a parte da RisLife foi para a conta a pagar".
+   - **Pago e não autorizado** (o banco não confirmou): a mensalidade fica paga; a oferta volta na mensalidade seguinte (no máximo 2 vezes, 24.9 item 4; depois, boleto).
+   - **Não pago até o fim do vencimento** (o QR Code expira): a autorização é recusada, e o riSZon emite o boleto da mensalidade na hora, pelo caminho de hoje. A oferta conta como uma das 2.
+3. **A rotina mensal** (nova, só para quem paga por Pix Automático): o Empresarial hoje não gera sozinho. Para cada pagador com autorização ativa, a rotina diária:
+   - **gera a mensalidade** (o mesmo cálculo de hoje, com o relatório do mês) **15 dias antes do vencimento**;
+   - **cria a cobrança vinculada à autorização** (Pix, com o split da RisLife) **7 dias úteis antes do vencimento** (o Asaas aceita de 2 a 10);
+   - se a mensalidade do mês **passar do piso do teto** que foi enviado na autorização, avisa a equipe ("pode ser recusada se o valor máximo que a empresa definiu for menor; oriente a empresa") antes de criar a cobrança.
+   - **Os outros pagadores** (boleto) continuam como hoje: gerados à mão (decisão 1).
+4. **O atraso e a suspensão.** Hoje a empresa é suspensa com mais de 5 dias de atraso, e as novas tentativas vão até o 6º dia. Proposta: para quem paga por Pix Automático, **a suspensão espera o fim das tentativas** (7º dia) (decisão 3).
+5. **Quem é avisado:** a equipe de cobranças do Empresarial, o Financeiro da Franqueadora e o Admin Master (no Empresarial não há Gerente de unidade nem vendedor da venda).
+6. **O fim do contrato, a suspensão definitiva ou a troca de pagador** (documento retirado, titular desligado): o riSZon cancela a autorização no Asaas na mesma operação, junto com as cobranças vivas.
+7. **Os dependentes cobrados à parte** (o CPF do titular): a mesma oferta, uma autorização por titular.
+
+### 26.4 Duas partes, para reduzir o risco
+
+| Parte | O que entra | Migração |
+|---|---|---|
+| **1a — a adesão** | A base (autorização, chamadas, avisos de autorização), a Central (margem e item da conta), a oferta, a página do QR Code, o 1º pagamento com a parte da RisLife a pagar, a recusa e a expiração | 4036 |
+| **1b — os débitos** | A rotina mensal, a cobrança vinculada, os avisos de instrução, as novas tentativas, a recusa por teto, o cancelamento pelo pagador, a suspensão que espera as tentativas | 4037 |
+
+A 1b só vai à produção depois de a 1a ter uma adesão de verdade (a da homologação, C15/C16).
+
+### 26.5 As provas
+
+- **Sandbox:** criar a autorização pela API e pagar o QR Code pela interface do sandbox, marcando "Autorizo o uso de Pix Automático" (a resposta do Asaas, 24.10.1, item 8): prova a adesão, o aviso de ativação e a baixa do 1º pagamento (com a pergunta 19 respondida). **O sandbox não simula** o débito do ciclo seguinte, a recusa nem a recusa por teto.
+- **Ensaio no treino**, em transação desfeita, provado quebrando: os avisos simulados no formato da documentação (ativada, recusada, cancelada, instrução recusada por saldo e por teto), as novas tentativas, a rotina mensal, a suspensão.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista da 4031 à 4035.
+- **Homologação:** C15 a C18 com uma empresa de teste paga pelo dono (R$ 10,00).
+
+### 26.6 O que trava a construção
+
+1. **Pergunta 19** (como reconhecer o pagamento do QR Code inicial) — sem ela, a baixa do 1º pagamento não tem como ser ligada à mensalidade.
+2. **Perguntas 16** (ler o teto), **18** (a permissão da chave) e **20** (a validade máxima do QR Code).
+3. **A conta da franqueadora com o Pix Automático liberado** e a chave nova.
+4. O "pode" do dono.
+
+A pergunta 13 (o desconto) não trava: a mensalidade do Empresarial não tem desconto.
+
+### 26.7 Os números e as outras frentes
+
+- **Migrações 4036 e 4037.** A 4035 foi usada pela sessão da nuvem (o CAEPF do Empresarial, OC-00052), que mexe em `corporate_charge_prepare` e `corporate_charge_retry`: a 4036 e a 4037 partem dela. As linhas da lista ficam nas posições 42 e 43.
+- O código do Empresarial muda pouco (a aba Cobranças, a geração pela rotina, a suspensão). Não há sessão ativa no Empresarial hoje; a versão do Empresarial sobe junto (0.116.0).
+
+### 26.8 Decisões para o dono
+
+1. **A rotina mensal só para quem paga por Pix Automático**, e os de boleto continuam gerados à mão? (Ou a rotina para todas as empresas, aposentando o lote manual.)
+2. **As antecedências:** a mensalidade gerada 15 dias antes do vencimento, e a cobrança vinculada 7 dias úteis antes?
+3. **A suspensão espera o fim das novas tentativas** (7º dia) para quem paga por Pix Automático?
+4. **O 1º pagamento é a mensalidade do mês da adesão,** pelo QR Code (o boleto vivo dela é cancelado)?
+5. **A página pública do QR Code**, mandada pela equipe por WhatsApp ou e-mail?
+6. **Quem é avisado:** a equipe de cobranças do Empresarial, o Financeiro da Franqueadora e o Admin Master?
+7. **Em duas partes** (1a, a adesão; 1b, os débitos)?
+
+### 26.9 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro, com as 7 decisões de 26.8 como propostas:**
+1. a rotina mensal só para quem paga por Pix Automático; os de boleto continuam gerados à mão;
+2. a mensalidade gerada 15 dias antes do vencimento, e a cobrança vinculada 7 dias úteis antes;
+3. a suspensão espera o fim das novas tentativas (7º dia) para quem paga por Pix Automático;
+4. o 1º pagamento é a mensalidade do mês da adesão, pelo QR Code (o boleto vivo dela é cancelado);
+5. a página pública do QR Code, mandada pela equipe por WhatsApp ou e-mail;
+6. os avisos à equipe de cobranças do Empresarial, ao Financeiro da Franqueadora e ao Admin Master;
+7. em duas partes: 1a (a adesão, 4036) e 1b (os débitos, 4037).
+
+**Os números:** a 4035 foi usada pela nuvem (o CAEPF do Empresarial); a 4036 e a 4037 ficam reservadas no `CLAUDE.md` do `main`.
+
+**A construção espera:** a resposta à pergunta 19 (como reconhecer o pagamento do QR Code inicial) e às 16, 18 e 20; a conta da franqueadora com o Pix Automático liberado e a chave nova; e o "pode" do dono.
+
+## 27. ASA4B, entrega 2 — O Pix Automático nas mensalidades do PPR+ e da Ortodontia: PLANO APROVADO (18/12/2026; migração 4038 reservada; nada construído)
+
+Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorização, os avisos, as novas tentativas, a recusa por teto, a Central) e segue as decisões de 24.9 e 24.10.7 a 24.10.10. **Só começa depois de a entrega 1 estar construída e provada.**
+
+### 27.1 Como é hoje (levantado em 18/12/2026)
+
+**PPR+**
+- **A venda** escolhe o meio da mensalidade entre boleto, Pix, cartão de crédito recorrente, débito recorrente e Pix recorrente (o padrão da tela é o **cartão recorrente**), e o dia da cobrança (1 a 28).
+- **A 1ª mensalidade** nasce quando o contrato é assinado, só para boleto ou Pix e com a unidade ligada; sai no Asaas **na hora**. A baixa dela ativa a adesão.
+- **As seguintes** nascem sozinhas no dia 1 do mês anterior (rotina diária das 7h), só para adesão ativa, boleto ou Pix, e unidade ligada; a cobrança vai ao Asaas pela janela de 15 dias.
+- **O valor** é o da adesão; muda quando entra ou sai dependente. Não há reajuste anual automático.
+- **Atraso:** suspende aos 30 dias; aos 90 avisa o Gerente a cada 7 dias (não cancela).
+- **O pagador:** o responsável financeiro, senão o titular.
+
+**Ortodontia**
+- **O caso** tem o meio no acordo da venda e no lote: Pix recorrente, débito recorrente, cartão recorrente, cartão parcelado, boleto, à vista no período, Pix, cartão e dinheiro.
+- **As mensalidades** nascem **todas de uma vez**, no lote (no fechamento da venda e na renovação). Vão ao Asaas pela janela de 15 dias.
+- **O desconto de pontualidade** vai ao Asaas como desconto até o vencimento; a baixa o refaz se pago em dia.
+- **O valor** é fixo no lote; muda na renovação (reajuste anual sugerido depois de 12 meses).
+- **Atraso:** só marca atrasada; não há suspensão automática.
+
+**Os meios "recorrentes" hoje (correção da 24.1)**
+- **Nem no PPR+ nem na Ortodontia** o Pix recorrente, o débito recorrente e o cartão recorrente vão ao Asaas: a tradução do meio para o Asaas (`_ppr_fee_billing`, `_ortho_fee_billing`) não os reconhece, e a mensalidade **é cobrada por fora** pela unidade, com a baixa à mão. É o "ajuste 2" da 4018 (19.32.10).
+- ⚠️ **A 24.1 estava errada** ao dizer que, na Ortodontia, o Pix recorrente sai como Pix avulso, o cartão recorrente pelo link e o débito recorrente como boleto: essa era a tabela original da 19.32.5, substituída pelo ajuste 2.
+- **Trocar de meio:** um a um, só para boleto ou Pix (PPR+) ou boleto, Pix ou cartão (Ortodontia), com a concordância do cliente registrada. Não existe caminho para voltar a um meio recorrente.
+
+**A troca de unidade**
+- O PPR+ do titular muda de unidade **cancelando a adesão na unidade antiga e fazendo uma nova** na nova, ligada à antiga ("Continuar o PPR+"); o cancelamento derruba as mensalidades futuras e as cobranças vivas.
+- **A Ortodontia não tem transferência de caso.** A transferência do cliente não mexe em PPR+, Ortodontia nem cobranças.
+
+### 27.2 O desenho
+
+**1. O meio "Pix Automático".**
+- Na tela, o "PIX recorrente" passa a se chamar **"Pix Automático"** (venda do PPR+, acordo e renovação da Ortodontia, adesão, caso, contratos). **O valor gravado continua `pix_recorrente`** (sem migrar dados; decisão 1).
+- **"Débito recorrente" sai das vendas novas** (24.9, item 6). Quem já tem continua com o meio gravado e é chamado para o Pix Automático (item 6 abaixo).
+- **"Cartão recorrente" fica** nas vendas, como hoje, até a entrega 4.
+
+**2. A chave da unidade** (24.9, item 7): Central › Cobranças automáticas ganha "**Pix Automático a partir de…**", separada da chave das mensalidades. Para ligar, a unidade precisa:
+- da conta Asaas com o item "Pix Automático liberado" marcado (CNPJ com pelo menos 6 meses) e a chave de API nova (entrega 1);
+- da chave das mensalidades já ligada;
+- de marcar "Avisei os clientes", depois de ver quantos entram (como na 4018).
+
+**3. A adesão (a 1ª mensalidade é o QR Code inicial).**
+- **PPR+ novo com Pix Automático:** a 1ª mensalidade, que hoje nasce na assinatura e sai na hora, sai como **QR Code inicial da autorização** (a página do QR Code da entrega 1, mandada pela Recepção por WhatsApp). Paga e autorizada: a adesão é ativada como hoje, e as seguintes são debitadas.
+- **Ortodontia nova com Pix Automático:** a 1ª mensalidade do lote sai como QR Code inicial, quando entra na janela.
+- **A taxa da rede dessa 1ª** vai "a cobrar" da unidade (o QR Code inicial não aceita split; 24.10.7), e a tela diz isso.
+- **Paga sem autorizar:** a mensalidade fica paga; a oferta volta na seguinte, no máximo 2 vezes; depois, Pix avulso pelo link (decisão 2).
+- **Não paga até o vencimento:** a autorização é recusada; sai o Pix avulso pelo link, como uma mensalidade comum.
+
+**4. As mensalidades seguintes.**
+- **Com a autorização ativa:** a cobrança vinculada à autorização (Pix, com o split do dia) é criada **7 dias úteis antes do vencimento** (a janela própria do Pix Automático; as outras continuam nos 15 dias corridos). O débito acontece no vencimento.
+- **Sem autorização ativa** (aguardando, recusada, cancelada pelo cliente): **a mensalidade sai como Pix avulso pelo link**, pela janela de hoje, e não mais por fora (decisão 2).
+
+**5. A recusa do débito** (o mecanismo da entrega 1):
+- **sem saldo:** novas tentativas nos dias 2, 4 e 6;
+- **PPR+ e Ortodontia sem desconto:** esgotadas as tentativas, o link da própria cobrança vai pela régua;
+- **Ortodontia com desconto de pontualidade** (24.9, item 3): o débito e as 3 tentativas saem com o desconto; recusada a 3ª, o riSZon põe o **valor cheio** na frente do cliente e manda o link, sozinho. Como o valor cheio aparece depende da pergunta 13;
+- **acima do teto:** sem tentativas; aviso; "Mandar o Pix deste mês" e "Gerar boleto deste mês";
+- **o PPR+ suspende aos 30 dias** como hoje: as tentativas terminam no 6º dia, sem conflito.
+
+**6. Quem já tem meio recorrente (cobrado por fora hoje).** Quando a unidade liga a chave do Pix Automático:
+- **Pix recorrente e débito recorrente:** a próxima mensalidade de cada um sai como **QR Code inicial** (a oferta do Pix Automático), e a unidade avisa o cliente. A tela da chave mostra a lista antes de ligar. O débito recorrente passa a `pix_recorrente` com a concordância registrada (o mesmo registro da troca de meio de hoje).
+- **Cartão recorrente:** continua por fora até a entrega 4 (decisão 3).
+
+**7. O piso do teto** (24.10.8): PPR+ 15% e Ortodontia 15% sobre a mensalidade, enviados na autorização.
+- **PPR+:** quando entra dependente e a mensalidade passa do piso, a tela avisa ("pode ser recusado se o valor máximo que o cliente definiu for menor; oriente o cliente").
+- **Ortodontia:** na renovação do lote com reajuste, a tela avisa quantos clientes pagam por Pix Automático e se o valor novo passa do piso.
+
+**8. O fim e a pausa.**
+- **Adesão cancelada, caso finalizado ou interrompido, distrato:** a autorização é cancelada no Asaas na mesma operação, junto com as cobranças vivas (o caminho de hoje).
+- **PPR+ suspenso e caso suspenso:** a autorização **fica** (não há cobrança nova para debitar); na reativação, as mensalidades voltam a ser debitadas.
+
+**9. A troca de unidade.**
+- **PPR+:** o caminho de hoje (cancelar na unidade antiga e "Continuar o PPR+" na nova) já cancela a autorização na antiga; a 1ª mensalidade na nova sai como QR Code inicial (24.10.3, item 4). A tela da adesão nova avisa: "Este cliente pagava por Pix Automático na unidade X. Ele precisa autorizar de novo."
+- **Ortodontia:** fora desta entrega (não há transferência de caso; decisão 5).
+
+**10. Os avisos** (decisão 4): à **Recepção e ao Gerente** da unidade, como os do atraso do PPR+ hoje.
+
+**11. As telas.**
+- **Adesão do PPR+ e caso da Ortodontia:** a situação do Pix Automático (aguardando, ativa, recusada, cancelada, com o motivo), o próximo débito, "Oferecer Pix Automático", "Mandar o link do QR Code" e "Cancelar o Pix Automático".
+- **Mensalidades (PPR+ e Ortodontia):** na cobrança, "Pix Automático · débito em dd/mm", a recusa e as tentativas.
+- **Central:** a chave da unidade e a lista de quem entra.
+
+### 27.3 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: a adesão do PPR+ pelo QR Code (ativa a adesão), a 1ª da Ortodontia, a mensalidade com autorização (7 dias úteis), sem autorização (Pix avulso), a recusa com e sem desconto, o valor cheio depois da 3ª tentativa, o teto, o cancelamento e a suspensão, a troca de unidade do PPR+, a chave da unidade e a lista de quem entra.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista.
+- **Sandbox:** só a adesão (o QR Code pago pela interface com "Autorizo"); o débito e as recusas não são simulados.
+- **Homologação:** C15 a C18 com uma adesão de PPR+ de teste paga pelo dono numa unidade.
+
+### 27.4 O que trava
+
+1. **A entrega 1 construída e provada** (a base).
+2. **A pergunta 13** (o desconto da Ortodontia no débito e nas tentativas) e as que travam a entrega 1 (19, 16, 18, 20).
+3. **As contas de Cambé e Londrina** com o Pix Automático liberado (CNPJ com 6 meses) e as chaves de API novas.
+4. O "pode" do dono.
+
+### 27.5 Tamanho e números
+
+- **Média:** a base já existe; entram a chave da unidade, a tradução do meio, a janela de 7 dias úteis, a oferta para quem já tem meio recorrente, o desconto da Ortodontia, os avisos e as telas.
+- **Uma migração: a 4038**, reservada no `CLAUDE.md` do `main` na aprovação (18/12/2026). As outras sessões passam a usar a 4039. A linha da lista fica na posição 44.
+- Mexe em telas do PPR+ e da Ortodontia (frentes do core): sem sessão ativa nelas hoje.
+
+### 27.6 Decisões para o dono
+
+1. **O nome muda e o valor gravado fica:** "PIX recorrente" vira "Pix Automático" nas telas, e o banco continua com `pix_recorrente` (sem migrar dados)?
+2. **Sem autorização ativa, a mensalidade sai como Pix avulso pelo link** (e não mais cobrada por fora)? Vale também depois das 2 ofertas recusadas.
+3. **O cartão recorrente continua por fora** até a entrega 4?
+4. **Os avisos à Recepção e ao Gerente** da unidade?
+5. **A Ortodontia sem troca de unidade** nesta entrega (não existe transferência de caso hoje)?
+6. **Quem já tem Pix recorrente ou débito recorrente** recebe a oferta na próxima mensalidade quando a unidade ligar a chave, com o débito recorrente passando a Pix Automático?
+
+### 27.7 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro, com as 6 decisões de 27.6 como propostas:**
+1. "PIX recorrente" vira "Pix Automático" nas telas; o valor gravado continua `pix_recorrente`, sem migrar dados;
+2. sem autorização ativa (também depois das 2 ofertas recusadas), a mensalidade sai como Pix avulso pelo link, e não mais cobrada por fora;
+3. o cartão recorrente continua por fora até a entrega 4;
+4. os avisos vão à Recepção e ao Gerente da unidade;
+5. a Ortodontia fica sem troca de unidade nesta entrega;
+6. quem já tem Pix recorrente ou débito recorrente recebe a oferta na próxima mensalidade quando a unidade ligar a chave, e o débito recorrente passa a Pix Automático com a concordância registrada.
+
+**O número:** a 4038, reservada no `CLAUDE.md` do `main`.
+
+**A construção espera:** a entrega 1 (seção 26) construída e provada; a resposta à pergunta 13 e às que travam a entrega 1; as contas de Cambé e Londrina com o Pix Automático liberado e as chaves novas; e o "pode" do dono.
+
+## 28. ASA4B, entrega 3 — O Pix Automático nas parcelas do plano de tratamento: PLANO APROVADO (18/12/2026; migração 4039 reservada; nada construído)
+
+Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças da entrega 2 (seção 27: a chave da unidade, o desconto com o valor cheio depois da 3ª tentativa). **Só começa depois das entregas 1 e 2 construídas e provadas.**
+
+### 28.1 Como é hoje (levantado em 18/12/2026)
+
+- **Os meios da parcela:** Pix, boleto, cartão (à vista pelo link), cartão parcelado (maquininha, só na regra antiga), cartão parcelado pelo Asaas, crédito recorrente e depósito à vista; na venda direta, também dinheiro e permuta. **Não existe Pix recorrente nem "crediário" no plano.** O "crédito recorrente" é só um rótulo: nada o cobra, e o banco recusa emitir cobrança para ele.
+- **Na negociação do consultor,** todas as parcelas têm o meio da negociação (só a entrada pode ter meio próprio, 4033). **Na venda direta da regra nova,** cada parcela tem o seu meio (4011).
+- **O cronograma:** entrada opcional e N parcelas iguais, mês a mês no mesmo dia, mas **dá para mudar a data e o valor de cada uma** (a soma fecha com o total). O máximo de parcelas vem das Regras Comerciais.
+- **A cobrança:** com o contrato assinado e a unidade ligada, a rotina diária emite cada parcela pela janela de 15 dias (Pix, boleto e, na regra nova, cartão). Há também a forma 2 (todos os boletos de uma vez, no carnê) e o cartão parcelado pelo Asaas (um bloco só). O pagador é o responsável financeiro; a conta é a da unidade.
+- **Multa e juros:** 2% e 1% ao mês; e o **desconto** é a perda do benefício de programa por atraso (vale até o vencimento).
+- **Atraso:** o selo "Em atraso" depois de 3 dias úteis, a régua, a reemissão até 7 dias; com 60 dias, o Gerente é avisado para decidir o distrato. **Não há suspensão do tratamento** no sistema.
+- **Renegociação:** assinado o acordo, os boletos vivos das parcelas antigas são cancelados e as parcelas novas entram na rotina.
+- **Distrato:** as parcelas em aberto caem, com as cobranças vivas canceladas antes.
+- **Trocar meio:** só na venda direta da regra nova (na negociação, recusado).
+- **Troca de unidade do cliente:** move o plano de tratamento, mas **não as parcelas nem as cobranças**: elas continuam na conta Asaas da unidade de origem.
+
+### 28.2 O desenho
+
+**1. O meio novo "Pix Automático"** (`pix_automatico` nas parcelas, na negociação e na venda direta).
+- Oferecido **só na regra nova** (negociação `asa4` e venda direta `asa4`) e **só com a chave da unidade ligada** (a da entrega 2).
+- Na negociação, vale para **todas as parcelas** (a entrada pode ter meio próprio, como hoje). Na venda direta, por parcela.
+- **Não combina** com a forma 2 (todos os boletos de uma vez) nem com o cartão parcelado: a tela não oferece.
+
+**2. O cronograma mensal.** A autorização do Pix Automático é mensal (`MONTHLY`), e o Asaas recusa débito com "vencimento incompatível com as regras da recorrência" (`DUE_DATE_MISMATCH`). Até o Asaas dizer o que é compatível (pergunta 25), **o Pix Automático só é oferecido em cronograma mensal no mesmo dia** (no máximo uma parcela por mês). Mudar a data de uma parcela tira o Pix Automático dela (volta a Pix avulso), com o aviso na tela. Valores diferentes são aceitos (a autorização não tem valor fixo).
+
+**3. O 1º pagamento (o QR Code inicial).**
+- **Com entrada:** a entrada é o QR Code inicial, pago no fechamento (a página do QR Code da entrega 1, mostrada na tela e mandada ao cliente). O pagamento dela fecha a venda, como hoje (D21).
+- **Sem entrada:** a 1ª parcela é o QR Code inicial, quando entra na janela.
+- **A taxa da rede desse 1º pagamento** vai "a cobrar" da unidade (o QR Code inicial não aceita split; 24.10.7), e a tela diz isso.
+- **Pago sem autorizar, ou recusado:** o que já vale na entrega 2 — a parcela fica paga (ou sai como Pix avulso), a oferta volta na parcela seguinte no máximo 2 vezes, e depois as parcelas saem como **Pix avulso pelo link**.
+
+**4. As parcelas seguintes:** com a autorização ativa, a cobrança vinculada é criada **7 dias úteis antes do vencimento**, com a multa, os juros e o desconto do benefício, como hoje. Sem autorização ativa, Pix avulso pela janela de hoje.
+
+**5. O atraso** (o mesmo da Ortodontia, 24.9 item 3): o débito e as 3 novas tentativas (dias 2, 4 e 6) saem **pelo valor do vencimento** (com o benefício); recusada a 3ª, o riSZon põe o **valor cheio** (sem o benefício, com multa e juros) na frente do cliente e manda o link, sozinho. Depende da pergunta 13. **Acima do teto:** sem tentativas; aviso; "Mandar o Pix desta parcela" e "Gerar boleto desta parcela". Nada muda no selo "Em atraso" nem no aviso dos 60 dias.
+
+**6. O piso do teto** (24.10.8): **20%** sobre **a maior parcela** do cronograma. Se uma renegociação criar parcela acima do piso, a tela avisa ("oriente o cliente a rever o valor máximo no banco").
+
+**7. A renegociação.** O acordo é do mesmo pagador e da mesma conta: **a autorização continua**, e as parcelas novas do acordo com Pix Automático são debitadas por ela. As parcelas antigas são canceladas como hoje (o cancelamento da cobrança cancela o débito agendado). O acordo segue a regra do cronograma mensal (item 2).
+
+**8. O distrato e o cancelamento do plano:** a autorização é cancelada no Asaas na mesma operação, junto com as cobranças vivas (o caminho de hoje).
+
+**9. A troca de unidade do cliente:** as parcelas e as cobranças continuam na conta da unidade de origem (o comportamento de hoje), e **a autorização também**: os débitos seguem para a unidade de origem até o fim do contrato. Nada muda nesta entrega (decisão 6).
+
+**10. Trocar o meio de um contrato que já existe para Pix Automático:** **fora desta entrega** (decisão 5). Hoje só a venda direta da regra nova troca meio; a negociação não troca.
+
+**11. Os avisos** (decisão 7): à **Recepção, ao Gerente e a quem fechou a venda** (como no cartão parcelado vencido, 4014).
+
+**12. As telas.**
+- **Negociação** (painel da negociação e o fechamento) e **venda direta** (o caixa): o meio "Pix Automático", com o aviso do cronograma mensal e do 1º pagamento sem split.
+- **Ficha do cliente** (a parcela e a cobrança) e **Cobranças da venda:** a situação da autorização, "Pix Automático · débito em dd/mm", a recusa, as tentativas, "Mandar o link do QR Code", "Cancelar o Pix Automático".
+- **O crédito recorrente** continua como está até a entrega 4.
+
+### 28.3 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: venda com entrada pelo QR Code (fecha a venda e ativa a autorização), venda sem entrada, parcela com autorização (7 dias úteis), sem autorização (Pix avulso), atraso com o benefício e o valor cheio depois da 3ª tentativa, teto, renegociação mantendo a autorização, distrato cancelando, cronograma com data mudada (tira o Pix Automático).
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista.
+- **Sandbox:** só a adesão (o QR Code pago pela interface com "Autorizo").
+- **Homologação:** uma venda de teste com o dono como cliente, em duas parcelas.
+- **`npm run test:indica`** verde (a venda e o fechamento mexem no Indica).
+
+### 28.4 O que trava
+
+1. **As entregas 1 e 2** construídas e provadas.
+2. **As perguntas 13 e 25** e as que travam a entrega 1 (19, 16, 18, 20).
+3. O "pode" do dono.
+
+### 28.5 Tamanho e números
+
+- **Média para grande:** o meio novo atravessa a venda (negociação, fechamento, venda direta, cronograma), a emissão e a renegociação; a base do Pix Automático já existe.
+- **Uma migração: a 4039**, reservada no `CLAUDE.md` do `main` na aprovação (18/12/2026). As outras sessões passam a usar a 4040. A linha da lista fica na posição 45.
+- Mexe em telas do comercial (frente do core): sem sessão ativa nelas hoje.
+
+### 28.6 Decisões para o dono
+
+1. **O meio "Pix Automático" só na regra nova** (negociação e venda direta `asa4`) e só com a chave da unidade ligada?
+2. **Só com cronograma mensal no mesmo dia** até o Asaas responder a pergunta 25 (mudar a data de uma parcela tira o Pix Automático dela)?
+3. **O 1º pagamento:** a entrada, se houver; senão, a 1ª parcela?
+4. **O atraso igual ao da Ortodontia:** as 3 tentativas pelo valor do vencimento e, depois, o valor cheio (sem o benefício, com multa e juros), sozinho?
+5. **Sem trocar o meio de contratos que já existem** nesta entrega?
+6. **A troca de unidade não muda nada:** as parcelas, as cobranças e a autorização seguem na unidade de origem?
+7. **Os avisos à Recepção, ao Gerente e a quem fechou a venda?**
+8. **O piso do teto em 20% sobre a maior parcela?**
+
+### 28.7 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro, com as 8 decisões de 28.6 como propostas:**
+1. o meio "Pix Automático" só na regra nova (negociação e venda direta `asa4`) e só com a chave da unidade ligada;
+2. só com cronograma mensal no mesmo dia até a resposta da pergunta 25 (mudar a data de uma parcela tira o Pix Automático dela);
+3. o 1º pagamento é a entrada, se houver; senão, a 1ª parcela;
+4. o atraso igual ao da Ortodontia: as 3 tentativas pelo valor do vencimento e, depois, o valor cheio (sem o benefício, com multa e juros), sozinho;
+5. sem trocar o meio de contratos que já existem nesta entrega;
+6. a troca de unidade não muda nada: as parcelas, as cobranças e a autorização seguem na unidade de origem;
+7. os avisos à Recepção, ao Gerente e a quem fechou a venda;
+8. o piso do teto em 20% sobre a maior parcela.
+
+**O número:** a 4039, reservada no `CLAUDE.md` do `main`.
+
+**A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
+
+## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PLANO APROVADO (18/12/2026; migração 4040 reservada; nada construído)
+
+Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o token com a cobrança criada pelo riSZon), 24.10.4 (sem IP; o item "Tokenização liberada") e 24.10.10. **Não depende do Pix Automático**: usa o caminho genérico das cobranças (4018) e o cartão que já existe (4031). Pode ser construída antes das entregas 1 a 3, se o dono quiser (decisão 1).
+
+### 29.1 Como é hoje (levantado em 18/12/2026)
+
+- **Onde o "cartão recorrente" (`credito_recorrente`) é gravado:**
+  - **PPR+:** é o meio que a tela de venda já traz marcado;
+  - **Ortodontia:** no acordo da venda, no caso e no lote;
+  - **plano de tratamento:** na negociação do consultor;
+  - **venda direta da regra nova:** não é oferecido;
+  - **Empresarial:** não usa.
+- **Em nenhum lugar ele vira cobrança no Asaas:** a mensalidade ou a parcela fica "esperando" e é cobrada por fora pela unidade, com a baixa à mão; a emissão à mão é recusada (`METHOD_NOT_SUPPORTED`).
+- **O cartão à vista pelo link** (`CREDIT_CARD`) já é emitido: o paciente digita o cartão na fatura do Asaas, e **o cartão nunca passa pelo riSZon** (há um teste que proíbe os campos do cartão nas telas). O riSZon **não lê nem guarda** o token; não existe tabela de token.
+- **A baixa do cartão** acontece na confirmação (`PAYMENT_CONFIRMED`); o recebimento (`PAYMENT_RECEIVED`) só liquida.
+- **A recusa do cartão** (4031) é contada por cobrança e avisa o Gerente e quem fechou a venda a partir da 2ª; a cobrança não muda de situação. **O estorno do cartão** tem o limite de 365 dias (4031).
+- **A validade do cartão:** não há nada no riSZon (nem aviso de cartão vencendo).
+- **A prontidão da unidade na Central** tem 11 itens; "Tokenização liberada" ainda não existe.
+
+### 29.2 O desenho
+
+**1. O meio.** O "cartão recorrente" que já existe passa a ser cobrado pelo Asaas no PPR+, na Ortodontia e no plano de tratamento (só na regra nova), **com a chave da unidade ligada**. Venda direta e Empresarial ficam fora (decisão 5).
+
+**2. A chave da unidade e a prontidão.**
+- Central › Cobranças automáticas ganha "**Cartão recorrente a partir de…**", separada das outras chaves.
+- Na prontidão da unidade entra o item **"Tokenização liberada"**, marcado pelo Admin Master quando o Asaas liberar a conta; exigido **só** para ligar esta chave (24.10.4).
+- **A conferência sozinha:** no 1º cartão pago da unidade, se o Asaas não devolver o token, o riSZon desmarca o item, avisa o Admin Master ("a tokenização não está liberada nesta conta") e a cobrança seguinte daquele contrato sai pelo link de novo.
+
+**3. O 1º pagamento (a captura do token).**
+- A 1ª cobrança do contrato com cartão recorrente sai como **cartão pelo link** (o paciente digita o cartão na fatura do Asaas, como hoje):
+  - **PPR+:** a 1ª mensalidade, que nasce na assinatura do contrato e sai na hora; a baixa dela ativa a adesão, como no boleto e no Pix;
+  - **Ortodontia:** a 1ª mensalidade do lote, quando entra na janela;
+  - **plano de tratamento:** a 1ª parcela no cartão recorrente (a entrada pode ter meio próprio).
+- **Na confirmação,** o riSZon consulta a cobrança no Asaas (`GET /v3/payments/{id}`) e guarda o **token**, a **bandeira** e os **4 últimos dígitos**. **O número do cartão nunca passa pelo riSZon.**
+- **Diferente do Pix Automático, esta 1ª cobrança leva o split** (é uma cobrança comum): nada vai "a cobrar".
+- **Pago no débito** (quando a unidade aceita o débito na fatura, 4026), **ou sem token na resposta:** o pagamento vale, a cobrança seguinte sai pelo link de novo, e a tela mostra "o cartão não ficou guardado" (decisão 6).
+
+**4. As cobranças seguintes.**
+- **No dia do vencimento,** na rotina das 7h, o riSZon cria a cobrança no Asaas com o token (`creditCardToken`, sem o cartão e **sem IP**, 24.10.4), com o valor, o desconto e o split do dia. O cartão é cobrado na hora (decisão 2).
+- **Por que no vencimento e não antes:** a cobrança com token é cobrada na criação; criada antes, o paciente pagaria antes do vencimento. A rotina de 15 dias continua valendo para os outros meios.
+- **O paciente vê** a cobrança na fatura do cartão; o riSZon manda o recibo pelo aviso do Asaas, como hoje.
+
+**5. A recusa.**
+- **Novas tentativas com o mesmo cartão nos dias 2, 4 e 6** depois do vencimento (as mesmas do Pix Automático, 24.9 item 5), sempre uma por dia, dentro do limite do Asaas (2 tentativas por hora com o mesmo cartão). Como tentar de novo numa cobrança recusada depende da pergunta 26.
+- **Ortodontia e plano de tratamento com desconto ou benefício:** as tentativas saem pelo valor do vencimento; recusada a 3ª, o valor cheio (sem o benefício, com multa e juros), como no Pix Automático (24.9 item 3 e 28.2 item 5).
+- **Esgotadas as tentativas:** o riSZon cancela a cobrança do cartão e emite um **Pix avulso** pelo link, pelo caminho de hoje, e manda ao cliente junto com "**Trocar o cartão**" (decisão 3). A fatura de cartão não aceita Pix, por isso a troca.
+- **O PPR+ suspende aos 30 dias** como hoje: as tentativas terminam no 6º dia, sem conflito.
+- O aviso da recusa de hoje (4031) continua; a partir da 2ª recusa da mesma cobrança, a unidade é avisada (item 9).
+
+**6. "Trocar o cartão".**
+- Na adesão, no caso, na negociação e na ficha: "**Mandar o link para trocar o cartão**". A **próxima cobrança** do contrato sai como cartão pelo link; paga, o token novo substitui o antigo (o antigo fica guardado como substituído, para a auditoria).
+- **Não existe tela para digitar o cartão no riSZon** (a regra do cartão: o cartão nunca passa pelo riSZon).
+- **O cartão venceu:** o riSZon não sabe a validade; o Asaas recusa, e o caminho é o da recusa (item 5). Se o Asaas atualizar o cartão sozinho (pergunta 28), nada muda.
+
+**7. Quem já tem cartão recorrente (cobrado por fora hoje).**
+- Quando a unidade liga a chave, a tela mostra a lista dos contratos com cartão recorrente (PPR+, Ortodontia, plano) e pede, **para cada um ou para todos**, a confirmação "**Cancelei a cobrança recorrente fora do riSZon**" (a recorrência da maquininha ou de outro sistema), **para não cobrar em dobro** (decisão 4).
+- Confirmado, a próxima mensalidade ou parcela daquele contrato sai como cartão pelo link (a captura do token), e a unidade avisa o cliente. Sem a confirmação, o contrato continua por fora.
+
+**8. O fim, a pausa e a troca de unidade.**
+- **Adesão cancelada, caso finalizado ou interrompido, distrato, plano cancelado:** as cobranças vivas são canceladas como hoje, e **o token é desativado** (nenhuma cobrança nova usa).
+- **PPR+ suspenso:** o token fica; na reativação, as cobranças voltam a usar o token.
+- **Renegociação do plano:** o pagador e a conta são os mesmos; as parcelas novas no cartão recorrente usam o mesmo token.
+- **Troca de unidade:** o token só vale na conta que o criou (24.10.1, item 9). **PPR+:** a adesão nova na unidade nova começa pelo link (o aviso na tela, como no Pix Automático). **Ortodontia:** não há transferência de caso. **Plano de tratamento:** as parcelas e o token seguem na unidade de origem (28.2 item 9).
+
+**9. Os avisos:** à **Recepção e ao Gerente** da unidade; no plano de tratamento, também a **quem fechou a venda** (como nas entregas 2 e 3). Avisos: o cartão não ficou guardado, a recusa esgotada (com o Pix avulso mandado), o token trocado, a tokenização não liberada (ao Admin Master).
+
+**10. O estorno e a contestação:** sem mudança. Cada cobrança do cartão recorrente é uma cobrança de cartão à vista: o estorno de até 365 dias (4031) e a contestação de hoje valem para ela.
+
+**11. As telas.**
+- **Venda** (PPR+, acordo da Ortodontia, negociação do plano): o cartão recorrente passa a dizer "o 1º pagamento é pelo link; os seguintes são cobrados no cartão guardado, no dia do vencimento".
+- **Adesão, caso, negociação e ficha:** "Cartão guardado: Visa final 1234 · desde dd/mm", a próxima cobrança, as recusas e as tentativas, "Mandar o link para trocar o cartão".
+- **Central:** a chave da unidade, o item "Tokenização liberada" e a lista de quem entra.
+
+**12. O termo de privacidade:** ganha uma frase: "No cartão recorrente, o cartão fica guardado no Asaas; o riSZon guarda só um código (token), a bandeira e os 4 últimos dígitos, e o usa para cobrar as mensalidades e parcelas no vencimento." O PDF é gerado de novo.
+
+### 29.3 Os dados (uma migração)
+
+- **`card_tokens`:** a conta, o cliente do Asaas, o pagador, o contrato de origem (adesão, caso, negociação), o **token guardado no cofre do Supabase** (como a chave de API da unidade), a bandeira, os 4 últimos dígitos, a situação (ativo, substituído, desativado) e as datas.
+- **`charges`:** a ligação com o token e o número da tentativa.
+- **`gateway_auto_charge_units`:** a data "cartão recorrente a partir de…".
+- **`gateway_accounts`:** a marca "Tokenização liberada" (quem marcou, quando) e o item na prontidão.
+- **Sem mudar a regra do banco dos meios:** `credito_recorrente` continua o valor gravado.
+
+### 29.4 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: a 1ª mensalidade do PPR+ pelo link (ativa a adesão e guarda o token), a cobrança no vencimento com o token e o split, a recusa e as 3 tentativas, o valor cheio e o Pix avulso, a troca do cartão, o pago no débito sem token, o cancelamento desativando o token, a chave da unidade com a confirmação da recorrência antiga.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista.
+- **Sandbox (dá para provar quase tudo):** a captura do token pela fatura com o cartão de teste, a cobrança com o token e o split, a recusa com o cartão de teste de recusa, a nova tentativa (pergunta 26), o token de uma conta usado em outra (deve recusar).
+- **Homologação:** uma adesão de PPR+ de teste com o cartão do dono, por 2 meses; o estorno das duas.
+- **Testes:** a guarda de hoje (os campos do cartão proibidos nas telas) continua passando.
+
+### 29.5 O que trava
+
+1. **A tokenização liberada** nas contas de Cambé e Londrina (o dono pediu ao Asaas).
+2. **As perguntas 26 a 29** (a nova tentativa, o débito, a atualização do cartão, a cobrança com token no vencimento).
+3. O "pode" do dono.
+
+### 29.6 Tamanho e números
+
+- **Média:** o caminho das cobranças já existe; entram o token, a cobrança no vencimento, as tentativas, a troca do cartão, a chave, a prontidão e as telas de três produtos.
+- **Uma migração: a 4040**, reservada no `CLAUDE.md` do `main` na aprovação (18/12/2026). As outras sessões passam a usar a 4041.
+- Mexe em telas do PPR+, da Ortodontia e do comercial (frentes do core): sem sessão ativa nelas hoje.
+
+### 29.7 Decisões para o dono
+
+1. **A ordem:** como não depende do Pix Automático, o cartão recorrente pode vir **antes** das entregas 1 a 3 (o PPR+ já vende com ele marcado, e a tokenização deve sair antes da liberação do Pix Automático). Constrói primeiro o cartão recorrente, ou mantém a ordem (por último)?
+2. **A cobrança com o token no dia do vencimento** (às 7h)?
+3. **A recusa:** 3 novas tentativas (dias 2, 4 e 6) com o mesmo cartão; depois, o Pix avulso pelo link (com o valor cheio onde há desconto ou benefício) e o link para trocar o cartão?
+4. **Quem já tem cartão recorrente** só entra depois de a unidade confirmar que cancelou a recorrência fora do riSZon (contrato a contrato ou todos de uma vez)?
+5. **Onde vale:** PPR+, Ortodontia e plano de tratamento (regra nova); venda direta e Empresarial ficam fora?
+6. **Pago no débito ou sem token:** a cobrança seguinte sai pelo link de novo, com o aviso "o cartão não ficou guardado"?
+7. **Os avisos** à Recepção e ao Gerente; no plano, também a quem fechou a venda?
+8. **A frase nova no termo de privacidade** (item 12)?
+
+### 29.8 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro ("Aprovo"), com as decisões 2 a 8 de 29.7 como propostas:**
+2. a cobrança com o token no dia do vencimento, às 7h;
+3. a recusa: 3 novas tentativas (dias 2, 4 e 6) com o mesmo cartão; depois, o Pix avulso pelo link (com o valor cheio onde há desconto ou benefício) e o link para trocar o cartão;
+4. quem já tem cartão recorrente só entra depois de a unidade confirmar que cancelou a recorrência fora do riSZon;
+5. vale no PPR+, na Ortodontia e no plano de tratamento (regra nova); venda direta e Empresarial ficam fora;
+6. pago no débito ou sem token: a cobrança seguinte sai pelo link de novo, com o aviso;
+7. os avisos à Recepção e ao Gerente; no plano, também a quem fechou a venda;
+8. a frase nova no termo de privacidade (o PDF gerado de novo).
+
+**A decisão 1 (a ordem), confirmada pelo dono em 18/12/2026: "Cartão antes".** O cartão recorrente é construído **antes** das entregas do Pix Automático. Substitui a ordem de 24.10.10 e 24.9 item 8:
+
+| Ordem | Entrega | Migração |
+|---|---|---|
+| — | O MED do Pix | 4034 (no ar) |
+| 1 | **Cartão de crédito recorrente** (seção 29) | 4040 |
+| 2 | Pix Automático no Empresarial, a base (seção 26) | 4036 e 4037 |
+| 3 | Pix Automático no PPR+ e na Ortodontia (seção 27) | 4038 |
+| 4 | Pix Automático no plano de tratamento (seção 28) | 4039 |
+
+- Os números das migrações não mudam: a lista de cada uma acrescenta só a própria linha, então a 4040 pode ser aplicada antes da 4036.
+- **Consequência nas seções 27 e 28:** onde elas dizem "o cartão recorrente continua por fora até a entrega 4", passa a valer "o cartão recorrente já é cobrado pelo Asaas (seção 29)"; nada mais muda nelas.
+
+**O número:** a 4040, reservada no `CLAUDE.md` do `main`.
+
+**A construção espera:** a tokenização liberada nas contas de Cambé e Londrina; as respostas às perguntas 26 a 29; e o "pode" do dono. **Não espera** nenhuma resposta sobre o Pix Automático.
+
+### 29.9 Acréscimo: quem já paga o PPR+ por uma assinatura do Asaas (pedido do dono, 18/12/2026)
+
+**A situação:** há clientes do PPR+ que já pagam com cartão recorrente por uma **assinatura criada no painel do Asaas**, na conta da unidade, fora do riSZon. O dono quer trazê-los para o riSZon sem refazer a adesão. Respondido ao dono em 18/12/2026; ele pediu para acrescentar ao plano.
+
+**1. Já hoje (sem construir nada), o registro da adesão.**
+- A unidade cadastra a adesão com o meio "cartão recorrente", o mesmo dia de cobrança, o valor, o titular e os dependentes; marca "Contrato assinado" (com o contrato já assinado anexado) e "1ª mensalidade confirmada". A adesão fica ativa.
+- **Não há cobrança em dobro:** o riSZon não gera mensalidade para o cartão recorrente hoje (29.1); a assinatura do Asaas continua cobrando, como "por fora".
+- ⚠️ **A carência:** o riSZon grava a ativação com a data de hoje, e a carência dos benefícios (`grace_period_days`, contada de `activated_at` em `src/lib/ppr/benefits.ts`) recomeça. Para quem é membro há tempo, isso tira benefícios a que já tem direito. Resolvido no item 2.
+
+**2. A data original da adesão (entra nesta entrega, ou antes, se o dono quiser).**
+- A adesão ganha o campo **"Membro do PPR+ desde"** (`member_since`), preenchido só no cadastro de quem já era membro, com a data do contrato original. Não pode ser futura.
+- **A carência passa a contar dessa data** quando ela existir; sem ela, de `activated_at`, como hoje.
+- **Quem pode:** Gerente e Admin Master, com o motivo e a auditoria (quem, quando, a data). A tela da adesão mostra "Membro desde dd/mm/aaaa (adesão trazida para o riSZon em dd/mm/aaaa)".
+- Nada muda nas mensalidades, na suspensão nem nos relatórios de vendas (a venda continua sendo a data do cadastro; a adesão trazida **não conta como venda nova** para comissão, com a marca "trazida de fora").
+
+**3. Com o cartão recorrente construído, a passagem da assinatura (sem o paciente digitar o cartão de novo).**
+- Na adesão, o botão "**Trazer a assinatura do Asaas**" (Gerente e Admin Master):
+  1. o riSZon procura no Asaas, pelo CPF do pagador, o cliente e as assinaturas dele na conta da unidade (`GET /v3/subscriptions?customer=`), e mostra: valor, dia, cartão (bandeira e final), última cobrança paga;
+  2. a pessoa confere e escolhe a assinatura;
+  3. o riSZon lê o token na última cobrança paga da assinatura (`GET /v3/payments/{id}`, pergunta 30) e o guarda como o cartão da adesão;
+  4. **o riSZon cancela a assinatura no Asaas** (`DELETE /v3/subscriptions/{id}`) **só depois** de a mensalidade do mês dela estar paga, e cobra a partir da seguinte, no mesmo dia; as cobranças pendentes da assinatura são canceladas junto, e o riSZon confere que nenhuma ficou viva.
+- **Sem o token** (a pergunta 30 diz que não vem, a tokenização não estava liberada quando o cartão foi digitado, ou o pagador do riSZon não é o mesmo cliente do Asaas): o caminho de 29.2 item 7 (a próxima mensalidade pelo link, o paciente digita o cartão uma vez), com a assinatura cancelada pela unidade antes.
+- **O pagador precisa ser o mesmo:** o riSZon só oferece o token se o cliente do Asaas da assinatura for o mesmo do pagador da adesão (o responsável financeiro, senão o titular). Se não for, o caminho é o link.
+- **Os dois registros:** a assinatura cancelada fica anotada na adesão (o id, o valor, a data), e a confirmação "Cancelei a cobrança recorrente fora do riSZon" de 29.2 item 7 é marcada sozinha, porque foi o riSZon que cancelou.
+- A chave de API da unidade precisa ler e cancelar assinaturas (permissão a conferir com a chave mínima, 4022).
+
+**4. As provas.** No sandbox: criar uma assinatura com cartão de teste pelo painel, pagar a 1ª, trazer para o riSZon (o token lido, a assinatura cancelada, a mensalidade seguinte cobrada com o token e o split). No ensaio do treino: a carência contada de `member_since`, a adesão trazida fora da comissão.
+
+**5. Decisões aprovadas junto com o pedido ("Sim, acrescente", 18/12/2026):** a data original para a carência, e a passagem da assinatura com o riSZon cancelando a assinatura no Asaas. **Proposto, a confirmar na construção:** a adesão trazida não conta como venda nova para a comissão.
+
+## 30. "Membro do PPR+ desde": trazer para o riSZon quem já era do PPR+ — APROVADO (18/12/2026; nada construído)
+
+Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), não do Asaas: a migração é da faixa do core e a versão é a `APP_VERSION`. Não depende de nenhuma entrega do Asaas e pode ser construído já (decisão 1).
+
+### 30.1 Como é hoje (levantado em 18/12/2026)
+
+- **A adesão ativa** quando a unidade marca "Contrato assinado" e "1ª mensalidade confirmada"; o riSZon grava `activated_at` com a **data de hoje** (`pprCloseStep`, `src/app/(app)/ppr/actions.ts`).
+- **A data de ativação é usada em quatro coisas:**
+  1. **a carência dos benefícios:** conta de `activated_at` (`benefitAvailability`, `src/lib/ppr/rules.ts`; a maior entre a carência do plano e a do benefício);
+  2. **a venda:** o Painel do PPR+ conta como "adesão nova" a ativada no período, e a meta "Adesões ao PPR+" conta pela data de ativação e por quem vendeu (`sold_by`, a pessoa que cadastrou) (`ppr_adhesions` nas Metas, 0318/0427). A transferência de unidade já fica de fora (`transferred_from_id`);
+  3. **o que o cliente e a equipe veem:** "Ativo desde" (Painel, adesão), "ativo desde" (validar o cartão), "Beneficiário desde" (cartão do beneficiário), "desde" (selo do cliente);
+  4. **a 1ª mensalidade:** na unidade ligada, assinado o contrato de boleto ou Pix, a 1ª mensalidade nasce e sai na hora (4018).
+- **Não existe** jeito de registrar quem já era membro: cadastrar hoje recomeça a carência, conta como venda nova (no Painel e na meta, para quem cadastrou) e, no boleto ou Pix com a unidade ligada, gera uma mensalidade na hora, que o cliente pode já ter pago fora.
+
+### 30.2 O desenho
+
+**1. O cadastro "Já é membro".** No cadastro da adesão, a caixa "**Este cliente já era do PPR+ (adesão feita fora do riSZon)**", só para o Gerente e o Admin Master. Marcada, pede:
+- **"Membro do PPR+ desde"** (a data do contrato original; não pode ser futura);
+- **o motivo** (texto curto; ex.: "assinatura do Asaas desde 2025");
+- **o contrato assinado** anexado (o que já existe).
+
+**2. A ativação.** A adesão trazida ativa só com o contrato anexado: o "1ª mensalidade confirmada" é marcado sozinho, com a nota "paga fora do riSZon antes de trazer" (decisão 5). `activated_at` continua a data de hoje (quando entrou no riSZon).
+
+**3. A carência:** conta de "Membro desde" quando existir; sem ele, de `activated_at`, como hoje (decisão 3). Vale para o titular e os dependentes que vieram junto; o dependente incluído depois segue a regra de hoje.
+
+**4. Não é venda nova** (decisão 4):
+- fica fora das "adesões novas" do Painel e da meta "Adesões ao PPR+" (como a transferência);
+- quem cadastrou fica registrado (`sold_by`), mas não ganha a adesão na meta;
+- entra normalmente no estoque (ativos, vidas) e na receita das mensalidades.
+
+**5. A 1ª mensalidade:** a adesão trazida **não gera mensalidade na assinatura do contrato**. A cobrança pelo riSZon começa na geração normal do mês seguinte (boleto ou Pix com a unidade ligada); no cartão recorrente, continua por fora até a entrega 4 (e a passagem da assinatura, 29.9). A tela avisa: "o riSZon cobra a partir da mensalidade de mm/aaaa; confira que o cliente não vai pagar essa também fora".
+
+**6. O que se vê:**
+- **cartão do beneficiário, validar o cartão, selo do cliente, Painel:** "Membro desde dd/mm/aaaa" (a data original);
+- **a adesão:** "Membro desde dd/mm/aaaa · no riSZon desde dd/mm/aaaa · trazida por Fulano (motivo)";
+- **a lista de novos beneficiários:** aparece com o selo "trazido de fora".
+
+**7. Corrigir depois** (decisão 6): numa adesão já ativa, o Gerente e o Admin Master podem marcar "**Já era membro desde…**" (para quem for cadastrado antes deste recurso existir, ou por engano). A meta do mês em que a adesão foi ativada perde essa adesão. Desmarcar ou mudar a data: só o Admin Master. Tudo com auditoria (quem, quando, de, para, motivo).
+
+### 30.3 Os dados (uma migração do core)
+
+- `ppr_memberships`: `member_since` (data), `brought_reason`, `brought_by`, `brought_at`; regra do banco: `member_since` não futura e não depois de `activated_at`.
+- **A meta "Adesões ao PPR+":** a função das Metas (a versão mais recente, 0427) passa a ignorar a adesão com `member_since`, como já ignora a transferida (a mesma regra do Painel, AP70).
+- **A 1ª mensalidade:** o gatilho `ppr_memberships_first_fee` (4018) não gera a mensalidade quando `member_since` existe.
+- **Uma função** `ppr_membership_mark_brought(id, data, motivo)` para marcar e corrigir, com as permissões e a auditoria.
+
+### 30.4 As provas
+
+- **Testes de unidade:** a carência contada de `member_since` (com e sem), a regra de "adesão nova" do Painel.
+- **Ensaio no treino**, em transação desfeita, provado quebrando: a adesão trazida ativa só com o contrato, não gera a 1ª mensalidade, fica fora da meta, aparece no estoque; a correção depois tira da meta; quem não é Gerente nem Admin Master é recusado; data futura é recusada.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha.
+- **Na tela, logado:** cadastrar uma adesão trazida no treino e ver o cartão e o benefício sem carência.
+
+### 30.5 Tamanho, número e o que trava
+
+- **Pequeno:** um campo, uma caixa no cadastro, uma ação de correção, três regras (carência, meta, 1ª mensalidade) e os textos.
+- **Uma migração do core**, a próxima livre no `main` na construção (hoje a **0448**; conferir antes, porque o core é usado por várias sessões).
+- **Trava:** só o "pode" do dono.
+
+### 30.6 Decisões para o dono
+
+1. **Construir já**, separado do cartão recorrente (para a unidade cadastrar os clientes de fora sem perder a carência)?
+2. **Só o Gerente e o Admin Master** cadastram a adesão trazida, com a data, o motivo e o contrato?
+3. **A carência conta da data original**, para o titular e os dependentes que vieram junto?
+4. **Não é venda nova:** fora das adesões novas do Painel e da meta, sem crédito na meta para quem cadastrou?
+5. **Ativa só com o contrato** (o 1º pagamento marcado sozinho como "pago fora")?
+6. **Corrigir depois:** marcar "Já era membro desde…" numa adesão já ativa (Gerente e Admin Master); desmarcar ou mudar a data, só o Admin Master?
+
+### 30.7 Aprovação
+
+**Aprovado pelo dono em 18/12/2026 ("Aprovo"), as 6 decisões como propostas em 30.6.** Nada construído.
+
+- Construir separado do cartão recorrente; é do core e não espera nenhuma entrega do Asaas.
+- **Número:** a próxima livre no `main` na construção. Em 18/12/2026 a última no `main` e em todas as branches remotas é a 0447, então seria a **0448**; conferir de novo antes de construir (o core é usado por várias sessões e não tem reserva no `CLAUDE.md`).
+- **Trava:** só o "pode" do dono para construir.
+- **Continua em aberto (29.9):** a proposta de a adesão trazida não contar para comissão.

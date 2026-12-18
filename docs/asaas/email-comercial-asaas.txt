@@ -1,0 +1,23 @@
+Olá! Sou Jeferson Lopes, da Risarte Odontologia, rede de clínicas odontológicas em franquia. A equipe de integrações nos orientou a tratar estes pontos com vocês.
+
+Contexto: cada unidade tem conta Asaas própria, no CNPJ dela (Risarte Cambé e Risarte Londrina). A franqueadora (Risarte Administração) tem a conta dela e opera as das unidades pelo nosso sistema, o riSZon, com a chave de API de cada unidade.
+
+C1. Tarifa do cartão parcelado: vale a tabela do dia em que a cobrança é criada ou a do dia em que o cartão é aprovado? Isso importa quando a cobrança é criada durante uma promoção de tarifa e paga depois do fim dela.
+
+C2. Boleto pago pela própria unidade: a unidade recebe dinheiro no balcão e precisa levá-lo à conta Asaas dela. A ideia é emitir um boleto por dia, no valor do caixa do dia, em que o pagador é a própria unidade (o mesmo CNPJ titular da conta), sem notificações e com split de um valor fixo (as taxas da rede daquele dinheiro) para a franqueadora, e pagá-lo em dinheiro. Nunca dividimos o caixa em vários boletos, e o boleto fica sempre abaixo de R$ 10.000,00 (acima disso o dinheiro vai por depósito na conta bancária da unidade). Esse uso é permitido pelos Termos de Uso e pela análise de risco, ou pode gerar bloqueio? Se não for permitido, qual meio vocês recomendam?
+
+C3. Recusa do cartão: há tarifa quando o cartão é recusado na fatura? Qual?
+
+C4. Limite diário: qual é o limite de criação de cobranças por dia nas nossas contas de produção, e como pedimos aumento quando a rede crescer?
+
+C5. Parte fixa do débito: nas contas das unidades, a tarifa do débito aparece como 1,89% + R$ 0,29 (e foi o cobrado), e o padrão informado é R$ 0,35. O valor de R$ 0,29 é promocional? Até quando vale?
+
+C6. Liberações:
+- Pix Automático na conta da franqueadora (Risarte Administração): está liberado? Se não, o que falta? E nas contas de Risarte Cambé e Risarte Londrina, para usarmos depois?
+- Tokenização do cartão nas contas de Risarte Cambé e Risarte Londrina: gostaríamos de solicitar a liberação.
+
+Se for mais fácil, podemos tratar por telefone ou reunião.
+
+Obrigado!
+Jeferson Lopes
+Risarte Odontologia
