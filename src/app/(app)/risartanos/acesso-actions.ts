@@ -968,6 +968,8 @@ export async function darFuncaoDeApoio(input: {
     entityId: input.userId,
     details: { clinicId: input.clinicId, role: input.role, tipo: input.tipo },
   });
+  // AP220: a função de apoio vai ao treino, onde a pessoa pratica para certificar.
+  agendarEspelho({ pessoa: input.userId });
   revalidatePath("/risartanos", "layout");
   revalidatePath("/", "layout");
   return { ok: true };
@@ -996,6 +998,8 @@ async function mexerNaCobertura(
     entityId: coberturaId,
     details: { acao: rpc === "end_role_coverage" ? "encerrada" : "cancelada" },
   });
+  // AP220: a função de apoio encerrada ou cancelada sai do treino também.
+  agendarEspelho({ pessoa: userId });
   revalidatePath("/risartanos", "layout");
   revalidatePath("/", "layout");
   return { ok: true };

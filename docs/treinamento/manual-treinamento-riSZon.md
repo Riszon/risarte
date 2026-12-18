@@ -1257,6 +1257,10 @@ O que vale:
 - **O acúmulo fixo** passa pelo portão como qualquer função (missão) e é
   **revisto a cada 90 dias**: o botão **Revisado** empurra a próxima revisão.
   Revisão vencida aparece em vermelho.
+- **A função de apoio também aparece no riSZon TREINO** *(desde a 0.522.3)*,
+  já a partir do dia em que é dada (mesmo a agendada): é lá que a pessoa
+  pratica e cumpre a missão daquela função. Encerrar ou cancelar a cobertura
+  tira a função do treino também.
 - No máximo **duas funções de apoio** por pessoa na unidade, sem repetir função.
   **Comprador e Financeiro da Franqueadora nunca juntos** (quem compra não é
   quem paga).
@@ -3327,7 +3331,10 @@ trabalha. **Duração estimada:** 60 minutos.
 > duas pessoas tentarem marcar a mesma sala, o mesmo profissional ou o mesmo
 > cliente no mesmo instante, só a primeira entra; a segunda vê **"Esta sala já
 > está ocupada neste horário"** (ou a mensagem do profissional / do cliente).
-> Urgência e emergência continuam encaixando. A lista de **Próximos horários
+> Urgência e emergência continuam encaixando. **Encostar não é ocupar**
+> *(desde a 0.522.3)*: o atendimento que termina às 10h00 e o próximo que
+> começa às 10h00 na mesma sala cabem os dois; e um encaixe já marcado não
+> ocupa a sala para quem agenda depois. A lista de **Próximos horários
 > disponíveis** passou a seguir o calendário brasileiro: antes, no servidor,
 > ela podia sugerir um dia fechado (domingo) e pular a sexta.
 
