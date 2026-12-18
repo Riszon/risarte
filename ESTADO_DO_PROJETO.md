@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.524.1 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
+> ## 🧭 0.524.2 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
 >
 > - **AP234 (OC-00058):** a tela comparava horário como TEXTO e recusava
 >   "sala ocupada" quando o atendimento terminava na hora em que o próximo
@@ -66,8 +66,21 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   e reaplica em CRLF; ensaio `scripts/ppr-ensaio-0448-membro-desde.mjs` 28/28
 >   (quebrado: 0/5). Testes `ppr-membro-desde.test.ts`.
 > - ✅ 0448 na produção (o dono, 18/12/2026): `4 · true · true · true · true · true`.
+> - ✅ `main` 49e60df7 = 0.524.0 (18/12/2026); a tela de login da produção mostra 0.524.0.
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
+
+> ## 🧭 0.524.1 — DOCUMENTOS: A FILA DE CONFERÊNCIA E O DOCUMENTO DE PESSOA (18/12/2026; sem migração; Documentos 0.6.1; AP237)
+>
+> - Achado no teste da DOC5a na tela do treino: a fila "Para conferir" mostrava
+>   UMA unidade (`doc_documents.clinic_id`) no documento de quem trabalha em
+>   várias. Agora a linha diz de quem é e que vale em todas as unidades da
+>   pessoa (`ondeValeNaFila`, `src/lib/documentos/pessoas.ts`; régua em
+>   `documentos-doc5a.test.ts`, provada quebrando). Manual 13j.2; EV-430.
+> - ⚠️ **Não corrigido aqui:** o aviso de versão devolvida
+>   (`doc_review_version`) ainda cita uma unidade. Vai na próxima migração do
+>   módulo (5008, DOC5b), que recria a função.
+> - Não visto na tela depois da correção (o treino publica a partir do `main`).
 
 > ## 🧭 0.523.0 — DOCUMENTOS, DOC5a: OS DOCUMENTOS DE CADA PESSOA DA EQUIPE (18/12/2026; migração 5007; Documentos 0.6.0)
 >

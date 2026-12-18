@@ -62,9 +62,9 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.524.1",
+    versao: "0.524.2",
     data: "2026-12-18",
-    // Sem migração (a 0448 é da 0.524.0). Empresarial 0.116.1 (o termo de inclusão).
+    // Sem migração (a 0448 é da 0.524.0; a 0.524.1 é do módulo Documentos). Empresarial 0.116.1 (o termo de inclusão).
     migracao: null,
     titulo: "Agenda, termo de inclusão e função de apoio no treino",
     mudancas: [
@@ -88,6 +88,21 @@ export const CHANGELOG: Versao[] = [
           "Quem recebe uma função de apoio passa a tê-la também no riSZon TREINO, onde cumpre a missão da certificação. Antes ela só existia no sistema real, fechada até certificar, e não havia onde praticar.",
         papeis: [],
         manual: "2.5. Risartanos: a equipe e o acesso na mesma ficha",
+      },
+    ],
+  },
+  {
+    versao: "0.524.1",
+    data: "2026-12-18",
+    migracao: "0448",
+    titulo: "Documentos: a fila de conferência diz que o documento da pessoa vale em todas as unidades dela",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na fila \"Para conferir\" dos Documentos, o documento de uma pessoa da equipe aparecia com uma unidade só, mesmo valendo em todas as unidades onde ela trabalha. Agora a linha mostra o nome e o código da pessoa e diz que o documento vale em todas as unidades dela.",
+        papeis: ["unit_manager"],
+        manual: "13j.2. No checklist da unidade",
       },
     ],
   },

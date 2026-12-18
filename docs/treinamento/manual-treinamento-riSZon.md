@@ -1258,7 +1258,7 @@ O que vale:
 - **O acúmulo fixo** passa pelo portão como qualquer função (missão) e é
   **revisto a cada 90 dias**: o botão **Revisado** empurra a próxima revisão.
   Revisão vencida aparece em vermelho.
-- **A função de apoio também aparece no riSZon TREINO** *(desde a 0.524.1)*,
+- **A função de apoio também aparece no riSZon TREINO** *(desde a 0.524.2)*,
   já a partir do dia em que é dada (mesmo a agendada): é lá que a pessoa
   pratica e cumpre a missão daquela função. Encerrar ou cancelar a cobertura
   tira a função do treino também.
@@ -3333,7 +3333,7 @@ trabalha. **Duração estimada:** 60 minutos.
 > cliente no mesmo instante, só a primeira entra; a segunda vê **"Esta sala já
 > está ocupada neste horário"** (ou a mensagem do profissional / do cliente).
 > Urgência e emergência continuam encaixando. **Encostar não é ocupar**
-> *(desde a 0.524.1)*: o atendimento que termina às 10h00 e o próximo que
+> *(desde a 0.524.2)*: o atendimento que termina às 10h00 e o próximo que
 > começa às 10h00 na mesma sala cabem os dois; e um encaixe já marcado não
 > ocupa a sala para quem agenda depois. A lista de **Próximos horários
 > disponíveis** passou a seguir o calendário brasileiro: antes, no servidor,
@@ -9305,6 +9305,10 @@ feito na tela **Equipe** (link **ver a equipe**, para quem pode).
 
 Antes da data de entrada na nota, a linha aparece como **Em implantação** e
 não conta.
+
+Na fila **Para conferir**, no alto do checklist, o documento de uma pessoa
+aparece com o nome e o código dela e a frase "vale em todas as unidades onde
+a pessoa trabalha": ele é um só para todas as unidades.
 
 ### 13j.3. A tela Equipe
 
