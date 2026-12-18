@@ -7666,4 +7666,5 @@ Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), 
 - ⚠️ **Achado à parte (não desta entrega):** desde 15/12/2026 `src/app/documentos/[id]` e `src/app/(app)/documentos/[codigo]` dão a mesma rota com nomes diferentes; o `next dev` e o `next start` no PC recusam ("different slug names"), a Vercel publica normal. Para a conferência, o build local foi feito com a pasta renomeada só durante o build e restaurada (nada disso no commit).
 - ✅ **A 0448 foi rodada pelo dono na produção em 18/12/2026: `4 · true · true · true · true · true`** (o esperado).
 - ✅ **`main` 49e60df7 = 0.524.0 com o "pode" do dono (18/12/2026); conferido de fora:** as 5 verificações do GitHub com sucesso e a tela de login da produção mostra 0.524.0.
-- **Falta:** a conferência da tela na produção com o dono logado; a decisão sobre a comissão da adesão trazida (29.9).
+- ✅ **Tela conferida na produção (18/12/2026, com o dono logado como Admin Master):** no Oferecer PPR+ de um cliente de Cambé aparece a caixa "Este cliente já era do PPR+ (adesão feita fora do riSZon)" com a explicação; a janela foi fechada sem registrar. Não conferido na produção: o cadastro de uma adesão trazida de verdade e a tela vista pelo Gerente.
+- **Falta:** a decisão sobre a comissão da adesão trazida (29.9).
