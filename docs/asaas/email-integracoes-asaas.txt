@@ -30,6 +30,8 @@ Vamos usar a autorização com pagamento imediato (POST /v3/pix/automatic/author
 
 23. Página do QR Code: existe uma página do Asaas com o QR Code inicial, como a fatura (invoiceUrl), para enviarmos o link ao pagador? Se não, podemos mostrar a imagem (encodedImage) e o copia e cola (payload) numa página nossa?
 
+25. Vencimento das cobranças da autorização: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? (A lista de motivos de recusa traz DUE_DATE_MISMATCH.) Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro.
+
 PARTE 2 — CARTÃO DE DÉBITO
 
 1. Débito no parcelamento: a fatura de um parcelamento no cartão (installmentCount) oferece a opção de débito? Se o pagador escolher o débito, o que acontece com as parcelas (vira um pagamento só, à vista?) e com o split de cada parcela?

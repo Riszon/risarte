@@ -105,6 +105,10 @@ Contexto: a resposta de vocês diz que, mandando o estorno com value (mesmo o va
 - Cartão à vista de R$ 50,00 e parcelado 3x de R$ 30,00, ainda não creditados: com value cheio, as cobranças ficaram REFUNDED e o split CANCELLED.
 Perguntas: o comportamento correto é o do sandbox (value igual ao valor pago = estorno total, o split volta) ou o da resposta (o split fica)? Existe forma de estornar o valor total ao pagador mantendo o split com quem o recebeu? Na produção o comportamento é o mesmo do sandbox?
 
+25. O vencimento das cobranças da autorização
+Contexto: a autorização é mensal (frequency MONTHLY, paymentCreationMode MANUAL). Nas parcelas de um tratamento, o vencimento pode mudar de um mês para outro (por exemplo, uma parcela no dia 10 e a seguinte no dia 25), e às vezes há duas parcelas no mesmo mês. A lista de motivos de recusa traz DUE_DATE_MISMATCH ("vencimento incompatível com as regras da recorrência").
+Perguntas: numa autorização MONTHLY, quais vencimentos são aceitos? O dia precisa ser sempre o mesmo, ou basta uma cobrança por mês? Pode haver duas cobranças vinculadas no mesmo mês? A startDate da autorização limita o dia do vencimento?
+
 24. Autorização do estorno de cartão pela API
 Contexto: em 16/11 vocês nos disseram que a autorização (token de ações críticas) é exigida no estorno quando o titular tem o token ativo, inclusive pela API. No sandbox, em 04/12/2026, pela conta principal: o estorno do Pix ficou aguardando a autorização (AWAITING_CRITICAL_ACTION_AUTHORIZATION), mas os estornos do cartão à vista e do parcelado (com value igual ao valor pago) saíram na hora, sem pedir autorização.
 Perguntas: na produção, o estorno de cartão pela API pede a autorização do titular, como o do Pix? Por que o do cartão não pediu no sandbox? Existe aviso (webhook) enquanto o estorno espera a autorização?

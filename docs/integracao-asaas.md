@@ -7305,3 +7305,87 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorizaç�
 **O número:** a 4038, reservada no `CLAUDE.md` do `main`.
 
 **A construção espera:** a entrega 1 (seção 26) construída e provada; a resposta à pergunta 13 e às que travam a entrega 1; as contas de Cambé e Londrina com o Pix Automático liberado e as chaves novas; e o "pode" do dono.
+
+## 28. ASA4B, entrega 3 — O Pix Automático nas parcelas do plano de tratamento: PLANO (18/12/2026; nada construído)
+
+Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças da entrega 2 (seção 27: a chave da unidade, o desconto com o valor cheio depois da 3ª tentativa). **Só começa depois das entregas 1 e 2 construídas e provadas.**
+
+### 28.1 Como é hoje (levantado em 18/12/2026)
+
+- **Os meios da parcela:** Pix, boleto, cartão (à vista pelo link), cartão parcelado (maquininha, só na regra antiga), cartão parcelado pelo Asaas, crédito recorrente e depósito à vista; na venda direta, também dinheiro e permuta. **Não existe Pix recorrente nem "crediário" no plano.** O "crédito recorrente" é só um rótulo: nada o cobra, e o banco recusa emitir cobrança para ele.
+- **Na negociação do consultor,** todas as parcelas têm o meio da negociação (só a entrada pode ter meio próprio, 4033). **Na venda direta da regra nova,** cada parcela tem o seu meio (4011).
+- **O cronograma:** entrada opcional e N parcelas iguais, mês a mês no mesmo dia, mas **dá para mudar a data e o valor de cada uma** (a soma fecha com o total). O máximo de parcelas vem das Regras Comerciais.
+- **A cobrança:** com o contrato assinado e a unidade ligada, a rotina diária emite cada parcela pela janela de 15 dias (Pix, boleto e, na regra nova, cartão). Há também a forma 2 (todos os boletos de uma vez, no carnê) e o cartão parcelado pelo Asaas (um bloco só). O pagador é o responsável financeiro; a conta é a da unidade.
+- **Multa e juros:** 2% e 1% ao mês; e o **desconto** é a perda do benefício de programa por atraso (vale até o vencimento).
+- **Atraso:** o selo "Em atraso" depois de 3 dias úteis, a régua, a reemissão até 7 dias; com 60 dias, o Gerente é avisado para decidir o distrato. **Não há suspensão do tratamento** no sistema.
+- **Renegociação:** assinado o acordo, os boletos vivos das parcelas antigas são cancelados e as parcelas novas entram na rotina.
+- **Distrato:** as parcelas em aberto caem, com as cobranças vivas canceladas antes.
+- **Trocar meio:** só na venda direta da regra nova (na negociação, recusado).
+- **Troca de unidade do cliente:** move o plano de tratamento, mas **não as parcelas nem as cobranças**: elas continuam na conta Asaas da unidade de origem.
+
+### 28.2 O desenho
+
+**1. O meio novo "Pix Automático"** (`pix_automatico` nas parcelas, na negociação e na venda direta).
+- Oferecido **só na regra nova** (negociação `asa4` e venda direta `asa4`) e **só com a chave da unidade ligada** (a da entrega 2).
+- Na negociação, vale para **todas as parcelas** (a entrada pode ter meio próprio, como hoje). Na venda direta, por parcela.
+- **Não combina** com a forma 2 (todos os boletos de uma vez) nem com o cartão parcelado: a tela não oferece.
+
+**2. O cronograma mensal.** A autorização do Pix Automático é mensal (`MONTHLY`), e o Asaas recusa débito com "vencimento incompatível com as regras da recorrência" (`DUE_DATE_MISMATCH`). Até o Asaas dizer o que é compatível (pergunta 25), **o Pix Automático só é oferecido em cronograma mensal no mesmo dia** (no máximo uma parcela por mês). Mudar a data de uma parcela tira o Pix Automático dela (volta a Pix avulso), com o aviso na tela. Valores diferentes são aceitos (a autorização não tem valor fixo).
+
+**3. O 1º pagamento (o QR Code inicial).**
+- **Com entrada:** a entrada é o QR Code inicial, pago no fechamento (a página do QR Code da entrega 1, mostrada na tela e mandada ao cliente). O pagamento dela fecha a venda, como hoje (D21).
+- **Sem entrada:** a 1ª parcela é o QR Code inicial, quando entra na janela.
+- **A taxa da rede desse 1º pagamento** vai "a cobrar" da unidade (o QR Code inicial não aceita split; 24.10.7), e a tela diz isso.
+- **Pago sem autorizar, ou recusado:** o que já vale na entrega 2 — a parcela fica paga (ou sai como Pix avulso), a oferta volta na parcela seguinte no máximo 2 vezes, e depois as parcelas saem como **Pix avulso pelo link**.
+
+**4. As parcelas seguintes:** com a autorização ativa, a cobrança vinculada é criada **7 dias úteis antes do vencimento**, com a multa, os juros e o desconto do benefício, como hoje. Sem autorização ativa, Pix avulso pela janela de hoje.
+
+**5. O atraso** (o mesmo da Ortodontia, 24.9 item 3): o débito e as 3 novas tentativas (dias 2, 4 e 6) saem **pelo valor do vencimento** (com o benefício); recusada a 3ª, o riSZon põe o **valor cheio** (sem o benefício, com multa e juros) na frente do cliente e manda o link, sozinho. Depende da pergunta 13. **Acima do teto:** sem tentativas; aviso; "Mandar o Pix desta parcela" e "Gerar boleto desta parcela". Nada muda no selo "Em atraso" nem no aviso dos 60 dias.
+
+**6. O piso do teto** (24.10.8): **20%** sobre **a maior parcela** do cronograma. Se uma renegociação criar parcela acima do piso, a tela avisa ("oriente o cliente a rever o valor máximo no banco").
+
+**7. A renegociação.** O acordo é do mesmo pagador e da mesma conta: **a autorização continua**, e as parcelas novas do acordo com Pix Automático são debitadas por ela. As parcelas antigas são canceladas como hoje (o cancelamento da cobrança cancela o débito agendado). O acordo segue a regra do cronograma mensal (item 2).
+
+**8. O distrato e o cancelamento do plano:** a autorização é cancelada no Asaas na mesma operação, junto com as cobranças vivas (o caminho de hoje).
+
+**9. A troca de unidade do cliente:** as parcelas e as cobranças continuam na conta da unidade de origem (o comportamento de hoje), e **a autorização também**: os débitos seguem para a unidade de origem até o fim do contrato. Nada muda nesta entrega (decisão 6).
+
+**10. Trocar o meio de um contrato que já existe para Pix Automático:** **fora desta entrega** (decisão 5). Hoje só a venda direta da regra nova troca meio; a negociação não troca.
+
+**11. Os avisos** (decisão 7): à **Recepção, ao Gerente e a quem fechou a venda** (como no cartão parcelado vencido, 4014).
+
+**12. As telas.**
+- **Negociação** (painel da negociação e o fechamento) e **venda direta** (o caixa): o meio "Pix Automático", com o aviso do cronograma mensal e do 1º pagamento sem split.
+- **Ficha do cliente** (a parcela e a cobrança) e **Cobranças da venda:** a situação da autorização, "Pix Automático · débito em dd/mm", a recusa, as tentativas, "Mandar o link do QR Code", "Cancelar o Pix Automático".
+- **O crédito recorrente** continua como está até a entrega 4.
+
+### 28.3 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: venda com entrada pelo QR Code (fecha a venda e ativa a autorização), venda sem entrada, parcela com autorização (7 dias úteis), sem autorização (Pix avulso), atraso com o benefício e o valor cheio depois da 3ª tentativa, teto, renegociação mantendo a autorização, distrato cancelando, cronograma com data mudada (tira o Pix Automático).
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista.
+- **Sandbox:** só a adesão (o QR Code pago pela interface com "Autorizo").
+- **Homologação:** uma venda de teste com o dono como cliente, em duas parcelas.
+- **`npm run test:indica`** verde (a venda e o fechamento mexem no Indica).
+
+### 28.4 O que trava
+
+1. **As entregas 1 e 2** construídas e provadas.
+2. **As perguntas 13 e 25** e as que travam a entrega 1 (19, 16, 18, 20).
+3. O "pode" do dono.
+
+### 28.5 Tamanho e números
+
+- **Média para grande:** o meio novo atravessa a venda (negociação, fechamento, venda direta, cronograma), a emissão e a renegociação; a base do Pix Automático já existe.
+- **Uma migração**, a próxima livre do Asaas na aprovação (hoje a 4039, a indicada às outras sessões; o número é reservado no `CLAUDE.md` na aprovação).
+- Mexe em telas do comercial (frente do core): sem sessão ativa nelas hoje.
+
+### 28.6 Decisões para o dono
+
+1. **O meio "Pix Automático" só na regra nova** (negociação e venda direta `asa4`) e só com a chave da unidade ligada?
+2. **Só com cronograma mensal no mesmo dia** até o Asaas responder a pergunta 25 (mudar a data de uma parcela tira o Pix Automático dela)?
+3. **O 1º pagamento:** a entrada, se houver; senão, a 1ª parcela?
+4. **O atraso igual ao da Ortodontia:** as 3 tentativas pelo valor do vencimento e, depois, o valor cheio (sem o benefício, com multa e juros), sozinho?
+5. **Sem trocar o meio de contratos que já existem** nesta entrega?
+6. **A troca de unidade não muda nada:** as parcelas, as cobranças e a autorização seguem na unidade de origem?
+7. **Os avisos à Recepção, ao Gerente e a quem fechou a venda?**
+8. **O piso do teto em 20% sobre a maior parcela?**
