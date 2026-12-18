@@ -7653,7 +7653,7 @@ Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), 
 - Construir separado do cartão recorrente; é do core e não espera nenhuma entrega do Asaas.
 - **Número:** a próxima livre no `main` na construção. Em 18/12/2026 a última no `main` e em todas as branches remotas é a 0447, então seria a **0448**; conferir de novo antes de construir (o core é usado por várias sessões e não tem reserva no `CLAUDE.md`).
 - **Trava:** só o "pode" do dono para construir.
-- **Continua em aberto (29.9):** a proposta de a adesão trazida não contar para comissão.
+- **Era a pendência da 29.9:** a comissão da adesão trazida (decidida em 30.9: não conta).
 
 ### 30.8 Construção (18/12/2026, com o "pode" do dono)
 
@@ -7667,4 +7667,10 @@ Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), 
 - ✅ **A 0448 foi rodada pelo dono na produção em 18/12/2026: `4 · true · true · true · true · true`** (o esperado).
 - ✅ **`main` 49e60df7 = 0.524.0 com o "pode" do dono (18/12/2026); conferido de fora:** as 5 verificações do GitHub com sucesso e a tela de login da produção mostra 0.524.0.
 - ✅ **Tela conferida na produção (18/12/2026, com o dono logado como Admin Master):** no Oferecer PPR+ de um cliente de Cambé aparece a caixa "Este cliente já era do PPR+ (adesão feita fora do riSZon)" com a explicação; a janela foi fechada sem registrar. Não conferido na produção: o cadastro de uma adesão trazida de verdade e a tela vista pelo Gerente.
-- **Falta:** a decisão sobre a comissão da adesão trazida (29.9).
+
+### 30.9 Comissão da adesão trazida — decisão do dono (18/12/2026)
+
+- **"Não conta."** A adesão trazida de fora do riSZon (`member_since` preenchido) **não conta para comissão**, como já não conta no Painel nem na meta.
+- **Hoje não há o que construir:** o riSZon não calcula comissão de adesão do PPR+ (conferido em 18/12/2026: só existe a conta 2.5 "Comissão comercial" do financeiro, lançada à mão; nenhuma regra lê `ppr_memberships`).
+- ⚠️ **Regra para o futuro:** qualquer comissão, bônus ou ranking de adesões do PPR+ que vier a ser construído usa a mesma régua de venda nova: `pprIsNewSale` no código (`src/lib/ppr/rules.ts`) e, no banco, `transferred_from_id is null and member_since is null` (como a meta `ppr_adhesions`).
+- Fecha a proposta pendente da 29.9.
