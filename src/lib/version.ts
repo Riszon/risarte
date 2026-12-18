@@ -10,7 +10,7 @@ export const APP_VERSION = "0.522.3";
 export const LATEST_MIGRATION = "0447";
 
 // Risarte Empresarial (B2B) — faixa de migração 1000+.
-export const EMPRESARIAL_VERSION = "0.116.0";
+export const EMPRESARIAL_VERSION = "0.116.1";
 export const EMPRESARIAL_MIGRATION = "1053";
 
 // Indica +Risos (programa de indicação) — faixa de migração 2000+.

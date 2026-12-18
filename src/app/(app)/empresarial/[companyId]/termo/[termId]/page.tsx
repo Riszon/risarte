@@ -3,11 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getSessionContext } from "@/lib/auth";
 import { empresarialDb } from "@/lib/empresarial/db";
-import {
-  canViewEmpresarial,
-  isProgramManager,
-  isRislifeConsultant,
-} from "@/lib/empresarial/access";
+import { canViewEmpresarial } from "@/lib/empresarial/access";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/pricing";
 import { formatBrDate, startOfDayInBrazil, todayInBrazil } from "@/lib/dates";
@@ -59,10 +55,12 @@ export default async function TermoDeInclusaoPage({
   const { companyId, termId } = await params;
 
   const session = await getSessionContext();
+  // AP235 (OC-00042): LER o termo é de quem vê a empresa — o mesmo que o
+  // banco deixa (`company_inclusion_terms_select`, 1020). Antes só o gestor e
+  // a carteira entravam, e o Financeiro, que vê a empresa e o botão "Abrir",
+  // era mandado para a tela do Empresarial. Aceitar e cancelar continuam só
+  // para quem trabalha a empresa (`canWorkOnCompanies`, nas actions).
   if (!canViewEmpresarial(session)) redirect("/");
-  if (!isProgramManager(session) && !isRislifeConsultant(session)) {
-    redirect("/empresarial");
-  }
 
   const db = await empresarialDb();
   const { data: termo } = await db

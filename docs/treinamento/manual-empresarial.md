@@ -1650,7 +1650,9 @@ ninguém sem termo aceito.
    termo diz a regra por escrito: a implantação é paga **uma única vez, antes
    da primeira mensalidade** das pessoas incluídas, e elas passam a usar o
    programa depois desse pagamento.
-3. **Abrir** mostra o documento, curto, pronto para PDF.
+3. **Abrir** mostra o documento, curto, pronto para PDF. Quem vê a empresa
+   consegue abrir — inclusive o Financeiro *(desde a 0.522.3)*; **aceitar** e
+   **cancelar** continuam com quem cuida da empresa.
 4. **Aceitar** libera exatamente aquela quantidade.
 
 > ⚠️ **É o ACEITE que libera, não o rascunho.** Enquanto está em rascunho, os
