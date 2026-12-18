@@ -7531,8 +7531,19 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 7. os avisos à Recepção e ao Gerente; no plano, também a quem fechou a venda;
 8. a frase nova no termo de privacidade (o PDF gerado de novo).
 
-**A decisão 1 (a ordem) ficou para o dono confirmar:** ela foi posta como escolha (construir o cartão recorrente antes das entregas do Pix Automático, ou manter por último), e o "Aprovo" não diz qual. Até a confirmação, vale a ordem de 24.10.10 (por último).
+**A decisão 1 (a ordem), confirmada pelo dono em 18/12/2026: "Cartão antes".** O cartão recorrente é construído **antes** das entregas do Pix Automático. Substitui a ordem de 24.10.10 e 24.9 item 8:
+
+| Ordem | Entrega | Migração |
+|---|---|---|
+| — | O MED do Pix | 4034 (no ar) |
+| 1 | **Cartão de crédito recorrente** (seção 29) | 4040 |
+| 2 | Pix Automático no Empresarial, a base (seção 26) | 4036 e 4037 |
+| 3 | Pix Automático no PPR+ e na Ortodontia (seção 27) | 4038 |
+| 4 | Pix Automático no plano de tratamento (seção 28) | 4039 |
+
+- Os números das migrações não mudam: a lista de cada uma acrescenta só a própria linha, então a 4040 pode ser aplicada antes da 4036.
+- **Consequência nas seções 27 e 28:** onde elas dizem "o cartão recorrente continua por fora até a entrega 4", passa a valer "o cartão recorrente já é cobrado pelo Asaas (seção 29)"; nada mais muda nelas.
 
 **O número:** a 4040, reservada no `CLAUDE.md` do `main`.
 
-**A construção espera:** a tokenização liberada nas contas de Cambé e Londrina; as respostas às perguntas 26 a 29; e o "pode" do dono.
+**A construção espera:** a tokenização liberada nas contas de Cambé e Londrina; as respostas às perguntas 26 a 29; e o "pode" do dono. **Não espera** nenhuma resposta sobre o Pix Automático.
