@@ -46,6 +46,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - 0448 no treino: aplica, roda de novo, desfaz (`docs/ppr/desfazer-0448.sql`)
 >   e reaplica em CRLF; ensaio `scripts/ppr-ensaio-0448-membro-desde.mjs` 28/28
 >   (quebrado: 0/5). Testes `ppr-membro-desde.test.ts`.
+> - ✅ 0448 na produção (o dono, 18/12/2026): `4 · true · true · true · true · true`.
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
 

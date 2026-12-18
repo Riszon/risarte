@@ -7578,7 +7578,7 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 
 **5. Decisões aprovadas junto com o pedido ("Sim, acrescente", 18/12/2026):** a data original para a carência, e a passagem da assinatura com o riSZon cancelando a assinatura no Asaas. **Proposto, a confirmar na construção:** a adesão trazida não conta como venda nova para a comissão.
 
-## 30. "Membro do PPR+ desde": trazer para o riSZon quem já era do PPR+ — CONSTRUÍDO (18/12/2026; core 0.524.0, migração 0448; falta a produção)
+## 30. "Membro do PPR+ desde": trazer para o riSZon quem já era do PPR+ — CONSTRUÍDO (18/12/2026; core 0.524.0, migração 0448 na produção; falta o `main`)
 
 Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), não do Asaas: a migração é da faixa do core e a versão é a `APP_VERSION`. Não depende de nenhuma entrega do Asaas e pode ser construído já (decisão 1).
 
@@ -7664,4 +7664,5 @@ Pedido do dono em 18/12/2026, a partir de 29.9 item 2. **É do core** (o PPR+), 
 - **Na tela, no treino (logado como Gerente e como Admin Master):** cadastrar a adesão trazida (a caixa, a data, o motivo, o aviso); a 1ª mensalidade "paga fora"; ativou só com o contrato; "cobra a partir de 01/2027"; "Desmarcar pagamento" recusado com a mensagem; cartão, validar, selo e Painel com "desde 10/03/2025"; o Painel com 0 entradas no mês; mudar a data e desmarcar como Admin Master, com o histórico. A adesão de teste foi apagada do treino depois.
 - **Não conferido na tela:** o selo "trazido de fora" na lista de novos (o cliente de teste não aparecia nela por já ter agendamento); o texto novo de "Ativação do plano" na adesão trazida (feito depois da conferência; só tipos); o benefício sem carência na tela do Planner (provado nos testes).
 - ⚠️ **Achado à parte (não desta entrega):** desde 15/12/2026 `src/app/documentos/[id]` e `src/app/(app)/documentos/[codigo]` dão a mesma rota com nomes diferentes; o `next dev` e o `next start` no PC recusam ("different slug names"), a Vercel publica normal. Para a conferência, o build local foi feito com a pasta renomeada só durante o build e restaurada (nada disso no commit).
-- **Falta:** o "pode copiar" da 0448, a 0448 na produção (o dono roda) e o "pode" para o `main`.
+- ✅ **A 0448 foi rodada pelo dono na produção em 18/12/2026: `4 · true · true · true · true · true`** (o esperado).
+- **Falta:** o "pode" para o `main`.
