@@ -7306,7 +7306,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorizaç�
 
 **A construção espera:** a entrega 1 (seção 26) construída e provada; a resposta à pergunta 13 e às que travam a entrega 1; as contas de Cambé e Londrina com o Pix Automático liberado e as chaves novas; e o "pode" do dono.
 
-## 28. ASA4B, entrega 3 — O Pix Automático nas parcelas do plano de tratamento: PLANO (18/12/2026; nada construído)
+## 28. ASA4B, entrega 3 — O Pix Automático nas parcelas do plano de tratamento: PLANO APROVADO (18/12/2026; migração 4039 reservada; nada construído)
 
 Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças da entrega 2 (seção 27: a chave da unidade, o desconto com o valor cheio depois da 3ª tentativa). **Só começa depois das entregas 1 e 2 construídas e provadas.**
 
@@ -7376,7 +7376,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 ### 28.5 Tamanho e números
 
 - **Média para grande:** o meio novo atravessa a venda (negociação, fechamento, venda direta, cronograma), a emissão e a renegociação; a base do Pix Automático já existe.
-- **Uma migração**, a próxima livre do Asaas na aprovação (hoje a 4039, a indicada às outras sessões; o número é reservado no `CLAUDE.md` na aprovação).
+- **Uma migração: a 4039**, reservada no `CLAUDE.md` do `main` na aprovação (18/12/2026). As outras sessões passam a usar a 4040. A linha da lista fica na posição 45.
 - Mexe em telas do comercial (frente do core): sem sessão ativa nelas hoje.
 
 ### 28.6 Decisões para o dono
@@ -7389,3 +7389,19 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 6. **A troca de unidade não muda nada:** as parcelas, as cobranças e a autorização seguem na unidade de origem?
 7. **Os avisos à Recepção, ao Gerente e a quem fechou a venda?**
 8. **O piso do teto em 20% sobre a maior parcela?**
+
+### 28.7 Aprovação (Jeferson, 18/12/2026)
+
+**O plano foi aprovado inteiro, com as 8 decisões de 28.6 como propostas:**
+1. o meio "Pix Automático" só na regra nova (negociação e venda direta `asa4`) e só com a chave da unidade ligada;
+2. só com cronograma mensal no mesmo dia até a resposta da pergunta 25 (mudar a data de uma parcela tira o Pix Automático dela);
+3. o 1º pagamento é a entrada, se houver; senão, a 1ª parcela;
+4. o atraso igual ao da Ortodontia: as 3 tentativas pelo valor do vencimento e, depois, o valor cheio (sem o benefício, com multa e juros), sozinho;
+5. sem trocar o meio de contratos que já existem nesta entrega;
+6. a troca de unidade não muda nada: as parcelas, as cobranças e a autorização seguem na unidade de origem;
+7. os avisos à Recepção, ao Gerente e a quem fechou a venda;
+8. o piso do teto em 20% sobre a maior parcela.
+
+**O número:** a 4039, reservada no `CLAUDE.md` do `main`.
+
+**A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
