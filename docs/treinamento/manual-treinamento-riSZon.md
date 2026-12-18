@@ -9299,6 +9299,10 @@ feito na tela **Equipe** (link **ver a equipe**, para quem pode).
 Antes da data de entrada na nota, a linha aparece como **Em implantação** e
 não conta.
 
+Na fila **Para conferir**, no alto do checklist, o documento de uma pessoa
+aparece com o nome e o código dela e a frase "vale em todas as unidades onde
+a pessoa trabalha": ele é um só para todas as unidades.
+
 ### 13j.3. A tela Equipe
 
 Em **Documentos → Equipe** (para quem tem a permissão):

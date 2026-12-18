@@ -7,6 +7,7 @@ import {
   VINCULOS,
   VINCULO_NA_FICHA,
   ehTipoDePessoa,
+  ondeValeNaFila,
   piorSituacao,
   resumoDaContagem,
   rotuloDoVinculo,
@@ -179,5 +180,20 @@ describe("a tela segue o banco", () => {
     const envio = ler("src/app/(app)/documentos/enviar-documento.tsx");
     expect(envio).toMatch(/staffId\s*\?\s*await prepararEnvioDaPessoa/);
     expect(ler("src/app/(app)/documentos/actions.ts")).toContain('supabase.rpc("doc_person_prepare_upload"');
+  });
+});
+
+describe("AP237 — a fila não prende o documento de pessoa a uma unidade", () => {
+  it("documento da unidade mostra a unidade; o de pessoa, que vale em todas", () => {
+    expect(ondeValeNaFila({ clinic_name: "Risarte Cambé - Centro", staff_code: null, staff_name: null })).toBe("Risarte Cambé - Centro");
+    const p = ondeValeNaFila({ clinic_name: "Risarte Unidade Fake", staff_code: "RIS-000001", staff_name: "Ana" });
+    expect(p).toContain("Ana (RIS-000001)");
+    expect(p).toContain("todas as unidades");
+    expect(p).not.toContain("Unidade Fake");
+  });
+  it("a tela da fila usa a regra, não a unidade crua", () => {
+    const tela = ler("src/app/(app)/documentos/page.tsx");
+    expect(tela).toContain("{ondeValeNaFila(v)}");
+    expect(tela).not.toMatch(/\{v\.clinic_name\}/);
   });
 });

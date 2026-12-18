@@ -4,6 +4,22 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## Correção — a fila de conferência e o documento de pessoa (Documentos 0.6.1, core 0.524.1, sem migração; AP237)
+
+Achado no teste da DOC5a na tela do treino (18/12/2026, DOC-000155): a fila
+"Para conferir" mostrava "Risarte Unidade Fake" no CRO-05 do Dentista de
+Teste, que trabalha em três unidades. O banco guarda uma unidade só no
+documento de pessoa (`doc_documents.clinic_id`, a do primeiro envio). A linha
+agora usa `ondeValeNaFila`: nome e código da pessoa e "vale em todas as
+unidades onde a pessoa trabalha". Régua em `documentos-doc5a.test.ts`
+(provada quebrando).
+
+- ⚠️ **Para a 5008 (DOC5b):** o aviso de versão devolvida
+  (`doc_review_version`, `v_unit`) ainda cita uma unidade. Ao recriar a
+  função, tirar a unidade do texto quando `staff_member_id` não for nulo.
+- Os avisos diários de pessoa (`_doc_people_daily`) já saem por unidade da
+  pessoa: não têm o defeito.
+
 ## DOC5a — documentos por pessoa (Documentos 0.6.0, core 0.523.0, migração 5007)
 
 Plano `DOC5-PLANO.md` (H1 a H14, aprovado em 18/12/2026). Entrega em duas
@@ -82,8 +98,23 @@ painéis) usa a 5008.
   true · false · true). Na Unidade Teste: 12 linhas em implantação, nota
   igual à de antes.
 - ✅ 5007 na **PRODUÇÃO** (o dono, 18/12/2026, "resultado esperado"; conferido de fora: sem login as seis portas novas e a interna `_doc_people_rows` recusam com "permission denied"; uma função inexistente, de controle, responde "não encontrada").
-- **Não visto na tela** (a nuvem só abre o treino publicado, depois do
-  `main`).
+- ✅ **No `main` (PR #24).** ✅ **Testada na tela do treino** (18/12/2026,
+  versão 0.524.0, contas de teste reativadas e desativadas no fim): o
+  checklist da Unidade Teste mostra as 12 linhas "Em implantação" sem botão de
+  envio e com "ver a equipe"; a Equipe lista as 9 pessoas e avisa as 6 fichas
+  sem vínculo; a tela da pessoa mostra categoria, vínculo, os documentos e o
+  "só quando a pessoa tem" (ligar e "Não tem mais" funcionaram); enviar o
+  CRO-06 da ASB de teste deixou em dia na hora (criticidade 3) e o checklist
+  passou a "1 de 2 em dia"; o CRO-05 do Dentista de teste foi para a fila
+  "Para conferir" com o nome e o código da pessoa e, aceito pela outra conta,
+  ficou em dia; "Vale para quem" e o quadro de implantação em Tipos aparecem.
+  "Meus documentos" só foi visto no aviso de login sem ficha (as contas de
+  teste não têm ficha e o Risartano do treino é espelho). **Achado: AP237** (a
+  fila mostra uma unidade só no documento de quem trabalha em várias).
+  Resíduo no treino: DOC-000154 (CRO-06 da ASB de Teste) e DOC-000155 (CRO-05
+  do Dentista de Teste), os dois em dia e ainda em implantação (fora da
+  nota). Não visto: o envio pela própria pessoa, a devolução de documento de
+  pessoa e salvar a data da implantação.
 
 ## Correção — o arquivo enviado não abria (Documentos 0.5.2, core 0.522.2, sem migração; AP231, relato OC-00057)
 

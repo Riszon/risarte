@@ -51,6 +51,18 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
 
+> ## 🧭 0.524.1 — DOCUMENTOS: A FILA DE CONFERÊNCIA E O DOCUMENTO DE PESSOA (18/12/2026; sem migração; Documentos 0.6.1; AP237)
+>
+> - Achado no teste da DOC5a na tela do treino: a fila "Para conferir" mostrava
+>   UMA unidade (`doc_documents.clinic_id`) no documento de quem trabalha em
+>   várias. Agora a linha diz de quem é e que vale em todas as unidades da
+>   pessoa (`ondeValeNaFila`, `src/lib/documentos/pessoas.ts`; régua em
+>   `documentos-doc5a.test.ts`, provada quebrando). Manual 13j.2; EV-430.
+> - ⚠️ **Não corrigido aqui:** o aviso de versão devolvida
+>   (`doc_review_version`) ainda cita uma unidade. Vai na próxima migração do
+>   módulo (5008, DOC5b), que recria a função.
+> - Não visto na tela depois da correção (o treino publica a partir do `main`).
+
 > ## 🧭 0.523.0 — DOCUMENTOS, DOC5a: OS DOCUMENTOS DE CADA PESSOA DA EQUIPE (18/12/2026; migração 5007; Documentos 0.6.0)
 >
 > CRO, ASO, vacinação e contratos por pessoa (a ficha do Risartano), com uma
