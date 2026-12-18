@@ -37,6 +37,13 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.522.1 — POPs: QUEM ERRA A PERGUNTA RELÊ (17/12/2026; sem migração; Documentos 0.5.1; AP233)
+>
+> Achado testando a DOC4b no treino publicado: depois de errar a pergunta de
+> verificação, a pergunta voltava sem a pessoa rolar o documento de novo (a
+> subida suave deixava o fim à vista quando a tela voltava a vigiá-lo). Agora
+> sobe de uma vez antes. Teste completo na tela em `docs/documentos/ESTADO.md`.
+
 > ## 🧭 0.522.0 — DOCUMENTOS, DOC4b: A UNIDADE ADOTA, A PERGUNTA E A LEITURA NOS PAINÉIS (17/12/2026; migração 5006; Documentos 0.5.0)
 >
 > A unidade adota cada POP da rede por revisão (permissão nova, nasce sem
