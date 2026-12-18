@@ -6603,7 +6603,7 @@ Pedido do dono em 04/12/2026 ("monte o plano"), depois de perguntar se o Empresa
 | Produto | O meio "recorrente" que a venda aceita | O que acontece de fato |
 |---|---|---|
 | Mensalidade do PPR+ (`ppr_memberships.payment_method`) | `credito_recorrente`, `debito_recorrente`, `pix_recorrente` | Cobrada por fora do riSZon. A tela da adesão avisa e oferece passar para boleto ou Pix pelo Asaas, um por mês, com a concordância do cliente (4018). |
-| Mensalidade da Ortodontia (`ortho_case_terms.billing_method`) | Os mesmos três | Na unidade que ligou "Mensalidades pelo Asaas": `pix_recorrente` sai como Pix avulso, `credito_recorrente` como cartão à vista pelo link (o paciente digita o cartão todo mês) e `debito_recorrente` como boleto (19.32.5). Na unidade que não ligou: por fora. |
+| Mensalidade da Ortodontia (`ortho_case_terms.billing_method`) | Os mesmos três | Cobrada por fora do riSZon, com a baixa à mão (o "ajuste 2" da 4018, 19.32.10). ⚠️ *Corrigido em 18/12/2026 (27.1):* esta linha dizia que, na unidade ligada, o Pix recorrente saía como Pix avulso, o cartão recorrente pelo link e o débito recorrente como boleto; essa era a tabela original da 19.32.5, substituída pelo ajuste 2. |
 | Plano de tratamento (`payment_installments.payment_method`) | `credito_recorrente` | A parcela não é cobrada pelo Asaas (`METODOS_SEM_COBRANCA_NA_ASA1`); a tela avisa. |
 | Empresarial (`empresarial.adhesion_billing`) | Não há meio recorrente | Mensalidade e implantação saem avulsas pelo Asaas (link, boleto e Pix), geradas à mão na ficha ou no lote, sem rotina mensal (seção 22). |
 
@@ -7179,3 +7179,115 @@ A pergunta 13 (o desconto) não trava: a mensalidade do Empresarial não tem des
 **Os números:** a 4035 foi usada pela nuvem (o CAEPF do Empresarial); a 4036 e a 4037 ficam reservadas no `CLAUDE.md` do `main`.
 
 **A construção espera:** a resposta à pergunta 19 (como reconhecer o pagamento do QR Code inicial) e às 16, 18 e 20; a conta da franqueadora com o Pix Automático liberado e a chave nova; e o "pode" do dono.
+
+## 27. ASA4B, entrega 2 — O Pix Automático nas mensalidades do PPR+ e da Ortodontia: PLANO (18/12/2026; nada construído)
+
+Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorização, os avisos, as novas tentativas, a recusa por teto, a Central) e segue as decisões de 24.9 e 24.10.7 a 24.10.10. **Só começa depois de a entrega 1 estar construída e provada.**
+
+### 27.1 Como é hoje (levantado em 18/12/2026)
+
+**PPR+**
+- **A venda** escolhe o meio da mensalidade entre boleto, Pix, cartão de crédito recorrente, débito recorrente e Pix recorrente (o padrão da tela é o **cartão recorrente**), e o dia da cobrança (1 a 28).
+- **A 1ª mensalidade** nasce quando o contrato é assinado, só para boleto ou Pix e com a unidade ligada; sai no Asaas **na hora**. A baixa dela ativa a adesão.
+- **As seguintes** nascem sozinhas no dia 1 do mês anterior (rotina diária das 7h), só para adesão ativa, boleto ou Pix, e unidade ligada; a cobrança vai ao Asaas pela janela de 15 dias.
+- **O valor** é o da adesão; muda quando entra ou sai dependente. Não há reajuste anual automático.
+- **Atraso:** suspende aos 30 dias; aos 90 avisa o Gerente a cada 7 dias (não cancela).
+- **O pagador:** o responsável financeiro, senão o titular.
+
+**Ortodontia**
+- **O caso** tem o meio no acordo da venda e no lote: Pix recorrente, débito recorrente, cartão recorrente, cartão parcelado, boleto, à vista no período, Pix, cartão e dinheiro.
+- **As mensalidades** nascem **todas de uma vez**, no lote (no fechamento da venda e na renovação). Vão ao Asaas pela janela de 15 dias.
+- **O desconto de pontualidade** vai ao Asaas como desconto até o vencimento; a baixa o refaz se pago em dia.
+- **O valor** é fixo no lote; muda na renovação (reajuste anual sugerido depois de 12 meses).
+- **Atraso:** só marca atrasada; não há suspensão automática.
+
+**Os meios "recorrentes" hoje (correção da 24.1)**
+- **Nem no PPR+ nem na Ortodontia** o Pix recorrente, o débito recorrente e o cartão recorrente vão ao Asaas: a tradução do meio para o Asaas (`_ppr_fee_billing`, `_ortho_fee_billing`) não os reconhece, e a mensalidade **é cobrada por fora** pela unidade, com a baixa à mão. É o "ajuste 2" da 4018 (19.32.10).
+- ⚠️ **A 24.1 estava errada** ao dizer que, na Ortodontia, o Pix recorrente sai como Pix avulso, o cartão recorrente pelo link e o débito recorrente como boleto: essa era a tabela original da 19.32.5, substituída pelo ajuste 2.
+- **Trocar de meio:** um a um, só para boleto ou Pix (PPR+) ou boleto, Pix ou cartão (Ortodontia), com a concordância do cliente registrada. Não existe caminho para voltar a um meio recorrente.
+
+**A troca de unidade**
+- O PPR+ do titular muda de unidade **cancelando a adesão na unidade antiga e fazendo uma nova** na nova, ligada à antiga ("Continuar o PPR+"); o cancelamento derruba as mensalidades futuras e as cobranças vivas.
+- **A Ortodontia não tem transferência de caso.** A transferência do cliente não mexe em PPR+, Ortodontia nem cobranças.
+
+### 27.2 O desenho
+
+**1. O meio "Pix Automático".**
+- Na tela, o "PIX recorrente" passa a se chamar **"Pix Automático"** (venda do PPR+, acordo e renovação da Ortodontia, adesão, caso, contratos). **O valor gravado continua `pix_recorrente`** (sem migrar dados; decisão 1).
+- **"Débito recorrente" sai das vendas novas** (24.9, item 6). Quem já tem continua com o meio gravado e é chamado para o Pix Automático (item 6 abaixo).
+- **"Cartão recorrente" fica** nas vendas, como hoje, até a entrega 4.
+
+**2. A chave da unidade** (24.9, item 7): Central › Cobranças automáticas ganha "**Pix Automático a partir de…**", separada da chave das mensalidades. Para ligar, a unidade precisa:
+- da conta Asaas com o item "Pix Automático liberado" marcado (CNPJ com pelo menos 6 meses) e a chave de API nova (entrega 1);
+- da chave das mensalidades já ligada;
+- de marcar "Avisei os clientes", depois de ver quantos entram (como na 4018).
+
+**3. A adesão (a 1ª mensalidade é o QR Code inicial).**
+- **PPR+ novo com Pix Automático:** a 1ª mensalidade, que hoje nasce na assinatura e sai na hora, sai como **QR Code inicial da autorização** (a página do QR Code da entrega 1, mandada pela Recepção por WhatsApp). Paga e autorizada: a adesão é ativada como hoje, e as seguintes são debitadas.
+- **Ortodontia nova com Pix Automático:** a 1ª mensalidade do lote sai como QR Code inicial, quando entra na janela.
+- **A taxa da rede dessa 1ª** vai "a cobrar" da unidade (o QR Code inicial não aceita split; 24.10.7), e a tela diz isso.
+- **Paga sem autorizar:** a mensalidade fica paga; a oferta volta na seguinte, no máximo 2 vezes; depois, Pix avulso pelo link (decisão 2).
+- **Não paga até o vencimento:** a autorização é recusada; sai o Pix avulso pelo link, como uma mensalidade comum.
+
+**4. As mensalidades seguintes.**
+- **Com a autorização ativa:** a cobrança vinculada à autorização (Pix, com o split do dia) é criada **7 dias úteis antes do vencimento** (a janela própria do Pix Automático; as outras continuam nos 15 dias corridos). O débito acontece no vencimento.
+- **Sem autorização ativa** (aguardando, recusada, cancelada pelo cliente): **a mensalidade sai como Pix avulso pelo link**, pela janela de hoje, e não mais por fora (decisão 2).
+
+**5. A recusa do débito** (o mecanismo da entrega 1):
+- **sem saldo:** novas tentativas nos dias 2, 4 e 6;
+- **PPR+ e Ortodontia sem desconto:** esgotadas as tentativas, o link da própria cobrança vai pela régua;
+- **Ortodontia com desconto de pontualidade** (24.9, item 3): o débito e as 3 tentativas saem com o desconto; recusada a 3ª, o riSZon põe o **valor cheio** na frente do cliente e manda o link, sozinho. Como o valor cheio aparece depende da pergunta 13;
+- **acima do teto:** sem tentativas; aviso; "Mandar o Pix deste mês" e "Gerar boleto deste mês";
+- **o PPR+ suspende aos 30 dias** como hoje: as tentativas terminam no 6º dia, sem conflito.
+
+**6. Quem já tem meio recorrente (cobrado por fora hoje).** Quando a unidade liga a chave do Pix Automático:
+- **Pix recorrente e débito recorrente:** a próxima mensalidade de cada um sai como **QR Code inicial** (a oferta do Pix Automático), e a unidade avisa o cliente. A tela da chave mostra a lista antes de ligar. O débito recorrente passa a `pix_recorrente` com a concordância registrada (o mesmo registro da troca de meio de hoje).
+- **Cartão recorrente:** continua por fora até a entrega 4 (decisão 3).
+
+**7. O piso do teto** (24.10.8): PPR+ 15% e Ortodontia 15% sobre a mensalidade, enviados na autorização.
+- **PPR+:** quando entra dependente e a mensalidade passa do piso, a tela avisa ("pode ser recusado se o valor máximo que o cliente definiu for menor; oriente o cliente").
+- **Ortodontia:** na renovação do lote com reajuste, a tela avisa quantos clientes pagam por Pix Automático e se o valor novo passa do piso.
+
+**8. O fim e a pausa.**
+- **Adesão cancelada, caso finalizado ou interrompido, distrato:** a autorização é cancelada no Asaas na mesma operação, junto com as cobranças vivas (o caminho de hoje).
+- **PPR+ suspenso e caso suspenso:** a autorização **fica** (não há cobrança nova para debitar); na reativação, as mensalidades voltam a ser debitadas.
+
+**9. A troca de unidade.**
+- **PPR+:** o caminho de hoje (cancelar na unidade antiga e "Continuar o PPR+" na nova) já cancela a autorização na antiga; a 1ª mensalidade na nova sai como QR Code inicial (24.10.3, item 4). A tela da adesão nova avisa: "Este cliente pagava por Pix Automático na unidade X. Ele precisa autorizar de novo."
+- **Ortodontia:** fora desta entrega (não há transferência de caso; decisão 5).
+
+**10. Os avisos** (decisão 4): à **Recepção e ao Gerente** da unidade, como os do atraso do PPR+ hoje.
+
+**11. As telas.**
+- **Adesão do PPR+ e caso da Ortodontia:** a situação do Pix Automático (aguardando, ativa, recusada, cancelada, com o motivo), o próximo débito, "Oferecer Pix Automático", "Mandar o link do QR Code" e "Cancelar o Pix Automático".
+- **Mensalidades (PPR+ e Ortodontia):** na cobrança, "Pix Automático · débito em dd/mm", a recusa e as tentativas.
+- **Central:** a chave da unidade e a lista de quem entra.
+
+### 27.3 As provas
+
+- **Ensaio no treino**, em transação desfeita, provado quebrando: a adesão do PPR+ pelo QR Code (ativa a adesão), a 1ª da Ortodontia, a mensalidade com autorização (7 dias úteis), sem autorização (Pix avulso), a recusa com e sem desconto, o valor cheio depois da 3ª tentativa, o teto, o cancelamento e a suspensão, a troca de unidade do PPR+, a chave da unidade e a lista de quem entra.
+- **A migração** aplica, roda de novo, desfaz e reaplica, nas duas quebras de linha, mantendo a lista.
+- **Sandbox:** só a adesão (o QR Code pago pela interface com "Autorizo"); o débito e as recusas não são simulados.
+- **Homologação:** C15 a C18 com uma adesão de PPR+ de teste paga pelo dono numa unidade.
+
+### 27.4 O que trava
+
+1. **A entrega 1 construída e provada** (a base).
+2. **A pergunta 13** (o desconto da Ortodontia no débito e nas tentativas) e as que travam a entrega 1 (19, 16, 18, 20).
+3. **As contas de Cambé e Londrina** com o Pix Automático liberado (CNPJ com 6 meses) e as chaves de API novas.
+4. O "pode" do dono.
+
+### 27.5 Tamanho e números
+
+- **Média:** a base já existe; entram a chave da unidade, a tradução do meio, a janela de 7 dias úteis, a oferta para quem já tem meio recorrente, o desconto da Ortodontia, os avisos e as telas.
+- **Uma migração**, a próxima livre do Asaas quando o plano for aprovado (a 4038 ficou indicada às outras sessões; o número é reservado no `CLAUDE.md` na aprovação).
+- Mexe em telas do PPR+ e da Ortodontia (frentes do core): sem sessão ativa nelas hoje.
+
+### 27.6 Decisões para o dono
+
+1. **O nome muda e o valor gravado fica:** "PIX recorrente" vira "Pix Automático" nas telas, e o banco continua com `pix_recorrente` (sem migrar dados)?
+2. **Sem autorização ativa, a mensalidade sai como Pix avulso pelo link** (e não mais cobrada por fora)? Vale também depois das 2 ofertas recusadas.
+3. **O cartão recorrente continua por fora** até a entrega 4?
+4. **Os avisos à Recepção e ao Gerente** da unidade?
+5. **A Ortodontia sem troca de unidade** nesta entrega (não existe transferência de caso hoje)?
+6. **Quem já tem Pix recorrente ou débito recorrente** recebe a oferta na próxima mensalidade quando a unidade ligar a chave, com o débito recorrente passando a Pix Automático?
