@@ -201,6 +201,9 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
     ehContrato && item?.can_send ? fornecedoresDaUnidade(supabase, doc.clinic_id) : Promise.resolve([] as { id: string; name: string }[]),
   ]);
   const contrato = contratos?.dados.find((c) => c.document_id === doc.id) ?? null;
+  // Contrato encerrado ou que renova sozinho não "vence": a contagem e os
+  // avisos de vencimento enganariam (achado no teste do treino, 19/12/2026).
+  const semVencimento = Boolean(contrato?.closed_kind) || Boolean(contrato?.auto_renew);
   const podeEncerrar =
     ehContrato && Boolean(doc.current_version_id) && !contrato?.closed_kind && (Boolean(item?.can_send) || (noProcesso && canManageFranchise(session)));
 
@@ -370,12 +373,12 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
                 </div>
               )}
               {podeEncerrar && <EncerrarContrato documentId={doc.id} codigo={doc.code} hoje={todayInBrazil()} />}
-              {item?.days_left != null && item.days_left >= 0 && (
+              {!semVencimento && item?.days_left != null && item.days_left >= 0 && (
                 <p>
                   Faltam {item.days_left} dia{item.days_left === 1 ? "" : "s"} para vencer.
                 </p>
               )}
-              {item?.alert_days && item.alert_days.length > 0 && (
+              {!semVencimento && item?.alert_days && item.alert_days.length > 0 && (
                 <p className="text-muted-foreground">Avisos: {item.alert_days.join(", ")} dias antes e no dia em que vence.</p>
               )}
               {item?.assignee_name && <p>Responsável pelos avisos: {item.assignee_name}</p>}

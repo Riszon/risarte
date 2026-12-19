@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.526.1",
+    data: "2026-12-19",
+    migracao: null,
+    titulo: "Documentos: o checklist diz por que o contrato está pendente",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "A linha do contrato no checklist passou a dizer o motivo: rescindido ou encerrado (com a data), até quando avisar para não renovar, e a janela da ação renovatória da locação. A ficha de um contrato encerrado, ou que renova sozinho, deixou de contar os dias para vencer, e a do franqueado encerrado deixou de dizer que os documentos estão na unidade.",
+        papeis: ["unit_manager", "franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+    ],
+  },
+  {
     versao: "0.526.0",
     data: "2026-12-19",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5009, DOCUMENTOS_MIGRATION).
