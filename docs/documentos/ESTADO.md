@@ -79,7 +79,7 @@ H10–H13 do `DOC5-PLANO.md`).
 - Régua `documentos-doc5b.test.ts` (32 testes), provada com 5 quebras.
 - ✅ 5008 aplicada no **TREINO** (18/12/2026; conferência 2 · 8 · 2 ·
   unidade · 1 · true · false; rodada de novo para provar a idempotência).
-- ⏳ 5008 na **PRODUÇÃO**: com o dono.
+- ✅ 5008 na **PRODUÇÃO** (o dono, 18/12/2026, "resultado esperado"; conferido de fora: sem login as portas `doc_equipment_list`, `_save`, `_prepare_upload`, `_summary`, `doc_serie_reads`, `doc_dossier_people`, `doc_network_people_equipment` e a interna `_doc_equipment_rows` recusam com "permission denied"; uma função inexistente, de controle, responde "não encontrada"; `doc_equipment` não entrega nada sem login).
 - **Não visto na tela.**
 
 ## Correção — a fila de conferência e o documento de pessoa (Documentos 0.6.1, core 0.524.1, sem migração; AP237)

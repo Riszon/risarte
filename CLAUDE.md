@@ -430,8 +430,8 @@ Syncthing se comportarem de forma estranha.**
   `doc_review_queue` ou `doc_settings_get`, partir da 5008.** ⚠️ A SAN-04
   passou a ser da unidade e cumprida pela leitura quando há Série publicada.
   ⚠️ `acao.documentos.equipamentos` nasce sem papel; o laudo usa a permissão
-  de envio da unidade. Ensaio 67/67, desfeito; ✅ 5008 no TREINO; ⏳ produção
-  com o dono. Não visto na tela.
+  de envio da unidade. Ensaio 67/67, desfeito; ✅ 5008 no TREINO e na PRODUÇÃO
+  (o dono, 18/12/2026, "resultado esperado"; conferido de fora). Não visto na tela.
 
 - ✅ **DOC5a (documentos por pessoa) no `main`** (PR #24; plano
   `docs/documentos/DOC5-PLANO.md`, H1–H14 aprovados em 18/12/2026; bloco DOC5a

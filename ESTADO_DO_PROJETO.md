@@ -81,8 +81,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_daily_run`,
 >   `_doc_snapshot_clinic`, `doc_review_version`, `doc_review_queue` ou
 >   `doc_settings_get`, partir da 5008.**
-> - Ensaio 67/67, desfeito; ✅ 5008 no treino; ⏳ produção com o dono. Não
->   visto na tela.
+> - Ensaio 67/67, desfeito; ✅ 5008 no treino e na produção (o dono,
+>   18/12/2026; conferido de fora). Não visto na tela.
 
 > ## 🧭 0.524.1 — DOCUMENTOS: A FILA DE CONFERÊNCIA E O DOCUMENTO DE PESSOA (18/12/2026; sem migração; Documentos 0.6.1; AP237)
 >
