@@ -4,6 +4,84 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC5b — equipamentos, SAN-04 pela leitura e painéis (Documentos 0.7.0, core 0.525.0, migração 5008)
+
+Plano `DOC5b-PLANO.md` (I1–I9 aprovados pelo dono em 18/12/2026, além de
+H10–H13 do `DOC5-PLANO.md`).
+
+**O que entrou**
+
+- **Cadastro de equipamentos** (`doc_equipment`, código `EQ-`; I1, I6):
+  lista fechada do que é, marca, modelo, série, Anvisa, sala, ligação
+  opcional com o bem do Financeiro (só para quem vê o Financeiro). Baixa com
+  motivo (nunca apaga; desfazer existe); mudança de unidade com os laudos e
+  histórico (`doc_equipment_moves`); "o que é" travado depois do 1º laudo
+  (`KIND_LOCKED`).
+- **Documento por equipamento:** `doc_documents.equipment_id`
+  (`subject_key` = 'equipment:<id>'); `doc_types.equipment_kinds` (nulo =
+  todo equipamento). SAN-14 ganhou prazo de 1 ano (I3); tipos novos EQP-01
+  (manual e nota fiscal) e EQP-02 (compressor, 1 ano).
+- **H12 e I2:** `_doc_equipment_missing` (autoclave em toda unidade; raio X
+  declarado; avental onde há raio X, declarado ou cadastrado); cada
+  equipamento faltando conta como pendente na linha. O cadastro vence a
+  resposta "não tenho" e o checklist avisa.
+- **Checklist:** quarta parte de `_doc_checklist_raw` (uma linha por tipo,
+  pior situação); "em implantação" até `doc_settings.equipment_count_from`
+  (I4, data própria).
+- **SAN-04 pela leitura (H10, I5):** com a Série publicada para a unidade,
+  pendente só com leitura atrasada (15 dias); sem a Série, documento comum
+  (a SAN-04 passou a `owner_kind` 'unidade'). Comprovante em PDF
+  (`doc_serie_reads`, rota `/documentos/ciencia`; I7).
+- **Painéis:** cartões Equipe e Equipamentos no painel da unidade; tabela por
+  unidade no painel da rede, aba nova na planilha e o inventário da rede
+  (`doc_equipment_list` com unidade nula). O retrato diário guarda os números
+  (`doc_score_snapshots.people_equipment`); nenhuma tela lê o histórico ainda.
+- **Dossiê (H13, I8):** relação da equipe (`doc_dossier_people`) e laudos por
+  equipamento (`doc_dossier_equipment`); pessoais só com a marcação, e só os
+  que quem gera vê; a geração registra `incluir_pessoais` e quantos saíram.
+- **Avisos:** laudo a vencer e vencido (`_doc_equipment_daily`, como os da
+  unidade); raio X declarado sem cadastro, um por semana ISO ao Gerente (I9).
+  O aviso de versão devolvida de laudo cita o equipamento.
+- **Fila "Para conferir"** mostra o equipamento do laudo.
+- Permissão nova `acao.documentos.equipamentos` (sem papel, D2). O envio do
+  laudo usa a permissão de envio que já existe.
+
+**Para a próxima sessão**
+
+- ⚠️ **`_doc_checklist_raw` foi recriada na 5008** (SAN-04 pela leitura +
+  quarta parte). **`doc_daily_run`, `_doc_snapshot_clinic`,
+  `doc_review_version`, `doc_review_queue` e `doc_settings_get`** também
+  (a partir da 5007). Ao recriar, partir DELA.
+- ⚠️ **Correção de um registro meu:** no bloco do AP237 eu escrevi que o
+  aviso de devolvida de documento de PESSOA citava uma unidade. Não citava: o
+  ramo de pessoa da 5007 já não tinha unidade. A 5008 mexeu só no de
+  equipamento (passou a dizer qual é).
+- ⚠️ **Laudo mudado de unidade:** `doc_documents.clinic_id` acompanha o
+  equipamento; os arquivos antigos ficam no caminho da unidade antiga (a
+  leitura segue o documento, não o caminho).
+- ⚠️ **RAD-01 por equipamento**, não por sala (o plano pede conferir com o
+  responsável técnico).
+- O gráfico de 12 meses de equipe e equipamentos não existe (o retrato
+  guarda).
+
+**Provas**
+
+- `check-migrations 5008`: sem problemas. Ensaio no treino em transação
+  desfeita: **67 de 67** (sem login; catálogo; H12 sem cadastro; cadastro só
+  com a permissão; lista fechada; código EQ-; o que cada um deve; envio e
+  conferência; fila com o equipamento; implantação; I2; baixa e volta;
+  mudança de unidade; quem não pode; vale para qual; listas, painéis e
+  retrato; SAN-04 sem e com a Série, leitura atrasada e confirmada;
+  comprovante; dossiê com e sem pessoais; aviso semanal uma vez; devolvida
+  com o equipamento; rotina diária sem erro). Quebrando a migração de
+  propósito (sem autoclave obrigatória, SAN-04 sempre em dia, cadastro sem a
+  permissão) o ensaio reprova 8.
+- Régua `documentos-doc5b.test.ts` (32 testes), provada com 5 quebras.
+- ✅ 5008 aplicada no **TREINO** (18/12/2026; conferência 2 · 8 · 2 ·
+  unidade · 1 · true · false; rodada de novo para provar a idempotência).
+- ⏳ 5008 na **PRODUÇÃO**: com o dono.
+- **Não visto na tela.**
+
 ## Correção — a fila de conferência e o documento de pessoa (Documentos 0.6.1, core 0.524.1, sem migração; AP237)
 
 Achado no teste da DOC5a na tela do treino (18/12/2026, DOC-000155): a fila

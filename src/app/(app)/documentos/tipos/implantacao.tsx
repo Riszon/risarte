@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { salvarConfiguracaoDePessoas } from "../actions";
+import { salvarConfiguracaoDeEquipamentos, salvarConfiguracaoDePessoas } from "../actions";
 
 /**
  * DOCUMENTOS DA EQUIPE: A IMPLANTAÇÃO (DOC5a, H9 e D2). Duas chaves da rede:
@@ -60,6 +60,48 @@ export function Implantacao({
           {pendente ? "Salvando…" : "Salvar"}
         </Button>
       )}
+    </div>
+  );
+}
+
+/**
+ * EQUIPAMENTOS: A IMPLANTAÇÃO (DOC5b, I4). Uma data própria, separada da da
+ * equipe: a unidade precisa de tempo para cadastrar. O banco confere quem
+ * pode (`doc_save_equipment_settings`).
+ */
+export function ImplantacaoDosEquipamentos({ contaDesde, podeEditar }: { contaDesde: string | null; podeEditar: boolean }) {
+  const router = useRouter();
+  const [data, setData] = useState(contaDesde ?? "");
+  const [pendente, iniciar] = useTransition();
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="text-muted-foreground">
+        Os laudos dos equipamentos (autoclave, raio X, avental…) aparecem no checklist de cada unidade com a contagem, e o que falta cadastrar
+        aparece como pendente. Enquanto a data abaixo estiver em branco ou no futuro, eles ficam <strong>em implantação</strong> e não derrubam
+        a nota.
+      </p>
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Contam na nota a partir de</span>
+          <Input type="date" className="w-44" disabled={!podeEditar || pendente} value={data} onChange={(e) => setData(e.target.value)} />
+        </label>
+        {podeEditar && (
+          <Button
+            size="sm"
+            disabled={data === (contaDesde ?? "") || pendente}
+            onClick={() =>
+              iniciar(async () => {
+                const r = await salvarConfiguracaoDeEquipamentos(data || null);
+                if (!r.ok) return void toast.error(r.error);
+                toast.success("Configuração salva.");
+                router.refresh();
+              })
+            }
+          >
+            {pendente ? "Salvando…" : "Salvar"}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

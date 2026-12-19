@@ -957,6 +957,14 @@ export const CAPACIDADES: Capability[] = [
         dependeDoBanco: false,
         padrao: [],
       },
+      {
+        id: "acao.documentos.equipamentos",
+        rotulo: "Cadastrar equipamentos",
+        grupo: GRUPO,
+        descricao: "Cadastrar os equipamentos da unidade (autoclave, raio X, avental, incubadora, compressor), dar baixa e mudar de unidade (DOC5b). Os laudos são enviados por quem já envia os documentos da unidade. O plano sugere Gerente e Coordenador.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
     ];
     return caps;
   })(),

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpenCheck, CalendarClock, FolderCheck, Gauge, ListChecks, Network, PenLine, Settings2, Users } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FolderCheck, Gauge, ListChecks, Network, PenLine, Settings2, Users, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -32,6 +32,7 @@ import {
 } from "@/lib/documentos/regras";
 import { SERIE_NO_CHECKLIST } from "@/lib/documentos/normativos";
 import { ehTipoDePessoa, ondeValeNaFila } from "@/lib/documentos/pessoas";
+import { CIENCIA_NO_CHECKLIST, ehCienciaPelaLeitura, ehTipoDeEquipamentoNoCatalogo } from "@/lib/documentos/equipamentos";
 import { createClient } from "@/lib/supabase/server";
 import { AbrirArquivo } from "./abrir-arquivo";
 import { ConferirVersao } from "./conferencia";
@@ -115,7 +116,11 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
   // DOC5a: a linha de PESSOA traz só a contagem; quem envia é a tela Equipe.
   const dePessoa = new Set((tipos.data ?? []).filter((t) => ehTipoDePessoa(t.owner_kind)).map((t) => t.id));
   const abreEquipe = canSeePeopleDocs(session) && (porTipo?.dados ?? []).some((c) => c.can_open);
-  const semEnvio = (i: ItemDoChecklist) => i.family === "normativo" || dePessoa.has(i.type_id);
+  // DOC5b: a de EQUIPAMENTO também; quem envia é a tela Equipamentos. A SAN-04
+  // cumprida pela leitura não pede papel.
+  const deEquipamento = new Set((tipos.data ?? []).filter((t) => ehTipoDeEquipamentoNoCatalogo(t.owner_kind)).map((t) => t.id));
+  const semEnvio = (i: ItemDoChecklist) =>
+    i.family === "normativo" || dePessoa.has(i.type_id) || deEquipamento.has(i.type_id) || ehCienciaPelaLeitura(i);
   const itens = lista.itens;
   const resumo = resumoDoChecklist(itens);
   const exigidos = itens.filter((i) => i.situacao !== "fora" && (!venc || noFiltroDeVencimento(i, venc, hoje)));
@@ -167,6 +172,11 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
           {unidade && abreEquipe && (
             <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/equipe${qs(unidade.id)}`} />}>
               <Users className="size-4" /> Equipe
+            </Button>
+          )}
+          {unidade && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/equipamentos${qs(unidade.id)}`} />}>
+              <Wrench className="size-4" /> Equipamentos
             </Button>
           )}
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/leitura" />}>
@@ -408,7 +418,23 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                                 </Link>
                               </>
                             )}
-                            {dePessoa.has(i.type_id) && i.motivo && ` · ${i.motivo}`}
+                            {(dePessoa.has(i.type_id) || deEquipamento.has(i.type_id)) && i.motivo && ` · ${i.motivo}`}
+                            {deEquipamento.has(i.type_id) && (
+                              <>
+                                {" · "}
+                                <Link href={`/documentos/equipamentos${qs(unidade.id)}`} className="text-primary hover:underline">
+                                  ver os equipamentos
+                                </Link>
+                              </>
+                            )}
+                            {i.type_code === CIENCIA_NO_CHECKLIST && ehCienciaPelaLeitura(i) && (
+                              <>
+                                {` · ${i.motivo} · `}
+                                <a href={`/documentos/ciencia${qs(unidade.id)}`} className="text-primary hover:underline">
+                                  comprovante de ciência
+                                </a>
+                              </>
+                            )}
                             {dePessoa.has(i.type_id) && abreEquipe && (
                               <>
                                 {" · "}

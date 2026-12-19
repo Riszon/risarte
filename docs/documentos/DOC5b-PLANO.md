@@ -1,6 +1,7 @@
 # DOC5b — Equipamentos, SAN-04 e painéis (plano para aprovação)
 
-Escrito em 18/12/2026. Detalha a segunda parte da DOC5, cujo escopo o dono
+Escrito em 18/12/2026. **Aprovado pelo dono em 18/12/2026 (I1 a I9 como
+recomendado).** Entregue na migração 5008 (estado em `ESTADO.md`). Detalha a segunda parte da DOC5, cujo escopo o dono
 já aprovou no `DOC5-PLANO.md` (H10 a H13, em 18/12/2026). Aqui ficam o
 desenho fino e as decisões que sobraram (**I1 a I9**). Depende da DOC5a
 (5007, no ar).

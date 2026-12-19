@@ -26,7 +26,7 @@ import {
   type TipoDeValidade,
 } from "@/lib/documentos/regras";
 import { formatIsoDateBr } from "@/lib/dates";
-import { prepararEnvio, prepararEnvioDaPessoa, registrarVersao } from "./actions";
+import { prepararEnvio, prepararEnvioDaPessoa, prepararEnvioDoEquipamento, registrarVersao } from "./actions";
 
 const BUCKET = "documentos";
 
@@ -56,6 +56,7 @@ export function EnviarDocumento({
   conferencia = false,
   proximaVersao = null,
   staffId = null,
+  equipmentId = null,
   quemConfere = "da franqueadora",
 }: {
   clinicId: string;
@@ -75,6 +76,8 @@ export function EnviarDocumento({
   proximaVersao?: number | null;
   /** Documento de PESSOA (DOC5a): a ficha do Risartano. O banco decide quem pode enviar. */
   staffId?: string | null;
+  /** Laudo de EQUIPAMENTO (DOC5b): o banco decide quem pode enviar. */
+  equipmentId?: string | null;
   /** Quem confere, por extenso ("da franqueadora", "de quem cuida da equipe"). */
   quemConfere?: string;
 }) {
@@ -120,9 +123,11 @@ export function EnviarDocumento({
 
     iniciar(async () => {
       const dados = arquivo ? { tipo: arquivo.type, tamanho: arquivo.size } : null;
-      const prep = staffId
-        ? await prepararEnvioDaPessoa({ staffId, typeId, arquivo: dados })
-        : await prepararEnvio({ clinicId, typeId, arquivo: dados });
+      const prep = equipmentId
+        ? await prepararEnvioDoEquipamento({ equipmentId, typeId, arquivo: dados })
+        : staffId
+          ? await prepararEnvioDaPessoa({ staffId, typeId, arquivo: dados })
+          : await prepararEnvio({ clinicId, typeId, arquivo: dados });
       if (!prep.ok) return void toast.error(prep.error);
 
       if (arquivo && prep.path && prep.token) {

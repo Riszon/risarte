@@ -273,6 +273,11 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Na tela Equipe aparecem Enviar, Aceitar e Devolver, a categoria e os documentos \"só quando informado\". Vale só para os tipos cujo sigilo a pessoa enxerga. Documento de peso 5 (CRO do dentista) continua conferido pela franqueadora.",
     seDesligado: "A pessoa não envia nem confere documentos da equipe. Quem tem só a permissão de ver continua consultando.",
   },
+  "acao.documentos.equipamentos": {
+    descricao: "Permite cadastrar os equipamentos da unidade (autoclave, raio X, avental, incubadora, compressor), dar baixa no que saiu de uso e mudar um equipamento de unidade, com os laudos.",
+    seLigado: "Na tela Documentos, Equipamentos, aparecem Cadastrar equipamento, Editar, Dar baixa e Mudar de unidade. O banco lê esta mesma permissão.",
+    seDesligado: "A pessoa vê os equipamentos e os laudos (se vê o módulo), sem cadastrar nem dar baixa. Os laudos continuam sendo enviados por quem envia os documentos da unidade.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",

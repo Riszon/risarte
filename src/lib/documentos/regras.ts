@@ -350,6 +350,18 @@ const MENSAGENS: Record<string, string> = {
   BAD_AUDIENCE: "Categoria ou vínculo inválido.",
   BAD_CATEGORY: "Categoria inválida.",
   NOT_ON_DEMAND: "Este tipo é pedido de todos do grupo: não se liga pessoa a pessoa.",
+  // DOC5b (5008)
+  BAD_KIND: "Escolha o que é o equipamento na lista.",
+  NAME_REQUIRED: "Dê um nome ao equipamento (por exemplo, \"Autoclave da sala 2\").",
+  FINANCE_REQUIRED: "Só quem vê o Financeiro da unidade liga o equipamento a um bem.",
+  ASSET_OTHER_CLINIC: "Este bem é de outra unidade.",
+  KIND_LOCKED: "Este equipamento já tem documentos: o que ele é não muda. Dê baixa e cadastre outro.",
+  ALREADY_RETIRED: "Este equipamento já foi baixado.",
+  NOT_RETIRED: "Este equipamento está em uso.",
+  DATE_IN_FUTURE: "A data não pode ser no futuro.",
+  SAME_CLINIC: "Escolha outra unidade.",
+  TYPE_NOT_FOR_EQUIPMENT: "Este documento não é pedido deste equipamento.",
+  NOT_AN_EQUIPMENT_TYPE: "Só os tipos de equipamento têm \"vale para qual equipamento\".",
 };
 
 /** Traduz o código do banco; `null` quando não reconhece (nunca inventa). */

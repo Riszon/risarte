@@ -172,7 +172,8 @@ describe("textos", () => {
 describe("a tela segue o banco", () => {
   it("a linha de pessoa do checklist não tem Enviar, responsável nem dispensa", () => {
     const pagina = ler("src/app/(app)/documentos/page.tsx");
-    expect(pagina).toContain('const semEnvio = (i: ItemDoChecklist) => i.family === "normativo" || dePessoa.has(i.type_id);');
+    // DOC5b: a mesma regra ganhou o equipamento e a SAN-04 pela leitura; a pessoa continua.
+    expect(pagina).toMatch(/const semEnvio = \(i: ItemDoChecklist\) =>\s+i\.family === "normativo" \|\| dePessoa\.has\(i\.type_id\)/);
     expect(pagina.match(/!semEnvio\(i\)/g)?.length).toBe(3);
     expect(pagina).not.toMatch(/i\.can_send && i\.family !== "normativo"/);
   });

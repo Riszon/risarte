@@ -172,6 +172,9 @@ export type ConfiguracaoDePessoas = {
   people_count_from: string | null;
   people_self_service: boolean;
   people_counting: boolean;
+  // DOC5b (5008): a data dos equipamentos (I4). Antes da 5008, ausente.
+  equipment_count_from?: string | null;
+  equipment_counting?: boolean;
 };
 
 /**
@@ -180,7 +183,14 @@ export type ConfiguracaoDePessoas = {
  * (`doc_documents.clinic_id`, a do primeiro envio): mostrar essa unidade
  * fazia parecer que o documento era só dela.
  */
-export function ondeValeNaFila(v: { clinic_name: string; staff_code?: string | null; staff_name?: string | null }): string {
+export function ondeValeNaFila(v: {
+  clinic_name: string;
+  staff_code?: string | null;
+  staff_name?: string | null;
+  equipment_code?: string | null;
+  equipment_name?: string | null;
+}): string {
+  if (v.equipment_code) return `${v.clinic_name} · equipamento ${v.equipment_code} ${v.equipment_name ?? ""}`.trim();
   if (!v.staff_code) return v.clinic_name;
   return `Documento de ${v.staff_name ?? "uma pessoa da equipe"} (${v.staff_code}) · vale em todas as unidades onde a pessoa trabalha`;
 }

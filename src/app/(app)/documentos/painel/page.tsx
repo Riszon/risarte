@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpenCheck, CalendarClock, FileDown, Gauge, ListChecks, Network } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FileDown, Gauge, ListChecks, Network, Users, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -9,7 +9,17 @@ import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { formatIsoDateBr } from "@/lib/dates";
 import { canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
-import { checklist, escolherUnidade, historicoDaUnidade, notaAgora, unidadesVisiveis, vencimentos } from "@/lib/documentos/dados";
+import {
+  checklist,
+  contagemDeEquipamentos,
+  contagemPorTipo,
+  escolherUnidade,
+  historicoDaUnidade,
+  notaAgora,
+  unidadesVisiveis,
+  vencimentos,
+} from "@/lib/documentos/dados";
+import { resumoDosEquipamentos } from "@/lib/documentos/equipamentos";
 import {
   BANDA_ROTULO,
   BANDA_TOM,
@@ -43,15 +53,39 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
   const qs = unidade ? `?unidade=${unidade.id}` : "";
 
   const supabase = await createClient();
-  const [agora, historico, lista, proximos, pops] = unidade
+  const [agora, historico, lista, proximos, pops, pessoas, equipamentos] = unidade
     ? await Promise.all([
         notaAgora(unidade.id),
         historicoDaUnidade(unidade.id, 365),
         checklist(unidade.id),
         vencimentos(unidade.id, 12),
         supabase.rpc("doc_norm_unit_view", { p_clinic_id: unidade.id }),
+        contagemPorTipo(unidade.id),
+        contagemDeEquipamentos(unidade.id),
       ])
-    : [null, null, null, null, null];
+    : [null, null, null, null, null, null, null];
+  // Equipe e equipamentos (DOC5b): a soma das linhas do checklist, só números.
+  const somar = <T extends Record<string, unknown>>(linhas: T[], chave: keyof T) =>
+    linhas.reduce((n, l) => n + (Number(l[chave]) || 0), 0);
+  const eq = pessoas?.dados ?? [];
+  const ap = equipamentos?.dados ?? [];
+  const numerosEquipe = {
+    total: somar(eq, "total"),
+    em_dia: somar(eq, "em_dia") + somar(eq, "em_renovacao"),
+    a_vencer: somar(eq, "a_vencer"),
+    vencidos: somar(eq, "vencido"),
+    pendentes: somar(eq, "pendente") + somar(eq, "devolvido") + somar(eq, "em_conferencia"),
+  };
+  const numerosEquip = {
+    total: somar(ap, "total"),
+    em_dia: somar(ap, "em_dia") + somar(ap, "em_renovacao"),
+    a_vencer: somar(ap, "a_vencer"),
+    vencidos: somar(ap, "vencido"),
+    pendentes: somar(ap, "pendente") + somar(ap, "devolvido") + somar(ap, "em_conferencia") + somar(ap, "sem_cadastro"),
+    sem_cadastro: somar(ap, "sem_cadastro"),
+  };
+  const tiposDePessoa = new Set(eq.map((l) => l.type_id));
+  const tiposDeEquipamento = new Set(ap.map((l) => l.type_id));
   // POPs e orientações da unidade (DOC4b): adoção e leitura da equipe.
   const popsLinhas = (pops?.data ?? []) as {
     serie_item: number | null;
@@ -191,7 +225,11 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
                           href={
                             i.document_code
                               ? `/documentos/${i.document_code}`
-                              : i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST
+                              : tiposDeEquipamento.has(i.type_id)
+                                ? `/documentos/equipamentos${qs}`
+                                : tiposDePessoa.has(i.type_id)
+                                  ? `/documentos/equipe${qs}`
+                                  : i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST
                                 ? `/documentos/normativos/unidade${qs}`
                                 : `/documentos${qs}`
                           }
@@ -199,7 +237,11 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
                         >
                           {i.document_code
                             ? "Abrir"
-                            : i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST
+                            : tiposDeEquipamento.has(i.type_id)
+                              ? "Ver os equipamentos"
+                              : tiposDePessoa.has(i.type_id)
+                                ? "Ver a equipe"
+                                : i.family === "normativo" || i.type_code === SERIE_NO_CHECKLIST
                               ? "Ver os POPs na unidade"
                               : "Ir ao checklist"}
                         </Link>
@@ -237,6 +279,55 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
                 )}
               </CardContent>
             </Card>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {(
+              [
+                ["Equipe", Users, `/documentos/equipe${qs}`, numerosEquipe, pessoas, eq[0]?.counting ?? false, "Documentos de cada pessoa (CRO, ASO, vacinação, contratos)."],
+                ["Equipamentos", Wrench, `/documentos/equipamentos${qs}`, numerosEquip, equipamentos, ap[0]?.counting ?? false, "Laudos da autoclave, do raio X, do avental e dos demais."],
+              ] as const
+            ).map(([titulo, Icone, link, n, leitura, conta, legenda]) => (
+              <Card key={titulo}>
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Icone className="size-4" /> {titulo}
+                  </CardTitle>
+                  <Link href={link} className="text-xs text-primary hover:underline">
+                    Abrir
+                  </Link>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                  {leitura?.semMigracao ? (
+                    <p className="text-muted-foreground">Ainda não disponível neste ambiente.</p>
+                  ) : leitura?.erro || leitura?.recusado ? (
+                    <p className="text-destructive">Não foi possível ler os números.</p>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-4 gap-2">
+                        {(
+                          [
+                            ["Em dia", n.em_dia, "text-emerald-700 dark:text-emerald-300"],
+                            ["A vencer", n.a_vencer, "text-amber-700 dark:text-amber-300"],
+                            ["Vencidos", n.vencidos, "text-red-700 dark:text-red-300"],
+                            ["Pendentes", n.pendentes, "text-orange-700 dark:text-orange-300"],
+                          ] as const
+                        ).map(([r, v, tom]) => (
+                          <p key={r}>
+                            <span className="block text-xs text-muted-foreground">{r}</span>
+                            <span className={`text-xl font-semibold tabular-nums ${tom}`}>{v}</span>
+                          </p>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {legenda} {n.total === 0 ? "Nada exigido." : resumoDosEquipamentos(n)}.
+                        {conta ? " Conta na nota." : " Em implantação: ainda não conta na nota."}
+                      </p>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           <Card>
@@ -283,7 +374,11 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
                 </div>
               )}
               <p className="mt-2 text-xs text-muted-foreground">
-                A leitura não entra na nota; a revisão vencida de um documento publicado para a unidade entra, como item vencido.
+                A leitura não entra na nota, com uma exceção: a ciência da equipe sobre a Série (SAN-04) fica pendente quando alguém está com a
+                leitura atrasada. A revisão vencida de um documento publicado para a unidade entra, como item vencido.{" "}
+                <a href={`/documentos/ciencia${qs}`} className="text-primary hover:underline">
+                  Baixar o comprovante de ciência da equipe
+                </a>
               </p>
             </CardContent>
           </Card>
@@ -334,7 +429,8 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
               <CardContent className="space-y-3 text-sm">
                 <p className="text-muted-foreground">
                   Um PDF com capa, índice e os documentos em vigor que aquele órgão costuma pedir, na ordem do que mais pesa.
-                  Vencido entra só no índice; documento com acesso restrito fica sob guarda da unidade.
+                  Vencido entra só no índice; documento com acesso restrito fica sob guarda da unidade. A equipe e os equipamentos
+                  entram documento por documento; os documentos pessoais (ASO, vacinação, contratos) só com a marcação abaixo, e só os que você pode ver.
                 </p>
                 <form action="/documentos/dossie" method="get" className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="unidade" value={unidade.id} />
@@ -347,6 +443,10 @@ export default async function PainelDaUnidadePage({ searchParams }: { searchPara
                         </option>
                       ))}
                     </select>
+                  </label>
+                  <label className="flex items-center gap-1.5 pb-1.5 text-xs">
+                    <input type="checkbox" name="pessoais" value="1" />
+                    Incluir documentos pessoais da equipe (fica registrado)
                   </label>
                   <Button type="submit" size="sm">
                     <FileDown className="size-4" /> Gerar dossiê
