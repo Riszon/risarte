@@ -35,6 +35,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatBRL } from "@/lib/pricing";
+import { valorDoCartao } from "@/lib/valor-do-cartao";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 import { PresentationTracker } from "./presentation-tracker";
@@ -75,6 +76,8 @@ export type BoardCard = {
   clinicName: string | null;
   column: CommercialColumn;
   finalCents: number | null;
+  /** AP240: a negociação foi devolvida e a rodada nova ainda não foi salva. */
+  negotiationStatus: string | null;
   /** PT-00003 — amarra plano, cobranças, termo e histórico. */
   saleCode: string | null;
   followupAttempts: number;
@@ -614,9 +617,21 @@ function BoardCardView({
         </div>
       )}
 
-      {card.finalCents != null && card.finalCents > 0 && (
-        <p className="mt-1 text-xs font-medium tabular-nums">{formatBRL(card.finalCents)}</p>
-      )}
+      {(() => {
+        // AP240: devolvida = o número gravado é o da rodada anterior.
+        const valor = valorDoCartao(card.negotiationStatus, card.finalCents);
+        if (!valor) return null;
+        return (
+          <p className="mt-1 text-xs font-medium tabular-nums">
+            {formatBRL(valor.cents)}
+            {valor.aviso && (
+              <span className="ml-1.5 rounded bg-amber-100 px-1 py-px text-[10px] font-normal text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+                {valor.aviso}
+              </span>
+            )}
+          </p>
+        );
+      })()}
 
       {/* 0248 — só na coluna "A apresentar": é o trecho da vida do cliente em
           que a apresentação ainda não aconteceu. Depois dela o assunto passa a

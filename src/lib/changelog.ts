@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.527.0",
+    data: "2026-12-19",
+    migracao: "0449",
+    titulo: "Comercial: o valor do cartão e o repasse na margem da venda",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na margem da venda, o repasse do procedimento que só tem valor cadastrado por nível entrava como R$ 0,00 quando o item ainda não tinha dentista. Agora o repasse é estimado pelo nível de carreira mais caro daquele procedimento, na negociação e na venda direta.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No quadro do Comercial, quando a negociação foi devolvida ao Centro de Planejamento, o valor do cartão vem com o aviso \"rodada anterior · falta salvar\": ele só passa ao valor novo depois que a negociação é salva.",
+        papeis: ["commercial_consultant"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.526.1",
     data: "2026-12-19",
     migracao: null,
