@@ -430,7 +430,8 @@ Syncthing se comportarem de forma estranha.**
   dias da COF é do gatilho** (`_doc_franchise_guard`). ⚠️ Unidade própria não
   recebe documento do franqueado (filtro de `ownership` no checklist).
   ⚠️ `acao.documentos.franquia` nasce sem papel. Ensaio 59/59, desfeito; ✅
-  5009 no TREINO. ⏳ Falta a produção, o PR e o teste na tela. Depois: DOC6b
+  5009 no TREINO e na PRODUÇÃO (o dono, 19/12/2026, "resultado esperado";
+  conferido de fora). ⏳ Falta o PR e o teste na tela. Depois: DOC6b
   (modelos e ZapSign).
 
 - ✅ **DOC5b (equipamentos, SAN-04 pela leitura, painéis e dossiê) no

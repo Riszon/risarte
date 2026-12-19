@@ -80,6 +80,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > `doc_daily_run` ou `_doc_owner_fits`, partir da 5009.** ⚠️ O sigilo dos FRA
 > mudou para Restrito (a equipe da unidade deixa de ver COF, contrato e
 > locação). Detalhe no `docs/documentos/ESTADO.md` (bloco DOC6a); manual 13l.
+> ✅ 5009 no treino e na produção (o dono, 19/12/2026; conferido de fora).
 
 > ## 🧭 AP238 — O SERVIDOR LOCAL VOLTOU A SUBIR (19/12/2026; sem versão nova, sem migração; correção invisível à equipe)
 >

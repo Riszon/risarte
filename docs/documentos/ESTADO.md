@@ -62,7 +62,14 @@ franqueado e ao parceiro) vem depois, com plano curto próprio.
   Aplicada no treino e repetida (idempotente): 3 · 9 · [425, 365, 180] · true
   · 1 · true · false.
 - Régua `documentos-doc6a.test.ts` (25), provada com 5 quebras.
-- ⏳ Falta a 5009 na produção, o PR e o teste na tela do treino.
+- ✅ 5009 na PRODUÇÃO (o dono, 19/12/2026, "resultado esperado": 3 · 9 ·
+  {425,365,180} · true · 1 · true · false). Conferido de fora: sem login
+  `doc_franchise_list`, `doc_franchise_card`, `doc_franchise_mark_legacy`,
+  `doc_contracts_list`, `doc_contract_close`, `doc_implantation`,
+  `doc_central_term_document` e a interna `_doc_contracts_daily` recusam com
+  "permission denied" (uma função inexistente, de controle, responde "não
+  encontrada"); as três tabelas novas não entregam nada.
+- ⏳ Falta o PR e o teste na tela do treino.
 
 ## Correção — o servidor local não subia: conflito de rota em /documentos (sem versão nova, sem migração; AP238)
 
