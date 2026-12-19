@@ -58,6 +58,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   (`valorDoCartao`, `src/lib/valor-do-cartao.ts`; decisão do dono).
 > - Régua `margem-e-cartao-oc60-61.test.ts`, provada quebrando. Manual 6.5;
 >   EV-434. Não visto na tela.
+> - ✅ **0449 no TREINO e na PRODUÇÃO** (o dono, 19/12/2026, conferência
+>   false·false·true·true; não conferido de fora).
 
 > ## 🧭 0.524.2 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
 >
