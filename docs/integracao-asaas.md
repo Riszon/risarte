@@ -7302,6 +7302,8 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26: a autorizaç�
 5. a Ortodontia fica sem troca de unidade nesta entrega;
 6. quem já tem Pix recorrente ou débito recorrente recebe a oferta na próxima mensalidade quando a unidade ligar a chave, e o débito recorrente passa a Pix Automático com a concordância registrada.
 
+**Acréscimo do dono (19/12/2026, "Sim, inclua"):** quem está no **Pix pelo link** (`pix`, "PIX (pelo Asaas, um por mês)") também recebe a oferta do Pix Automático, do mesmo jeito do item 6 (na próxima mensalidade depois de a unidade ligar a chave; a autorização com a concordância registrada; recusada, continua no Pix pelo link). Motivo: enquanto o Pix Automático não existe, o cliente que o escolhe na adesão é cadastrado no Pix pelo link (orientação dada ao dono em 19/12/2026), e não pode ser esquecido quando a entrega sair. Vale para o PPR+ e para a Ortodontia. Nada construído.
+
 **O número:** a 4038, reservada no `CLAUDE.md` do `main`.
 
 **A construção espera:** a entrega 1 (seção 26) construída e provada; a resposta à pergunta 13 e às que travam a entrega 1; as contas de Cambé e Londrina com o Pix Automático liberado e as chaves novas; e o "pode" do dono.

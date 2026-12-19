@@ -9568,7 +9568,8 @@ dentistas) pede, no envio, além do arquivo:
 
 - **Início** e **fim da vigência** (fim vazio = prazo indeterminado);
 - **Renova sozinho no fim do período:** o contrato não vence. O sistema avisa
-  30 dias antes do último dia para não renovar (fim menos o **aviso prévio**);
+  30 dias antes do último dia para não renovar (fim menos o **aviso prévio**),
+  e a linha do checklist diz até quando avisar a outra parte;
 - **Com quem é:** um **fornecedor do cadastro do Financeiro** ou o nome da
   outra parte (o franqueado, no contrato de franquia, já vem do `FQ-`);
 - **É um aditivo:** na versão nova de um contrato. O aditivo fica no histórico
@@ -9577,7 +9578,8 @@ dentistas) pede, no envio, além do arquivo:
 Na ficha do documento aparecem a vigência, com quem é e os aditivos.
 **Encerrar contrato** (encerrado ou rescindido, com data e motivo) não se
 desfaz: o contrato fica no histórico, e se ele é exigido o checklist volta a
-pedir um novo.
+pedir um novo, com a data e o motivo do encerramento na linha. Contrato
+encerrado, ou que renova sozinho, não mostra "faltam N dias para vencer".
 
 **Locação do ponto (`FRA-07`):** o aviso começa 14 meses antes do fim, e o
 checklist mostra a **janela da ação renovatória** (entre 1 ano e 6 meses

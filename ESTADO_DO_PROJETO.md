@@ -94,6 +94,15 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
 
+> ## 🧭 0.526.1 — DOCUMENTOS: O CHECKLIST DIZ POR QUE O CONTRATO ESTÁ PENDENTE (19/12/2026; sem migração; AP242)
+>
+> Achado no teste da DOC6a no treino: `_doc_checklist_raw` devolvia o motivo
+> do contrato (rescindido, renova sozinho, renovatória), mas a linha do
+> checklist só mostrava motivo de normativo, pessoa e equipamento. Agora
+> mostra; a ficha do contrato encerrado ou que renova sozinho não conta mais
+> os dias para vencer (`semVencimento`), e a do franqueado encerrado não diz
+> mais que os documentos estão na unidade. Régua em `documentos-doc6a.test.ts`.
+
 > ## 🧭 0.526.0 — DOCUMENTOS, DOC6a: FRANQUIA E CONTRATOS FIRMADOS (19/12/2026; migração 5009; Documentos 0.8.0)
 >
 > Franqueado `FQ-` da COF à inauguração, com a **trava dos 10 dias da lei da

@@ -96,7 +96,9 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
         icone={Handshake}
         titulo={f.name}
         descricao={
-          f.clinic_name
+          f.closed_kind
+            ? "Encerrado: os documentos ficaram no histórico do franqueado e saíram do checklist da unidade."
+            : f.clinic_name
             ? `Ligado à unidade ${f.clinic_name}: os documentos do franqueado aparecem no checklist dela.`
             : "Ainda sem unidade: os documentos ficam guardados na franqueadora."
         }
