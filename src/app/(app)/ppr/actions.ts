@@ -1114,3 +1114,38 @@ export async function switchPprMethod(membershipId: string, method: "boleto" | "
   revalidatePath(`/ppr/adesoes/${membershipId}`);
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// 4040 — o cartão de crédito recorrente pelo Asaas (spec seção 29)
+// ---------------------------------------------------------------------------
+
+/** "Mandar o link para trocar o cartão": a próxima mensalidade sai pelo link do cartão. */
+export async function pprCardRelink(membershipId: string): Promise<PprActionResult> {
+  await getSessionContext();
+  const supabase = await createClient();
+  const { data: m } = await supabase.from("ppr_memberships").select("holder_client_id").eq("id", membershipId).maybeSingle();
+  const { error } = await supabase.rpc("ppr_card_relink", { p_membership_id: membershipId });
+  if (error) {
+    if (error.message.includes("NOT_ALLOWED")) return { ok: false, error: "Você não pode pedir a troca do cartão." };
+    if (error.message.includes("NOT_CARD_VIA_ASAAS")) return { ok: false, error: "Esta adesão não está no cartão recorrente pelo Asaas." };
+    console.error("ppr_card_relink failed:", error.message);
+    return { ok: false, error: "Não foi possível pedir a troca do cartão." };
+  }
+  refresh(membershipId, (m?.holder_client_id as string | undefined) ?? undefined);
+  return { ok: true };
+}
+
+/** Na adesão: "Cancelei a cobrança recorrente fora do riSZon" (Gerente e Admin Master). */
+export async function pprCardConfirmOutside(membershipId: string): Promise<PprActionResult> {
+  await getSessionContext();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("ppr_card_confirm_outside", { p_membership_ids: [membershipId] });
+  if (error) {
+    if (error.message.includes("CARD_SWITCH_OFF")) return { ok: false, error: "O cartão recorrente pelo Asaas não está ligado nesta unidade." };
+    if (error.message.includes("NOT_ALLOWED")) return { ok: false, error: "Só o Gerente da unidade e o Admin Master confirmam." };
+    console.error("ppr_card_confirm_outside failed:", error.message);
+    return { ok: false, error: "Não foi possível confirmar." };
+  }
+  refresh(membershipId);
+  return { ok: true };
+}

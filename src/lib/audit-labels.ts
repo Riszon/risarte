@@ -76,6 +76,8 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   renegotiation_cancel_pending: "Renegociação: acordo cancelado antes de valer",
   sale_cancel_exception: "Exceção para cancelar venda com acordo (pedido, decisão ou uso)",
   fees_switch: "Mensalidades pelo Asaas na unidade (ligar ou desligar)",
+  card_switch: "Cartão recorrente pelo Asaas na unidade (ligar ou desligar)",
+  gateway_tokenization: "Tokenização liberada na conta do Asaas (marcar ou desmarcar)",
   distrato_request: "Pedido de distrato (ou aviso do contrato em atraso) e a decisão do Gerente",
   distrato_checklist: "Item da checklist do distrato",
   distrato_agreements: "Distrato: as parcelas do acordo de renegociação canceladas ou reduzidas",

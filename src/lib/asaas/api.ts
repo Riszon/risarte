@@ -343,6 +343,8 @@ export type AsaasPayment = {
   split?: AsaasSplit[] | null;
   netValue?: number | null;
   refunds?: AsaasRefund[] | null;
+  /** 4040: o cartão do pagamento (o token só no servidor; nunca na tela nem no log). */
+  creditCard?: { creditCardNumber?: string | null; creditCardBrand?: string | null; creditCardToken?: string | null } | null;
   /** ASA4 (4013): o parcelamento no cartão a que a parcela pertence. */
   installment?: string | null;
   installmentNumber?: number | null;
@@ -552,6 +554,19 @@ export function refundPayment(cred: AsaasCredential, id: string, description: st
 export async function refundBankSlip(cred: AsaasCredential, id: string, opts?: Opts): Promise<string | null> {
   const r = await asaasRequest<{ requestUrl?: string | null }>({ ...cred, method: "POST", path: "/payments/{id}/bankSlip/refund", params: { id }, body: {} }, opts);
   return typeof r?.requestUrl === "string" && r.requestUrl.startsWith("https://") ? r.requestUrl : null;
+}
+
+/**
+ * 4040 (cartão recorrente, spec 29.10 C): `POST /v3/payments/{id}/payWithCreditCard`
+ * com SÓ o token do cartão guardado (sem o cartão e sem IP). Paga uma cobrança de
+ * cartão pendente; recusado, a cobrança continua pendente e pode ser tentada de novo.
+ * O token nunca vai para o registro (o log guarda só o modelo da rota).
+ */
+export function payWithCreditCardToken(cred: AsaasCredential, id: string, creditCardToken: string, opts?: Opts): Promise<AsaasPayment> {
+  return asaasRequest<AsaasPayment>(
+    { ...cred, method: "POST", path: "/payments/{id}/payWithCreditCard", params: { id }, body: { creditCardToken } },
+    opts
+  );
 }
 
 export function getPayment(cred: AsaasCredential, id: string, opts?: Opts): Promise<AsaasPayment> {

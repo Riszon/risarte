@@ -587,6 +587,12 @@ function PprOfferDialog({
                   </option>
                 ))}
               </select>
+              {method === "credito_recorrente" && (
+                <span className="mt-1 block text-[11px] text-muted-foreground">
+                  Com o cartão recorrente pelo Asaas ligado na unidade: o 1º pagamento é pelo link do cartão; os seguintes são
+                  cobrados no cartão guardado, no dia do vencimento. Sem a unidade ligada, continua cobrado por fora.
+                </span>
+              )}
             </label>
             <label className="text-xs">
               <span className="text-muted-foreground">Dia da cobrança</span>

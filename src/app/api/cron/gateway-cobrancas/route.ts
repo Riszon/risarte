@@ -30,6 +30,11 @@ export async function GET(request: Request) {
     if (!x.error) atraso += Number(x.data ?? 0);
   }
   const r = await criarCobrancasAutomaticas({ origem });
+  // 4040: o cartão recorrente — as novas tentativas do dia (dias 2, 4 e 6) e o
+  // token das mensalidades pagas pelo link que ainda não foi lido.
+  const { capturarTokensDoCartao, tentarCobrancasDoCartaoDoDia } = await import("@/lib/asaas/cartao-recorrente");
+  const cartao = await tentarCobrancasDoCartaoDoDia().catch(() => null);
+  const tokensDoCartao = await capturarTokensDoCartao().catch(() => 0);
   // 4020 (19.35.3): o contrato em atraso e o distrato aberto avisam o Gerente
   // (a cada 7 dias; o distrato aberto há mais de 30, também o Financeiro).
   const distrato = await admin.rpc("_distrato_watch_run").then((x) => (x.error ? null : x.data));
@@ -51,5 +56,7 @@ export async function GET(request: Request) {
     distrato,
     cobrancaDaRede,
     conferencia,
+    cartao,
+    tokensDoCartao,
   });
 }

@@ -84,6 +84,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
     console.error("asaas webhook: processing threw:", e instanceof Error ? e.message : e);
   }
 
+  // 4040: pago no cartão recorrente pelo link → o token é lido NA HORA (no máximo
+  // 3 segundos; o que faltar, o cron de 10 em 10 minutos lê).
+  if (/^PAYMENT_(CONFIRMED|RECEIVED)$/.test(evento.event)) {
+    try {
+      const { capturarTokensDoCartao } = await import("@/lib/asaas/cartao-recorrente");
+      await Promise.race([capturarTokensDoCartao(), new Promise((ok) => setTimeout(ok, 3000))]);
+    } catch (e) {
+      console.error("asaas webhook: card token capture threw:", e instanceof Error ? e.message : e);
+    }
+  }
+
   // 4026: pago no cartão de débito → a correção do split sai NA HORA (o split só
   // muda até 1 dia útil antes do crédito). No máximo 3 por aviso e 4 segundos,
   // para a resposta não passar dos 10 do Asaas; o que faltar, o cron de 10 em

@@ -8386,7 +8386,56 @@ automáticas › **Mensalidades pelo Asaas**.
 **Recorrência (crédito, débito ou Pix recorrente):** continua como hoje: a
 unidade cobra por fora e dá a baixa à mão. Para passar um cliente para boleto,
 Pix ou cartão pelo link, use **Passar para…** na adesão ou no caso, com a
-concordância do cliente (fica registrada).
+concordância do cliente (fica registrada). **Exceção, desde a 0.528.0:** no
+**PPR+**, o **cartão de crédito recorrente** passa a ser cobrado pelo Asaas
+quando a unidade liga a chave (veja abaixo).
+
+#### Cartão de crédito recorrente pelo Asaas (PPR+)
+
+*(desde a versão 0.528.0; a Ortodontia e o plano de tratamento vêm depois)*
+
+**Como funciona:**
+- A **1ª mensalidade** sai pelo **link do cartão**: o cliente digita o cartão na
+  fatura do Asaas. O cartão **nunca passa pelo riSZon**.
+- Paga, o cartão **fica guardado no Asaas**. O riSZon guarda só um código, a
+  bandeira e os 4 últimos dígitos.
+- As **mensalidades seguintes** são cobradas nesse cartão **no dia do
+  vencimento**, sem o cliente fazer nada.
+- **Cartão recusado:** o riSZon tenta de novo nos dias **2, 4 e 6** depois do
+  vencimento. Recusado nas 4 vezes, o riSZon cancela a cobrança do cartão,
+  manda um **Pix pelo link**, e a **próxima mensalidade sai pelo link do cartão**,
+  para o cliente cadastrar um cartão que funcione. A Recepção e o Gerente são
+  avisados.
+- **Pago no cartão de débito**, ou se o Asaas não devolver o cartão: a
+  mensalidade vale, mas a próxima sai pelo link de novo (aviso "o cartão não
+  ficou guardado").
+
+**Ligar na unidade:** Financeiro › Cobranças automáticas › **Cartão de crédito
+recorrente pelo Asaas**.
+1. O **Admin Master** marca **"Tokenização liberada"** quando o Asaas liberar a
+   guarda do cartão na conta da unidade. Se o 1º cartão pago não ficar
+   guardado, o riSZon desmarca sozinho e avisa o Admin Master.
+2. O **Gerente** (ou o Admin Master) escolhe **"Cartão recorrente a partir de…"**
+   e clica em **Ligar**. Antes, as **Mensalidades pelo Asaas** precisam estar
+   ligadas.
+3. **Quem já pagava no cartão recorrente por fora** (maquininha, assinatura
+   antiga do Asaas ou outro sistema) aparece numa lista. ⚠️ **Cancele lá a
+   cobrança recorrente** e marque **"Cancelei a cobrança recorrente fora do
+   riSZon"** (um a um ou "de todos"). Só então o riSZon passa a cobrar, para o
+   cliente não pagar em dobro. A adesão **nova** no cartão recorrente entra
+   sozinha.
+
+**Na adesão:** o quadro **Cartão de crédito recorrente** mostra o cartão guardado
+("VISA final 4444 · desde…"), as tentativas recusadas da mensalidade em aberto
+e o botão **"Mandar o link para trocar o cartão"** (a próxima mensalidade sai
+pelo link; paga, o cartão novo substitui o antigo). Quem pagava por fora tem ali
+também o **"Cancelei a cobrança recorrente fora do riSZon"** (Gerente e Admin
+Master).
+
+**O fim:** adesão cancelada, ou que passa para boleto ou Pix, perde o cartão
+guardado. Adesão suspensa mantém o cartão.
+
+**Evidência:** EV-435; `scripts/asaas-ensaio-4040-cartao-recorrente.mjs`.
 
 **Evidência:** EV-356; `scripts/asaas-ensaio-asa4-mensalidades.mjs`.
 

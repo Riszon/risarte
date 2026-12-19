@@ -59,8 +59,11 @@ export async function GET(request: Request) {
     // 4017: a renegociação — o termo vencido expira; o termo de acordo que acabou
     // sem assinatura é cancelado na ZapSign; o assinado que ficou sem aplicar, aplica.
     const renegociacoes = await rotinaDasRenegociacoes().catch(() => null);
-    await terminarRodada(rodada, { ok: true, detalhes: { avisosDeLink, avisosDeContestacao, avisosDeVencido, splitDoParcelado, contestacoes, renegociacoes } });
-    return Response.json({ ok: true, ...r, split, bloqueios, debito, med, webhooks, celularesApagados, avisosDeLink, splitDoParcelado, contestacoes, avisosDeContestacao, avisosDeVencido, renegociacoes });
+    // 4040: o token do cartão recorrente pago pelo link (o que o aviso do Asaas não leu).
+    const { capturarTokensDoCartao } = await import("@/lib/asaas/cartao-recorrente");
+    const tokensDoCartao = await capturarTokensDoCartao().catch(() => 0);
+    await terminarRodada(rodada, { ok: true, detalhes: { avisosDeLink, avisosDeContestacao, avisosDeVencido, splitDoParcelado, contestacoes, renegociacoes, tokensDoCartao } });
+    return Response.json({ ok: true, ...r, split, bloqueios, debito, med, webhooks, celularesApagados, avisosDeLink, splitDoParcelado, contestacoes, avisosDeContestacao, avisosDeVencido, renegociacoes, tokensDoCartao });
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e);
     // Banco sem a 4007 (o código pode ir ao ar antes): não há fila.

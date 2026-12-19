@@ -56,6 +56,18 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   treino na próxima cópia daquela pessoa (ou em "Copiar tudo").
 > - Não visto na tela.
 
+> ## 🧭 0.528.0 — PPR+: O CARTÃO DE CRÉDITO RECORRENTE PELO ASAAS (19/12/2026; Asaas 0.37.0, migração 4040; spec docs/integracao-asaas.md seção 29)
+>
+> ASA4B, 1ª entrega da recorrência ("Cartão antes"), parte 1: a base e o PPR+
+> (a Ortodontia e o plano de tratamento vêm na 4040a). O token no cofre; a 1ª
+> mensalidade pelo link; as seguintes no vencimento com `payWithCreditCard`
+> (token, sem IP); tentativas nos dias 2, 4 e 6; depois Pix e o link para trocar.
+> - Sandbox: `scripts/asaas-prova-token-cartao-sandbox.mjs` (perguntas 26 e 29
+>   respondidas) e `asaas-4040-cartao-recorrente.integracao.test.ts` 3/3 (o
+>   caminho real do servidor: link → pago → token → cobrado no cartão guardado).
+> - Treino: 4040 aplica, roda de novo, desfaz e reaplica em CRLF; ensaio 41/41
+>   (quebrado: 0/1). Falta: a tokenização liberada pelo Asaas em Cambé e Londrina.
+
 > ## 🧭 0.524.0 — PPR+: "MEMBRO DO PPR+ DESDE" (18/12/2026; migração 0448; spec docs/integracao-asaas.md seção 30)
 >
 > Pedido e aprovação do dono (18/12/2026). Cadastrar quem já era do PPR+ fora

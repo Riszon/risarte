@@ -62,6 +62,36 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.528.0",
+    data: "2026-12-19",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4040, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "PPR+: o cartão de crédito recorrente pelo Asaas",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "No PPR+, o cartão de crédito recorrente passa a ser cobrado pelo Asaas quando a unidade liga a chave: a 1ª mensalidade sai pelo link do cartão (o cliente digita o cartão na fatura do Asaas), o cartão fica guardado, e as seguintes são cobradas nele no dia do vencimento. Recusado, o riSZon tenta de novo nos dias 2, 4 e 6; depois manda um Pix pelo link e o link para trocar o cartão.",
+        papeis: ["unit_manager", "receptionist"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Em Financeiro › Cobranças automáticas, o quadro \"Cartão de crédito recorrente pelo Asaas\": o Admin Master marca \"Tokenização liberada\", o Gerente liga \"Cartão recorrente a partir de…\" e confirma, para quem pagava por fora, \"Cancelei a cobrança recorrente fora do riSZon\" (para o cliente não pagar em dobro).",
+        papeis: ["unit_manager"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Na adesão do PPR+, o quadro \"Cartão de crédito recorrente\" mostra o cartão guardado (só a bandeira e o final), as tentativas recusadas e o botão \"Mandar o link para trocar o cartão\".",
+        papeis: ["unit_manager", "receptionist", "clinical_coordinator"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+    ],
+  },
+  {
     versao: "0.526.1",
     data: "2026-12-19",
     migracao: null,
