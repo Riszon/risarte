@@ -69,7 +69,24 @@ franqueado e ao parceiro) vem depois, com plano curto próprio.
   `doc_central_term_document` e a interna `_doc_contracts_daily` recusam com
   "permission denied" (uma função inexistente, de controle, responde "não
   encontrada"); as três tabelas novas não entregam nada.
-- ⏳ Falta o PR e o teste na tela do treino.
+- ✅ No `main` (PR #28). ✅ Testada na tela do treino (19/12/2026; contas de
+  teste desativadas no fim): COF de teste publicada (DOC-000199 na
+  Franqueadora Teste); FQ-000001 criado, COF em 01/12; **pré-contrato e
+  contrato antes de 11/12 recusados com a data mais cedo**; pré-contrato
+  DOC-000200 enviado pela ficha com a vigência; ligado à Unidade Fake (a lista
+  oferece só unidade franqueada sem processo) e os FRA entraram no checklist
+  dela "em implantação"; Implantação e Contratos abrem, planilha baixa;
+  locação DOC-000201 na Unidade Teste com renovação automática e "outro"
+  como contraparte, rescindida; FQ-000001 encerrado ("desistiu") e o
+  pré-contrato saiu do checklist da Fake. **Achado AP242, corrigido na
+  0.526.1 (sem migração):** o checklist não mostrava o motivo do contrato
+  (rescindido, renova sozinho, renovatória), a ficha do contrato encerrado ou
+  que renova sozinho contava os dias para vencer e a do franqueado encerrado
+  dizia que os documentos estavam na unidade. Régua em
+  `documentos-doc6a.test.ts`. Não visto na tela: "Anterior ao sistema" (não
+  se desfaz; provado no ensaio), "Dar como pronta" na implantação, o termo do
+  Asaas preenchendo a Central. Resíduo no treino: DOC-000199 (COF de teste),
+  FQ-000001 encerrado com DOC-000200, DOC-000201 rescindido.
 
 ## Correção — o servidor local não subia: conflito de rota em /documentos (sem versão nova, sem migração; AP238)
 

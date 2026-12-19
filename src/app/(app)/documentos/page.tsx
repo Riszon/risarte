@@ -443,6 +443,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                               </>
                             )}
                             {(dePessoa.has(i.type_id) || deEquipamento.has(i.type_id)) && i.motivo && ` · ${i.motivo}`}
+                            {i.family === "contrato" && i.situacao !== "nao_se_aplica" && !dePessoa.has(i.type_id) && !deEquipamento.has(i.type_id) && i.motivo && ` · ${i.motivo}`}
                             {deEquipamento.has(i.type_id) && (
                               <>
                                 {" · "}

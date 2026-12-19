@@ -253,4 +253,18 @@ describe("as mensagens e o envio pela tela", () => {
     expect(ler("src/app/(app)/documentos/page.tsx")).toContain('contrato={i.family === "contrato"}');
     expect(ler("src/app/(app)/documentos/[codigo]/page.tsx")).toContain("contrato={ehContrato}");
   });
+
+  // AP240 (teste do treino, 19/12/2026): o banco calculava o motivo do contrato
+  // (rescindido, renova sozinho, renovatória) e a linha do checklist não o
+  // mostrava; a ficha do encerrado ainda contava os dias para vencer.
+  it("o checklist mostra o motivo do contrato; encerrado e renova-sozinho não contam dias", () => {
+    const lista = ler("src/app/(app)/documentos/page.tsx");
+    expect(lista).toMatch(/i\.family === "contrato" && i\.situacao !== "nao_se_aplica"[^\n]*i\.motivo && ` · \$\{i\.motivo\}`/);
+    const ficha = ler("src/app/(app)/documentos/[codigo]/page.tsx");
+    expect(ficha).toContain("const semVencimento = Boolean(contrato?.closed_kind) || Boolean(contrato?.auto_renew);");
+    expect(ficha).toContain("{!semVencimento && item?.days_left != null");
+    expect(ficha).toContain("{!semVencimento && item?.alert_days");
+    // e o franqueado encerrado não diz mais que os documentos estão na unidade
+    expect(ler("src/app/(app)/documentos/franquia/[codigo]/page.tsx")).toMatch(/f\.closed_kind\s*\?\s*"Encerrado: os documentos ficaram no histórico/);
+  });
 });
