@@ -80,7 +80,22 @@ H10–H13 do `DOC5-PLANO.md`).
 - ✅ 5008 aplicada no **TREINO** (18/12/2026; conferência 2 · 8 · 2 ·
   unidade · 1 · true · false; rodada de novo para provar a idempotência).
 - ✅ 5008 na **PRODUÇÃO** (o dono, 18/12/2026, "resultado esperado"; conferido de fora: sem login as portas `doc_equipment_list`, `_save`, `_prepare_upload`, `_summary`, `doc_serie_reads`, `doc_dossier_people`, `doc_network_people_equipment` e a interna `_doc_equipment_rows` recusam com "permission denied"; uma função inexistente, de controle, responde "não encontrada"; `doc_equipment` não entrega nada sem login).
-- **Não visto na tela.**
+- ✅ **No `main` (PR #27).** ✅ **Testada na tela do treino** (18/12/2026,
+  versão 0.525.0, contas de teste reativadas e desativadas no fim): o
+  checklist da Unidade Teste mostra a SAN-14 em implantação com "Cadastre o
+  equipamento (autoclave)" e "ver os equipamentos", sem Enviar; a tela
+  Equipamentos avisa o que falta; o cadastro de uma autoclave levou à ficha
+  EQ-000001 com SAN-14 e EQP-01; o envio do SAN-14 deixou em dia, vale até
+  um ano depois da emissão; a lista mostra "1 de 2 laudos em dia"; o painel
+  mostra os quadros Equipe e Equipamentos; o painel da rede mostra a tabela
+  (a Franqueadora sem exigência; as unidades com "1 sem cadastro"); "Vale
+  para qual equipamento" e o quadro de implantação aparecem; o comprovante,
+  o dossiê (com e sem pessoais), as duas planilhas de equipamentos e a da
+  rede baixam (PDF e planilha de verdade); a baixa com motivo deixou os
+  laudos como "Guardado". Sem erro no navegador. Resíduo no treino:
+  EQ-000001 (baixado) e o DOC-000178. Não visto: a SAN-04 pela leitura na
+  tela (o treino não tem a Série publicada; provada no ensaio), a mudança de
+  unidade e a conferência do RAD-01 pela tela.
 
 ## Correção — a fila de conferência e o documento de pessoa (Documentos 0.6.1, core 0.524.1, sem migração; AP237)
 
