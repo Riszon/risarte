@@ -7408,7 +7408,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 
 **A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
 
-## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PARTE 1 (PPR+) CONSTRUÍDA (19/12/2026; Asaas 0.37.0, migração 4040 na produção; falta o `main`)
+## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PARTE 1 (PPR+) NA PRODUÇÃO (19/12/2026; core 0.528.0, Asaas 0.37.0, migração 4040; nenhuma unidade ligada)
 
 Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o token com a cobrança criada pelo riSZon), 24.10.4 (sem IP; o item "Tokenização liberada") e 24.10.10. **Não depende do Pix Automático**: usa o caminho genérico das cobranças (4018) e o cartão que já existe (4031). Pode ser construída antes das entregas 1 a 3, se o dono quiser (decisão 1).
 
@@ -7577,7 +7577,8 @@ Prova `scripts/asaas-prova-token-cartao-sandbox.mjs` (conta de teste de Londrina
 - **O termo de privacidade:** a frase de 29.2 item 12 entrou (versão 2, 19/12/2026) e o PDF foi gerado de novo.
 - **Não provado:** a recusa real com o token (o cartão de teste do sandbox aprova; a recusa foi provada no ensaio com o resultado simulado); a tentativa numa cobrança já vencida no Asaas (`OVERDUE`); as perguntas 27, 28 e 30 continuam com o Asaas.
 - ✅ **A 4040 foi rodada pelo dono na produção em 19/12/2026: `1 · 5 · 3 · 2 · 3 · 1 · 15 · true · true · true · true · 0 · true`** (o esperado). A chave e a tokenização nascem desligadas: nada mudou para as unidades.
-- **Falta:** o "pode" para o `main`, a tokenização liberada pelo Asaas em Cambé e Londrina, a homologação com o cartão do dono (29.4) e a parte 2 (4040a).
+- ✅ **`main` 28e9fc4a = 0.528.0 com o "pode" do dono (19/12/2026); conferido de fora:** no GitHub, os testes e o build e as publicações da produção e do Asaas com sucesso (a do treino ainda publicando na conferência); a tela de login da produção mostra 0.528.0.
+- **Falta:** a tokenização liberada pelo Asaas em Cambé e Londrina, a homologação com o cartão do dono (29.4) e a parte 2 (4040a).
 
 ### 29.9 Acréscimo: quem já paga o PPR+ por uma assinatura do Asaas (pedido do dono, 18/12/2026)
 

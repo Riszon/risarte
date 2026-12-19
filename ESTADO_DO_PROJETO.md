@@ -91,6 +91,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   caminho real do servidor: link → pago → token → cobrado no cartão guardado).
 > - Treino: 4040 aplica, roda de novo, desfaz e reaplica em CRLF; ensaio 41/41
 >   (quebrado: 0/1). Falta: a tokenização liberada pelo Asaas em Cambé e Londrina.
+> - ✅ `main` 28e9fc4a = 0.528.0 (19/12/2026); a tela de login da produção mostra 0.528.0.
 > - ✅ 4040 na produção (o dono, 19/12/2026): `1 · 5 · 3 · 2 · 3 · 1 · 15 · true · true · true · true · 0 · true`.
 
 > ## 🧭 0.524.0 — PPR+: "MEMBRO DO PPR+ DESDE" (18/12/2026; migração 0448; spec docs/integracao-asaas.md seção 30)
