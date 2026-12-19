@@ -28,8 +28,8 @@ describe("montagem da lista de rotas", () => {
   });
 
   it("rota fora do grupo continua inteira", () => {
-    expect(routeFromFile("documentos/[id]/imprimir/page.tsx")).toBe(
-      "/documentos/[id]/imprimir"
+    expect(routeFromFile("documentos/[codigo]/imprimir/page.tsx")).toBe(
+      "/documentos/[codigo]/imprimir"
     );
   });
 
@@ -53,7 +53,7 @@ describe("montagem da lista de rotas", () => {
     // cara de bug.
     expect(ROUTE_FIXTURES["/prontuarios/[id]"]).toBe("client");
     expect(ROUTE_FIXTURES["/ppr/adesoes/[id]"]).toBe("pprMembership");
-    expect(ROUTE_FIXTURES["/documentos/[id]/imprimir"]).toBe(
+    expect(ROUTE_FIXTURES["/documentos/[codigo]/imprimir"]).toBe(
       "clinicalDocument"
     );
   });

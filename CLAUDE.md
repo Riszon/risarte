@@ -434,6 +434,10 @@ Syncthing se comportarem de forma estranha.**
   (o dono, 18/12/2026, "resultado esperado"; conferido de fora). ✅ Testada
   na tela do treino (18/12/2026; contas de teste desativadas; resíduo
   EQ-000001 baixado e DOC-000178); sem achados. Próximo: DOC6.
+  ✅ **AP238 (19/12/2026, sem versão nova):** o servidor local não subia
+  (conflito `[id]` × `[codigo]` em `/documentos`); a impressão clínica virou
+  `src/app/documentos/[codigo]` (endereço igual). ⚠️ **Régua
+  `rotas-dinamicas.test.ts`**: nada de dois nomes de parâmetro no mesmo nível.
 
 - ✅ **DOC5a (documentos por pessoa) no `main`** (PR #24; plano
   `docs/documentos/DOC5-PLANO.md`, H1–H14 aprovados em 18/12/2026; bloco DOC5a

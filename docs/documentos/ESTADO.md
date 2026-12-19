@@ -4,6 +4,35 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## Correção — o servidor local não subia: conflito de rota em /documentos (sem versão nova, sem migração; AP238)
+
+Relato da sessão do Asaas (18/12/2026). `src/app/documentos/[id]` (a impressão
+dos documentos clínicos do prontuário, desde a 0.495.0) e
+`src/app/(app)/documentos/[codigo]` (a ficha deste módulo, desde a DOC1) caem
+no MESMO nível `/documentos/[…]`, porque o grupo `(app)` não entra no
+endereço. O Next exige o mesmo nome de parâmetro no mesmo nível: o `next dev`
+e o `next start` recusavam ("different slug names"), e desde 15/12/2026
+nenhuma sessão subia o servidor local. Build, tipos, testes e a Vercel
+passavam; a produção não foi afetada.
+
+- **Correção (opção A do relato):** a pasta da impressão virou
+  `src/app/documentos/[codigo]`; a página lê `codigo` como o id do documento
+  clínico. **O endereço `/documentos/<id>/imprimir` não muda** (os links do
+  prontuário continuam valendo).
+- **Régua nova** `rotas-dinamicas.test.ts` (vale para o sistema inteiro):
+  reprova dois nomes de parâmetro no mesmo nível da rota (ignorando grupos) e
+  duas páginas no mesmo endereço. Provada quebrando as duas vezes.
+- ⚠️ **Este módulo não cria `(app)/documentos/[codigo]/imprimir`**: colidiria
+  com a impressão clínica (a régua reprova).
+- **Provado na nuvem (19/12/2026):** com a pasta antiga, o `next dev` caiu
+  com a mesma mensagem do relato; com a correção subiu, `/login` deu 200 e
+  `/documentos`, a ficha e a impressão deram 307 para o login.
+- ⚠️ **No PC, a pasta `.next` velha ainda tem tipos apontando para `[id]`**:
+  se o `tsc` acusar `documentos/[id]/imprimir/page.js`, apagar `.next/types`
+  (é cache; o `next dev` refaz).
+- Achado de passagem: AP239 (o lint voltou a ter 10 avisos, em arquivos de
+  outras sessões; não mexi).
+
 ## DOC5b — equipamentos, SAN-04 pela leitura e painéis (Documentos 0.7.0, core 0.525.0, migração 5008)
 
 Plano `DOC5b-PLANO.md` (I1–I9 aprovados pelo dono em 18/12/2026, além de

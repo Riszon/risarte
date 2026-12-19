@@ -21,7 +21,7 @@ describe("OC-00192 — a prescrição não tem título", () => {
   });
 
   it("a impressão não põe a prescrição em negrito, e a antiga não perde o 1º remédio", () => {
-    const t = ler("src", "app", "documentos", "[id]", "imprimir", "page.tsx");
+    const t = ler("src", "app", "documentos", "[codigo]", "imprimir", "page.tsx");
     expect(t).toMatch(/documentoTemTitulo\(doc\.kind\) \? \(\s+<h1/);
     expect(t).toMatch(/doc\.title\.trim\(\) !== DOCUMENT_KIND_LABELS\[doc\.kind\]\s+\? `\$\{doc\.title\}\n`/);
   });

@@ -24,10 +24,14 @@ type DocRow = {
 };
 
 export default async function DocumentPrintPage(
-  props: PageProps<"/documentos/[id]/imprimir">
+  props: PageProps<"/documentos/[codigo]/imprimir">
 ) {
   await getSessionContext();
-  const { id } = await props.params;
+  // A pasta se chama [codigo] porque /documentos/[…] é compartilhado com a
+  // ficha do módulo Documentos ((app)/documentos/[codigo]) e o Next exige o
+  // mesmo nome no mesmo nível. Aqui o valor continua sendo o id do documento
+  // clínico. Régua: rotas-dinamicas.test.ts.
+  const { codigo: id } = await props.params;
   const supabase = await createClient();
 
   const { data: doc } = await supabase
