@@ -7578,6 +7578,7 @@ Prova `scripts/asaas-prova-token-cartao-sandbox.mjs` (conta de teste de Londrina
 - **Não provado:** a recusa real com o token (o cartão de teste do sandbox aprova; a recusa foi provada no ensaio com o resultado simulado); a tentativa numa cobrança já vencida no Asaas (`OVERDUE`); as perguntas 27, 28 e 30 continuam com o Asaas.
 - ✅ **A 4040 foi rodada pelo dono na produção em 19/12/2026: `1 · 5 · 3 · 2 · 3 · 1 · 15 · true · true · true · true · 0 · true`** (o esperado). A chave e a tokenização nascem desligadas: nada mudou para as unidades.
 - ✅ **`main` 28e9fc4a = 0.528.0 com o "pode" do dono (19/12/2026); conferido de fora:** no GitHub, os testes e o build e as publicações da produção e do Asaas com sucesso (a do treino ainda publicando na conferência); a tela de login da produção mostra 0.528.0.
+- ✅ **Tela conferida na produção (19/12/2026, com o dono logado como Admin Master, no ambiente da franqueadora):** em Financeiro › Cobranças automáticas aparece o quadro "Cartão de crédito recorrente pelo Asaas", com "Tokenização liberada: ainda não", o botão "O Asaas liberou: marcar" e a chave travada ("Ligue antes as Mensalidades pelo Asaas"); nada foi clicado. Não conferido: o quadro numa unidade e a adesão. Achado pequeno: o quadro aparece também no ambiente da franqueadora, onde não há PPR+ para cobrar.
 - **Falta:** a tokenização liberada pelo Asaas em Cambé e Londrina, a homologação com o cartão do dono (29.4) e a parte 2 (4040a).
 
 ### 29.9 Acréscimo: quem já paga o PPR+ por uma assinatura do Asaas (pedido do dono, 18/12/2026)
