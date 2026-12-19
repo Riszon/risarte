@@ -1,6 +1,6 @@
 # DOC6 — Contratos e franquia (plano para aprovação)
 
-Escrito em 19/12/2026. **Aguardando a aprovação do dono.** Detalha a etapa
+Escrito em 19/12/2026. **Aprovado pelo dono em 19/12/2026 (J1 a J14 como recomendado).** Detalha a etapa
 DOC6 do `DOCUMENTOS-PLANO.md` (seção 11) e absorve o **AP184** inteiro
 (documentos da franqueadora e dos franqueados, do contrato de franquia à
 implantação e às integrações). Decisões a aprovar: **J1 a J14**.
