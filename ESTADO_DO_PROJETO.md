@@ -70,6 +70,20 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
 
+> ## 🧭 0.525.0 — DOCUMENTOS, DOC5b: EQUIPAMENTOS, SAN-04 PELA LEITURA E PAINÉIS (18/12/2026; migração 5008; Documentos 0.7.0)
+>
+> - Cadastro de equipamentos (`EQ-`) com os laudos de cada um; o que falta
+>   cadastrar fica pendente (H12); SAN-04 cumprida pela leitura da Série
+>   (H10); comprovante de ciência em PDF; quadros Equipe e Equipamentos nos
+>   painéis; equipe e laudos no dossiê, pessoais só com a marcação (H13).
+>   Bloco DOC5b no `docs/documentos/ESTADO.md`; manual 13k (e 13h, 13i.4,
+>   13j); EV-432.
+> - ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_daily_run`,
+>   `_doc_snapshot_clinic`, `doc_review_version`, `doc_review_queue` ou
+>   `doc_settings_get`, partir da 5008.**
+> - Ensaio 67/67, desfeito; ✅ 5008 no treino e na produção (o dono,
+>   18/12/2026; conferido de fora). Não visto na tela.
+
 > ## 🧭 0.524.1 — DOCUMENTOS: A FILA DE CONFERÊNCIA E O DOCUMENTO DE PESSOA (18/12/2026; sem migração; Documentos 0.6.1; AP237)
 >
 > - Achado no teste da DOC5a na tela do treino: a fila "Para conferir" mostrava

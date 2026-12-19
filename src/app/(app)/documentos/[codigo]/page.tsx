@@ -105,6 +105,15 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
     .maybeSingle<{ staff_member_id: string | null; staff_members: { code: string; full_name: string } | null }>();
   const staffId = daPessoa?.staff_member_id ?? null;
   const ficha = daPessoa?.staff_members ?? null;
+  // DOC5b (5008): laudo de EQUIPAMENTO. Também à parte; a situação e o envio
+  // ficam na ficha do equipamento.
+  const { data: doEquipamento } = await supabase
+    .from("doc_documents")
+    .select("equipment_id, doc_equipment ( code, name )")
+    .eq("id", doc.id)
+    .maybeSingle<{ equipment_id: string | null; doc_equipment: { code: string; name: string } | null }>();
+  const equipamento = doEquipamento?.equipment_id ? (doEquipamento.doc_equipment ?? { code: "", name: "equipamento" }) : null;
+  const deSujeito = Boolean(staffId || equipamento);
 
   const [versoes, eventos, lista, conferencias, protocolos] = await Promise.all([
     supabase
@@ -115,14 +124,14 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
       .returns<Versao[]>(),
     // A linha do tempo de um documento de pessoa é só a dele (o tipo é o
     // mesmo para várias pessoas da unidade).
-    (staffId
+    (deSujeito
       ? supabase.from("doc_events").select("id, kind, note, actor, at").eq("document_id", doc.id)
       : supabase.from("doc_events").select("id, kind, note, actor, at").eq("clinic_id", doc.clinic_id).eq("type_id", doc.type_id)
     )
       .order("at", { ascending: false })
       .limit(200)
       .returns<Evento[]>(),
-    staffId ? Promise.resolve({ itens: [] as ItemDoChecklist[], erro: false }) : checklist(doc.clinic_id),
+    deSujeito ? Promise.resolve({ itens: [] as ItemDoChecklist[], erro: false }) : checklist(doc.clinic_id),
     // DOC2 (5002): antes da migração as duas leituras falham e a ficha segue como na DOC1.
     supabase
       .from("doc_version_reviews")
@@ -165,14 +174,24 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
   return (
     <div className="mx-auto max-w-5xl space-y-5 px-4 py-8">
       <CabecalhoDeModulo
-        chapeu={staffId ? `${doc.code} · documento de ${ficha?.full_name ?? "uma pessoa da equipe"}` : `${doc.code} · ${doc.clinics?.name ?? ""}`}
+        chapeu={
+          staffId
+            ? `${doc.code} · documento de ${ficha?.full_name ?? "uma pessoa da equipe"}`
+            : equipamento
+              ? `${doc.code} · laudo de ${equipamento.code} ${equipamento.name} (${doc.clinics?.name ?? ""})`
+              : `${doc.code} · ${doc.clinics?.name ?? ""}`
+        }
         icone={FileText}
         titulo={t.name}
-        descricao={`Tipo ${t.code}. Toda versão enviada fica guardada; nenhuma se apaga.${staffId ? " Para enviar uma versão nova, use a tela Equipe." : ""}`}
+        descricao={`Tipo ${t.code}. Toda versão enviada fica guardada; nenhuma se apaga.${
+          staffId ? " Para enviar uma versão nova, use a tela Equipe." : equipamento ? " Para enviar uma versão nova, use a ficha do equipamento." : ""
+        }`}
         voltar={
           staffId && ficha
             ? { href: `/documentos/equipe/${encodeURIComponent(ficha.code)}`, rotulo: "Documentos da pessoa" }
-            : { href: `/documentos?unidade=${doc.clinic_id}`, rotulo: "Documentos" }
+            : equipamento?.code
+              ? { href: `/documentos/equipamentos/${equipamento.code}`, rotulo: "Equipamento" }
+              : { href: `/documentos?unidade=${doc.clinic_id}`, rotulo: "Documentos" }
         }
       >
         {item?.can_send && item.situacao !== "nao_se_aplica" && (
@@ -264,7 +283,11 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
                   {SITUACAO_ROTULO[item.situacao]}
                 </span>
               ) : (
-                <p className="text-muted-foreground">{staffId ? "Documento de pessoa: a situação aparece na tela Equipe." : "Fora do checklist desta unidade."}</p>
+                <p className="text-muted-foreground">{staffId
+                    ? "Documento de pessoa: a situação aparece na tela Equipe."
+                    : equipamento
+                      ? "Laudo de equipamento: a situação aparece na ficha do equipamento."
+                      : "Fora do checklist desta unidade."}</p>
               )}
               {item?.days_left != null && item.days_left >= 0 && (
                 <p>

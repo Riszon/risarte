@@ -3,6 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizarSituacao, type Situacao, type TipoDeValidade } from "./regras";
 import type { CartaoDaPessoa, ConfiguracaoDePessoas, ContagemPorTipo, ItemDaPessoa, PessoaDaEquipe } from "./pessoas";
 import { lerNota, type ItemDoDossie, type Nota, type Orgao, type Ponto, type UnidadeNoPainel } from "./nota";
+import {
+  lerNumeros,
+  situacaoDoEquipamento,
+  type CartaoDoEquipamento,
+  type ContagemDeEquipamento,
+  type EquipamentoDaLista,
+  type ItemDoEquipamento,
+  type LeituraDaSerie,
+  type MudancaDeUnidade,
+  type NumerosDaUnidade,
+} from "./equipamentos";
 
 /**
  * LEITURAS DO MÓDULO DOCUMENTOS. Todas pela sessão da pessoa: o banco (5001, 5002)
@@ -103,6 +114,9 @@ export type VersaoParaConferir = {
   // DOC5a (5007): documento de pessoa. Antes da migração o banco não os devolve.
   staff_code?: string | null;
   staff_name?: string | null;
+  // DOC5b (5008): laudo de equipamento.
+  equipment_code?: string | null;
+  equipment_name?: string | null;
 };
 
 /** A fila "Para conferir" (5002): o banco recorta pelas unidades em que a pessoa confere. */
@@ -387,4 +401,130 @@ export async function configuracaoDePessoas(): Promise<Leitura<ConfiguracaoDePes
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("doc_settings_get");
   return leitura(((data ?? []) as ConfiguracaoDePessoas[])[0] ?? null, error, "configuração");
+}
+
+// ---------------------------------------------------------------------------
+// EQUIPAMENTOS, CIÊNCIA DA SÉRIE E DOSSIÊ (DOC5b, 5008)
+// ---------------------------------------------------------------------------
+
+/** Os equipamentos de uma unidade, ou (unidade nula) da rede que a pessoa vê. */
+export async function listaDeEquipamentos(clinicId: string | null, comBaixados = false): Promise<Leitura<EquipamentoDaLista[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_equipment_list", { p_clinic_id: clinicId, p_include_retired: comBaixados });
+  const linhas = ((data ?? []) as (EquipamentoDaLista & { pior: string })[]).map((l) => ({ ...l, pior: situacaoDoEquipamento(l.pior) }));
+  return leitura(linhas, error, "equipamentos");
+}
+
+export async function cartaoDoEquipamento(codigo: string): Promise<Leitura<CartaoDoEquipamento | null>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_equipment_card", { p_code: codigo });
+  return leitura(((data ?? []) as CartaoDoEquipamento[])[0] ?? null, error, "equipamento");
+}
+
+export async function itensDoEquipamento(equipmentId: string): Promise<Leitura<ItemDoEquipamento[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_equipment_items", { p_equipment_id: equipmentId });
+  const itens = ((data ?? []) as (ItemDoEquipamento & { situacao: string })[]).map((i) => ({
+    ...i,
+    situacao: i.situacao === "historico" ? ("historico" as const) : normalizarSituacao(i.situacao),
+  }));
+  return leitura(itens, error, "itens do equipamento");
+}
+
+export async function historicoDoEquipamento(equipmentId: string): Promise<Leitura<MudancaDeUnidade[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_equipment_history", { p_equipment_id: equipmentId });
+  return leitura((data ?? []) as MudancaDeUnidade[], error, "histórico do equipamento");
+}
+
+/** O cartão "Equipamentos" do painel e as linhas do checklist (só números). */
+export async function contagemDeEquipamentos(clinicId: string): Promise<Leitura<ContagemDeEquipamento[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_equipment_summary", { p_clinic_id: clinicId });
+  const linhas = ((data ?? []) as (ContagemDeEquipamento & { pior: string })[]).map((l) => ({ ...l, pior: normalizarSituacao(l.pior) }));
+  return leitura(linhas, error, "contagem de equipamentos");
+}
+
+/** Equipe e equipamentos por unidade, para o painel da rede (só números). */
+export async function equipeEEquipamentosDaRede(ids: string[] | null): Promise<Leitura<{ clinic_id: string; clinic_name: string; numeros: NumerosDaUnidade }[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_network_people_equipment", { p_clinic_ids: ids });
+  const linhas = ((data ?? []) as { clinic_id: string; clinic_name: string; counts: unknown }[]).map((l) => ({
+    clinic_id: l.clinic_id,
+    clinic_name: l.clinic_name,
+    numeros: lerNumeros(l.counts),
+  }));
+  return leitura(linhas, error, "equipe e equipamentos da rede");
+}
+
+/** As leituras da Série: da unidade (staff nulo) ou de uma pessoa. */
+export async function leiturasDaSerie(clinicId: string | null, staffId: string | null): Promise<Leitura<LeituraDaSerie[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_serie_reads", { p_clinic_id: clinicId, p_staff_id: staffId });
+  return leitura((data ?? []) as LeituraDaSerie[], error, "ciência da Série");
+}
+
+export type PessoaNoDossie = {
+  staff_code: string;
+  staff_name: string;
+  category: string;
+  type_code: string;
+  type_name: string;
+  secrecy: string;
+  situacao: Situacao;
+  number: string | null;
+  valid_until: string | null;
+  visible: boolean;
+  document_code: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_mime: string | null;
+  file_size: number | null;
+};
+
+export type EquipamentoNoDossie = {
+  equipment_code: string;
+  equipment_name: string;
+  equipment_kind: string;
+  room: string | null;
+  serial_number: string | null;
+  type_code: string;
+  type_name: string;
+  situacao: Situacao;
+  number: string | null;
+  issued_on: string | null;
+  valid_until: string | null;
+  visible: boolean;
+  document_code: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_mime: string | null;
+  file_size: number | null;
+};
+
+/** A relação da equipe e os laudos por equipamento do dossiê (H13). */
+export async function dossieDaEquipe(clinicId: string, orgao: Orgao, incluirPessoais: boolean): Promise<Leitura<PessoaNoDossie[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_dossier_people", {
+    p_clinic_id: clinicId,
+    p_body: orgao,
+    p_include_personal: incluirPessoais,
+  });
+  const linhas = ((data ?? []) as (PessoaNoDossie & { situacao: string })[]).map((l) => ({
+    ...l,
+    situacao: normalizarSituacao(l.situacao),
+    file_size: l.file_size === null ? null : Number(l.file_size),
+  }));
+  return leitura(linhas, error, "dossiê da equipe");
+}
+
+export async function dossieDosEquipamentos(clinicId: string, orgao: Orgao): Promise<Leitura<EquipamentoNoDossie[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_dossier_equipment", { p_clinic_id: clinicId, p_body: orgao });
+  const linhas = ((data ?? []) as (EquipamentoNoDossie & { situacao: string })[]).map((l) => ({
+    ...l,
+    situacao: normalizarSituacao(l.situacao),
+    file_size: l.file_size === null ? null : Number(l.file_size),
+  }));
+  return leitura(linhas, error, "dossiê dos equipamentos");
 }

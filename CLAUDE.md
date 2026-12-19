@@ -420,7 +420,18 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–18/12/2026 (módulo Documentos, DOC0 a DOC5a) — sessão na nuvem (core 0.523.0; Documentos 0.6.0, migrações 5000 a 5007; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–18/12/2026 (módulo Documentos, DOC0 a DOC5b) — sessão na nuvem (core 0.525.0; Documentos 0.7.0, migrações 5000 a 5008; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- 🟡 **DOC5b (equipamentos, SAN-04 pela leitura, painéis e dossiê) no
+  branch** (plano `docs/documentos/DOC5b-PLANO.md`, I1–I9 aprovados em
+  18/12/2026; bloco DOC5b no `docs/documentos/ESTADO.md`; core 0.525.0,
+  Documentos 0.7.0, migração **5008**). ⚠️ **Ao recriar `_doc_checklist_raw`,
+  `doc_daily_run`, `_doc_snapshot_clinic`, `doc_review_version`,
+  `doc_review_queue` ou `doc_settings_get`, partir da 5008.** ⚠️ A SAN-04
+  passou a ser da unidade e cumprida pela leitura quando há Série publicada.
+  ⚠️ `acao.documentos.equipamentos` nasce sem papel; o laudo usa a permissão
+  de envio da unidade. Ensaio 67/67, desfeito; ✅ 5008 no TREINO e na PRODUÇÃO
+  (o dono, 18/12/2026, "resultado esperado"; conferido de fora). Não visto na tela.
 
 - ✅ **DOC5a (documentos por pessoa) no `main`** (PR #24; plano
   `docs/documentos/DOC5-PLANO.md`, H1–H14 aprovados em 18/12/2026; bloco DOC5a

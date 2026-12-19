@@ -1,5 +1,12 @@
 import "server-only";
-import { adesaoPorTipo, estatisticasDaConferencia, historicoDaRede, painelDaRede, vencimentosDaRede } from "@/lib/documentos/dados";
+import {
+  adesaoPorTipo,
+  equipeEEquipamentosDaRede,
+  estatisticasDaConferencia,
+  historicoDaRede,
+  painelDaRede,
+  vencimentosDaRede,
+} from "@/lib/documentos/dados";
 import { colunasDoMapa, filtrarUnidades, lerBanda, ordenarUnidades, resumoDaRede, type Banda } from "@/lib/documentos/nota";
 import { createClient } from "@/lib/supabase/server";
 
@@ -55,13 +62,14 @@ export async function carregarRede(f: FiltrosDaRede) {
   const ids = algumFiltro ? filtradas.map((u) => u.clinic_id) : null;
 
   const supabase = await createClient();
-  const [historico, adesao, vencimentos, conferencia, porUnidade, porDocumento] = await Promise.all([
+  const [historico, adesao, vencimentos, conferencia, porUnidade, porDocumento, equipeEEquipamentos] = await Promise.all([
     historicoDaRede(ids, 365),
     adesaoPorTipo(ids),
     vencimentosDaRede(ids, 12),
     estatisticasDaConferencia(ids),
     supabase.rpc("doc_norm_network_by_unit", { p_clinic_ids: ids }),
     supabase.rpc("doc_norm_network_by_norm", { p_clinic_ids: ids }),
+    equipeEEquipamentosDaRede(ids),
   ]);
   if (porUnidade.error) console.error("documentos: leitura por unidade:", porUnidade.error.message);
   if (porDocumento.error) console.error("documentos: leitura por documento:", porDocumento.error.message);
@@ -92,6 +100,7 @@ export async function carregarRede(f: FiltrosDaRede) {
       unidades: (porUnidade.data ?? []) as LeituraDaUnidade[],
       documentos: (porDocumento.data ?? []) as LeituraDoDocumento[],
     },
+    equipeEEquipamentos,
     estados,
     cidades,
     ultima,

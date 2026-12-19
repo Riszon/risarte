@@ -62,6 +62,43 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.525.0",
+    data: "2026-12-18",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5008, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: os equipamentos e seus laudos, a ciência da Série e a equipe no dossiê",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Documentos ganhou a tela Equipamentos: cada autoclave, raio X, avental, incubadora e compressor tem um código EQ-, os laudos dele e a validade de cada um. O que o equipamento é define o que o sistema pede; dá para dar baixa (os laudos ficam guardados), mudar de unidade e baixar o inventário em planilha.",
+        papeis: ["unit_manager", "clinical_coordinator"],
+        manual: "13k. Equipamentos e seus laudos",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No checklist, os laudos dos equipamentos aparecem com a contagem (\"1 de 2 equipamentos em dia\"). Não cadastrar não some com a exigência: unidade que diz ter raio X e não cadastrou fica com os laudos pendentes, e toda unidade precisa de uma autoclave cadastrada. Enquanto a rede não definir a data, ficam em implantação.",
+        papeis: ["unit_manager", "clinical_coordinator", "franchisee"],
+        manual: "13k. Equipamentos e seus laudos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A ciência da equipe sobre a Série de Boas Práticas passou a valer pela leitura: fica pendente só quando alguém está com a leitura atrasada (mais de 15 dias). O comprovante de ciência sai em PDF, da equipe ou de uma pessoa, com a data de cada leitura.",
+        papeis: ["unit_manager", "clinical_coordinator", "franchisee"],
+        manual: "13i. POPs e orientações: ler e confirmar",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "O dossiê de fiscalização traz a relação da equipe e os laudos de cada equipamento. Os documentos pessoais (ASO, vacinação, contratos) só entram marcando \"Incluir documentos pessoais da equipe\", e isso fica registrado. O painel da unidade e o da rede ganharam os quadros Equipe e Equipamentos.",
+        papeis: ["unit_manager", "franchisee"],
+        manual: "13h. Documentos da unidade",
+      },
+    ],
+  },
+  {
     versao: "0.524.2",
     data: "2026-12-18",
     // Sem migração (a 0448 é da 0.524.0; a 0.524.1 é do módulo Documentos). Empresarial 0.116.1 (o termo de inclusão).

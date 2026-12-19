@@ -12,11 +12,14 @@ import { piorLeitura, percentualDaLeitura, textoDaLeitura } from "@/lib/document
 import { canViewDocumentosRede } from "@/lib/documentos/access";
 import { BANDA_CELULA, BANDA_ROTULO, pontosSemanais, textoDaNota, type Banda } from "@/lib/documentos/nota";
 import { SITUACAO_ROTULO, mesPorExtenso } from "@/lib/documentos/regras";
+import { resumoDosEquipamentos } from "@/lib/documentos/equipamentos";
 import { GraficoDaNota } from "../grafico-da-nota";
 import { ApurarAgora } from "./apurar";
 import { carregarRede, lerFiltros } from "./dados";
 
 export const metadata: Metadata = { title: "Documentos — painel da rede" };
+const INVENTARIO_DA_REDE = "/documentos/equipamentos/planilha?rede=1";
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -328,6 +331,60 @@ export default async function PainelDaRedePage({ searchParams }: { searchParams:
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+              <CardTitle className="text-base">Equipe e equipamentos por unidade</CardTitle>
+              {/* Rota que devolve a planilha (download), não página: <a> de propósito. */}
+              <a href={INVENTARIO_DA_REDE} className="text-xs text-primary hover:underline">
+                Baixar o inventário de equipamentos da rede
+              </a>
+            </CardHeader>
+            <CardContent>
+              {r.equipeEEquipamentos.semMigracao ? (
+                <p className="text-sm text-muted-foreground">Ainda não disponível neste ambiente.</p>
+              ) : r.equipeEEquipamentos.erro || r.equipeEEquipamentos.recusado ? (
+                <p className="text-sm text-destructive">Não foi possível ler equipe e equipamentos agora.</p>
+              ) : r.equipeEEquipamentos.dados.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nenhuma unidade no recorte.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-left text-xs text-muted-foreground">
+                        <th className="py-1 pr-3 font-medium">Unidade</th>
+                        <th className="py-1 pr-3 font-medium">Equipe (documentos)</th>
+                        <th className="py-1 pr-3 font-medium">Equipamentos cadastrados</th>
+                        <th className="py-1 font-medium">Laudos</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {r.equipeEEquipamentos.dados.map((u) => (
+                        <tr key={u.clinic_id}>
+                          <td className="py-2 pr-3">
+                            <Link href={`/documentos/painel?unidade=${u.clinic_id}`} className="font-medium text-primary hover:underline">
+                              {u.clinic_name}
+                            </Link>
+                          </td>
+                          <td className="py-2 pr-3 text-xs text-muted-foreground">
+                            {u.numeros.equipe.total === 0 ? "nada exigido" : resumoDosEquipamentos(u.numeros.equipe)}
+                          </td>
+                          <td className="py-2 pr-3 tabular-nums">{u.numeros.cadastrados}</td>
+                          <td className="py-2 text-xs text-muted-foreground">
+                            {u.numeros.equipamentos.total === 0 ? "nada exigido" : resumoDosEquipamentos(u.numeros.equipamentos)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Só números, sem nomes. {r.equipeEEquipamentos.dados[0]?.numeros.equipe_conta ? "A equipe conta na nota." : "A equipe ainda está em implantação."}{" "}
+                    {r.equipeEEquipamentos.dados[0]?.numeros.equipamentos_conta ? "Os equipamentos contam na nota." : "Os equipamentos ainda estão em implantação."}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>

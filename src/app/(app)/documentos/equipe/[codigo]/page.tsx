@@ -7,10 +7,11 @@ import { logAudit } from "@/lib/audit";
 import { getSessionContext } from "@/lib/auth";
 import { todayInBrazil } from "@/lib/dates";
 import { canViewDocumentos } from "@/lib/documentos/access";
-import { cartaoDaPessoa, itensDaPessoa } from "@/lib/documentos/dados";
+import { cartaoDaPessoa, itensDaPessoa, leiturasDaSerie } from "@/lib/documentos/dados";
 import { rotuloDaCategoria, rotuloDoVinculo } from "@/lib/documentos/pessoas";
 import { DocumentosDaPessoa } from "../itens";
 import { CategoriaDaPessoa } from "../ligar";
+import { CienciaDaPessoa } from "../ciencia";
 
 export const metadata: Metadata = { title: "Documentos da pessoa" };
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export default async function PessoaPage({
   if (cartao.semMigracao) redirect("/documentos");
   if (cartao.recusado || !cartao.dados) notFound();
   const pessoa = cartao.dados;
-  const itens = await itensDaPessoa(pessoa.staff_id);
+  const [itens, ciencia] = await Promise.all([itensDaPessoa(pessoa.staff_id), leiturasDaSerie(null, pessoa.staff_id)]);
 
   await logAudit({ action: "view", entityType: "doc_person", entityId: pessoa.staff_id, clinicId: pessoa.home_clinic_id });
 
@@ -97,6 +98,17 @@ export default async function PessoaPage({
           )}
         </CardContent>
       </Card>
+
+      {!ciencia.semMigracao && !ciencia.recusado && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Ciência da Série de Boas Práticas</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CienciaDaPessoa staffId={pessoa.staff_id} leitura={ciencia} />
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

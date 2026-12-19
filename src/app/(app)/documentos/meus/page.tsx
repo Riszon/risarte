@@ -5,9 +5,10 @@ import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
 import { getSessionContext } from "@/lib/auth";
 import { todayInBrazil } from "@/lib/dates";
 import { canViewDocumentos } from "@/lib/documentos/access";
-import { cartaoDaPessoa, itensDaPessoa, minhasFichas } from "@/lib/documentos/dados";
+import { cartaoDaPessoa, itensDaPessoa, leiturasDaSerie, minhasFichas } from "@/lib/documentos/dados";
 import { rotuloDaCategoria, rotuloDoVinculo } from "@/lib/documentos/pessoas";
 import { DocumentosDaPessoa } from "../equipe/itens";
+import { CienciaDaPessoa } from "../equipe/ciencia";
 
 export const metadata: Metadata = { title: "Meus documentos" };
 export const dynamic = "force-dynamic";
@@ -25,8 +26,10 @@ export default async function MeusDocumentosPage() {
   const blocos = await Promise.all(
     abertas.map(async (f) => {
       const cartao = await cartaoDaPessoa(f.staff_code);
-      const itens = cartao.dados ? await itensDaPessoa(cartao.dados.staff_id) : null;
-      return { cartao: cartao.dados, itens };
+      const [itens, ciencia] = cartao.dados
+        ? await Promise.all([itensDaPessoa(cartao.dados.staff_id), leiturasDaSerie(null, cartao.dados.staff_id)])
+        : [null, null];
+      return { cartao: cartao.dados, itens, ciencia };
     }),
   );
 
@@ -51,7 +54,7 @@ export default async function MeusDocumentosPage() {
           Esta tela ainda não foi liberada para a equipe. Enquanto isso, entregue seus documentos ao Gerente da unidade.
         </p>
       ) : (
-        blocos.map(({ cartao, itens }) =>
+        blocos.map(({ cartao, itens, ciencia }) =>
           cartao ? (
             <Card key={cartao.staff_id}>
               <CardHeader>
@@ -74,6 +77,12 @@ export default async function MeusDocumentosPage() {
                     propria={!cartao.can_manage}
                     comLinkDoDocumento={canViewDocumentos(session)}
                   />
+                )}
+                {ciencia && (
+                  <div className="rounded-lg border px-3 py-2.5">
+                    <p className="mb-1 font-medium">Ciência da Série de Boas Práticas</p>
+                    <CienciaDaPessoa staffId={cartao.staff_id} leitura={ciencia} />
+                  </div>
                 )}
               </CardContent>
             </Card>

@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { mesPorExtenso } from "./regras";
 import { BANDA_ROTULO, type UnidadeNoPainel } from "./nota";
 import type { AdesaoDoTipo, VencimentoDaRede } from "./dados";
+import type { NumerosDaUnidade } from "./equipamentos";
 
 /**
  * A PLANILHA DO PAINEL DA REDE (DOC3). Três abas, com o MESMO recorte da tela
@@ -30,6 +31,8 @@ export async function planilhaDaRede(d: {
   colunas: { id: string | null; name: string }[];
   adesao: AdesaoDoTipo[];
   vencimentos: VencimentoDaRede[];
+  /** DOC5b: equipe e equipamentos por unidade (só números). */
+  equipeEEquipamentos?: { clinic_id: string; clinic_name: string; numeros: NumerosDaUnidade }[];
 }): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = "Risarte Odontologia";
@@ -81,6 +84,23 @@ export async function planilhaDaRede(d: {
   v.columns.forEach((col, i) => {
     col.width = i === 2 ? 50 : 18;
   });
+
+  // ---- equipe e equipamentos (DOC5b) --------------------------------------
+  if (d.equipeEEquipamentos?.length) {
+    const e = wb.addWorksheet("Equipe e equipamentos");
+    cabecalho(e, [
+      "Unidade",
+      "Equipe: exigidos", "Equipe: em dia", "Equipe: a vencer", "Equipe: vencidos", "Equipe: pendentes",
+      "Equipamentos cadastrados",
+      "Laudos: exigidos", "Laudos: em dia", "Laudos: a vencer", "Laudos: vencidos", "Laudos: pendentes", "Sem cadastro",
+    ]);
+    for (const x of d.equipeEEquipamentos) {
+      const p = x.numeros.equipe;
+      const q = x.numeros.equipamentos;
+      e.addRow([x.clinic_name, p.total, p.em_dia, p.a_vencer, p.vencidos, p.pendentes, x.numeros.cadastrados,
+        q.total, q.em_dia, q.a_vencer, q.vencidos, q.pendentes, q.sem_cadastro]);
+    }
+  }
 
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

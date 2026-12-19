@@ -345,3 +345,53 @@ export function resumoDaRede(unidades: UnidadeNoPainel[]): { media: number | nul
   const media = notas.length ? Math.round((notas.reduce((s, n) => s + n, 0) / notas.length) * 10) / 10 : null;
   return { media, ...r };
 }
+
+// ---------------------------------------------------------------------------
+// DOSSIÊ: a relação da equipe e os laudos por equipamento (DOC5b, H13)
+// ---------------------------------------------------------------------------
+
+export type DocumentoDoDossie = {
+  rotulo: string;
+  type_code: string;
+  type_name: string;
+  situacao: Situacao;
+  valid_until: string | null;
+  visible: boolean;
+  document_code: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_mime: string | null;
+  file_size: number | null;
+};
+
+/**
+ * Uma linha do índice por documento de pessoa ou de equipamento, com o MESMO
+ * critério dos documentos da unidade: só o que está em vigor entra como
+ * anexo; o que quem gera não pode ver fica sob guarda da unidade.
+ */
+export function planoDoDossieExtra(itens: DocumentoDoDossie[], hoje: string): { linhas: LinhaDoIndice[]; total: number } {
+  let total = 0;
+  const linhas = itens.map((i): LinhaDoIndice => {
+    const jaVenceu = !!i.valid_until && i.valid_until < hoje;
+    const base = {
+      code: i.type_code,
+      name: `${i.type_name} — ${i.rotulo}`,
+      situacao: i.situacao,
+      valid_until: i.valid_until,
+      ja_venceu: jaVenceu,
+    };
+    if (!i.visible) return { ...base, anexos: [], nota: "Sob guarda da unidade (documento com acesso restrito)." };
+    if (i.situacao === "pendente") return { ...base, anexos: [], nota: "Ainda não enviado." };
+    if (i.situacao === "devolvido") return { ...base, anexos: [], nota: "A versão enviada foi devolvida; falta a nova." };
+    if (i.situacao === "em_conferencia") return { ...base, anexos: [], nota: "Enviado, aguardando a conferência." };
+    if (i.situacao === "vencido") return { ...base, anexos: [], nota: "Não incluído no dossiê." };
+    const f = formatoQueEntra(i.file_mime);
+    if (i.file_path && f) {
+      total += i.file_size ?? 0;
+      return { ...base, anexos: [{ path: i.file_path, formato: f, tamanho: i.file_size ?? 0, titulo: "Documento" }], nota: null };
+    }
+    if (i.file_path) return { ...base, anexos: [], nota: `Arquivo em formato que não entra no PDF: consultar na ficha ${i.document_code ?? ""}.`.replace(" .", ".") };
+    return { ...base, anexos: [], nota: "Sem arquivo anexado." };
+  });
+  return { linhas, total };
+}

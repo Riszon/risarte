@@ -548,3 +548,146 @@ export async function salvarConfiguracaoDePessoas(contaDesde: string | null, lib
   revalidatePath("/documentos", "layout");
   return { ok: true };
 }
+
+// ---------------------------------------------------------------------------
+// EQUIPAMENTOS (DOC5b, 5008). Quem decide é o banco (`doc_equipment_*`).
+// ---------------------------------------------------------------------------
+const TIPOS_DE_EQUIPAMENTO_VALIDOS = new Set([
+  "autoclave", "incubadora", "raio_x_intraoral", "raio_x_extraoral", "avental", "compressor", "outro",
+]);
+
+/** Passo 1 do envio de um laudo: o banco garante o documento do equipamento. */
+export async function prepararEnvioDoEquipamento(input: {
+  equipmentId: string;
+  typeId: string;
+  arquivo: { tipo: string; tamanho: number } | null;
+}): Promise<Resultado<{ documentId: string; path: string | null; token: string | null }>> {
+  await getSessionContext();
+  if (!UUID.test(input.equipmentId) || !UUID.test(input.typeId)) return { ok: false, error: "Pedido inválido." };
+  if (input.arquivo) {
+    const recusa = recusaDoArquivo({ size: input.arquivo.tamanho, type: input.arquivo.tipo });
+    if (recusa) return { ok: false, error: recusa };
+  }
+
+  const supabase = await createClient();
+  const { data: documentId, error } = await supabase.rpc("doc_equipment_prepare_upload", {
+    p_equipment_id: input.equipmentId,
+    p_type_id: input.typeId,
+  });
+  if (error || !documentId) return erro(error, "Não foi possível preparar o envio.");
+  if (!input.arquivo) return { ok: true, documentId: documentId as string, path: null, token: null };
+
+  // A unidade da pasta é a do documento (a do equipamento hoje).
+  const { data: doc } = await supabase
+    .from("doc_documents")
+    .select("clinic_id")
+    .eq("id", documentId as string)
+    .maybeSingle<{ clinic_id: string }>();
+  if (!doc?.clinic_id) return { ok: false, error: "Não foi possível preparar o envio do arquivo." };
+
+  const path = caminhoDoArquivo(doc.clinic_id, documentId as string, randomUUID(), input.arquivo.tipo);
+  const { data: assinado, error: e2 } = await createAdminClient().storage.from(BUCKET).createSignedUploadUrl(path);
+  if (e2 || !assinado?.token) {
+    console.error("documentos: upload url failed:", e2?.message);
+    return { ok: false, error: "Não foi possível preparar o envio do arquivo. Tente de novo em instantes." };
+  }
+  return { ok: true, documentId: documentId as string, path, token: assinado.token };
+}
+
+export type EquipamentoParaSalvar = {
+  kind: string;
+  name: string;
+  brand: string;
+  model: string;
+  serial: string;
+  anvisa: string;
+  room: string;
+  fixedAssetId: string | null;
+};
+
+/** Cadastra (id nulo) ou altera um equipamento. */
+export async function salvarEquipamento(
+  id: string | null,
+  clinicId: string,
+  e: EquipamentoParaSalvar,
+): Promise<Resultado<{ codigo: string | null }>> {
+  await getSessionContext();
+  if ((id !== null && !UUID.test(id)) || !UUID.test(clinicId)) return { ok: false, error: "Pedido inválido." };
+  if (!TIPOS_DE_EQUIPAMENTO_VALIDOS.has(e.kind)) return { ok: false, error: "Escolha o que é o equipamento na lista." };
+  if (e.fixedAssetId !== null && !UUID.test(e.fixedAssetId)) return { ok: false, error: "Bem inválido." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_equipment_save", {
+    p_id: id,
+    p_clinic_id: clinicId,
+    p_kind: e.kind,
+    p_name: texto(e.name, 120),
+    p_brand: texto(e.brand, 80),
+    p_model: texto(e.model, 80),
+    p_serial: texto(e.serial, 80),
+    p_anvisa: texto(e.anvisa, 40),
+    p_room: texto(e.room, 80),
+    p_fixed_asset_id: e.fixedAssetId,
+  });
+  if (error || !data) return erro(error, "Não foi possível salvar o equipamento.");
+  const { data: eq } = await supabase.from("doc_equipment").select("code").eq("id", data as string).maybeSingle<{ code: string }>();
+  await logAudit({ action: id ? "update" : "create", entityType: "doc_equipment", entityId: data as string, clinicId });
+  revalidatePath("/documentos", "layout");
+  return { ok: true, codigo: eq?.code ?? null };
+}
+
+/** Dá baixa (nunca apaga) ou desfaz a baixa. */
+export async function baixarEquipamento(id: string, data: string | null, motivo: string): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(id) || (data !== null && !DATA.test(data))) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_equipment_retire", { p_id: id, p_on: data, p_reason: texto(motivo) });
+  if (error) return erro(error, "Não foi possível dar baixa no equipamento.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+export async function desfazerBaixaDoEquipamento(id: string): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(id)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_equipment_reactivate", { p_id: id });
+  if (error) return erro(error, "Não foi possível desfazer a baixa.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** Muda o equipamento de unidade, com os laudos (I6). */
+export async function mudarEquipamentoDeUnidade(id: string, paraClinicId: string, motivo: string): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(id) || !UUID.test(paraClinicId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_equipment_move", { p_id: id, p_to_clinic_id: paraClinicId, p_reason: texto(motivo) });
+  if (error) return erro(error, "Não foi possível mudar o equipamento de unidade.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** "Vale para qual equipamento" de um tipo (vazio = todo equipamento). */
+export async function salvarEquipamentosDoTipo(typeId: string, kinds: string[]): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(typeId)) return { ok: false, error: "Pedido inválido." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_set_type_equipment", {
+    p_type_id: typeId,
+    p_kinds: [...new Set(kinds.filter((k) => TIPOS_DE_EQUIPAMENTO_VALIDOS.has(k)))],
+  });
+  if (error) return erro(error, "Não foi possível salvar para qual equipamento o tipo vale.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** A data em que os equipamentos passam a contar na nota (I4). */
+export async function salvarConfiguracaoDeEquipamentos(contaDesde: string | null): Promise<Resultado> {
+  await getSessionContext();
+  if (contaDesde !== null && !DATA.test(contaDesde)) return { ok: false, error: "Data inválida." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_save_equipment_settings", { p_count_from: contaDesde });
+  if (error) return erro(error, "Não foi possível salvar a configuração.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}

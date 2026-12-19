@@ -34,6 +34,7 @@ export async function GET(request: Request) {
     colunas: r.colunas,
     adesao: r.adesao.tipos,
     vencimentos: r.vencimentos.itens,
+    equipeEEquipamentos: r.equipeEEquipamentos.dados,
   });
 
   await logAudit({ action: "export", entityType: "doc_network_report", details: { unidades: r.unidades.length } });

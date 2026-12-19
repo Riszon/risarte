@@ -13,6 +13,7 @@ import { lerOrgao, type Orgao } from "@/lib/documentos/nota";
 import { ehTipoDePessoa } from "@/lib/documentos/pessoas";
 import { QuemFiscaliza } from "./fiscaliza";
 import { ValeParaQuem } from "./publico";
+import { ValeParaQualEquipamento } from "./equipamentos";
 import { Regras, type Regra } from "./regras";
 import { TipoForm } from "./tipo-form";
 
@@ -73,6 +74,16 @@ export default async function TipoPage({ params }: { params: Promise<{ id: strin
           .select("person_categories, person_contracts, on_demand")
           .eq("id", id)
           .maybeSingle<{ person_categories: string[] | null; person_contracts: string[] | null; on_demand: boolean }>()
+          .then((r) => (r.error ? null : r.data));
+  // Para qual equipamento (5008), à parte, só nos tipos de equipamento.
+  const doEquipamento =
+    novo || tipo.data?.owner_kind !== "equipamento"
+      ? null
+      : await supabase
+          .from("doc_types")
+          .select("equipment_kinds")
+          .eq("id", id)
+          .maybeSingle<{ equipment_kinds: string[] | null }>()
           .then((r) => (r.error ? null : r.data));
   if (!novo && !tipo.data) notFound();
   if (novo && !poderes.configurar) redirect("/documentos/tipos");
@@ -156,6 +167,17 @@ export default async function TipoPage({ params }: { params: Promise<{ id: strin
               soQuandoInformado={publico.on_demand}
               podeEditar={poderes.configurar}
             />
+          </CardContent>
+        </Card>
+      )}
+
+      {!novo && doEquipamento && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Vale para qual equipamento</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ValeParaQualEquipamento typeId={id} inicial={doEquipamento.equipment_kinds ?? []} podeEditar={poderes.configurar} />
           </CardContent>
         </Card>
       )}

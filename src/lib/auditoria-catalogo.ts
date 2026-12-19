@@ -240,6 +240,8 @@ export const TABELAS: Record<string, string> = {
   "public.doc_person_profiles": "Categoria profissional da pessoa (Documentos)",
   "public.doc_person_items": "Documento \"só quando informado\" da pessoa",
   "public.doc_settings": "Configuração do módulo Documentos",
+  "public.doc_equipment": "Equipamento da unidade (Documentos)",
+  "public.doc_equipment_moves": "Mudança de unidade de equipamento",
   "public.signature_templates": "Modelo de documento para assinatura",
   "public.signature_kits": "Kit de documentos para assinatura",
   "public.signature_kit_items": "Modelo do kit de assinatura",

@@ -2,9 +2,10 @@ import { logAudit } from "@/lib/audit";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, todayInBrazil } from "@/lib/dates";
 import { canViewDocumentos } from "@/lib/documentos/access";
-import { itensDoDossie } from "@/lib/documentos/dados";
+import { dossieDaEquipe, dossieDosEquipamentos, itensDoDossie } from "@/lib/documentos/dados";
 import { pdfDoDossie } from "@/lib/documentos/dossie-pdf";
-import { LIMITE_DO_DOSSIE, ORGAO_ROTULO, lerOrgao, planoDoDossie } from "@/lib/documentos/nota";
+import { LIMITE_DO_DOSSIE, ORGAO_ROTULO, lerOrgao, planoDoDossie, planoDoDossieExtra } from "@/lib/documentos/nota";
+import { rotuloDoEquipamento } from "@/lib/documentos/equipamentos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,8 +35,14 @@ export async function GET(request: Request) {
   const orgao = lerOrgao(sp.get("orgao"));
   if (!UUID.test(clinicId) || !orgao) return texto("Pedido inválido.", 400);
 
-  const { itens, erro } = await itensDoDossie(clinicId, orgao);
-  if (erro) return texto("Não foi possível montar o dossiê. Tente de novo em instantes.", 503);
+  // H13: documento de nível Pessoal só entra quando quem gera marca (e pode vê-lo).
+  const incluirPessoais = sp.get("pessoais") === "1";
+  const [{ itens, erro }, equipe, equipamentos] = await Promise.all([
+    itensDoDossie(clinicId, orgao),
+    dossieDaEquipe(clinicId, orgao, incluirPessoais),
+    dossieDosEquipamentos(clinicId, orgao),
+  ]);
+  if (erro || equipe.erro || equipamentos.erro) return texto("Não foi possível montar o dossiê. Tente de novo em instantes.", 503);
 
   const supabase = await createClient();
   const { data: clinica } = await supabase
@@ -44,7 +51,30 @@ export async function GET(request: Request) {
     .eq("id", clinicId)
     .maybeSingle<{ name: string; legal_name: string | null; address: string | null; city: string | null; state: string | null }>();
 
-  const { linhas, total } = planoDoDossie(itens, todayInBrazil());
+  // As linhas de pessoa e de equipamento do checklist são só contagens: aqui
+  // elas dão lugar à relação, documento por documento (DOC5b).
+  const extra = planoDoDossieExtra(
+    [
+      ...equipe.dados.map((p) => ({ ...p, rotulo: `${p.staff_name} (${p.staff_code})` })),
+      ...equipamentos.dados.map((e) => ({
+        ...e,
+        rotulo: `${e.equipment_code} ${e.equipment_name} (${rotuloDoEquipamento(e.equipment_kind)}${e.room ? `, ${e.room}` : ""})`,
+      })),
+    ],
+    todayInBrazil(),
+  );
+  const daUnidade = planoDoDossie(itens, todayInBrazil());
+  // A linha de contagem (pessoa ou equipamento) diz só o resumo do checklist;
+  // os documentos vêm logo depois, um por um.
+  const agregados = new Set([...equipe.dados.map((p) => p.type_code), ...equipamentos.dados.map((e) => e.type_code)]);
+  const resumos = daUnidade.linhas.map((l, n) =>
+    itens[n] && !itens[n].document_code && (agregados.has(l.code) || itens[n].motivo?.includes("Cadastre o equipamento"))
+      ? { ...l, anexos: [], nota: itens[n].motivo ? `Resumo: ${itens[n].motivo}` : l.nota }
+      : l,
+  );
+  const linhas = [...resumos, ...extra.linhas];
+  const total = daUnidade.total + extra.total;
+  const pessoaisIncluidos = equipe.dados.filter((p) => p.secrecy === "pessoal" && p.visible && p.file_path).length;
   const semAnexos = total > LIMITE_DO_DOSSIE;
   const arquivos = new Map<string, Uint8Array | null>();
   if (!semAnexos) {
@@ -76,7 +106,7 @@ export async function GET(request: Request) {
     action: "export",
     entityType: "doc_dossier",
     clinicId,
-    details: { orgao, itens: linhas.length, anexos, sem_anexos: semAnexos },
+    details: { orgao, itens: linhas.length, anexos, sem_anexos: semAnexos, incluir_pessoais: incluirPessoais, pessoais: pessoaisIncluidos },
   });
 
   return new Response(Buffer.from(bytes), {

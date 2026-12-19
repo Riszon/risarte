@@ -42,6 +42,7 @@
 13h. [Documentos da unidade](#13h-documentos-da-unidade)
 13i. [POPs e orientações: ler e confirmar](#13i-pops-e-orientações-ler-e-confirmar)
 13j. [Documentos da equipe (por pessoa)](#13j-documentos-da-equipe-por-pessoa)
+13k. [Equipamentos e seus laudos](#13k-equipamentos-e-seus-laudos)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -8960,6 +8961,14 @@ Regras do dossiê:
 - **Word** e texto escrito no sistema aparecem no índice, com o código da ficha.
 - Acima de 40 MB somados, o dossiê sai só com capa e índice.
 - O PDF **não fica guardado** no sistema, e cada geração fica registrada.
+- **Equipe e equipamentos** *(desde a 0.525.0)*: depois dos documentos da
+  unidade, o índice traz **a relação da equipe** (cada pessoa, com o documento
+  daquele órgão, por exemplo o CRO, a validade e a situação) e **os laudos de
+  cada equipamento** (código `EQ-`, o que é, a sala). Os que estão em vigor
+  entram como anexo. A linha de contagem do checklist aparece como "Resumo".
+- **Documentos pessoais** (ASO, vacinação, contratos) só entram quando quem
+  gera marca **Incluir documentos pessoais da equipe**, e só os que essa
+  pessoa pode ver. A marcação fica registrada, com quantos saíram.
 
 Quem fiscaliza cada tipo é marcado na tela do tipo, no quadro **Quem
 fiscaliza**.
@@ -9232,7 +9241,21 @@ tira o complemento.
   **em dia** ou **vencido**, quando algum deles está com a revisão periódica
   vencida. Entram na nota com o peso do tipo. Não há arquivo a enviar: o link
   **ver os POPs na unidade** leva à tela de adoção.
-- **A leitura da equipe não entra na nota.** Ela aparece nos painéis.
+- **A leitura da equipe não entra na nota, com uma exceção: a ciência da
+  equipe sobre a Série** (item `SAN-04`) *(desde a 0.525.0)*. Quando há
+  documentos da Série publicados para a unidade, ela é cumprida **pela
+  leitura**: fica **em dia** enquanto ninguém da equipe tiver leitura
+  atrasada (mais de 15 dias) de documento da Série, e **pendente** quando
+  alguém tiver; a linha diz quantas pessoas devem ler e quantas estão
+  atrasadas. Quem ainda está dentro dos 15 dias não derruba nada. Sem a Série
+  publicada para a unidade, a `SAN-04` é um documento comum: a unidade envia
+  a lista de presença assinada.
+- **Comprovante de ciência:** no checklist (link na linha da `SAN-04`) e no
+  painel da unidade há **Baixar o comprovante de ciência da equipe**: um PDF
+  com cada pessoa, os documentos da Série, a revisão lida e a data de cada
+  leitura confirmada. É o papel que o fiscal pede, sem colher assinatura em
+  folha. O de uma pessoa sai na tela dela (seção 13j.3) e em Meus
+  documentos. Cada geração fica registrada.
 
 ### 13i.5. No painel da rede
 
@@ -9324,6 +9347,10 @@ Em **Documentos → Equipe** (para quem tem a permissão):
 O endereço da tela leva o código da ficha, nunca o nome. Cada abertura de
 arquivo e de tela de pessoa fica registrada na Auditoria.
 
+No fim da tela da pessoa aparece a **Ciência da Série de Boas Práticas**
+*(desde a 0.525.0)*: quantos documentos da Série ela já leu, a data de cada
+leitura e o botão **Baixar o comprovante de ciência**.
+
 ### 13j.4. Quem vê o quê
 
 | Quem | Vê |
@@ -9348,6 +9375,9 @@ documentos**: o que é pedido dela, a situação, a validade e o botão
   unidade de funcionar (o CRO do dentista) é conferido pela franqueadora.
 - Se for devolvido, a pessoa recebe o motivo no sino e envia de novo.
 - Quem não tem a ficha ligada ao login vê o aviso para procurar o Gerente.
+- No fim aparece a **Ciência da Série de Boas Práticas** *(desde a 0.525.0)*:
+  "Ciência da Série: 5 de 6 lidos", cada documento com a data da leitura, e
+  **Baixar o comprovante de ciência**.
 
 **Avisos.** A pessoa recebe no sino o aviso de vencimento do próprio
 documento (com 90, 60 e 30 dias, conforme o tipo) e quando ele vence. Quem
@@ -9369,9 +9399,99 @@ implantação**:
 na unidade, os documentos dela saem do checklist. Os arquivos continuam
 guardados.
 
-**O que ainda não entra:** documentos por equipamento, a ciência da equipe
-sobre a Série (SAN-04) ligada a cada pessoa e os quadros de equipe nos
-painéis ficam para a próxima etapa.
+No mesmo lugar, o quadro **Equipamentos: implantação** tem a data própria
+dos laudos dos equipamentos (seção 13k.5).
+
+---
+
+## 13k. Equipamentos e seus laudos
+
+*(desde a 0.525.0)* Autoclave, raio X, avental, incubadora e compressor têm
+laudos próprios: levantamento radiométrico, testes de qualidade, manutenção.
+O sistema controla os laudos **por equipamento**, e o checklist da unidade
+mostra a contagem.
+
+> **Enquanto a rede não liberar** (seção 13k.5), os laudos dos equipamentos
+> ficam **em implantação**: aparecem no checklist e não contam na nota.
+
+### 13k.1. O cadastro
+
+Em **Documentos → Equipamentos** (botão no alto do checklist):
+
+1. Escolha a unidade. Aparece cada equipamento em uso, com o código `EQ-`, o
+   que é, a sala e a situação dos laudos ("2 de 3 laudos em dia").
+2. **Cadastrar equipamento** (para quem tem a permissão): escolha **o que
+   é** na lista (autoclave, incubadora de indicador biológico, raio X
+   intraoral, raio X extraoral ou tomógrafo, avental e protetor de tireoide,
+   compressor, outro), dê um nome ("Autoclave da sala 2") e, se quiser,
+   marca, modelo, número de série, registro na Anvisa e sala. Quem vê o
+   Financeiro da unidade pode ligar o equipamento a um **bem** (`AT-`).
+3. **O que é define o que o sistema pede.** Depois do primeiro laudo, o que é
+   não muda: se errou, dê baixa e cadastre outro.
+4. **Baixar planilha:** o inventário da unidade, com os baixados.
+
+### 13k.2. O que cada equipamento deve
+
+| Equipamento | Laudos |
+|---|---|
+| Raio X intraoral | Levantamento radiométrico (`RAD-01`, impede funcionar), testes de qualidade (`RAD-02`), cadastro na vigilância (`RAD-11`) |
+| Raio X extraoral ou tomógrafo | Testes de qualidade (`RAD-03`) |
+| Avental e protetor de tireoide | Integridade (`RAD-04`) |
+| Autoclave | Manutenção e calibração (`SAN-14`, 1 ano) |
+| Incubadora | Manutenção (`SAN-15`) |
+| Compressor | Manutenção (`EQP-02`, 1 ano) |
+| Todo equipamento | Manual e nota fiscal (`EQP-01`, sem vencimento) |
+
+A franqueadora ajusta isso na tela de cada tipo, no quadro **Vale para qual
+equipamento**.
+
+**Não cadastrar não some com a exigência:**
+
+- a unidade que respondeu que **tem raio X** e não cadastrou nenhum fica com
+  os laudos do raio X **pendentes**, com o texto "Cadastre o equipamento", e o
+  Gerente recebe um aviso por semana até cadastrar;
+- **toda unidade precisa de uma autoclave** cadastrada;
+- o **avental** é pedido em toda unidade com raio X, mesmo sem cadastro.
+
+Se a unidade respondeu que **não tem** raio X e há um cadastrado, vale o
+cadastro, e o checklist avisa para corrigir a resposta em Características.
+
+### 13k.3. A ficha do equipamento e o envio do laudo
+
+Clique no nome do equipamento:
+
+- **Laudos e documentos:** cada laudo com a situação, a validade e os botões
+  **Enviar** (ou **Nova versão**) e **Abrir arquivo**. Quem envia é quem já
+  envia os documentos da unidade. O levantamento radiométrico, que impede a
+  unidade de funcionar, passa pela conferência da franqueadora; na fila
+  **Para conferir** aparece com o código do equipamento.
+- **Editar**, **Mudar de unidade** (os laudos vão junto; precisa poder
+  cadastrar nas duas unidades; fica no histórico) e **Dar baixa** (com
+  motivo; o equipamento sai do checklist e os laudos ficam guardados como
+  "Guardado"; dá para **Desfazer a baixa**).
+
+### 13k.4. No checklist e nos painéis
+
+- **Uma linha por tipo**, com a contagem ("1 de 2 equipamentos em dia; 1
+  vencido") e o que falta cadastrar. A situação da linha é a **pior** entre os
+  equipamentos. A linha não tem botão Enviar: o link **ver os equipamentos**
+  leva à tela.
+- **Avisos:** laudo a vencer e vencido, como os documentos da unidade, com o
+  código e o nome do equipamento.
+- **Painel da unidade:** os quadros **Equipe** e **Equipamentos** (em dia, a
+  vencer, vencidos, pendentes).
+- **Painel da rede:** o quadro **Equipe e equipamentos por unidade**, só com
+  números, o link **Baixar o inventário de equipamentos da rede** e uma aba
+  nova na planilha.
+
+### 13k.5. Para a franqueadora: a implantação
+
+Em **Documentos → Tipos de documento**, no quadro **Equipamentos:
+implantação**, a data **Contam na nota a partir de**. É separada da data da
+equipe: as unidades precisam de tempo para cadastrar os equipamentos.
+
+A permissão **Cadastrar equipamentos** nasce desligada para todas as funções:
+quem liga é o Admin Master, em Administração → Permissões.
 
 ---
 

@@ -46,3 +46,16 @@ export function canAdoptNormativos(session: SessionContext): boolean {
 export function canSeePeopleDocs(session: SessionContext): boolean {
   return pode(session, "acao.documentos.pessoas_ver") || pode(session, "acao.documentos.pessoas_enviar");
 }
+
+/**
+ * Equipamentos (DOC5b, 5008). Abrir: quem vê o módulo ou cadastra
+ * equipamentos; cadastrar: a permissão nova. Por unidade, o banco confere de
+ * novo em `doc_equipment_*`.
+ */
+export function canManageEquipment(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.equipamentos");
+}
+
+export function canOpenEquipment(session: SessionContext): boolean {
+  return canViewDocumentos(session) || canManageEquipment(session);
+}
