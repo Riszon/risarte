@@ -7408,7 +7408,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 
 **A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
 
-## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PARTE 1 (PPR+) CONSTRUÍDA (19/12/2026; Asaas 0.37.0, migração 4040; falta a produção)
+## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PARTE 1 (PPR+) CONSTRUÍDA (19/12/2026; Asaas 0.37.0, migração 4040 na produção; falta o `main`)
 
 Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o token com a cobrança criada pelo riSZon), 24.10.4 (sem IP; o item "Tokenização liberada") e 24.10.10. **Não depende do Pix Automático**: usa o caminho genérico das cobranças (4018) e o cartão que já existe (4031). Pode ser construída antes das entregas 1 a 3, se o dono quiser (decisão 1).
 
@@ -7576,7 +7576,8 @@ Prova `scripts/asaas-prova-token-cartao-sandbox.mjs` (conta de teste de Londrina
 - **Provas:** a prova do token no sandbox (29.10); o ensaio `scripts/asaas-ensaio-4040-cartao-recorrente.mjs` **41/41** no treino (quebrado: 0/1); a 4040 aplica, roda de novo, desfaz e reaplica em CRLF, e os ensaios da 4031, 4034 e 0448 seguem passando; **a prova de ponta a ponta no sandbox** (`asaas-4040-cartao-recorrente.integracao.test.ts`, 3/3): adesão nova → 1ª mensalidade pelo link → paga com o cartão de teste → a baixa pelo aviso do Asaas ativou a adesão → o token guardado (VISA final 4444) → a mensalidade seguinte cobrada no cartão guardado pelo riSZon, **com o split**; estornadas no fim.
 - **O termo de privacidade:** a frase de 29.2 item 12 entrou (versão 2, 19/12/2026) e o PDF foi gerado de novo.
 - **Não provado:** a recusa real com o token (o cartão de teste do sandbox aprova; a recusa foi provada no ensaio com o resultado simulado); a tentativa numa cobrança já vencida no Asaas (`OVERDUE`); as perguntas 27, 28 e 30 continuam com o Asaas.
-- **Falta:** a 4040 na produção (o dono roda), o "pode" para o `main`, a tokenização liberada pelo Asaas em Cambé e Londrina, a homologação com o cartão do dono (29.4) e a parte 2 (4040a).
+- ✅ **A 4040 foi rodada pelo dono na produção em 19/12/2026: `1 · 5 · 3 · 2 · 3 · 1 · 15 · true · true · true · true · 0 · true`** (o esperado). A chave e a tokenização nascem desligadas: nada mudou para as unidades.
+- **Falta:** o "pode" para o `main`, a tokenização liberada pelo Asaas em Cambé e Londrina, a homologação com o cartão do dono (29.4) e a parte 2 (4040a).
 
 ### 29.9 Acréscimo: quem já paga o PPR+ por uma assinatura do Asaas (pedido do dono, 18/12/2026)
 
