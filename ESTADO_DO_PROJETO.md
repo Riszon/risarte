@@ -37,6 +37,30 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.527.0 — COMERCIAL: O VALOR DO CARTÃO E O REPASSE NA MARGEM (19/12/2026; migração 0449; AP240, AP241)
+>
+> - **AP241 (OC-00060):** a margem da venda estimava o repasse por
+>   `payout_rate_for(procedimento, suggested_provider_id, …)`; sem dentista
+>   sugerido não há nível, e procedimento com repasse só POR NÍVEL entrava
+>   como R$ 0,00. **0449**: `_estimated_item_payout` (interna, fechada a
+>   logados) — sem dentista, o **maior nível** (`payout_rate_by_level` em cada
+>   nível ativo da rede/unidade; decisão do dono, 19/12/2026); com dentista,
+>   `payout_rate_for` como antes; `no_payout` = 0. Recriadas por cima dela:
+>   `_estimated_option_payout_raw`, `estimated_option_payout_by_item` e
+>   `_estimated_direct_sale_payout_raw` (a venda direta tinha o mesmo
+>   defeito). ⚠️ **Só a ESTIMATIVA mudou**; a apuração na conclusão da sessão
+>   segue `payout_rate_for` do dentista que fez. ⚠️ Ao recriar uma das quatro,
+>   partir da 0449. Ensaio no treino desfeito: antes 300 (só o procedimento),
+>   agora 5000 (o nível mais caro), "sem repasse" 0; provado quebrando.
+> - **AP240 (OC-00061):** o cartão do quadro lê `plan_negotiations.final_cents`
+>   (o valor salvo). Negociação **devolvida** = valor da rodada anterior; o
+>   cartão agora mostra o selo "rodada anterior · falta salvar"
+>   (`valorDoCartao`, `src/lib/valor-do-cartao.ts`; decisão do dono).
+> - Régua `margem-e-cartao-oc60-61.test.ts`, provada quebrando. Manual 6.5;
+>   EV-434. Não visto na tela.
+> - ✅ **0449 no TREINO e na PRODUÇÃO** (o dono, 19/12/2026, conferência
+>   false·false·true·true; não conferido de fora).
+
 > ## 🧭 0.524.2 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
 >
 > - **AP234 (OC-00058):** a tela comparava horário como TEXTO e recusava

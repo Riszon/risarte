@@ -7,7 +7,7 @@
 
 // Core (MVP / riSZon) — faixa de migração 0106+ (0–999).
 export const APP_VERSION = "0.528.0";
-export const LATEST_MIGRATION = "0448";
+export const LATEST_MIGRATION = "0449";
 
 // Risarte Empresarial (B2B) — faixa de migração 1000+.
 export const EMPRESARIAL_VERSION = "0.116.1";

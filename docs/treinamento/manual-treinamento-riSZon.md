@@ -4634,7 +4634,12 @@ Cada cartão mostra:
 - o selo verde **Confirmado** quando a Recepção confirmou a presença do
   cliente (na Agenda ou no Atendimento). **Sem o selo**, a apresentação está
   marcada mas ninguém confirmou ainda — vale uma mensagem antes;
-- **quantas tentativas** já houve e **o que aconteceu da última vez**.
+- **quantas tentativas** já houve e **o que aconteceu da última vez**;
+- o **valor da negociação**, como está **salvo**. Quando a negociação foi
+  devolvida ao Centro de Planejamento e o plano voltou reaprovado, o valor ao
+  lado vem com o selo âmbar **"rodada anterior · falta salvar"** *(desde a
+  0.527.0)*: é o valor da rodada antiga. Abra a negociação, revise e
+  **salve** — só então o cartão passa a mostrar o valor novo.
 
 Quando o cliente não comparece, pede para remarcar, ou você fala com ele sem
 conseguir remarcar: **Registrar acontecimento**. Escolha o tipo, escreva o que
@@ -4906,7 +4911,13 @@ laboratório** dos kits e o **imposto + taxa média** sobre o preço — por iss
 desconto corta também o imposto. Na compra parcial, só os itens aceitos
 entram *(desde a 0.412.0, isso vale também para o repasse do dentista: o
 repasse dos itens que o cliente tirou não entra mais na conta)*. Abaixo da **margem mínima** da unidade o quadro fica amarelo; com
-prejuízo, vermelho. É aviso, não bloqueio. Se aparecer *"Não consegui ler os
+prejuízo, vermelho. É aviso, não bloqueio. **Quando o item ainda não tem
+dentista definido**, o repasse dele é estimado pelo **nível de carreira mais
+caro** cadastrado para aquele procedimento *(desde a 0.527.0, na negociação e
+na venda direta)* — antes ele só via o valor do próprio procedimento, e um
+repasse cadastrado só por nível entrava como R$ 0,00. Com o dentista
+definido, vale o repasse dele. Na conclusão da sessão o repasse de verdade é o
+de quem fez; a margem é só a estimativa da venda. Se aparecer *"Não consegui ler os
 custos da unidade"*, a margem mostrada conta só o repasse — a real é menor.
 
 **O odontograma na apresentação e no aceite (desde a 0.338.0).**
