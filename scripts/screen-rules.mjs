@@ -80,7 +80,7 @@ export const ROUTE_FIXTURES = {
   "/assinaturas/pacotes/[id]": "signaturePackage",
   "/ppr/cartao/[beneficiaryId]": "pprBeneficiary",
   "/cancelamentos/[id]/termo": "cancellation",
-  "/documentos/[id]/imprimir": "clinicalDocument",
+  "/documentos/[codigo]/imprimir": "clinicalDocument",
   "/renegociacoes/[id]/acordo": "renegotiation",
   // OD4: o orçamento impresso é endereçado pela negociação.
   "/orcamentos/[id]": "negotiation",

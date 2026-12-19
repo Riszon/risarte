@@ -62,6 +62,43 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.526.0",
+    data: "2026-12-19",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5009, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: a franquia da COF à inauguração e os contratos com vigência",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Documentos ganhou a tela Franquia: cada candidato e franqueado tem um código FQ-, com a entrega da COF, o pré-contrato, o contrato, o 1º pagamento e os documentos dele. O sistema não aceita assinar nem receber antes de 10 dias da entrega da COF, como manda a lei da franquia.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A tela Implantação mostra cada unidade em 7 etapas (COF, contrato, ponto, licenças, equipe, Asaas e inauguração), medidas pelo que já está no sistema. Etapa que o sistema não mede pode ser dada como pronta, com o motivo à vista.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Contrato enviado em Documentos passou a ter vigência: início, fim, se renova sozinho (e o aviso prévio) e com quem é (um fornecedor do cadastro ou o nome da outra parte). Aditivo fica no histórico do contrato, encerrar ou rescindir pede o motivo, e a locação do ponto mostra a janela da ação renovatória. A tela Contratos reúne todos, com planilha.",
+        papeis: ["unit_manager", "franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "COF, contrato de franquia, pré-contrato, anexos, termo do Asaas e locação do ponto passaram a ser vistos só pelo franqueado e pela franqueadora (antes, toda a equipe da unidade via). O termo do Asaas aceito em Documentos preenche sozinho o registro na Central.",
+        papeis: ["unit_manager", "franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+    ],
+  },
+  {
     versao: "0.525.0",
     data: "2026-12-18",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5008, DOCUMENTOS_MIGRATION).

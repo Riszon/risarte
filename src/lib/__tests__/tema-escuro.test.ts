@@ -48,7 +48,7 @@ const ACEITO = /tema-ok:/;
 const PAPEL_BRANCO = [
   "app/renegociacoes/[id]/acordo/print-button.tsx",
   "app/cancelamentos/[id]/termo/print-button.tsx",
-  "app/documentos/[id]/imprimir/print-button.tsx",
+  "app/documentos/[codigo]/imprimir/print-button.tsx",
 ];
 
 function arquivosDaInterface(): string[] {

@@ -13,7 +13,7 @@ import { canViewDocumentos } from "@/lib/documentos/access";
 import { configuracaoDePessoas, poderesNaUnidade } from "@/lib/documentos/dados";
 import { DONO_ROTULO, PESO_ROTULO, prazoPorExtenso, type Dono } from "@/lib/documentos/regras";
 import { createClient } from "@/lib/supabase/server";
-import { Implantacao, ImplantacaoDosEquipamentos } from "./implantacao";
+import { Implantacao, ImplantacaoDaFranquia, ImplantacaoDosEquipamentos } from "./implantacao";
 import { Subcategorias } from "./subcategorias";
 
 export const metadata: Metadata = { title: "Tipos de documento" };
@@ -106,6 +106,17 @@ export default async function TiposPage({ searchParams }: { searchParams: Promis
           </CardHeader>
           <CardContent>
             <ImplantacaoDosEquipamentos contaDesde={cfg.dados.equipment_count_from ?? null} podeEditar={poderes.configurar} />
+          </CardContent>
+        </Card>
+      )}
+
+      {cfg.dados && "franchise_count_from" in cfg.dados && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Franquia: implantação</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ImplantacaoDaFranquia contaDesde={cfg.dados.franchise_count_from ?? null} podeEditar={poderes.configurar} />
           </CardContent>
         </Card>
       )}
