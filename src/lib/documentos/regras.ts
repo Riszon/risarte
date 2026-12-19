@@ -362,11 +362,31 @@ const MENSAGENS: Record<string, string> = {
   SAME_CLINIC: "Escolha outra unidade.",
   TYPE_NOT_FOR_EQUIPMENT: "Este documento não é pedido deste equipamento.",
   NOT_AN_EQUIPMENT_TYPE: "Só os tipos de equipamento têm \"vale para qual equipamento\".",
+  // Franquia e contratos (DOC6a, 5009). ALREADY_CLOSED antes de CLOSED: a
+  // busca é por pedaço do texto e o primeiro que casa vence.
+  COF_REQUIRED: "Registre primeiro a entrega da COF: sem ela não há pré-contrato, contrato nem pagamento.",
+  COF_NOT_PUBLISHED: "A COF da rede ainda não tem versão em vigor (envie o FRA-01 na franqueadora) para registrar a entrega.",
+  LEGACY_LOCKED: "\"Anterior ao sistema\" não volta atrás.",
+  ALREADY_LEGACY: "Este franqueado já está marcado como anterior ao sistema.",
+  ALREADY_CLOSED: "Este contrato já foi encerrado.",
+  CLOSED: "Este franqueado está encerrado.",
+  ALREADY_LINKED: "Este franqueado já está ligado a uma unidade.",
+  UNIT_NOT_FRANCHISED: "Só unidade franqueada recebe franqueado (unidade própria não tem contrato de franquia).",
+  UNIT_HAS_PROCESS: "Esta unidade já tem um franqueado em aberto.",
+  TYPE_NOT_FOR_FRANCHISE: "Este documento não é do franqueado.",
+  BAD_DOCUMENT: "CPF com 11 dígitos, CNPJ com 14.",
+  NOT_A_CONTRACT: "Só contrato se encerra.",
+  NO_CURRENT_VERSION: "Este contrato ainda não tem versão em vigor.",
+  BAD_STEP: "Etapa inválida.",
 };
 
 /** Traduz o código do banco; `null` quando não reconhece (nunca inventa). */
 export function mensagemDoBanco(erro: string | null | undefined): string | null {
   if (!erro) return null;
+  const conflito = /UNIT_HAS_DOCUMENT:([A-Z0-9, -]+)/.exec(erro);
+  if (conflito) {
+    return `A unidade já tem documento deste tipo enviado sem franqueado (${conflito[1].trim()}). Fale com quem cuida dos documentos da rede antes de ligar.`;
+  }
   for (const [codigo, texto] of Object.entries(MENSAGENS)) {
     if (erro.includes(codigo)) return texto;
   }

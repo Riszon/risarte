@@ -14,6 +14,15 @@ import {
   type MudancaDeUnidade,
   type NumerosDaUnidade,
 } from "./equipamentos";
+import {
+  etapaDoFranqueado,
+  situacaoDoContrato,
+  type CartaoDoFranqueado,
+  type ContratoDaBiblioteca,
+  type FranqueadoDaLista,
+  type ItemDoFranqueado,
+  type LinhaDaImplantacao,
+} from "./franquia";
 
 /**
  * LEITURAS DO MÓDULO DOCUMENTOS. Todas pela sessão da pessoa: o banco (5001, 5002)
@@ -527,4 +536,51 @@ export async function dossieDosEquipamentos(clinicId: string, orgao: Orgao): Pro
     file_size: l.file_size === null ? null : Number(l.file_size),
   }));
   return leitura(linhas, error, "dossiê dos equipamentos");
+}
+
+// ---------------------------------------------------------------------------
+// FRANQUIA E CONTRATOS (DOC6a, 5009)
+// ---------------------------------------------------------------------------
+
+export async function listaDeFranqueados(): Promise<Leitura<FranqueadoDaLista[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_franchise_list");
+  const linhas = ((data ?? []) as (FranqueadoDaLista & { stage: string })[]).map((l) => ({ ...l, stage: etapaDoFranqueado(l.stage) }));
+  return leitura(linhas, error, "franqueados");
+}
+
+export async function cartaoDoFranqueado(codigo: string): Promise<Leitura<CartaoDoFranqueado | null>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_franchise_card", { p_code: codigo });
+  const c = ((data ?? []) as (CartaoDoFranqueado & { stage: string })[])[0] ?? null;
+  return leitura(c ? { ...c, stage: etapaDoFranqueado(c.stage) } : null, error, "franqueado");
+}
+
+export async function itensDoFranqueado(id: string): Promise<Leitura<ItemDoFranqueado[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_franchise_items", { p_id: id });
+  const itens = ((data ?? []) as (ItemDoFranqueado & { situacao: string })[]).map((i) => ({ ...i, situacao: situacaoDoContrato(i.situacao) }));
+  return leitura(itens, error, "documentos do franqueado");
+}
+
+export async function implantacao(clinicId: string | null): Promise<Leitura<LinhaDaImplantacao[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_implantation", { p_clinic_id: clinicId });
+  return leitura((data ?? []) as LinhaDaImplantacao[], error, "implantação");
+}
+
+export async function bibliotecaDeContratos(clinicId: string | null): Promise<Leitura<ContratoDaBiblioteca[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_contracts_list", { p_clinic_id: clinicId });
+  const linhas = ((data ?? []) as (ContratoDaBiblioteca & { situacao: string })[]).map((l) => ({ ...l, situacao: situacaoDoContrato(l.situacao) }));
+  return leitura(linhas, error, "contratos");
+}
+
+/** O FRA-09 em vigor da unidade, para o atalho da Central (J10). */
+export async function termoDoAsaasNoModulo(clinicId: string): Promise<{ codigo: string; versao: number; emissao: string | null } | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_central_term_document", { p_clinic_id: clinicId });
+  if (error) return null;
+  const d = ((data ?? []) as { document_code: string; version_no: number; issued_on: string | null }[])[0];
+  return d ? { codigo: d.document_code, versao: d.version_no, emissao: d.issued_on } : null;
 }

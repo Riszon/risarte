@@ -420,7 +420,18 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–18/12/2026 (módulo Documentos, DOC0 a DOC5b) — sessão na nuvem (core 0.525.0; Documentos 0.7.0, migrações 5000 a 5008; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–19/12/2026 (módulo Documentos, DOC0 a DOC6a) — sessão na nuvem (core 0.526.0; Documentos 0.8.0, migrações 5000 a 5009; branch `claude/beautiful-thompson-7gp8zd`)**
+
+- 🟡 **DOC6a (franquia e contratos firmados) no branch** (plano
+  `docs/documentos/DOC6-PLANO.md`, J1–J14 aprovados em 19/12/2026; bloco DOC6a
+  no `docs/documentos/ESTADO.md`; core 0.526.0, Documentos 0.8.0, migração
+  **5009**). ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_settings_get`,
+  `doc_daily_run` ou `_doc_owner_fits`, partir da 5009.** ⚠️ **A trava dos 10
+  dias da COF é do gatilho** (`_doc_franchise_guard`). ⚠️ Unidade própria não
+  recebe documento do franqueado (filtro de `ownership` no checklist).
+  ⚠️ `acao.documentos.franquia` nasce sem papel. Ensaio 59/59, desfeito; ✅
+  5009 no TREINO. ⏳ Falta a produção, o PR e o teste na tela. Depois: DOC6b
+  (modelos e ZapSign).
 
 - ✅ **DOC5b (equipamentos, SAN-04 pela leitura, painéis e dossiê) no
   `main`** (PR #27) (plano `docs/documentos/DOC5b-PLANO.md`, I1–I9 aprovados em

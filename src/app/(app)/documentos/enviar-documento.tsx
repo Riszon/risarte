@@ -26,7 +26,7 @@ import {
   type TipoDeValidade,
 } from "@/lib/documentos/regras";
 import { formatIsoDateBr } from "@/lib/dates";
-import { prepararEnvio, prepararEnvioDaPessoa, prepararEnvioDoEquipamento, registrarVersao } from "./actions";
+import { prepararEnvio, prepararEnvioDaPessoa, prepararEnvioDoEquipamento, prepararEnvioDoFranqueado, registrarVersao } from "./actions";
 
 const BUCKET = "documentos";
 
@@ -58,6 +58,9 @@ export function EnviarDocumento({
   staffId = null,
   equipmentId = null,
   quemConfere = "da franqueadora",
+  franchiseId = null,
+  contrato = false,
+  fornecedores = [],
 }: {
   clinicId: string;
   typeId: string;
@@ -80,6 +83,12 @@ export function EnviarDocumento({
   equipmentId?: string | null;
   /** Quem confere, por extenso ("da franqueadora", "de quem cuida da equipe"). */
   quemConfere?: string;
+  /** Documento do FRANQUEADO (DOC6a): o processo `FQ-`. O banco decide onde o documento fica. */
+  franchiseId?: string | null;
+  /** Contrato (DOC6a): pede início, renovação, aviso prévio, aditivo e contraparte. */
+  contrato?: boolean;
+  /** Os fornecedores do cadastro do Financeiro, para a contraparte (J13). */
+  fornecedores?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [aberto, setAberto] = useState(false);
@@ -91,6 +100,12 @@ export function EnviarDocumento({
   const [numero, setNumero] = useState("");
   const [orgao, setOrgao] = useState("");
   const [nota, setNota] = useState("");
+  const [inicio, setInicio] = useState("");
+  const [renova, setRenova] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const [aditivo, setAditivo] = useState(false);
+  const [fornecedorId, setFornecedorId] = useState("");
+  const [contraparte, setContraparte] = useState("");
 
   const previa = validadeDoEnvio({
     tipo: validade,
@@ -108,6 +123,12 @@ export function EnviarDocumento({
     setNumero("");
     setOrgao("");
     setNota("");
+    setInicio("");
+    setRenova(false);
+    setAviso("");
+    setAditivo(false);
+    setFornecedorId("");
+    setContraparte("");
   }
 
   function enviar() {
@@ -123,7 +144,9 @@ export function EnviarDocumento({
 
     iniciar(async () => {
       const dados = arquivo ? { tipo: arquivo.type, tamanho: arquivo.size } : null;
-      const prep = equipmentId
+      const prep = franchiseId
+        ? await prepararEnvioDoFranqueado({ franchiseId, typeId, arquivo: dados })
+        : equipmentId
         ? await prepararEnvioDoEquipamento({ equipmentId, typeId, arquivo: dados })
         : staffId
           ? await prepararEnvioDaPessoa({ staffId, typeId, arquivo: dados })
@@ -149,6 +172,16 @@ export function EnviarDocumento({
         numero: numero || null,
         orgao: orgao || null,
         nota: nota || null,
+        contrato: contrato
+          ? {
+              inicio: inicio || null,
+              renovaSozinho: renova,
+              avisoPrevioDias: renova && aviso.trim() ? Number(aviso) : null,
+              aditivo,
+              fornecedorId: fornecedorId || null,
+              contraparteNome: fornecedorId ? null : contraparte || null,
+            }
+          : null,
       });
       if (!r.ok) return void toast.error(r.error);
       toast.success(`Documento enviado${r.codigo ? ` (${r.codigo})` : ""}.`);
@@ -216,7 +249,9 @@ export function EnviarDocumento({
               {validade !== "sem_validade" && (
                 <div className="grid gap-1.5">
                   <Label htmlFor="doc-validade">
-                    Validade {validade === "informada" ? "(obrigatória)" : validade === "prazo_padrao" ? "(se estiver escrita)" : "(se houver)"}
+                    {contrato
+                      ? "Fim da vigência (vazio = prazo indeterminado)"
+                      : `Validade ${validade === "informada" ? "(obrigatória)" : validade === "prazo_padrao" ? "(se estiver escrita)" : "(se houver)"}`}
                   </Label>
                   <Input id="doc-validade" type="date" value={validadeInformada} onChange={(e) => setValidadeInformada(e.target.value)} />
                 </div>
@@ -230,6 +265,63 @@ export function EnviarDocumento({
                 <Input id="doc-orgao" value={orgao} onChange={(e) => setOrgao(e.target.value)} />
               </div>
             </div>
+            {contrato && (
+              <fieldset className="grid gap-3 rounded-lg border p-3">
+                <legend className="px-1 text-xs font-medium text-muted-foreground">Contrato</legend>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="doc-inicio">Início da vigência</Label>
+                    <Input id="doc-inicio" type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="doc-aviso">Aviso prévio (dias)</Label>
+                    <Input
+                      id="doc-aviso"
+                      inputMode="numeric"
+                      disabled={!renova}
+                      value={aviso}
+                      onChange={(e) => setAviso(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    />
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={renova} onChange={(e) => setRenova(e.target.checked)} />
+                  Renova sozinho no fim do período (não vence; o sistema avisa antes do prazo para não renovar)
+                </label>
+                {versaoAtual ? (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={aditivo} onChange={(e) => setAditivo(e.target.checked)} />
+                    É um aditivo (o contrato principal fica no histórico)
+                  </label>
+                ) : null}
+                {!franchiseId && (
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="doc-fornecedor">Com quem é o contrato</Label>
+                    <select
+                      id="doc-fornecedor"
+                      className="rounded-lg border border-input bg-background px-2.5 py-1.5 text-sm"
+                      value={fornecedorId}
+                      onChange={(e) => setFornecedorId(e.target.value)}
+                    >
+                      <option value="">Outro (escrever o nome)</option>
+                      {fornecedores.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.name}
+                        </option>
+                      ))}
+                    </select>
+                    {!fornecedorId && (
+                      <Input
+                        aria-label="Nome da outra parte"
+                        placeholder="Nome da outra parte (locador, prestador)"
+                        value={contraparte}
+                        onChange={(e) => setContraparte(e.target.value)}
+                      />
+                    )}
+                  </div>
+                )}
+              </fieldset>
+            )}
             <div className="grid gap-1.5">
               <Label htmlFor="doc-nota">O que mudou (opcional)</Label>
               <Input id="doc-nota" value={nota} onChange={(e) => setNota(e.target.value)} />

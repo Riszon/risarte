@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { salvarConfiguracaoDeEquipamentos, salvarConfiguracaoDePessoas } from "../actions";
+import { salvarConfiguracaoDaFranquia, salvarConfiguracaoDeEquipamentos, salvarConfiguracaoDePessoas } from "../actions";
 
 /**
  * DOCUMENTOS DA EQUIPE: A IMPLANTAÇÃO (DOC5a, H9 e D2). Duas chaves da rede:
@@ -92,6 +92,48 @@ export function ImplantacaoDosEquipamentos({ contaDesde, podeEditar }: { contaDe
             onClick={() =>
               iniciar(async () => {
                 const r = await salvarConfiguracaoDeEquipamentos(data || null);
+                if (!r.ok) return void toast.error(r.error);
+                toast.success("Configuração salva.");
+                router.refresh();
+              })
+            }
+          >
+            {pendente ? "Salvando…" : "Salvar"}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A data de início dos documentos do franqueado (DOC6a, J11): antes dela,
+ * COF, contrato de franquia e anexos aparecem como "em implantação" e não
+ * derrubam a nota da unidade franqueada.
+ */
+export function ImplantacaoDaFranquia({ contaDesde, podeEditar }: { contaDesde: string | null; podeEditar: boolean }) {
+  const router = useRouter();
+  const [data, setData] = useState(contaDesde ?? "");
+  const [pendente, iniciar] = useTransition();
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="text-muted-foreground">
+        Os documentos do franqueado (recibo da COF, pré-contrato, contrato de franquia, anexo de proteção de dados, termo do Asaas e
+        confidencialidade) aparecem no checklist das unidades franqueadas. Enquanto a data abaixo estiver em branco ou no futuro, eles
+        ficam <strong>em implantação</strong> e não derrubam a nota.
+      </p>
+      <div className="flex flex-wrap items-end gap-4">
+        <label className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Contam na nota a partir de</span>
+          <Input type="date" className="w-44" disabled={!podeEditar || pendente} value={data} onChange={(e) => setData(e.target.value)} />
+        </label>
+        {podeEditar && (
+          <Button
+            size="sm"
+            disabled={data === (contaDesde ?? "") || pendente}
+            onClick={() =>
+              iniciar(async () => {
+                const r = await salvarConfiguracaoDaFranquia(data || null);
                 if (!r.ok) return void toast.error(r.error);
                 toast.success("Configuração salva.");
                 router.refresh();

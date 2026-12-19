@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,13 +7,23 @@ import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
 import { logAudit } from "@/lib/audit";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
-import { canViewDocumentos } from "@/lib/documentos/access";
-import { candidatosAResponsavel, checklist, poderesNaUnidade, type ItemDoChecklist } from "@/lib/documentos/dados";
+import { canManageFranchise, canViewDocumentos } from "@/lib/documentos/access";
+import {
+  bibliotecaDeContratos,
+  candidatosAResponsavel,
+  checklist,
+  listaDeFranqueados,
+  poderesNaUnidade,
+  type ItemDoChecklist,
+} from "@/lib/documentos/dados";
+import { CONTRAPARTE_ROTULO, SITUACAO_DO_CONTRATO_ROTULO, lerContrato, textoDaVigencia } from "@/lib/documentos/franquia";
+import { fornecedoresDaUnidade } from "@/lib/fornecedores-db";
 import { CERTEZA_ROTULO, PESO_ROTULO, SITUACAO_ROTULO, SITUACAO_TOM, SIGILO_ROTULO, type Sigilo } from "@/lib/documentos/regras";
 import { createClient } from "@/lib/supabase/server";
 import { AbrirArquivo } from "../abrir-arquivo";
 import { ConferirVersao } from "../conferencia";
 import { EnviarDocumento } from "../enviar-documento";
+import { EncerrarContrato } from "../contratos/encerrar";
 import { AbrirProtocolo, AnexarProtocolo } from "../protocolo";
 import { DefinirResponsavel } from "../responsavel";
 
@@ -32,6 +43,8 @@ const EVENTO: Record<string, string> = {
   protocolo_concluido: "Protocolo encerrado: o documento renovado chegou",
   protocolo_caducou: "Protocolo caducou (90 dias)",
   responsavel_definido: "Responsável pelos avisos",
+  contrato_encerrado: "Contrato encerrado",
+  contrato_rescindido: "Contrato rescindido",
 };
 
 type Conferencia = { version_id: string; decision: "aceita" | "devolvida"; note: string | null; reviewed_by: string | null; reviewed_at: string };
@@ -50,6 +63,7 @@ type Doc = {
     name: string;
     secrecy: Sigilo;
     criticality: 1 | 3 | 5;
+    family: string;
     legal_basis: string | null;
     how_to: string | null;
     validity_note: string | null;
@@ -73,6 +87,7 @@ type Versao = {
   change_note: string | null;
   created_at: string;
   created_by: string | null;
+  extra?: unknown;
 };
 
 type Evento = { id: string; kind: string; note: string | null; actor: string | null; at: string };
@@ -88,7 +103,7 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
   const { data: doc } = await supabase
     .from("doc_documents")
     .select(
-      "id, code, clinic_id, type_id, current_version_id, created_at, clinics ( name ), doc_types ( code, name, secrecy, criticality, legal_basis, how_to, validity_note, certainty, requires_file )",
+      "id, code, clinic_id, type_id, current_version_id, created_at, clinics ( name ), doc_types ( code, name, secrecy, criticality, family, legal_basis, how_to, validity_note, certainty, requires_file )",
     )
     .eq("code", codigo)
     .maybeSingle<Doc>();
@@ -113,7 +128,19 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
     .eq("id", doc.id)
     .maybeSingle<{ equipment_id: string | null; doc_equipment: { code: string; name: string } | null }>();
   const equipamento = doEquipamento?.equipment_id ? (doEquipamento.doc_equipment ?? { code: "", name: "equipamento" }) : null;
-  const deSujeito = Boolean(staffId || equipamento);
+  // DOC6a (5009): documento do FRANQUEADO. Enquanto o candidato não tem
+  // unidade, ele fica na franqueadora, fora do checklist (o envio é pela
+  // ficha do franqueado).
+  const { data: daFranquia } = await supabase
+    .from("doc_documents")
+    .select("franchise_id, subject_key")
+    .eq("id", doc.id)
+    .maybeSingle<{ franchise_id: string | null; subject_key: string | null }>();
+  const noProcesso = Boolean(daFranquia?.subject_key?.startsWith("franchise:"));
+  const franqueado = daFranquia?.franchise_id
+    ? ((await listaDeFranqueados()).dados.find((f) => f.id === daFranquia.franchise_id) ?? null)
+    : null;
+  const deSujeito = Boolean(staffId || equipamento || noProcesso);
 
   const [versoes, eventos, lista, conferencias, protocolos] = await Promise.all([
     supabase
@@ -168,6 +195,14 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
     item?.can_send ? candidatosAResponsavel(doc.clinic_id) : Promise.resolve([]),
   ]);
   const t = doc.doc_types;
+  const ehContrato = t.family === "contrato";
+  const [contratos, fornecedores] = await Promise.all([
+    ehContrato ? bibliotecaDeContratos(doc.clinic_id) : Promise.resolve(null),
+    ehContrato && item?.can_send ? fornecedoresDaUnidade(supabase, doc.clinic_id) : Promise.resolve([] as { id: string; name: string }[]),
+  ]);
+  const contrato = contratos?.dados.find((c) => c.document_id === doc.id) ?? null;
+  const podeEncerrar =
+    ehContrato && Boolean(doc.current_version_id) && !contrato?.closed_kind && (Boolean(item?.can_send) || (noProcesso && canManageFranchise(session)));
 
   await logAudit({ action: "view", entityType: "doc_document", entityId: doc.id, clinicId: doc.clinic_id });
 
@@ -179,19 +214,29 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
             ? `${doc.code} · documento de ${ficha?.full_name ?? "uma pessoa da equipe"}`
             : equipamento
               ? `${doc.code} · laudo de ${equipamento.code} ${equipamento.name} (${doc.clinics?.name ?? ""})`
-              : `${doc.code} · ${doc.clinics?.name ?? ""}`
+              : noProcesso
+                ? `${doc.code} · documento do franqueado ${franqueado?.code ?? ""}`
+                : `${doc.code} · ${doc.clinics?.name ?? ""}`
         }
         icone={FileText}
         titulo={t.name}
         descricao={`Tipo ${t.code}. Toda versão enviada fica guardada; nenhuma se apaga.${
-          staffId ? " Para enviar uma versão nova, use a tela Equipe." : equipamento ? " Para enviar uma versão nova, use a ficha do equipamento." : ""
+          staffId
+            ? " Para enviar uma versão nova, use a tela Equipe."
+            : equipamento
+              ? " Para enviar uma versão nova, use a ficha do equipamento."
+              : noProcesso
+                ? " Para enviar uma versão nova, use a ficha do franqueado."
+                : ""
         }`}
         voltar={
           staffId && ficha
             ? { href: `/documentos/equipe/${encodeURIComponent(ficha.code)}`, rotulo: "Documentos da pessoa" }
             : equipamento?.code
               ? { href: `/documentos/equipamentos/${equipamento.code}`, rotulo: "Equipamento" }
-              : { href: `/documentos?unidade=${doc.clinic_id}`, rotulo: "Documentos" }
+              : noProcesso && franqueado
+                ? { href: `/documentos/franquia/${franqueado.code}`, rotulo: "Franqueado" }
+                : { href: `/documentos?unidade=${doc.clinic_id}`, rotulo: "Documentos" }
         }
       >
         {item?.can_send && item.situacao !== "nao_se_aplica" && (
@@ -206,6 +251,9 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
             versaoAtual={item.version_no}
             proximaVersao={item.review_version_no ? item.review_version_no + 1 : null}
             conferencia={t.criticality === 5}
+            contrato={ehContrato}
+            fornecedores={fornecedores}
+            franchiseId={franqueado && !noProcesso ? franqueado.id : null}
             noCabecalho
           />
         )}
@@ -238,6 +286,9 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
                           <span className="ml-2 rounded bg-sky-100 px-1.5 text-xs text-sky-900 dark:bg-sky-500/20 dark:text-sky-200">em conferência</span>
                         ) : (
                           <span className="ml-2 text-xs text-muted-foreground">substituída</span>
+                        )}
+                        {ehContrato && lerContrato(v.extra).aditivo && (
+                          <span className="ml-2 rounded bg-violet-100 px-1.5 text-xs text-violet-900 dark:bg-violet-500/20 dark:text-violet-200">aditivo</span>
                         )}
                       </p>
                       {v.file_path && <AbrirArquivo versionId={v.id} />}
@@ -287,8 +338,38 @@ export default async function FichaDoDocumento({ params }: { params: Promise<{ c
                     ? "Documento de pessoa: a situação aparece na tela Equipe."
                     : equipamento
                       ? "Laudo de equipamento: a situação aparece na ficha do equipamento."
-                      : "Fora do checklist desta unidade."}</p>
+                      : noProcesso
+                        ? "Documento do franqueado, ainda sem unidade: a situação aparece na ficha do franqueado."
+                        : "Fora do checklist desta unidade."}</p>
               )}
+              {franqueado && (
+                <p>
+                  Franqueado:{" "}
+                  <Link href={`/documentos/franquia/${franqueado.code}`} className="font-mono text-primary hover:underline">
+                    {franqueado.code}
+                  </Link>
+                </p>
+              )}
+              {contrato && (
+                <div className="space-y-1 rounded-md border p-2">
+                  <p className="text-xs font-medium">Contrato · {SITUACAO_DO_CONTRATO_ROTULO[contrato.situacao]}</p>
+                  <p>Vigência: {textoDaVigencia(contrato, formatIsoDateBr)}</p>
+                  {contrato.counterpart && (
+                    <p>
+                      Com: {contrato.counterpart}
+                      {contrato.counterpart_kind ? ` (${CONTRAPARTE_ROTULO[contrato.counterpart_kind] ?? contrato.counterpart_kind})` : ""}
+                    </p>
+                  )}
+                  {contrato.auto_renew && contrato.notice_days != null && <p>Aviso prévio: {contrato.notice_days} dias.</p>}
+                  {contrato.aditivos > 0 && <p>{contrato.aditivos === 1 ? "1 aditivo" : `${contrato.aditivos} aditivos`} no histórico.</p>}
+                  {contrato.closed_kind && contrato.closed_on && (
+                    <p className="text-muted-foreground">
+                      {contrato.closed_kind === "rescindido" ? "Rescindido" : "Encerrado"} em {formatIsoDateBr(contrato.closed_on)}.
+                    </p>
+                  )}
+                </div>
+              )}
+              {podeEncerrar && <EncerrarContrato documentId={doc.id} codigo={doc.code} hoje={todayInBrazil()} />}
               {item?.days_left != null && item.days_left >= 0 && (
                 <p>
                   Faltam {item.days_left} dia{item.days_left === 1 ? "" : "s"} para vencer.

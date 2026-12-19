@@ -59,3 +59,16 @@ export function canManageEquipment(session: SessionContext): boolean {
 export function canOpenEquipment(session: SessionContext): boolean {
   return canViewDocumentos(session) || canManageEquipment(session);
 }
+
+/**
+ * Franquia (DOC6a, 5009): franqueados, COF, datas e implantação. O banco
+ * confere de novo em `doc_franchise_*` e `doc_implantation*`.
+ */
+export function canManageFranchise(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.franquia");
+}
+
+/** A biblioteca de contratos: quem vê o módulo (o banco recorta pelo sigilo). */
+export function canViewContracts(session: SessionContext): boolean {
+  return canViewDocumentos(session) || canManageFranchise(session);
+}

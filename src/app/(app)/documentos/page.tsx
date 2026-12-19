@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpenCheck, CalendarClock, FolderCheck, Gauge, ListChecks, Network, PenLine, Settings2, Users, Wrench } from "lucide-react";
+import { BookOpenCheck, CalendarClock, FileSignature, FolderCheck, Gauge, Handshake, ListChecks, Network, PenLine, Settings2, Users, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -9,13 +9,22 @@ import { CampoDeBusca } from "@/components/campo-de-busca";
 import { FilterForm } from "@/components/filter-form";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
-import { canEditNormativos, canSeePeopleDocs, canViewDocumentos, canViewDocumentosRede } from "@/lib/documentos/access";
+import {
+  canEditNormativos,
+  canManageFranchise,
+  canSeePeopleDocs,
+  canViewContracts,
+  canViewDocumentos,
+  canViewDocumentosRede,
+} from "@/lib/documentos/access";
+import { fornecedoresDaUnidade } from "@/lib/fornecedores-db";
 import {
   candidatosAResponsavel,
   checklist,
   contagemPorTipo,
   escolherUnidade,
   filaDeConferencia,
+  listaDeFranqueados,
   poderesNaUnidade,
   unidadesVisiveis,
   type ItemDoChecklist,
@@ -93,7 +102,7 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
   const unidade = escolherUnidade(unidades, sp.unidade, session.activeClinic?.id);
   const supabase = await createClient();
 
-  const [lista, poderes, tipos, pedidos, achados, fila, candidatos, porTipo] = await Promise.all([
+  const [lista, poderes, tipos, pedidos, achados, fila, candidatos, porTipo, fornecedores, franqueados] = await Promise.all([
     unidade ? checklist(unidade.id) : Promise.resolve({ itens: [] as ItemDoChecklist[], erro: false }),
     poderesNaUnidade(unidade?.id ?? null),
     supabase.from("doc_types").select("id, requires_file, owner_kind").returns<{ id: string; requires_file: boolean; owner_kind: string }[]>(),
@@ -110,7 +119,12 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
     filaDeConferencia(),
     unidade ? candidatosAResponsavel(unidade.id) : Promise.resolve([]),
     unidade ? contagemPorTipo(unidade.id) : Promise.resolve(null),
+    // DOC6a: a contraparte do contrato (J13) e o franqueado da unidade.
+    unidade ? fornecedoresDaUnidade(supabase, unidade.id) : Promise.resolve([] as { id: string; name: string }[]),
+    unidade?.type === "franchise_unit" ? listaDeFranqueados() : Promise.resolve(null),
   ]);
+  const franqueadoDaUnidade =
+    (franqueados?.dados ?? []).find((f) => f.clinic_id === unidade?.id && f.stage !== "encerrado")?.id ?? null;
 
   const exigeArquivo = new Map((tipos.data ?? []).map((t) => [t.id, t.requires_file]));
   // DOC5a: a linha de PESSOA traz só a contagem; quem envia é a tela Equipe.
@@ -177,6 +191,16 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
           {unidade && (
             <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/equipamentos${qs(unidade.id)}`} />}>
               <Wrench className="size-4" /> Equipamentos
+            </Button>
+          )}
+          {canViewContracts(session) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href={`/documentos/contratos${unidade ? qs(unidade.id) : ""}`} />}>
+              <FileSignature className="size-4" /> Contratos
+            </Button>
+          )}
+          {canManageFranchise(session) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/franquia" />}>
+              <Handshake className="size-4" /> Franquia
             </Button>
           )}
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/leitura" />}>
@@ -479,6 +503,9 @@ export default async function DocumentosPage({ searchParams }: { searchParams: P
                               versaoAtual={i.version_no}
                               proximaVersao={i.review_version_no ? i.review_version_no + 1 : null}
                               conferencia={i.criticality === 5}
+                              contrato={i.family === "contrato"}
+                              fornecedores={fornecedores}
+                              franchiseId={i.type_code.startsWith("FRA-") ? franqueadoDaUnidade : null}
                               compacto
                             />
                           )}

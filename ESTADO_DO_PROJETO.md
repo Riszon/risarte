@@ -70,6 +70,17 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
 
+> ## 🧭 0.526.0 — DOCUMENTOS, DOC6a: FRANQUIA E CONTRATOS FIRMADOS (19/12/2026; migração 5009; Documentos 0.8.0)
+>
+> Franqueado `FQ-` da COF à inauguração, com a **trava dos 10 dias da lei da
+> franquia no banco** (`_doc_franchise_guard`); contratos com vigência,
+> aditivo, renovação automática e encerramento; a janela da ação renovatória
+> da locação; a implantação em 7 etapas; o FRA-09 aceito preenche o termo da
+> Central. ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_settings_get`,
+> `doc_daily_run` ou `_doc_owner_fits`, partir da 5009.** ⚠️ O sigilo dos FRA
+> mudou para Restrito (a equipe da unidade deixa de ver COF, contrato e
+> locação). Detalhe no `docs/documentos/ESTADO.md` (bloco DOC6a); manual 13l.
+
 > ## 🧭 AP238 — O SERVIDOR LOCAL VOLTOU A SUBIR (19/12/2026; sem versão nova, sem migração; correção invisível à equipe)
 >
 > `src/app/documentos/[id]` (impressão clínica) e `src/app/(app)/documentos/[codigo]`

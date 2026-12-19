@@ -4,6 +4,66 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC6a — franquia e contratos firmados (Documentos 0.8.0, core 0.526.0, migração 5009)
+
+Plano `DOC6-PLANO.md` (J1 a J14, aprovados pelo dono em 19/12/2026). Absorve a
+primeira metade do AP184. A DOC6b (modelos com versão e envio pela ZapSign ao
+franqueado e ao parceiro) vem depois, com plano curto próprio.
+
+### O que existe
+
+- **Franqueado `FQ-`** (`doc_franchise_processes`): pessoa ou empresa,
+  franqueadora de origem, unidade ligada, datas da franquia, "anterior ao
+  sistema" e encerramento. Tela **Documentos → Franquia** (lista e ficha). A
+  etapa anda pelos fatos (`_doc_franchise_stage`).
+- **A trava dos 10 dias no banco** (`_doc_franchise_guard`, gatilho
+  `before insert or update`): pré-contrato, contrato e 1º pagamento só a
+  partir de COF + 10 dias corridos (`COF_10_DAYS:data`); sem COF, nenhuma
+  (`COF_REQUIRED`); "anterior ao sistema" sem trava e sem volta
+  (`LEGACY_LOCKED`). A entrega grava a versão da COF em vigor
+  (`_doc_cof_current`; o FRA-01 da franqueadora).
+- **Documentos do franqueado** (FRA-02, 03, 04, 08, 09, 11): antes da unidade
+  ficam na franqueadora com `subject_key = 'franchise:<id>'` e
+  `doc_documents.franchise_id`; ligados (`doc_franchise_link_unit`, só unidade
+  franqueada, um processo aberto por unidade) passam à unidade com `subject_key`
+  nulo e entram no checklist; encerrados, voltam a ser do processo.
+- **Contratos com vigência** no `extra` da versão (`inicio`,
+  `renovacao_automatica`, `aviso_previo_dias`, `aditivo`, `contraparte_tipo`,
+  `contraparte_id` = fornecedor do Financeiro, `contraparte_nome`); o fim é a
+  `valid_until`. Encerrar/rescindir em `doc_contract_closures` (imutável). O
+  formulário de envio pede esses campos quando o tipo é contrato.
+- **Biblioteca** `doc_contracts_list` (tela **Documentos → Contratos** e
+  planilha), recortada pelo sigilo de quem vê.
+- **Implantação** `doc_implantation` (7 etapas medidas) e
+  `doc_implantation_marks` (pronta à mão, com motivo).
+- **Central:** o FRA-09 que passa a valer na unidade preenche o termo da conta
+  Asaas (`_doc_fra09_to_central`, gatilho em `doc_documents`); a Central mostra
+  o atalho (`doc_central_term_document`).
+
+### ⚠️ Regras para quem mexer
+
+- **Ao recriar `_doc_checklist_raw`, `doc_settings_get`, `doc_daily_run` ou
+  `_doc_owner_fits`, partir da 5009.**
+- **Unidade própria não recebe documento do franqueado:** o filtro
+  `v_ownership = 'franchised'` mora no checklist (o `_doc_owner_fits` não sabe
+  a `ownership`).
+- **A trava dos 10 dias é do gatilho**, não das funções: vale para qualquer
+  gravação. O espelho da tela é `dataMaisCedo` (régua).
+- **Contrato que renova sozinho não vence** (situação `em_dia` no checklist);
+  quem avisa é `_doc_contracts_daily`.
+- **O gatilho da Central não recria função do Asaas** e nunca derruba a
+  gravação do documento (erro vira aviso no log).
+- A permissão `acao.documentos.franquia` nasce sem papel (J12).
+
+### Provas
+
+- Ensaio no treino em transação desfeita, **59/59**; a migração quebrada em 3
+  pontos (a trava, a unidade própria, o gatilho da Central) reprova 6.
+  Aplicada no treino e repetida (idempotente): 3 · 9 · [425, 365, 180] · true
+  · 1 · true · false.
+- Régua `documentos-doc6a.test.ts` (25), provada com 5 quebras.
+- ⏳ Falta a 5009 na produção, o PR e o teste na tela do treino.
+
 ## Correção — o servidor local não subia: conflito de rota em /documentos (sem versão nova, sem migração; AP238)
 
 Relato da sessão do Asaas (18/12/2026). `src/app/documentos/[id]` (a impressão
