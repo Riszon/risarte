@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AlertTriangle, CheckCircle2, CircleDashed } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import {
 } from "@/lib/central/central";
 import { carregarTarifas, producaoLigada, type ContaDaCentral, type TarifaDaCentral } from "@/lib/central/dados";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
+import { termoDoAsaasNoModulo } from "@/lib/documentos/dados";
 import { formatBRL } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import { BotaoDeAcao, ChaveForm, DesativarForm, TermoForm } from "./conta-client";
@@ -37,6 +39,9 @@ export async function ContaETarifas({
 }) {
   const admin = session.isAdminMaster;
   const producao = admin ? await producaoLigada(supabase) : false;
+  // DOC6a (5009): o termo assinado mora no módulo Documentos (FRA-09); aceito
+  // lá, ele preenche o registro abaixo sozinho. Aqui só o atalho.
+  const termoNoModulo = conta && conta.ownerType === "unit" ? await termoDoAsaasNoModulo(clinicId) : null;
 
   if (!conta) {
     return (
@@ -101,6 +106,20 @@ export async function ContaETarifas({
           {ehUnidade && (
             <section className="space-y-2">
               <h3 className="font-medium">Termo de autorização do franqueado</h3>
+              {termoNoModulo ? (
+                <p className="text-muted-foreground">
+                  Documento no módulo Documentos:{" "}
+                  <Link href={`/documentos/${termoNoModulo.codigo}`} className="font-mono text-primary hover:underline">
+                    {termoNoModulo.codigo}
+                  </Link>{" "}
+                  (versão {termoNoModulo.versao}).
+                </p>
+              ) : (
+                <p className="text-muted-foreground">
+                  O termo assinado se envia em Documentos, no checklist da unidade (FRA-09). Aceito lá, o registro abaixo se
+                  preenche sozinho.
+                </p>
+              )}
               {conta.termRegisteredAt ? (
                 <p className="text-muted-foreground">
                   Assinado em {formatIsoDateBr(conta.termSignedOn)} por {conta.termSignedByName}. Registrado em{" "}

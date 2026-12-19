@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { logAudit } from "@/lib/audit";
 import { getSessionContext } from "@/lib/auth";
 import { caminhoDoArquivo, mensagemDoBanco, recusaDoArquivo } from "@/lib/documentos/regras";
+import { extraDoContrato, type DadosDoContrato } from "@/lib/documentos/franquia";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -78,9 +79,17 @@ export async function registrarVersao(input: {
   numero: string | null;
   orgao: string | null;
   nota: string | null;
+  /** Contrato (DOC6a): início, renovação, aviso prévio, aditivo e contraparte. O fim é a validade. */
+  contrato?: DadosDoContrato | null;
 }): Promise<Resultado<{ codigo: string | null }>> {
   await getSessionContext();
   if (!UUID.test(input.documentId)) return { ok: false, error: "Pedido inválido." };
+  let extra: Record<string, string | number | boolean> = {};
+  if (input.contrato) {
+    const c = extraDoContrato(input.contrato, data(input.validade));
+    if (!c.ok) return { ok: false, error: c.erro };
+    extra = c.extra;
+  }
   const supabase = await createClient();
   const { data: versao, error } = await supabase.rpc("doc_register_version", {
     p_document_id: input.documentId,
@@ -93,7 +102,7 @@ export async function registrarVersao(input: {
     p_valid_until: data(input.validade),
     p_number: texto(input.numero, 80),
     p_issuer: texto(input.orgao, 120),
-    p_extra: {},
+    p_extra: extra,
     p_change_note: texto(input.nota),
   });
   if (error || !versao) return erro(error, "Não foi possível registrar a versão.");
@@ -688,6 +697,80 @@ export async function salvarConfiguracaoDeEquipamentos(contaDesde: string | null
   const supabase = await createClient();
   const { error } = await supabase.rpc("doc_save_equipment_settings", { p_count_from: contaDesde });
   if (error) return erro(error, "Não foi possível salvar a configuração.");
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// FRANQUIA E CONTRATOS (DOC6a, 5009)
+// ---------------------------------------------------------------------------
+
+/** Envio de um documento do franqueado: na unidade ligada, ou na franqueadora. */
+export async function prepararEnvioDoFranqueado(input: {
+  franchiseId: string;
+  typeId: string;
+  arquivo: { tipo: string; tamanho: number } | null;
+}): Promise<Resultado<{ documentId: string; path: string | null; token: string | null }>> {
+  await getSessionContext();
+  if (!UUID.test(input.franchiseId) || !UUID.test(input.typeId)) return { ok: false, error: "Pedido inválido." };
+  if (input.arquivo) {
+    const recusa = recusaDoArquivo({ size: input.arquivo.tamanho, type: input.arquivo.tipo });
+    if (recusa) return { ok: false, error: recusa };
+  }
+  const supabase = await createClient();
+  const { data: documentId, error } = await supabase.rpc("doc_franchise_prepare_upload", {
+    p_id: input.franchiseId,
+    p_type_id: input.typeId,
+  });
+  if (error || !documentId) return erro(error, "Não foi possível preparar o envio.");
+  if (!input.arquivo) return { ok: true, documentId: documentId as string, path: null, token: null };
+
+  const { data: doc } = await supabase
+    .from("doc_documents")
+    .select("clinic_id")
+    .eq("id", documentId as string)
+    .maybeSingle<{ clinic_id: string }>();
+  if (!doc?.clinic_id) return { ok: false, error: "Não foi possível preparar o envio do arquivo." };
+  const path = caminhoDoArquivo(doc.clinic_id, documentId as string, randomUUID(), input.arquivo.tipo);
+  const { data: assinado, error: e2 } = await createAdminClient().storage.from(BUCKET).createSignedUploadUrl(path);
+  if (e2 || !assinado?.token) {
+    console.error("documentos: upload url failed:", e2?.message);
+    return { ok: false, error: "Não foi possível preparar o envio do arquivo. Tente de novo em instantes." };
+  }
+  return { ok: true, documentId: documentId as string, path, token: assinado.token };
+}
+
+/** Encerrar ou rescindir a versão em vigor de um contrato (J7). */
+export async function encerrarContrato(
+  documentId: string,
+  tipo: "encerrado" | "rescindido",
+  dataDoFim: string,
+  motivo: string,
+): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(documentId) || !DATA.test(dataDoFim) || !["encerrado", "rescindido"].includes(tipo)) {
+    return { ok: false, error: "Pedido inválido." };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_contract_close", {
+    p_document_id: documentId,
+    p_kind: tipo,
+    p_on: dataDoFim,
+    p_reason: texto(motivo),
+  });
+  if (error) return erro(error, "Não foi possível encerrar o contrato.");
+  await logAudit({ action: "update", entityType: "doc_contract", entityId: documentId, details: { encerramento: tipo } });
+  revalidatePath("/documentos", "layout");
+  return { ok: true };
+}
+
+/** A data de início da contagem dos documentos do franqueado (J11). */
+export async function salvarConfiguracaoDaFranquia(dataDeInicio: string | null): Promise<Resultado> {
+  await getSessionContext();
+  if (dataDeInicio !== null && !DATA.test(dataDeInicio)) return { ok: false, error: "Data inválida." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_save_franchise_settings", { p_count_from: dataDeInicio });
+  if (error) return erro(error, "Não foi possível salvar a data.");
   revalidatePath("/documentos", "layout");
   return { ok: true };
 }

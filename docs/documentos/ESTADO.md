@@ -4,6 +4,102 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC6a — franquia e contratos firmados (Documentos 0.8.0, core 0.526.0, migração 5009)
+
+Plano `DOC6-PLANO.md` (J1 a J14, aprovados pelo dono em 19/12/2026). Absorve a
+primeira metade do AP184. A DOC6b (modelos com versão e envio pela ZapSign ao
+franqueado e ao parceiro) vem depois, com plano curto próprio.
+
+### O que existe
+
+- **Franqueado `FQ-`** (`doc_franchise_processes`): pessoa ou empresa,
+  franqueadora de origem, unidade ligada, datas da franquia, "anterior ao
+  sistema" e encerramento. Tela **Documentos → Franquia** (lista e ficha). A
+  etapa anda pelos fatos (`_doc_franchise_stage`).
+- **A trava dos 10 dias no banco** (`_doc_franchise_guard`, gatilho
+  `before insert or update`): pré-contrato, contrato e 1º pagamento só a
+  partir de COF + 10 dias corridos (`COF_10_DAYS:data`); sem COF, nenhuma
+  (`COF_REQUIRED`); "anterior ao sistema" sem trava e sem volta
+  (`LEGACY_LOCKED`). A entrega grava a versão da COF em vigor
+  (`_doc_cof_current`; o FRA-01 da franqueadora).
+- **Documentos do franqueado** (FRA-02, 03, 04, 08, 09, 11): antes da unidade
+  ficam na franqueadora com `subject_key = 'franchise:<id>'` e
+  `doc_documents.franchise_id`; ligados (`doc_franchise_link_unit`, só unidade
+  franqueada, um processo aberto por unidade) passam à unidade com `subject_key`
+  nulo e entram no checklist; encerrados, voltam a ser do processo.
+- **Contratos com vigência** no `extra` da versão (`inicio`,
+  `renovacao_automatica`, `aviso_previo_dias`, `aditivo`, `contraparte_tipo`,
+  `contraparte_id` = fornecedor do Financeiro, `contraparte_nome`); o fim é a
+  `valid_until`. Encerrar/rescindir em `doc_contract_closures` (imutável). O
+  formulário de envio pede esses campos quando o tipo é contrato.
+- **Biblioteca** `doc_contracts_list` (tela **Documentos → Contratos** e
+  planilha), recortada pelo sigilo de quem vê.
+- **Implantação** `doc_implantation` (7 etapas medidas) e
+  `doc_implantation_marks` (pronta à mão, com motivo).
+- **Central:** o FRA-09 que passa a valer na unidade preenche o termo da conta
+  Asaas (`_doc_fra09_to_central`, gatilho em `doc_documents`); a Central mostra
+  o atalho (`doc_central_term_document`).
+
+### ⚠️ Regras para quem mexer
+
+- **Ao recriar `_doc_checklist_raw`, `doc_settings_get`, `doc_daily_run` ou
+  `_doc_owner_fits`, partir da 5009.**
+- **Unidade própria não recebe documento do franqueado:** o filtro
+  `v_ownership = 'franchised'` mora no checklist (o `_doc_owner_fits` não sabe
+  a `ownership`).
+- **A trava dos 10 dias é do gatilho**, não das funções: vale para qualquer
+  gravação. O espelho da tela é `dataMaisCedo` (régua).
+- **Contrato que renova sozinho não vence** (situação `em_dia` no checklist);
+  quem avisa é `_doc_contracts_daily`.
+- **O gatilho da Central não recria função do Asaas** e nunca derruba a
+  gravação do documento (erro vira aviso no log).
+- A permissão `acao.documentos.franquia` nasce sem papel (J12).
+
+### Provas
+
+- Ensaio no treino em transação desfeita, **59/59**; a migração quebrada em 3
+  pontos (a trava, a unidade própria, o gatilho da Central) reprova 6.
+  Aplicada no treino e repetida (idempotente): 3 · 9 · [425, 365, 180] · true
+  · 1 · true · false.
+- Régua `documentos-doc6a.test.ts` (25), provada com 5 quebras.
+- ✅ 5009 na PRODUÇÃO (o dono, 19/12/2026, "resultado esperado": 3 · 9 ·
+  {425,365,180} · true · 1 · true · false). Conferido de fora: sem login
+  `doc_franchise_list`, `doc_franchise_card`, `doc_franchise_mark_legacy`,
+  `doc_contracts_list`, `doc_contract_close`, `doc_implantation`,
+  `doc_central_term_document` e a interna `_doc_contracts_daily` recusam com
+  "permission denied" (uma função inexistente, de controle, responde "não
+  encontrada"); as três tabelas novas não entregam nada.
+- ⏳ Falta o PR e o teste na tela do treino.
+
+## Correção — o servidor local não subia: conflito de rota em /documentos (sem versão nova, sem migração; AP238)
+
+Relato da sessão do Asaas (18/12/2026). `src/app/documentos/[id]` (a impressão
+dos documentos clínicos do prontuário, desde a 0.495.0) e
+`src/app/(app)/documentos/[codigo]` (a ficha deste módulo, desde a DOC1) caem
+no MESMO nível `/documentos/[…]`, porque o grupo `(app)` não entra no
+endereço. O Next exige o mesmo nome de parâmetro no mesmo nível: o `next dev`
+e o `next start` recusavam ("different slug names"), e desde 15/12/2026
+nenhuma sessão subia o servidor local. Build, tipos, testes e a Vercel
+passavam; a produção não foi afetada.
+
+- **Correção (opção A do relato):** a pasta da impressão virou
+  `src/app/documentos/[codigo]`; a página lê `codigo` como o id do documento
+  clínico. **O endereço `/documentos/<id>/imprimir` não muda** (os links do
+  prontuário continuam valendo).
+- **Régua nova** `rotas-dinamicas.test.ts` (vale para o sistema inteiro):
+  reprova dois nomes de parâmetro no mesmo nível da rota (ignorando grupos) e
+  duas páginas no mesmo endereço. Provada quebrando as duas vezes.
+- ⚠️ **Este módulo não cria `(app)/documentos/[codigo]/imprimir`**: colidiria
+  com a impressão clínica (a régua reprova).
+- **Provado na nuvem (19/12/2026):** com a pasta antiga, o `next dev` caiu
+  com a mesma mensagem do relato; com a correção subiu, `/login` deu 200 e
+  `/documentos`, a ficha e a impressão deram 307 para o login.
+- ⚠️ **No PC, a pasta `.next` velha ainda tem tipos apontando para `[id]`**:
+  se o `tsc` acusar `documentos/[id]/imprimir/page.js`, apagar `.next/types`
+  (é cache; o `next dev` refaz).
+- Achado de passagem: AP239 (o lint voltou a ter 10 avisos, em arquivos de
+  outras sessões; não mexi).
+
 ## DOC5b — equipamentos, SAN-04 pela leitura e painéis (Documentos 0.7.0, core 0.525.0, migração 5008)
 
 Plano `DOC5b-PLANO.md` (I1–I9 aprovados pelo dono em 18/12/2026, além de
@@ -80,7 +176,22 @@ H10–H13 do `DOC5-PLANO.md`).
 - ✅ 5008 aplicada no **TREINO** (18/12/2026; conferência 2 · 8 · 2 ·
   unidade · 1 · true · false; rodada de novo para provar a idempotência).
 - ✅ 5008 na **PRODUÇÃO** (o dono, 18/12/2026, "resultado esperado"; conferido de fora: sem login as portas `doc_equipment_list`, `_save`, `_prepare_upload`, `_summary`, `doc_serie_reads`, `doc_dossier_people`, `doc_network_people_equipment` e a interna `_doc_equipment_rows` recusam com "permission denied"; uma função inexistente, de controle, responde "não encontrada"; `doc_equipment` não entrega nada sem login).
-- **Não visto na tela.**
+- ✅ **No `main` (PR #27).** ✅ **Testada na tela do treino** (18/12/2026,
+  versão 0.525.0, contas de teste reativadas e desativadas no fim): o
+  checklist da Unidade Teste mostra a SAN-14 em implantação com "Cadastre o
+  equipamento (autoclave)" e "ver os equipamentos", sem Enviar; a tela
+  Equipamentos avisa o que falta; o cadastro de uma autoclave levou à ficha
+  EQ-000001 com SAN-14 e EQP-01; o envio do SAN-14 deixou em dia, vale até
+  um ano depois da emissão; a lista mostra "1 de 2 laudos em dia"; o painel
+  mostra os quadros Equipe e Equipamentos; o painel da rede mostra a tabela
+  (a Franqueadora sem exigência; as unidades com "1 sem cadastro"); "Vale
+  para qual equipamento" e o quadro de implantação aparecem; o comprovante,
+  o dossiê (com e sem pessoais), as duas planilhas de equipamentos e a da
+  rede baixam (PDF e planilha de verdade); a baixa com motivo deixou os
+  laudos como "Guardado". Sem erro no navegador. Resíduo no treino:
+  EQ-000001 (baixado) e o DOC-000178. Não visto: a SAN-04 pela leitura na
+  tela (o treino não tem a Série publicada; provada no ensaio), a mudança de
+  unidade e a conferência do RAD-01 pela tela.
 
 ## Correção — a fila de conferência e o documento de pessoa (Documentos 0.6.1, core 0.524.1, sem migração; AP237)
 

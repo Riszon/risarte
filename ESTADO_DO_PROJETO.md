@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.526.0 — COMERCIAL: O VALOR DO CARTÃO E O REPASSE NA MARGEM (19/12/2026; migração 0449; AP240, AP241)
+> ## 🧭 0.527.0 — COMERCIAL: O VALOR DO CARTÃO E O REPASSE NA MARGEM (19/12/2026; migração 0449; AP240, AP241)
 >
 > - **AP241 (OC-00060):** a margem da venda estimava o repasse por
 >   `payout_rate_for(procedimento, suggested_provider_id, …)`; sem dentista
@@ -57,7 +57,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   cartão agora mostra o selo "rodada anterior · falta salvar"
 >   (`valorDoCartao`, `src/lib/valor-do-cartao.ts`; decisão do dono).
 > - Régua `margem-e-cartao-oc60-61.test.ts`, provada quebrando. Manual 6.5;
->   EV-433. Não visto na tela.
+>   EV-434. Não visto na tela.
 
 > ## 🧭 0.524.2 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
 >
@@ -91,6 +91,28 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - ✅ `main` 49e60df7 = 0.524.0 (18/12/2026); a tela de login da produção mostra 0.524.0.
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
+
+> ## 🧭 0.526.0 — DOCUMENTOS, DOC6a: FRANQUIA E CONTRATOS FIRMADOS (19/12/2026; migração 5009; Documentos 0.8.0)
+>
+> Franqueado `FQ-` da COF à inauguração, com a **trava dos 10 dias da lei da
+> franquia no banco** (`_doc_franchise_guard`); contratos com vigência,
+> aditivo, renovação automática e encerramento; a janela da ação renovatória
+> da locação; a implantação em 7 etapas; o FRA-09 aceito preenche o termo da
+> Central. ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_settings_get`,
+> `doc_daily_run` ou `_doc_owner_fits`, partir da 5009.** ⚠️ O sigilo dos FRA
+> mudou para Restrito (a equipe da unidade deixa de ver COF, contrato e
+> locação). Detalhe no `docs/documentos/ESTADO.md` (bloco DOC6a); manual 13l.
+> ✅ 5009 no treino e na produção (o dono, 19/12/2026; conferido de fora).
+
+> ## 🧭 AP238 — O SERVIDOR LOCAL VOLTOU A SUBIR (19/12/2026; sem versão nova, sem migração; correção invisível à equipe)
+>
+> `src/app/documentos/[id]` (impressão clínica) e `src/app/(app)/documentos/[codigo]`
+> (ficha do módulo Documentos) davam a mesma rota com nomes de parâmetro
+> diferentes; o `next dev`/`next start` recusavam desde 15/12/2026 (a Vercel
+> publicava normal). A pasta da impressão virou `[codigo]`; o endereço não
+> muda. ⚠️ **Régua `rotas-dinamicas.test.ts`:** dois nomes de parâmetro no
+> mesmo nível, ou duas páginas no mesmo endereço, reprovam a entrega. Detalhe
+> no `docs/documentos/ESTADO.md`.
 
 > ## 🧭 0.525.0 — DOCUMENTOS, DOC5b: EQUIPAMENTOS, SAN-04 PELA LEITURA E PAINÉIS (18/12/2026; migração 5008; Documentos 0.7.0)
 >

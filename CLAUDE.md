@@ -420,10 +420,22 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–18/12/2026 (módulo Documentos, DOC0 a DOC5b) — sessão na nuvem (core 0.525.0; Documentos 0.7.0, migrações 5000 a 5008; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–19/12/2026 (módulo Documentos, DOC0 a DOC6a) — sessão na nuvem (core 0.526.0; Documentos 0.8.0, migrações 5000 a 5009; branch `claude/beautiful-thompson-7gp8zd`)**
 
-- 🟡 **DOC5b (equipamentos, SAN-04 pela leitura, painéis e dossiê) no
-  branch** (plano `docs/documentos/DOC5b-PLANO.md`, I1–I9 aprovados em
+- 🟡 **DOC6a (franquia e contratos firmados) no branch** (plano
+  `docs/documentos/DOC6-PLANO.md`, J1–J14 aprovados em 19/12/2026; bloco DOC6a
+  no `docs/documentos/ESTADO.md`; core 0.526.0, Documentos 0.8.0, migração
+  **5009**). ⚠️ **Ao recriar `_doc_checklist_raw`, `doc_settings_get`,
+  `doc_daily_run` ou `_doc_owner_fits`, partir da 5009.** ⚠️ **A trava dos 10
+  dias da COF é do gatilho** (`_doc_franchise_guard`). ⚠️ Unidade própria não
+  recebe documento do franqueado (filtro de `ownership` no checklist).
+  ⚠️ `acao.documentos.franquia` nasce sem papel. Ensaio 59/59, desfeito; ✅
+  5009 no TREINO e na PRODUÇÃO (o dono, 19/12/2026, "resultado esperado";
+  conferido de fora). ⏳ Falta o PR e o teste na tela. Depois: DOC6b
+  (modelos e ZapSign).
+
+- ✅ **DOC5b (equipamentos, SAN-04 pela leitura, painéis e dossiê) no
+  `main`** (PR #27) (plano `docs/documentos/DOC5b-PLANO.md`, I1–I9 aprovados em
   18/12/2026; bloco DOC5b no `docs/documentos/ESTADO.md`; core 0.525.0,
   Documentos 0.7.0, migração **5008**). ⚠️ **Ao recriar `_doc_checklist_raw`,
   `doc_daily_run`, `_doc_snapshot_clinic`, `doc_review_version`,
@@ -431,7 +443,13 @@ Syncthing se comportarem de forma estranha.**
   passou a ser da unidade e cumprida pela leitura quando há Série publicada.
   ⚠️ `acao.documentos.equipamentos` nasce sem papel; o laudo usa a permissão
   de envio da unidade. Ensaio 67/67, desfeito; ✅ 5008 no TREINO e na PRODUÇÃO
-  (o dono, 18/12/2026, "resultado esperado"; conferido de fora). Não visto na tela.
+  (o dono, 18/12/2026, "resultado esperado"; conferido de fora). ✅ Testada
+  na tela do treino (18/12/2026; contas de teste desativadas; resíduo
+  EQ-000001 baixado e DOC-000178); sem achados. Próximo: DOC6.
+  ✅ **AP238 (19/12/2026, sem versão nova):** o servidor local não subia
+  (conflito `[id]` × `[codigo]` em `/documentos`); a impressão clínica virou
+  `src/app/documentos/[codigo]` (endereço igual). ⚠️ **Régua
+  `rotas-dinamicas.test.ts`**: nada de dois nomes de parâmetro no mesmo nível.
 
 - ✅ **DOC5a (documentos por pessoa) no `main`** (PR #24; plano
   `docs/documentos/DOC5-PLANO.md`, H1–H14 aprovados em 18/12/2026; bloco DOC5a

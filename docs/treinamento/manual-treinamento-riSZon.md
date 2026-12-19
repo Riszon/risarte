@@ -43,6 +43,7 @@
 13i. [POPs e orientações: ler e confirmar](#13i-pops-e-orientações-ler-e-confirmar)
 13j. [Documentos da equipe (por pessoa)](#13j-documentos-da-equipe-por-pessoa)
 13k. [Equipamentos e seus laudos](#13k-equipamentos-e-seus-laudos)
+13l. [Franquia e contratos](#13l-franquia-e-contratos)
 14. [Checklists](#14-checklists)
 15. [Novidades, problemas e alertas](#15-novidades-problemas-e-alertas) — inclui o **relógio**
 
@@ -4637,7 +4638,7 @@ Cada cartão mostra:
 - o **valor da negociação**, como está **salvo**. Quando a negociação foi
   devolvida ao Centro de Planejamento e o plano voltou reaprovado, o valor ao
   lado vem com o selo âmbar **"rodada anterior · falta salvar"** *(desde a
-  0.526.0)*: é o valor da rodada antiga. Abra a negociação, revise e
+  0.527.0)*: é o valor da rodada antiga. Abra a negociação, revise e
   **salve** — só então o cartão passa a mostrar o valor novo.
 
 Quando o cliente não comparece, pede para remarcar, ou você fala com ele sem
@@ -4912,7 +4913,7 @@ entram *(desde a 0.412.0, isso vale também para o repasse do dentista: o
 repasse dos itens que o cliente tirou não entra mais na conta)*. Abaixo da **margem mínima** da unidade o quadro fica amarelo; com
 prejuízo, vermelho. É aviso, não bloqueio. **Quando o item ainda não tem
 dentista definido**, o repasse dele é estimado pelo **nível de carreira mais
-caro** cadastrado para aquele procedimento *(desde a 0.526.0, na negociação e
+caro** cadastrado para aquele procedimento *(desde a 0.527.0, na negociação e
 na venda direta)* — antes ele só via o valor do próprio procedimento, e um
 repasse cadastrado só por nível entrava como R$ 0,00. Com o dentista
 definido, vale o repasse dele. Na conclusão da sessão o repasse de verdade é o
@@ -7494,7 +7495,11 @@ resolve:
    Habilitar Split**. O Asaas não informa isso ao riSZon: depois de habilitar,
    clique em **Declarar: o split está habilitado**.
 7. **Termo de autorização do franqueado registrado** — o documento em que a
-   unidade autoriza a franqueadora a operar a conta Asaas dela.
+   unidade autoriza a franqueadora a operar a conta Asaas dela. *(desde a
+   0.526.0)* O termo assinado se envia em **Documentos**, no checklist da
+   unidade (`FRA-09`); aceito lá, este item se preenche sozinho e a Central
+   mostra o código do documento (seção 13l.5). O registro à mão continua como
+   reserva do Admin Master.
 8. **Antecipação automática desligada** — no painel do Asaas. Ligada, ela
    diminui o repasse à franqueadora.
 
@@ -9503,6 +9508,117 @@ equipe: as unidades precisam de tempo para cadastrar os equipamentos.
 
 A permissão **Cadastrar equipamentos** nasce desligada para todas as funções:
 quem liga é o Admin Master, em Administração → Permissões.
+
+## 13l. Franquia e contratos
+
+*(desde a 0.526.0)* A relação com cada franqueado, da entrega da COF à
+inauguração, e todos os contratos com vigência.
+
+> **Enquanto a rede não liberar** (seção 13l.6), os documentos do franqueado
+> ficam **em implantação**: aparecem no checklist e não contam na nota.
+
+### 13l.1. O franqueado e a COF
+
+Em **Documentos → Franquia** (para quem tem a permissão **Gerir franqueados e
+implantação**):
+
+1. **Novo franqueado:** pessoa (CPF) ou empresa (CNPJ), nome, e-mail, celular
+   e cidade pretendida. Ganha o código `FQ-`, que acompanha o franqueado em
+   todo lugar. O candidato entra aqui **antes** de receber a COF.
+2. Na ficha, **Registrar datas:** a entrega da COF (e como foi entregue), o
+   pré-contrato, o contrato e o 1º pagamento à franqueadora. A entrega grava
+   **qual versão da COF** estava em vigor naquele dia.
+3. **A trava dos 10 dias.** A lei da franquia exige entregar a COF pelo menos
+   10 dias antes de assinar o pré-contrato ou o contrato e de receber qualquer
+   pagamento. O sistema mostra a data mais cedo e **recusa** data anterior a
+   ela, dizendo qual é. Sem a COF registrada, nenhuma dessas datas entra.
+4. Se a COF da rede mudar de versão depois da entrega e antes do contrato, a
+   ficha avisa que o candidato recebeu a versão antiga. Reentregar é decisão
+   do jurídico.
+5. **Anterior ao sistema:** para a unidade que já operava (Cambé, Londrina).
+   As datas entram sem a trava; fica registrado quem marcou e quando, e não
+   volta atrás.
+6. A **etapa** anda sozinha, pelas datas e pela unidade: candidato → COF
+   entregue → pré-contrato → contrato assinado → implantação → em operação.
+   **Encerrar** (desistiu, rescindido, encerrado) pede o motivo.
+
+### 13l.2. Os documentos do franqueado
+
+Recibo da COF (`FRA-02`), pré-contrato (`FRA-03`), contrato de franquia
+(`FRA-04`), anexo de proteção de dados (`FRA-08`), termo de autorização da
+conta Asaas (`FRA-09`) e termo de confidencialidade (`FRA-11`).
+
+- **Antes da unidade existir,** eles são enviados na ficha do franqueado e
+  ficam guardados na franqueadora.
+- **Ligar à unidade** (botão na ficha): só **unidade franqueada**, sem outro
+  franqueado em aberto. Os documentos passam para o checklist dela.
+- **Unidade própria** não recebe esses documentos (não tem contrato de
+  franquia).
+- Quem envia é quem já envia os documentos da unidade (ou da franqueadora,
+  antes de ligar). O recibo da COF e o contrato de franquia passam pela
+  conferência da franqueadora.
+- **Quem vê:** a COF, os contratos, os anexos, o termo do Asaas e a locação do
+  ponto são **Restritos** (franqueado e franqueadora). A equipe da unidade não
+  vê. O contrato com parceiro (ex.: RisLife) é **Só franqueadora**.
+
+### 13l.3. Contratos com vigência
+
+Todo documento de contrato (franquia, locação, prestadores, parceria,
+dentistas) pede, no envio, além do arquivo:
+
+- **Início** e **fim da vigência** (fim vazio = prazo indeterminado);
+- **Renova sozinho no fim do período:** o contrato não vence. O sistema avisa
+  30 dias antes do último dia para não renovar (fim menos o **aviso prévio**);
+- **Com quem é:** um **fornecedor do cadastro do Financeiro** ou o nome da
+  outra parte (o franqueado, no contrato de franquia, já vem do `FQ-`);
+- **É um aditivo:** na versão nova de um contrato. O aditivo fica no histórico
+  junto com o principal e pode mudar o fim da vigência.
+
+Na ficha do documento aparecem a vigência, com quem é e os aditivos.
+**Encerrar contrato** (encerrado ou rescindido, com data e motivo) não se
+desfaz: o contrato fica no histórico, e se ele é exigido o checklist volta a
+pedir um novo.
+
+**Locação do ponto (`FRA-07`):** o aviso começa 14 meses antes do fim, e o
+checklist mostra a **janela da ação renovatória** (entre 1 ano e 6 meses
+antes do fim do contrato): quando abre, aberta até quando, ou perdida.
+
+### 13l.4. A biblioteca de contratos
+
+**Documentos → Contratos:** todos os contratos que você pode ver, com a
+vigência, com quem são e a situação (vigente, a vencer, vencido, encerrado).
+Filtra por unidade, situação e texto. **Baixar planilha** traz a mesma lista.
+
+### 13l.5. A implantação de cada unidade
+
+**Documentos → Franquia → Implantação:** cada unidade em 7 etapas, medidas
+pelo que já está no sistema:
+
+| Etapa | Pronta quando |
+|---|---|
+| 1. COF e 10 dias | Recibo da COF aceito (ou "anterior ao sistema") |
+| 2. Contrato de franquia | Contrato, anexo LGPD e confidencialidade em dia |
+| 3. Ponto | Locação do ponto em dia |
+| 4. Licenças para abrir | Todos os itens que impedem funcionar em dia ou em renovação |
+| 5. Equipe | Gerente e ao menos um dentista com o CRO em dia |
+| 6. Asaas | Termo de autorização aceito e a conta pronta na Central |
+| 7. Inauguração | Data de início de operação já passada |
+
+Etapa que o sistema não consegue medir num caso pode ser **dada como pronta**,
+com o motivo (aparece na tela). **Desfazer** volta a medir.
+
+**O termo do Asaas na Central:** quando o `FRA-09` é aceito em Documentos, o
+registro do termo na Central se preenche sozinho (data, quem assinou e o
+código do documento), e a Central mostra o atalho para o documento.
+
+### 13l.6. Para a franqueadora: a implantação no sistema
+
+Em **Documentos → Tipos de documento**, no quadro **Franquia: implantação**, a
+data **Contam na nota a partir de**. Até ela, os documentos do franqueado
+aparecem como "em implantação" nas unidades franqueadas e não derrubam a nota.
+
+A permissão **Gerir franqueados e implantação** nasce desligada para todas as
+funções: quem liga é o Admin Master, em Administração → Permissões.
 
 ---
 

@@ -175,6 +175,8 @@ export type ConfiguracaoDePessoas = {
   // DOC5b (5008): a data dos equipamentos (I4). Antes da 5008, ausente.
   equipment_count_from?: string | null;
   equipment_counting?: boolean;
+  franchise_count_from?: string | null;
+  franchise_counting?: boolean;
 };
 
 /**

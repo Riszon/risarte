@@ -965,6 +965,14 @@ export const CAPACIDADES: Capability[] = [
         dependeDoBanco: false,
         padrao: [],
       },
+      {
+        id: "acao.documentos.franquia",
+        rotulo: "Gerir franqueados e implantação",
+        grupo: GRUPO,
+        descricao: "Cadastrar o franqueado (FQ-), registrar a entrega da COF e as datas de pré-contrato, contrato e 1º pagamento (com a trava dos 10 dias), ligar à unidade, encerrar e dar etapa da implantação como pronta (DOC6a). Os documentos são enviados por quem já envia os documentos da unidade ou da franqueadora.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
     ];
     return caps;
   })(),

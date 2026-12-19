@@ -278,6 +278,11 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Na tela Documentos, Equipamentos, aparecem Cadastrar equipamento, Editar, Dar baixa e Mudar de unidade. O banco lê esta mesma permissão.",
     seDesligado: "A pessoa vê os equipamentos e os laudos (se vê o módulo), sem cadastrar nem dar baixa. Os laudos continuam sendo enviados por quem envia os documentos da unidade.",
   },
+  "acao.documentos.franquia": {
+    descricao: "Permite cadastrar os franqueados e candidatos, registrar a entrega da COF e as datas do pré-contrato, do contrato e do 1º pagamento, ligar o franqueado à unidade, encerrar o processo e acompanhar a implantação de cada unidade.",
+    seLigado: "Aparecem Documentos, Franquia (com Novo franqueado e as datas) e Documentos, Franquia, Implantação. O banco lê esta mesma permissão e recusa datas antes da COF + 10 dias.",
+    seDesligado: "A pessoa não vê a lista de franqueados nem a implantação. O franqueado com login continua vendo o processo da unidade dele, se vê o sigilo Restrito.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",
