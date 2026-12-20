@@ -1,6 +1,6 @@
 # DOC6b — Modelos e assinatura (plano para aprovação)
 
-Escrito em 19/12/2026. Detalha a seção 9 do `DOC6-PLANO.md` (decisões J13 e
+Escrito em 19/12/2026. **Aprovado pelo dono em 20/12/2026 (K1 a K14 como recomendado).** Detalha a seção 9 do `DOC6-PLANO.md` (decisões J13 e
 J14, já aprovadas). Decisões a aprovar: **K1 a K14**.
 
 Proposta de entrega em duas partes, como nas etapas anteriores (K14):
