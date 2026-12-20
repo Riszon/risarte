@@ -95,7 +95,7 @@ export function MarginAlert({
         <Row
           label="Repasse do dentista"
           cents={-m.payoutCents}
-          note="fixo — não cai com o desconto; sem dentista definido, pelo maior nível"
+          note="fixo — não cai com o desconto; sem dentista definido, pelo maior valor possível"
         />
         {m.chairCents > 0 && <Row label="Hora de cadeira" cents={-m.chairCents} />}
         {m.materialCents + m.labCents > 0 && (

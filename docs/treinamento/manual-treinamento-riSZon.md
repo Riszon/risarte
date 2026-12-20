@@ -4912,10 +4912,12 @@ desconto corta também o imposto. Na compra parcial, só os itens aceitos
 entram *(desde a 0.412.0, isso vale também para o repasse do dentista: o
 repasse dos itens que o cliente tirou não entra mais na conta)*. Abaixo da **margem mínima** da unidade o quadro fica amarelo; com
 prejuízo, vermelho. É aviso, não bloqueio. **Quando o item ainda não tem
-dentista definido**, o repasse dele é estimado pelo **nível de carreira mais
-caro** cadastrado para aquele procedimento *(desde a 0.527.0, na negociação e
-na venda direta)* — antes ele só via o valor do próprio procedimento, e um
-repasse cadastrado só por nível entrava como R$ 0,00. Com o dentista
+dentista definido**, o repasse dele é estimado pelo **maior valor** entre o
+**nível de carreira mais caro** cadastrado para aquele procedimento e o
+**repasse padrão** do procedimento (o de quem não tem nível) *(desde a 0.527.0,
+na negociação e na venda direta; o padrão entrou na comparação na 0.528.1)* —
+antes ele só via o valor do próprio procedimento, e um repasse cadastrado só
+por nível entrava como R$ 0,00. Com o dentista
 definido, vale o repasse dele. Na conclusão da sessão o repasse de verdade é o
 de quem fez; a margem é só a estimativa da venda. Se aparecer *"Não consegui ler os
 custos da unidade"*, a margem mostrada conta só o repasse — a real é menor.
