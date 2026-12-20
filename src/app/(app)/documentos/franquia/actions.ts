@@ -152,3 +152,21 @@ export async function desmarcarEtapaDaImplantacao(clinicId: string, etapa: numbe
   revalidar();
   return { ok: true };
 }
+
+/** A qualificação do franqueado (DOC6b1, 5010, K4): o que o contrato pede de cada parte. */
+export async function salvarQualificacao(input: { id: string; dados: Record<string, string> }): Promise<Resultado> {
+  await getSessionContext();
+  if (!UUID.test(input.id) || !input.dados || typeof input.dados !== "object") return { ok: false, error: "Pedido inválido." };
+  const CAMPOS = [
+    "nationality", "marital_status", "profession", "rg", "address_zip", "address_street", "address_number",
+    "address_complement", "address_district", "address_city", "address_state", "legal_name", "rep_name", "rep_cpf", "rep_role",
+  ];
+  const dados: Record<string, string | null> = {};
+  for (const c of CAMPOS) dados[c] = texto(input.dados[c], 200);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("doc_franchise_save_qualification", { p_id: input.id, p_data: dados });
+  if (error) return erro(error, "Não foi possível salvar a qualificação.");
+  await logAudit({ action: "update", entityType: "doc_franchise", entityId: input.id, details: { qualificacao: true } });
+  revalidar();
+  return { ok: true };
+}

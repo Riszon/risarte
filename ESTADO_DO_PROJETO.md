@@ -70,6 +70,17 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
 
+> ## 🧭 0.527.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
+>
+> Os 7 modelos (recibo da COF, pré-contrato, contrato, anexo LGPD, termo do
+> Asaas, confidencialidade, parceria) com versões no módulo de assinatura
+> (`signature_template_versions`): rascunho, aprovação (quem escreveu não
+> aprova), publicação dizendo se exige nova assinatura. Nascem só com o
+> esqueleto. Campos do envio e a qualificação do franqueado. ⚠️ **O modelo da
+> franquia só muda pelas portas `doc_model_*`** (gatilho com a marca
+> `risarte.doc_models`); a tela de Assinaturas não o lista. Detalhe no
+> `docs/documentos/ESTADO.md` (bloco DOC6b1); manual 13l.7.
+
 > ## 🧭 0.526.1 — DOCUMENTOS: O CHECKLIST DIZ POR QUE O CONTRATO ESTÁ PENDENTE (19/12/2026; sem migração; AP242)
 >
 > Achado no teste da DOC6a no treino: `_doc_checklist_raw` devolvia o motivo

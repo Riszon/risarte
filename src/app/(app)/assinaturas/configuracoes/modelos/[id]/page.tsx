@@ -23,6 +23,8 @@ export default async function EditarModeloPage(props: PageProps<"/assinaturas/co
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
+  // Os modelos da franquia e da parceria se editam em Documentos (DOC6b, 5010).
+  if (data.source === "doc_models") redirect(`/documentos/modelos/${data.code}`);
   const template: SignatureTemplate = {
     ...data,
     body: corpoValido(data.body) ? data.body : null,

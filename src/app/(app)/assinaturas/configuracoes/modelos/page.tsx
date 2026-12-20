@@ -45,6 +45,8 @@ export default async function ModelosPage() {
   const { data, error } = await supabase
     .from("signature_templates")
     .select("id, code, name, audience, kind, source, auth_level, witness_count, risarte_signer_mode, risarte_signer_role, is_active, is_provisional_text, sort_order")
+    // Os modelos da franquia e da parceria moram em Documentos (DOC6b, 5010).
+    .in("audience", ["patient", "company"])
     .order("audience")
     .order("sort_order")
     .returns<Row[]>();

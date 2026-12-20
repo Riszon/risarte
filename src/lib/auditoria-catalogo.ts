@@ -245,6 +245,7 @@ export const TABELAS: Record<string, string> = {
   "public.doc_franchise_processes": "Franqueado e candidato (Documentos)",
   "public.doc_contract_closures": "Encerramento de contrato (Documentos)",
   "public.doc_implantation_marks": "Etapa da implantação dada como pronta",
+  "public.signature_template_versions": "Versão de modelo de contrato (franquia e parceria)",
   "public.signature_templates": "Modelo de documento para assinatura",
   "public.signature_kits": "Kit de documentos para assinatura",
   "public.signature_kit_items": "Modelo do kit de assinatura",

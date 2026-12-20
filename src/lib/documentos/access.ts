@@ -72,3 +72,20 @@ export function canManageFranchise(session: SessionContext): boolean {
 export function canViewContracts(session: SessionContext): boolean {
   return canViewDocumentos(session) || canManageFranchise(session);
 }
+
+/**
+ * Modelos de contrato da franquia e da parceria (DOC6b1, 5010). Escrever e
+ * aprovar nascem sem papel (K3); quem gere a franquia também vê a lista. O
+ * banco confere de novo em cada `doc_model_*`.
+ */
+export function canWriteModels(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.modelos_escrever");
+}
+
+export function canApproveModels(session: SessionContext): boolean {
+  return pode(session, "acao.documentos.modelos_aprovar");
+}
+
+export function canSeeModels(session: SessionContext): boolean {
+  return canWriteModels(session) || canApproveModels(session) || canManageFranchise(session);
+}

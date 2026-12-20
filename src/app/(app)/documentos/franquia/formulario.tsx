@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { formatIsoDateBr } from "@/lib/dates";
 import { dataMaisCedo, type CartaoDoFranqueado } from "@/lib/documentos/franquia";
+import type { Qualificacao } from "@/lib/documentos/modelos";
 import { DialogoDeMotivo } from "../dispensa";
 import {
   desmarcarEtapaDaImplantacao,
@@ -25,6 +26,7 @@ import {
   marcarEtapaDaImplantacao,
   registrarDatasDaFranquia,
   salvarFranqueado,
+  salvarQualificacao,
 } from "./actions";
 
 const CAMPO = "grid gap-1.5 text-sm";
@@ -428,5 +430,111 @@ export function DesmarcarEtapa({ clinicId, etapa }: { clinicId: string; etapa: n
     >
       {pendente ? "Salvando…" : "Desfazer"}
     </Button>
+  );
+}
+
+/**
+ * A QUALIFICAÇÃO (DOC6b1, K4): o que o contrato pede de cada parte. Pessoa:
+ * nacionalidade, estado civil, profissão, RG e endereço. Empresa: razão
+ * social, sede e quem a representa (nome, CPF e cargo).
+ */
+export function QualificacaoDoFranqueado({
+  id,
+  codigo,
+  empresa,
+  atual,
+}: {
+  id: string;
+  codigo: string;
+  empresa: boolean;
+  atual: Qualificacao;
+}) {
+  const router = useRouter();
+  const [aberto, setAberto] = useState(false);
+  const [pendente, iniciar] = useTransition();
+  const [d, setD] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(atual).map(([k, v]) => [k, v ?? ""])) as Record<string, string>,
+  );
+  const campo = (k: string, rotulo: string, extra?: { placeholder?: string; max?: number }) => (
+    <label className={CAMPO}>
+      <span>{rotulo}</span>
+      <Input
+        value={d[k] ?? ""}
+        placeholder={extra?.placeholder}
+        maxLength={extra?.max}
+        onChange={(e) => setD((x) => ({ ...x, [k]: e.target.value }))}
+      />
+    </label>
+  );
+
+  function salvar() {
+    iniciar(async () => {
+      const r = await salvarQualificacao({ id, dados: d });
+      if (!r.ok) {
+        toast.error(r.error);
+        return;
+      }
+      toast.success("Qualificação salva.");
+      setAberto(false);
+      router.refresh();
+    });
+  }
+
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setAberto(true)}>
+        Qualificação
+      </Button>
+      <Dialog open={aberto} onOpenChange={(v) => !pendente && setAberto(v)}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Qualificação · {codigo}</DialogTitle>
+            <DialogDescription>
+              É o que os contratos da franquia escrevem sobre {empresa ? "a empresa franqueada" : "o franqueado"}. Sem ela completa, o contrato
+              não sai para assinatura.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid max-h-[65vh] gap-3 overflow-y-auto pr-1">
+            {empresa ? (
+              <>
+                {campo("legal_name", "Razão social")}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {campo("rep_name", "Representante legal (nome)")}
+                  {campo("rep_cpf", "CPF do representante", { max: 14 })}
+                  {campo("rep_role", "Cargo", { placeholder: "sócio-administrador" })}
+                </div>
+              </>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {campo("nationality", "Nacionalidade", { placeholder: "brasileira" })}
+                {campo("marital_status", "Estado civil", { placeholder: "casada" })}
+                {campo("profession", "Profissão", { placeholder: "cirurgiã-dentista" })}
+                {campo("rg", "RG (com o órgão)", { placeholder: "0.000.000-0 SSP/PR" })}
+              </div>
+            )}
+            <p className="text-xs font-medium text-muted-foreground">{empresa ? "Sede" : "Endereço"}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <div className="sm:col-span-3">{campo("address_street", "Rua")}</div>
+              {campo("address_number", "Número")}
+              {campo("address_complement", "Complemento")}
+              {campo("address_district", "Bairro")}
+              {campo("address_city", "Cidade")}
+              <div className="grid grid-cols-2 gap-3">
+                {campo("address_state", "UF", { max: 2 })}
+                {campo("address_zip", "CEP", { max: 9 })}
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" disabled={pendente} onClick={() => setAberto(false)}>
+              Cancelar
+            </Button>
+            <Button disabled={pendente} onClick={salvar}>
+              {pendente ? "Salvando…" : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

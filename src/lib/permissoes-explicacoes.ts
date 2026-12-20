@@ -283,6 +283,16 @@ export const EXPLICACOES: Record<string, Explicacao> = {
     seLigado: "Aparecem Documentos, Franquia (com Novo franqueado e as datas) e Documentos, Franquia, Implantação. O banco lê esta mesma permissão e recusa datas antes da COF + 10 dias.",
     seDesligado: "A pessoa não vê a lista de franqueados nem a implantação. O franqueado com login continua vendo o processo da unidade dele, se vê o sigilo Restrito.",
   },
+  "acao.documentos.modelos_escrever": {
+    descricao: "Permite escrever o texto dos modelos de contrato da franquia e da parceria, criar os campos que quem envia preenche e mudar as regras de quem assina. Escrever não publica: a versão vai para aprovação.",
+    seLigado: "Aparece Documentos, Franquia, Modelos de contrato, com o editor do rascunho, o botão Mandar para aprovação e as regras do envio. O banco lê esta mesma permissão, na franqueadora.",
+    seDesligado: "A pessoa não escreve nem muda modelo. Se tiver \"Aprovar modelos\" ou \"Gerir franqueados\", continua vendo a lista e os textos.",
+  },
+  "acao.documentos.modelos_aprovar": {
+    descricao: "Permite aprovar e publicar a versão de um modelo de contrato, ou devolvê-la com orientação, e dizer se a mudança exige nova assinatura. Quem escreveu, editou ou mandou a versão não a aprova, mesmo com esta permissão.",
+    seLigado: "A pessoa recebe o aviso de versão para aprovar e vê os botões Aprovar e publicar e Devolver. Dê a pelo menos uma pessoa diferente de quem escreve, senão nenhum modelo é publicado.",
+    seDesligado: "A pessoa não publica nem devolve versões. Com as duas permissões numa pessoa só, ela escreve mas não aprova o que escreveu.",
+  },
   "acao.documentos.configurar": {
     descricao: "Permite cadastrar e editar os tipos de documento, as subcategorias e as regras de onde cada tipo vale.",
     seLigado: "Aparece a aba Tipos de documento, com o formulário de cada tipo. Mudar um tipo muda o checklist de todas as unidades.",
