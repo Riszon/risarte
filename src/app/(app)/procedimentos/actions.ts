@@ -314,7 +314,13 @@ export async function editProcedure(
   const old = oldCols
     ? { ...oldCols, ...(oldComissao ?? { commission_percent: 0, commission_fixed_cents: 0 }) }
     : null;
-  const { colunas, comissao } = separarComissao(parsed.values);
+  const { colunas: colunasDoForm, comissao } = separarComissao(parsed.values);
+  // AP246 (OC-00063): o tempo de cadeira é a soma das sessões do protocolo
+  // (o banco calcula, 0451). O formulário não tem esse campo e guarda o valor
+  // de quando a tela abriu: gravá-lo aqui apagava o total que o protocolo
+  // acabara de salvar.
+  const { estimated_minutes: _tempoIgnorado, ...colunas } = colunasDoForm;
+  void _tempoIgnorado;
 
   // Preço novo com data futura: o resto salva agora; o preço fica AGENDADO
   // (o de hoje não muda até lá).
@@ -347,6 +353,7 @@ export async function editProcedure(
   }
   if (old) {
     for (const key of Object.keys(parsed.values) as (keyof ParsedProcedure)[]) {
+      if (key === "estimated_minutes") continue; // AP246: a edição não grava o tempo
       if (String(old[key] ?? "") !== String(parsed.values[key] ?? "")) {
         changed.push(FIELD_LABELS[key]);
       }
@@ -858,15 +865,8 @@ async function writeProcedureSessions(
     return { error: "Não foi possível salvar as sessões.", total: 0 };
   }
   const total = clean.reduce((sum, s) => sum + s.minutes, 0);
-  if (isNetwork) {
-    await supabase
-      .from("procedures")
-      .update({
-        estimated_minutes: total > 0 ? total : null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", procedureId);
-  }
+  // AP246 (0451): o total de procedures.estimated_minutes é recalculado pelo
+  // banco a cada sessão da rede gravada; não há mais o que atualizar daqui.
   return { total };
 }
 
