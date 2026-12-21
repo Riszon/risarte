@@ -378,6 +378,19 @@ const MENSAGENS: Record<string, string> = {
   NOT_A_CONTRACT: "Só contrato se encerra.",
   NO_CURRENT_VERSION: "Este contrato ainda não tem versão em vigor.",
   BAD_STEP: "Etapa inválida.",
+  // Modelos de contrato (DOC6b1, 5010).
+  MODEL_IN_DOCUMENTS: "Este modelo é da franquia: ele se edita em Documentos, Modelos de contrato.",
+  TEXT_NOT_WRITTEN: "Escreva o texto de todas as cláusulas antes de mandar para aprovação (o esqueleto do sistema não sai).",
+  BODY_INVALID: "O texto do modelo não está no formato esperado. Recarregue a tela e tente de novo.",
+  SEND_FIELDS_INVALID: "Cada campo do envio precisa de nome e de chave únicos (letras minúsculas, números e _).",
+  NOT_A_DRAFT: "Só o rascunho muda.",
+  NOT_AWAITING_APPROVAL: "Esta versão não está esperando aprovação.",
+  AUTHOR_CANNOT_APPROVE: "Quem escreveu, editou ou mandou esta versão para aprovação não a aprova: peça a outra pessoa.",
+  NOTE_REQUIRED: "Escreva a orientação para quem escreveu.",
+  RULES_INVALID: "Regra do envio inválida.",
+  VERSION_LOCKED: "Versão publicada não muda: escreva uma versão nova.",
+  BAD_STATE: "UF com duas letras (por exemplo, PR).",
+  BAD_DATA: "Dados inválidos.",
 };
 
 /** Traduz o código do banco; `null` quando não reconhece (nunca inventa). */

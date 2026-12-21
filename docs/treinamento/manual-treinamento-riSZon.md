@@ -4915,7 +4915,7 @@ prejuízo, vermelho. É aviso, não bloqueio. **Quando o item ainda não tem
 dentista definido**, o repasse dele é estimado pelo **maior valor** entre o
 **nível de carreira mais caro** cadastrado para aquele procedimento e o
 **repasse padrão** do procedimento (o de quem não tem nível) *(desde a 0.527.0,
-na negociação e na venda direta; o padrão entrou na comparação na 0.528.1)* —
+na negociação e na venda direta; o padrão entrou na comparação na 0.529.1)* —
 antes ele só via o valor do próprio procedimento, e um repasse cadastrado só
 por nível entrava como R$ 0,00. Com o dentista
 definido, vale o repasse dele. Na conclusão da sessão o repasse de verdade é o
@@ -9592,6 +9592,12 @@ implantação**):
 6. A **etapa** anda sozinha, pelas datas e pela unidade: candidato → COF
    entregue → pré-contrato → contrato assinado → implantação → em operação.
    **Encerrar** (desistiu, rescindido, encerrado) pede o motivo.
+7. **Qualificação:** o botão da ficha guarda o que os contratos escrevem
+   sobre a outra parte. Pessoa: nacionalidade, estado civil, profissão, RG e
+   endereço. Empresa: razão social, sede e o representante legal (nome, CPF e
+   cargo). O quadro **Qualificação para os contratos** mostra o parágrafo
+   como vai sair no contrato e diz o que falta; sem ela completa, os
+   contratos da franquia não saem para assinatura.
 
 ### 13l.2. Os documentos do franqueado
 
@@ -9672,6 +9678,46 @@ aparecem como "em implantação" nas unidades franqueadas e não derrubam a nota
 
 A permissão **Gerir franqueados e implantação** nasce desligada para todas as
 funções: quem liga é o Admin Master, em Administração → Permissões.
+
+### 13l.7. Modelos de contrato
+
+Em **Documentos → Franquia → Modelos de contrato** ficam os textos que vão
+para assinatura: recibo de entrega da COF (`FRA-02`), pré-contrato
+(`FRA-03`), contrato de franquia (`FRA-04`), anexo de proteção de dados
+(`FRA-08`), termo do Asaas (`FRA-09`), confidencialidade (`FRA-11`) e
+parceria (`FRA-12`).
+
+- **Eles nascem só com o esqueleto:** os títulos das cláusulas e os campos.
+  O sistema não escreve cláusula jurídica; o texto é da rede e do jurídico.
+  Cláusula com "[Escreva aqui o texto desta cláusula.]" não deixa mandar
+  para aprovação.
+- **Versões.** Escrever não muda o que está publicado: salvar grava um
+  **rascunho** (a versão seguinte). **Mandar para aprovação** avisa quem
+  aprova. Só a versão **publicada** vai para assinatura; as antigas ficam no
+  histórico, com o texto de cada uma, e nenhuma se apaga.
+- **Quem escreveu não aprova.** Quem escreveu, editou ou mandou a versão não
+  a aprova, nem sendo Admin. **Aprovar e publicar** pede outra pessoa com a
+  permissão; **Devolver** pede a orientação, que aparece para quem escreveu.
+- **Nova assinatura.** Ao publicar uma versão nova, quem aprova marca se a
+  mudança **exige nova assinatura** de quem assinou a anterior. Correção de
+  texto que não muda o acordo não exige.
+- **Os campos.** Entre chaves duplas, o sistema preenche: os dados da
+  franqueadora, do franqueado (com a qualificação completa), da unidade, da
+  COF, do parceiro e a data. O que o sistema não sabe (taxa de franquia,
+  prazo, território) vira **campo do envio**: quem envia preenche na hora.
+  Campo que ninguém sabe preencher não pode ser salvo.
+- **Como sai no contrato:** a tela mostra o texto com um exemplo no lugar de
+  cada campo.
+- **Regras do envio:** autenticação de quem assina, testemunhas (o contrato e
+  o pré-contrato nascem com 2) e quem assina pela Risarte (o titular, um
+  papel, quem envia ou ninguém).
+- O envio pela assinatura digital chega na próxima etapa. Até lá, os
+  documentos da franquia continuam sendo enviados como arquivo, como hoje.
+
+Duas permissões novas, **Escrever modelos de contrato** e **Aprovar modelos
+de contrato**, nascem desligadas para todas as funções. Dê a aprovação a
+pelo menos uma pessoa diferente de quem escreve: com as duas numa pessoa só,
+nenhum modelo é publicado.
 
 ---
 

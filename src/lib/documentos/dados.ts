@@ -14,6 +14,14 @@ import {
   type MudancaDeUnidade,
   type NumerosDaUnidade,
 } from "./equipamentos";
+import { corpoValido } from "@/lib/signatures/variables";
+import {
+  lerCamposDoEnvio,
+  lerQualificacao,
+  type ModeloDaLista,
+  type Qualificacao,
+  type VersaoDoModelo,
+} from "./modelos";
 import {
   etapaDoFranqueado,
   situacaoDoContrato,
@@ -583,4 +591,31 @@ export async function termoDoAsaasNoModulo(clinicId: string): Promise<{ codigo: 
   if (error) return null;
   const d = ((data ?? []) as { document_code: string; version_no: number; issued_on: string | null }[])[0];
   return d ? { codigo: d.document_code, versao: d.version_no, emissao: d.issued_on } : null;
+}
+
+// ---------------------------------------------------------------------------
+// MODELOS DE CONTRATO (DOC6b1, 5010)
+// ---------------------------------------------------------------------------
+
+export async function listaDeModelos(): Promise<Leitura<ModeloDaLista[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_models_list");
+  return leitura((data ?? []) as ModeloDaLista[], error, "modelos de contrato");
+}
+
+export async function versoesDoModelo(codigo: string): Promise<Leitura<VersaoDoModelo[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_model_versions", { p_code: codigo });
+  const versoes = ((data ?? []) as (Omit<VersaoDoModelo, "body" | "send_fields"> & { body: unknown; send_fields: unknown })[]).map((v) => ({
+    ...v,
+    body: corpoValido(v.body) ? v.body : { preamble: "", sections: [], closing: "" },
+    send_fields: lerCamposDoEnvio(v.send_fields),
+  }));
+  return leitura(versoes, error, "versões do modelo");
+}
+
+export async function qualificacaoDoFranqueado(id: string): Promise<Leitura<Qualificacao>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_franchise_qualification", { p_id: id });
+  return leitura(lerQualificacao(data), error, "qualificação do franqueado");
 }

@@ -62,7 +62,7 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.528.1",
+    versao: "0.529.1",
     data: "2026-12-20",
     migracao: "0450",
     titulo: "Comercial: o repasse na margem nunca sai abaixo do padrão do procedimento",
@@ -73,6 +73,29 @@ export const CHANGELOG: Versao[] = [
           "Na margem da venda, quando o item ainda não tem dentista, o repasse estimado passou a ser o maior valor entre o nível de carreira mais caro e o repasse padrão do procedimento (o de quem não tem nível). Antes, um procedimento com repasse padrão maior que a tabela de níveis aparecia com repasse menor, e a margem saía maior do que pode ser.",
         papeis: ["commercial_consultant", "unit_manager"],
         manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
+    versao: "0.529.0",
+    data: "2026-12-20",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5010, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: os modelos de contrato da franquia e da parceria",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Documentos, Franquia ganhou Modelos de contrato: o recibo da COF, o pré-contrato, o contrato de franquia, o anexo de proteção de dados, o termo do Asaas, a confidencialidade e a parceria. O texto tem versões: escrever grava um rascunho, quem escreveu não aprova, e só a versão publicada vai para assinatura. Os modelos nascem só com o esqueleto; o texto é da rede e do jurídico.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A ficha do franqueado ganhou a Qualificação (nacionalidade, estado civil, profissão, RG e endereço; na empresa, a sede e quem a representa), mostrando o parágrafo como vai sair no contrato e o que falta.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
       },
     ],
   },
