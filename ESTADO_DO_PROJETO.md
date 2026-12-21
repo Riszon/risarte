@@ -54,6 +54,22 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > Ensaio 37/37, desfeito; ✅ 5011 no TREINO. ⏳ Produção depois do código no
 > `main`. Manual 13l.8 e 13l.9; EV-438. Não visto na tela.
 
+> ## 🧭 0.530.1 — PROCEDIMENTOS: O TEMPO DE CADEIRA PELAS SESSÕES; O 1º VENCIMENTO DO ACORDO ORTODÔNTICO (21/12/2026; migração 0451; AP246, AP247)
+>
+> - **AP246 (OC-00063):** salvar o cadastro do procedimento gravava o tempo
+>   de quando a tela abriu (vazio) por cima da soma que o protocolo acabara de
+>   gravar; a Precificação dizia "sem tempo de cadeira". **0451**: o banco
+>   mantém `procedures.estimated_minutes` = soma das sessões da REDE
+>   (`_procedure_network_minutes` + gatilhos em `procedures` e
+>   `procedure_sessions`) e acerta os divergentes uma vez. `editProcedure`
+>   não grava mais o tempo. ⚠️ **Ao recriar a soma ou os dois gatilhos,
+>   partir da 0451.** Ensaio no treino desfeito 6/6, quebrado sem o gatilho;
+>   ✅ 0451 no TREINO (0·true·true·false).
+> - **AP247:** a data do 1º vencimento do acordo ortodôntico era recusada
+>   sempre (regex sem barras); corrigido, sem migração.
+> - Régua `tempo-de-cadeira-e-vencimento-ap246-ap247.test.ts`, provada
+>   quebrando. Manual 6.3 e 2.8; EV-439. Não visto na tela.
+
 > ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
 >
 > - Conferindo a 0449 na tela do treino, a "Restauração em resina 3 faces"

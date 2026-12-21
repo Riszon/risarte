@@ -408,7 +408,7 @@ export async function saveNegotiationOrtho(
   const punct = Number(input.punctualityDiscountPercent);
   if (!Number.isFinite(punct) || punct < 0 || punct > 100) return { ok: false, error: "Desconto por pontualidade: entre 0 e 100%." };
   const primeiro = (input.firstDueDate ?? "").trim();
-  if (primeiro && !/^d{4}-d{2}-d{2}$/.test(primeiro)) return { ok: false, error: "1º vencimento: escolha uma data." };
+  if (primeiro && !/^\d{4}-\d{2}-\d{2}$/.test(primeiro)) return { ok: false, error: "1º vencimento: escolha uma data." };
   if (primeiro && primeiro < todayInBrazil()) return { ok: false, error: "O 1º vencimento não pode ficar no passado." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("save_negotiation_ortho", {

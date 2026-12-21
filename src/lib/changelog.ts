@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.530.1",
+    data: "2026-12-21",
+    migracao: "0451",
+    titulo: "Procedimentos: o tempo de cadeira não some mais; o 1º vencimento do acordo ortodôntico",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "O tempo de cadeira do procedimento passou a ser sempre a soma das sessões do protocolo, mantida pelo sistema. Salvar o cadastro do procedimento logo depois do protocolo apagava esse tempo, e a Precificação dizia que o procedimento não tinha tempo de cadeira. Os procedimentos que estavam assim foram acertados.",
+        papeis: ["planner_dentist", "finance_franchisor", "unit_manager"],
+        manual: "6.3. Dentista Planner",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "No acordo ortodôntico da negociação, escolher uma data no 1º vencimento dava \"1º vencimento: escolha uma data.\" mesmo com a data preenchida. Agora a data escolhida é aceita.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "2.8. Ortodontia",
+      },
+    ],
+  },
+  {
     versao: "0.530.0",
     data: "2026-12-21",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5011, DOCUMENTOS_MIGRATION).
