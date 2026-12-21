@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.529.1",
+    data: "2026-12-20",
+    migracao: "0450",
+    titulo: "Comercial: o repasse na margem nunca sai abaixo do padrão do procedimento",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na margem da venda, quando o item ainda não tem dentista, o repasse estimado passou a ser o maior valor entre o nível de carreira mais caro e o repasse padrão do procedimento (o de quem não tem nível). Antes, um procedimento com repasse padrão maior que a tabela de níveis aparecia com repasse menor, e a margem saía maior do que pode ser.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.529.0",
     data: "2026-12-20",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5010, DOCUMENTOS_MIGRATION).

@@ -63,3 +63,24 @@ describe("repasse estimado na margem (AP241)", () => {
     );
   });
 });
+
+// 0450 (decisão do dono, 20/12/2026): sem dentista, o MAIOR entre o nível mais
+// caro e o repasse padrão do procedimento (o de quem não tem nível). A 0450 é
+// a versão mais nova de `_estimated_item_payout`.
+describe("repasse estimado: o maior entre o nível e o padrão (0450)", () => {
+  const sql = ler("supabase/migrations/0450_margem_repasse_maior_entre_nivel_e_padrao.sql");
+  const corpo = sql.split("function public._estimated_item_payout(")[1]?.split("$$;")[0] ?? "";
+
+  it("compara o nível mais caro com o padrão do procedimento e fica com o maior", () => {
+    expect(corpo).toMatch(/select max\(r\.amount_cents\) into v_nivel/);
+    expect(corpo).toContain("public.payout_rate_for(p_procedure_id, null, p_clinic_id, p_date)");
+    expect(corpo).toContain("return greatest(coalesce(v_nivel, 0), coalesce(v_padrao, 0));");
+    expect(corpo).toMatch(/c\.no_payout/);
+  });
+
+  it("continua fechada para quem está logado", () => {
+    expect(sql).toMatch(
+      /revoke execute on function public\._estimated_item_payout\(uuid, uuid, uuid, date\)\s+from public, anon, authenticated/
+    );
+  });
+});
