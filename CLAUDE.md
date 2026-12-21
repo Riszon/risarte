@@ -420,6 +420,20 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**21/12/2026 (Empresarial: o vínculo do dependente segue o CPF) — sessão na nuvem (core 0.529.2, sem migração do core; Empresarial 0.117.0, migração 1054; branch `claude/wonderful-edison-mlpzrw`)**
+
+- 🟡 **AP248 (relato do dono, produção):** bloco "EMPRESARIAL 0.117.0" no
+  ESTADO. ⚠️ **O vínculo do dependente segue o CPF por GATILHO**
+  (`dependents_follow_cpf`, 1054): ao recriar `link_dependent` ou criar
+  caminho que mude o CPF do dependente, partir da 1054. Nunca apaga
+  prontuário. Ensaio 16/16, desfeito; ✅ 1054 no TREINO. ⏳ Falta: o dono
+  rodar a 1054 na PRODUÇÃO (ela acerta o caso do relato sozinha), o PR e o
+  teste na tela. Pendente com o dono: o destino do PRE-00092 (criado por
+  engano) e refazer a VD-00018. Não visto na tela.
+- Levantamento do Empresarial feito nesta sessão: AP195, AP194, AP196, AP163
+  e AP92 abertos; AP218, AP123 e AP124 com o dono; AP235 corrigido (0.116.1),
+  falta testar na tela e responder o OC-00042.
+
 **15–20/12/2026 (módulo Documentos, DOC0 a DOC6b1) — sessão na nuvem (core 0.529.0; Documentos 0.9.0, migrações 5000 a 5010; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC6b1 (modelos de contrato da franquia e da parceria) no branch**

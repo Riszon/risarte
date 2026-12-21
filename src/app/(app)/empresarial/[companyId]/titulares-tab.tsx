@@ -958,6 +958,8 @@ function DependentFormDialog({
         : await addDependent(companyId, employeeId, formData);
       if (r.ok) {
         toast.success(isEdit ? "Dependente atualizado." : "Dependente adicionado.");
+        // 1054: o vínculo seguiu o CPF — dizer para onde foi.
+        if (r.aviso) toast.info(r.aviso, { duration: 12000 });
         setOpen(false);
         router.refresh();
       } else toast.error(r.error ?? "Erro.");

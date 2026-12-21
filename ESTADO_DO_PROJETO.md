@@ -37,6 +37,29 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.529.2, sem migração do core; AP248)
+>
+> Relato do dono (produção): dependente incluída com o CPF errado ficou
+> ligada ao prontuário criado por engano; corrigir o CPF no Empresarial não
+> mudava o vínculo, e o prontuário certo ficou sem selo e sem desconto.
+> - **1054:** gatilho `dependents_follow_cpf` + `_dependent_follow_cpf`
+>   (interna). Outro prontuário com o CPF novo → o vínculo passa para ele
+>   (histórico encerrado/aberto, selo refeito pelo `dependents_badge`);
+>   ninguém com o CPF e o prontuário ligado com o mesmo CPF antigo → corrige
+>   o CPF do prontuário; senão nada. Nunca apaga prontuário. A migração
+>   acerta quem já está preso (o caso do relato).
+> - ⚠️ **Ao recriar `link_dependent` ou mexer no CPF do dependente, partir da
+>   1054.** O CPF do titular não é editável (`updateEmployee`).
+> - Tela: `updateDependent` devolve `aviso` (`avisoDoVinculo`), mostrado na
+>   aba Titulares.
+> - Ensaio no treino 16/16 (`scripts/empresarial-ensaio-1054.sql`, desfeito;
+>   sem o gatilho, 9 reprovam); acerto dos presos provado à parte; ✅ 1054 no
+>   TREINO (1·true·true·0). ⏳ Produção: o dono roda. Régua
+>   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-438.
+>   **Não visto na tela.**
+> - Pendente: destino do prontuário criado por engano (PRE-00092, decisão do
+>   dono) e a VD-00018 (cancelar e lançar de novo depois do vínculo).
+
 > ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
 >
 > - Conferindo a 0449 na tela do treino, a "Restauração em resina 3 faces"
