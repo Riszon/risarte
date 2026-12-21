@@ -37,6 +37,18 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
+>
+> - Conferindo a 0449 na tela do treino, a "Restauração em resina 3 faces"
+>   caiu de R$ 115,00 (repasse padrão) para R$ 102,00 (Mentor). Os R$ 115,00
+>   valem para o dentista sem nível. Decisão do dono: **o maior entre os dois**.
+>   **0450** recria só `_estimated_item_payout` (`greatest` entre o nível mais
+>   caro e `payout_rate_for(…, null, …)`). ⚠️ **Ao recriar
+>   `_estimated_item_payout`, partir da 0450.** Ensaio no treino desfeito
+>   (115,00 na restauração; 5000 > 300 continua 5000; quebrado com `least`
+>   reprova); ✅ 0450 no TREINO (false·false·true). Manual 6.5; EV-437. Não
+>   visto na tela.
+
 > ## 🧭 0.529.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
 >
 > Os 7 modelos (recibo da COF, pré-contrato, contrato, anexo LGPD, termo do
