@@ -51,8 +51,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > `signature_mark_notified` ou a regra `signature_packages_select`, levar o
 > ramo da franquia; ao recriar `_doc_checklist_raw` ou `_doc_doc_state`,
 > partir da 5011.** Detalhe no bloco DOC6b2 de `docs/documentos/ESTADO.md`.
-> Ensaio 37/37, desfeito; ✅ 5011 no TREINO. ⏳ Produção depois do código no
-> `main`. Manual 13l.8 e 13l.9; EV-438. Não visto na tela.
+> Ensaio 37/37, desfeito; ✅ 5011 no TREINO e na PRODUÇÃO (o dono,
+> 21/12/2026, "resultado esperado"; conferido de fora). ✅ No `main` (PR #34).
+> Manual 13l.8 e 13l.9; EV-438. Não visto na tela.
 
 > ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
 >

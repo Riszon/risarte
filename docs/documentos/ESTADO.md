@@ -70,8 +70,10 @@ pelo dono em 21/12/2026). Segunda parte da DOC6b.
   franqueadora: "Parcerias: 0 de 1 contrato vigente"). Quebrando a trava dos
   10 dias, a leitura pelo sigilo e a pendência da versão nova, o ensaio
   reprova as três. ✅ **5011 aplicada no TREINO** (conferência
-  true · true · true · 0 · 9 · 4 · 2). ⏳ Produção: o dono roda depois do
-  código no `main` (a tela aguenta sem a 5011: o botão não aparece).
+  true · true · true · 0 · 9 · 4 · 2). ✅ No `main` (PR #34, versão
+  0.530.0). ✅ **5011 na PRODUÇÃO** (o dono, 21/12/2026, "resultado
+  esperado"; conferido de fora: sem login as 10 funções novas recusam com
+  42501 e `signature_packages` não entrega nada).
 - Régua `documentos-doc6b2.test.ts` (20), provada arrancando a chamada no
   retorno da ZapSign e a pergunta ao banco no cancelar (2 reprovam).
   `tela-segue-o-banco.test.ts` atualizada para `podeNoPacote`.

@@ -422,7 +422,7 @@ Syncthing se comportarem de forma estranha.**
 
 **15–21/12/2026 (módulo Documentos, DOC0 a DOC6b2) — sessão na nuvem (core 0.530.0; Documentos 0.10.0, migrações 5000 a 5011; branch `claude/beautiful-thompson-7gp8zd`)**
 
-- 🟡 **DOC6b2 (o envio da franquia e da parceria pela ZapSign) no branch**
+- ✅ **DOC6b2 (o envio da franquia e da parceria pela ZapSign) no `main`** (PR #34)
   (planos `docs/documentos/DOC6b-PLANO.md` e `DOC6b2-PLANO.md`, L1–L9
   aprovados em 21/12/2026; bloco DOC6b2 no `docs/documentos/ESTADO.md`; core
   0.530.0, Documentos 0.10.0, migração **5011**). ⚠️ **Ao recriar
@@ -433,8 +433,9 @@ Syncthing se comportarem de forma estranha.**
   `_doc_doc_state`, partir da 5011.** ⚠️ A lista de origens dos pacotes tem
   9 (a 4017 tirava `direct_sale`). ⚠️ O contrato assinado entra no documento
   DEPOIS do PDF guardado (`registrarAssinadoNoDocumento`), nunca derruba o
-  retorno da ZapSign. Ensaio 37/37, desfeito; ✅ 5011 no TREINO. ⏳ Produção
-  depois do código no `main`. ⏳ Teste no sandbox precisa liberar
+  retorno da ZapSign. Ensaio 37/37, desfeito; ✅ 5011 no TREINO e na
+  PRODUÇÃO (o dono, 21/12/2026, "resultado esperado"; conferido de fora: sem
+  login as 10 funções recusam). ⏳ Teste no sandbox precisa liberar
   `sandbox.app.zapsign.com.br` e `sandbox.api.zapsign.com.br`.
 
 - ✅ **DOC6b1 (modelos de contrato da franquia e da parceria) no `main`**
