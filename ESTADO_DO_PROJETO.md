@@ -37,6 +37,42 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.529.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
+>
+> Os 7 modelos (recibo da COF, pré-contrato, contrato, anexo LGPD, termo do
+> Asaas, confidencialidade, parceria) com versões no módulo de assinatura
+> (`signature_template_versions`): rascunho, aprovação (quem escreveu não
+> aprova), publicação dizendo se exige nova assinatura. Nascem só com o
+> esqueleto. Campos do envio e a qualificação do franqueado. ⚠️ **O modelo da
+> franquia só muda pelas portas `doc_model_*`** (gatilho com a marca
+> `risarte.doc_models`); a tela de Assinaturas não o lista. Detalhe no
+> `docs/documentos/ESTADO.md` (bloco DOC6b1); manual 13l.7.
+> ✅ 5010 no treino e na produção (o dono, 21/12/2026; conferido de fora).
+
+> ## 🧭 0.527.0 — COMERCIAL: O VALOR DO CARTÃO E O REPASSE NA MARGEM (19/12/2026; migração 0449; AP240, AP241)
+>
+> - **AP241 (OC-00060):** a margem da venda estimava o repasse por
+>   `payout_rate_for(procedimento, suggested_provider_id, …)`; sem dentista
+>   sugerido não há nível, e procedimento com repasse só POR NÍVEL entrava
+>   como R$ 0,00. **0449**: `_estimated_item_payout` (interna, fechada a
+>   logados) — sem dentista, o **maior nível** (`payout_rate_by_level` em cada
+>   nível ativo da rede/unidade; decisão do dono, 19/12/2026); com dentista,
+>   `payout_rate_for` como antes; `no_payout` = 0. Recriadas por cima dela:
+>   `_estimated_option_payout_raw`, `estimated_option_payout_by_item` e
+>   `_estimated_direct_sale_payout_raw` (a venda direta tinha o mesmo
+>   defeito). ⚠️ **Só a ESTIMATIVA mudou**; a apuração na conclusão da sessão
+>   segue `payout_rate_for` do dentista que fez. ⚠️ Ao recriar uma das quatro,
+>   partir da 0449. Ensaio no treino desfeito: antes 300 (só o procedimento),
+>   agora 5000 (o nível mais caro), "sem repasse" 0; provado quebrando.
+> - **AP240 (OC-00061):** o cartão do quadro lê `plan_negotiations.final_cents`
+>   (o valor salvo). Negociação **devolvida** = valor da rodada anterior; o
+>   cartão agora mostra o selo "rodada anterior · falta salvar"
+>   (`valorDoCartao`, `src/lib/valor-do-cartao.ts`; decisão do dono).
+> - Régua `margem-e-cartao-oc60-61.test.ts`, provada quebrando. Manual 6.5;
+>   EV-434. Não visto na tela.
+> - ✅ **0449 no TREINO e na PRODUÇÃO** (o dono, 19/12/2026, conferência
+>   false·false·true·true; não conferido de fora).
+
 > ## 🧭 0.524.2 — AGENDA, TERMO DE INCLUSÃO E FUNÇÃO DE APOIO NO TREINO (18/12/2026; sem migração; Empresarial 0.116.1; AP234, AP235, AP220)
 >
 > - **AP234 (OC-00058):** a tela comparava horário como TEXTO e recusava
@@ -56,6 +92,20 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   treino na próxima cópia daquela pessoa (ou em "Copiar tudo").
 > - Não visto na tela.
 
+> ## 🧭 0.528.0 — PPR+: O CARTÃO DE CRÉDITO RECORRENTE PELO ASAAS (19/12/2026; Asaas 0.37.0, migração 4040; spec docs/integracao-asaas.md seção 29)
+>
+> ASA4B, 1ª entrega da recorrência ("Cartão antes"), parte 1: a base e o PPR+
+> (a Ortodontia e o plano de tratamento vêm na 4040a). O token no cofre; a 1ª
+> mensalidade pelo link; as seguintes no vencimento com `payWithCreditCard`
+> (token, sem IP); tentativas nos dias 2, 4 e 6; depois Pix e o link para trocar.
+> - Sandbox: `scripts/asaas-prova-token-cartao-sandbox.mjs` (perguntas 26 e 29
+>   respondidas) e `asaas-4040-cartao-recorrente.integracao.test.ts` 3/3 (o
+>   caminho real do servidor: link → pago → token → cobrado no cartão guardado).
+> - Treino: 4040 aplica, roda de novo, desfaz e reaplica em CRLF; ensaio 41/41
+>   (quebrado: 0/1). Falta: a tokenização liberada pelo Asaas em Cambé e Londrina.
+> - ✅ `main` 28e9fc4a = 0.528.0 (19/12/2026); a tela de login da produção mostra 0.528.0.
+> - ✅ 4040 na produção (o dono, 19/12/2026): `1 · 5 · 3 · 2 · 3 · 1 · 15 · true · true · true · true · 0 · true`.
+
 > ## 🧭 0.524.0 — PPR+: "MEMBRO DO PPR+ DESDE" (18/12/2026; migração 0448; spec docs/integracao-asaas.md seção 30)
 >
 > Pedido e aprovação do dono (18/12/2026). Cadastrar quem já era do PPR+ fora
@@ -69,18 +119,6 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - ✅ `main` 49e60df7 = 0.524.0 (18/12/2026); a tela de login da produção mostra 0.524.0.
 > - Versão 0.524.0: a 0.523.0 (DOC5a) já está no `main`;
 >   renumerar se outra sessão publicar antes.
-
-> ## 🧭 0.527.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
->
-> Os 7 modelos (recibo da COF, pré-contrato, contrato, anexo LGPD, termo do
-> Asaas, confidencialidade, parceria) com versões no módulo de assinatura
-> (`signature_template_versions`): rascunho, aprovação (quem escreveu não
-> aprova), publicação dizendo se exige nova assinatura. Nascem só com o
-> esqueleto. Campos do envio e a qualificação do franqueado. ⚠️ **O modelo da
-> franquia só muda pelas portas `doc_model_*`** (gatilho com a marca
-> `risarte.doc_models`); a tela de Assinaturas não o lista. Detalhe no
-> `docs/documentos/ESTADO.md` (bloco DOC6b1); manual 13l.7.
-> ✅ 5010 no treino e na produção (o dono, 21/12/2026; conferido de fora).
 
 > ## 🧭 0.526.1 — DOCUMENTOS: O CHECKLIST DIZ POR QUE O CONTRATO ESTÁ PENDENTE (19/12/2026; sem migração; AP242)
 >

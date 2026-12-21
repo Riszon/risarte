@@ -420,11 +420,11 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**15–20/12/2026 (módulo Documentos, DOC0 a DOC6b1) — sessão na nuvem (core 0.527.0; Documentos 0.9.0, migrações 5000 a 5010; branch `claude/beautiful-thompson-7gp8zd`)**
+**15–20/12/2026 (módulo Documentos, DOC0 a DOC6b1) — sessão na nuvem (core 0.529.0; Documentos 0.9.0, migrações 5000 a 5010; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC6b1 (modelos de contrato da franquia e da parceria) no branch**
   (plano `docs/documentos/DOC6b-PLANO.md`, K1–K14 aprovados em 20/12/2026;
-  bloco DOC6b1 no `docs/documentos/ESTADO.md`; core 0.527.0, Documentos 0.9.0,
+  bloco DOC6b1 no `docs/documentos/ESTADO.md`; core 0.529.0, Documentos 0.9.0,
   migração **5010**). ⚠️ **O modelo da franquia só muda pelas portas
   `doc_model_*`** (gatilho `signature_templates_doc_models_guard`, marca
   `risarte.doc_models`, que a porta liga E desliga). ⚠️ Quem escreveu, editou

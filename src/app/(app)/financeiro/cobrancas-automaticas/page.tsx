@@ -8,6 +8,7 @@ import { PainelDasCobrancasAutomaticas, type DadosDoPainel } from "./painel";
 import { OperacoesInterrompidas, type OperacaoInterrompida } from "./operacoes-interrompidas";
 import { PedidosDeExcecao, type PedidoDeExcecao } from "./pedidos-de-excecao";
 import { MensalidadesDaUnidade } from "./mensalidades-da-unidade";
+import { CartaoRecorrenteDaUnidade } from "./cartao-recorrente-da-unidade";
 import { DistratosEDevolucoes } from "./distratos-e-devolucoes";
 import type { Devolucao, DistratosDaRede } from "./distrato-actions";
 import { todayInBrazil } from "@/lib/dates";
@@ -63,6 +64,10 @@ export default async function CobrancasAutomaticasPage() {
           {/* 4018: a chave das mensalidades pelo Asaas, da unidade ativa (Gerente ou Admin). */}
           {session.activeClinic?.id && (
             <MensalidadesDaUnidade clinicId={session.activeClinic.id} clinicName={session.activeClinic.name} hoje={todayInBrazil()} />
+          )}
+          {/* 4040: o cartão recorrente pelo Asaas, da unidade ativa (Gerente ou Admin). */}
+          {session.activeClinic?.id && (
+            <CartaoRecorrenteDaUnidade clinicId={session.activeClinic.id} clinicName={session.activeClinic.name} hoje={todayInBrazil()} />
           )}
           <OperacoesInterrompidas itens={((interrompidas ?? []) as OperacaoInterrompida[])} />
           <PainelDasCobrancasAutomaticas dados={data as DadosDoPainel} />

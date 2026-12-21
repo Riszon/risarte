@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MensalidadeDaAdesao } from "./mensalidade-da-adesao";
 import { MembroDesdeDaAdesao } from "./membro-desde";
+import { CartaoDaAdesao, type EstadoDoCartaoDaAdesao } from "./cartao-da-adesao";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -166,6 +167,12 @@ export default async function PprMembershipPage(
   const day = (iso: string | null) =>
     iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: BRAZIL_TIME_ZONE }) : null;
 
+  // 4040: o cartão de crédito recorrente pelo Asaas.
+  const cartao: EstadoDoCartaoDaAdesao | null =
+    m.payment_method === "credito_recorrente"
+      ? ((((await supabase.rpc("ppr_card_status", { p_membership_id: id })).data ?? []) as EstadoDoCartaoDaAdesao[])[0] ?? null)
+      : null;
+
   // 0448: a adesão trazida de fora do riSZon ("Membro do PPR+ desde").
   const memberSince = (m.member_since as string | null) ?? null;
   const broughtBy = one(
@@ -281,9 +288,14 @@ export default async function PprMembershipPage(
             clinicId={m.clinic_id as string}
           />
 
+          {cartao && (
+            <CartaoDaAdesao membershipId={id} status={status} estado={cartao} canEdit={canEdit} canManage={canManage} />
+          )}
+
           <MensalidadeDaAdesao
             membershipId={id}
             status={status}
+            cartaoPeloAsaas={!!cartao?.mode}
             paymentMethod={(m.payment_method as string | null) ?? null}
             overdueAlertAt={(m.overdue_alert_at as string | null) ?? null}
             overdueKeptAt={(m.overdue_kept_at as string | null) ?? null}

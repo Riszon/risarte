@@ -206,6 +206,17 @@ export async function criarCobrancasAutomaticas(opts: {
         resumo.criadas += 1;
         folgas.set(f.clinic_id, folga - 1);
         await admin.rpc("_charge_mark_asaas_sent", { p_charge_id: prep.data });
+        // 4040: cartão recorrente com o cartão guardado → paga no vencimento com o token.
+        if (f.billing_type === "CREDIT_CARD") {
+          const { data: comToken } = await admin.rpc("_card_charge_attach", { p_charge_id: prep.data });
+          if (comToken === true) {
+            const { data: ch } = await admin.from("charges").select("gateway_account_id, asaas_payment_id").eq("id", prep.data).maybeSingle();
+            if (ch?.gateway_account_id && ch?.asaas_payment_id) {
+              const { tentarCobrancaDoCartao } = await import("@/lib/asaas/cartao-recorrente");
+              await tentarCobrancaDoCartao({ chargeId: prep.data, gatewayAccountId: ch.gateway_account_id as string, asaasPaymentId: ch.asaas_payment_id as string }).catch(() => null);
+            }
+          }
+        }
       } else {
         resumo.falhas += 1;
         resumo.erros.push(r.error.slice(0, 80));

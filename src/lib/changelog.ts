@@ -62,7 +62,7 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.527.0",
+    versao: "0.529.0",
     data: "2026-12-20",
     // Sem migração do CORE: a desta entrega é do módulo Documentos (5010, DOCUMENTOS_MIGRATION).
     migracao: null,
@@ -81,6 +81,58 @@ export const CHANGELOG: Versao[] = [
           "A ficha do franqueado ganhou a Qualificação (nacionalidade, estado civil, profissão, RG e endereço; na empresa, a sede e quem a representa), mostrando o parágrafo como vai sair no contrato e o que falta.",
         papeis: ["franchisee"],
         manual: "13l. Franquia e contratos",
+      },
+    ],
+  },
+  {
+    versao: "0.528.0",
+    data: "2026-12-19",
+    // Sem migração do CORE: a desta entrega é da integração Asaas (4040, ASAAS_MIGRATION).
+    migracao: null,
+    titulo: "PPR+: o cartão de crédito recorrente pelo Asaas",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "No PPR+, o cartão de crédito recorrente passa a ser cobrado pelo Asaas quando a unidade liga a chave: a 1ª mensalidade sai pelo link do cartão (o cliente digita o cartão na fatura do Asaas), o cartão fica guardado, e as seguintes são cobradas nele no dia do vencimento. Recusado, o riSZon tenta de novo nos dias 2, 4 e 6; depois manda um Pix pelo link e o link para trocar o cartão.",
+        papeis: ["unit_manager", "receptionist"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Em Financeiro › Cobranças automáticas, o quadro \"Cartão de crédito recorrente pelo Asaas\": o Admin Master marca \"Tokenização liberada\", o Gerente liga \"Cartão recorrente a partir de…\" e confirma, para quem pagava por fora, \"Cancelei a cobrança recorrente fora do riSZon\" (para o cliente não pagar em dobro).",
+        papeis: ["unit_manager"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Na adesão do PPR+, o quadro \"Cartão de crédito recorrente\" mostra o cartão guardado (só a bandeira e o final), as tentativas recusadas e o botão \"Mandar o link para trocar o cartão\".",
+        papeis: ["unit_manager", "receptionist", "clinical_coordinator"],
+        manual: "13g.16. Mensalidades do PPR+ e da Ortodontia pelo Asaas",
+      },
+    ],
+  },
+  {
+    versao: "0.527.0",
+    data: "2026-12-19",
+    migracao: "0449",
+    titulo: "Comercial: o valor do cartão e o repasse na margem da venda",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Na margem da venda, o repasse do procedimento que só tem valor cadastrado por nível entrava como R$ 0,00 quando o item ainda não tinha dentista. Agora o repasse é estimado pelo nível de carreira mais caro daquele procedimento, na negociação e na venda direta.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "No quadro do Comercial, quando a negociação foi devolvida ao Centro de Planejamento, o valor do cartão vem com o aviso \"rodada anterior · falta salvar\": ele só passa ao valor novo depois que a negociação é salva.",
+        papeis: ["commercial_consultant"],
+        manual: "6.5. Consultor Comercial",
       },
     ],
   },

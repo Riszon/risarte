@@ -4,7 +4,7 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
-## DOC6b1 — modelos de contrato da franquia e da parceria (Documentos 0.9.0, core 0.527.0, migração 5010)
+## DOC6b1 — modelos de contrato da franquia e da parceria (Documentos 0.9.0, core 0.529.0, migração 5010)
 
 Plano `DOC6b-PLANO.md` (K1 a K14, aprovados pelo dono em 20/12/2026). Primeira
 das duas partes da DOC6b; a DOC6b2 (5011) manda o modelo publicado para

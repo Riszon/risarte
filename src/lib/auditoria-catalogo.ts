@@ -110,6 +110,7 @@ export const TABELAS: Record<string, string> = {
   "public.fiscal_periods": "Fechamento de competência",
   "public.fixed_assets": "Bem (ativo fixo)",
   "public.gateway_accounts": "Conta Asaas",
+  "public.gateway_card_tokens": "Cartão guardado (cartão recorrente; só a bandeira e o final)",
   "public.gateway_customers": "Pagador no Asaas",
   "public.gateway_notification_optouts": "Pagador que pediu para não receber avisos do Asaas",
   "public.gateway_notification_rules": "Régua de avisos do Asaas (aviso)",

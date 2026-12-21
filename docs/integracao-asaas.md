@@ -7408,7 +7408,7 @@ Pedido do dono em 18/12/2026. Usa a base da entrega 1 (seção 26) e as peças d
 
 **A construção espera:** as entregas 1 e 2 construídas e provadas; as respostas às perguntas 13 e 25 e às que travam a entrega 1; e o "pode" do dono.
 
-## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PLANO APROVADO (18/12/2026; migração 4040 reservada; nada construído)
+## 29. ASA4B, entrega 4 — O cartão de crédito recorrente: PARTE 1 (PPR+) NA PRODUÇÃO (19/12/2026; core 0.528.0, Asaas 0.37.0, migração 4040; nenhuma unidade ligada)
 
 Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o token com a cobrança criada pelo riSZon), 24.10.4 (sem IP; o item "Tokenização liberada") e 24.10.10. **Não depende do Pix Automático**: usa o caminho genérico das cobranças (4018) e o cartão que já existe (4031). Pode ser construída antes das entregas 1 a 3, se o dono quiser (decisão 1).
 
@@ -7549,6 +7549,37 @@ Pedido do dono em 18/12/2026. Segue as decisões de 24.9 (item 1: **B1**, o toke
 **O número:** a 4040, reservada no `CLAUDE.md` do `main`.
 
 **A construção espera:** a tokenização liberada nas contas de Cambé e Londrina; as respostas às perguntas 26 a 29; e o "pode" do dono. **Não espera** nenhuma resposta sobre o Pix Automático.
+
+### 29.10 O que o sandbox respondeu (19/12/2026, construção começou com o "pode" do dono)
+
+Prova `scripts/asaas-prova-token-cartao-sandbox.mjs` (conta de teste de Londrina e de Cambé, pagador sem contato, cartão de teste publicado pelo Asaas; tudo estornado e apagado no fim):
+
+| | Pergunta | Resposta do sandbox |
+|---|---|---|
+| A | A 1ª cobrança paga no cartão devolve o token? | **Sim.** `creditCard.creditCardToken`, `creditCardBrand` (VISA) e `creditCardNumber` (os 4 últimos) vêm na resposta do pagamento e no `GET /payments/{id}`. A tokenização veio liberada no sandbox. |
+| B | **Pergunta 29:** a cobrança criada com `creditCardToken` (sem remoteIp) é cobrada na criação? | **Sim, na hora**, nasce `CONFIRMED`, **mesmo com o vencimento 10 dias à frente**. Confirma o desenho: criar só no dia do vencimento. |
+| C | **Pergunta 26:** como tentar de novo? | Numa cobrança de cartão **pendente** (criada sem token), `POST /payments/{id}/payWithCreditCard` com **só o `creditCardToken`** (sem remoteIp) paga a cobrança. É o caminho escolhido: a cobrança nasce pendente no vencimento e é paga com o token; recusada, **a mesma cobrança** é tentada de novo nos dias 2, 4 e 6 (sem cobrança nova), e o link dela continua valendo para o paciente pagar. |
+| D | O token de uma conta vale em outra? | **Não.** Na conta de Cambé: `invalid_creditCard: CreditCardToken … não encontrado`. Confirma 29.2 item 8. |
+| E | A cobrança com token leva o split? | **Sim** (1 split na cobrança, `CONFIRMED`). |
+
+- **Continuam com o Asaas:** a 27 (pagamento no débito na fatura gera token?), a 28 (cartão vencido ou reemitido; o motivo da recusa) e a 30 (token de assinatura criada no painel). A 26 e a 29 estão respondidas no sandbox; se o e-mail ainda não foi, podem sair dele (ou ficar, para confirmar na produção).
+- **A recusa com token não foi provocada** no sandbox (o cartão de teste aprova): o caminho da recusa é provado no ensaio do treino com o aviso simulado.
+
+### 29.11 A construção da parte 1: a base e o PPR+ (19/12/2026, com o "pode" do dono)
+
+- **Dividida em duas partes**, para caber numa entrega provada: a **4040** (a base e o **PPR+**, que já vende com o cartão recorrente marcado) e a **4040a** (a Ortodontia e o plano de tratamento, com o valor cheio depois da 3ª tentativa). O desenho de 29.2 vale para as duas.
+- **Versão:** core **0.528.0** (a 0.527.0 está numa branch da nuvem), Asaas **0.37.0**, migração **4040**, evidência **EV-435**.
+- **O caminho escolhido pelo sandbox (29.10 C):** a cobrança com o token nasce **pendente** no dia do vencimento (`CREDIT_CARD`, sem token) e é paga pelo riSZon com `payWithCreditCard` só com o token. Recusada, **a mesma cobrança** é tentada de novo nos dias 2, 4 e 6 (`_card_attempt_record`); falha do Asaas ou da rede não conta como tentativa. Esgotada, o riSZon cancela a cobrança do cartão no Asaas, emite o **Pix de recurso** (vence em 2 dias) e a próxima mensalidade sai pelo link do cartão.
+- **O token:** lido no `GET /payments/{id}` depois do pagamento pelo link (no aviso do Asaas, com até 3 segundos, e nas rotinas de 10 em 10 minutos e das 7h), guardado com `vault.create_secret`; a tabela `gateway_card_tokens` não tem regra de leitura (só as funções); o token é **apagado do aviso do Asaas guardado** (`gateway_webhook_events`). Só `src/lib/asaas/cartao-recorrente.ts` lê o token (teste).
+- **"Tokenização liberada"** ficou **fora da prontidão geral** da Central (senão travaria as unidades que não usam o cartão): fica no quadro do cartão, em Financeiro › Cobranças automáticas, e só é exigida para ligar a chave do cartão. Desmarca sozinha no 1º cartão pago da conta sem token.
+- **A geração do mês e a 1ª mensalidade na assinatura** passam a incluir o cartão recorrente pelo Asaas (só a partir da data da chave; mensalidade sem cobrança viraria atraso).
+- **Provas:** a prova do token no sandbox (29.10); o ensaio `scripts/asaas-ensaio-4040-cartao-recorrente.mjs` **41/41** no treino (quebrado: 0/1); a 4040 aplica, roda de novo, desfaz e reaplica em CRLF, e os ensaios da 4031, 4034 e 0448 seguem passando; **a prova de ponta a ponta no sandbox** (`asaas-4040-cartao-recorrente.integracao.test.ts`, 3/3): adesão nova → 1ª mensalidade pelo link → paga com o cartão de teste → a baixa pelo aviso do Asaas ativou a adesão → o token guardado (VISA final 4444) → a mensalidade seguinte cobrada no cartão guardado pelo riSZon, **com o split**; estornadas no fim.
+- **O termo de privacidade:** a frase de 29.2 item 12 entrou (versão 2, 19/12/2026) e o PDF foi gerado de novo.
+- **Não provado:** a recusa real com o token (o cartão de teste do sandbox aprova; a recusa foi provada no ensaio com o resultado simulado); a tentativa numa cobrança já vencida no Asaas (`OVERDUE`); as perguntas 27, 28 e 30 continuam com o Asaas.
+- ✅ **A 4040 foi rodada pelo dono na produção em 19/12/2026: `1 · 5 · 3 · 2 · 3 · 1 · 15 · true · true · true · true · 0 · true`** (o esperado). A chave e a tokenização nascem desligadas: nada mudou para as unidades.
+- ✅ **`main` 28e9fc4a = 0.528.0 com o "pode" do dono (19/12/2026); conferido de fora:** no GitHub, os testes e o build e as publicações da produção e do Asaas com sucesso (a do treino ainda publicando na conferência); a tela de login da produção mostra 0.528.0.
+- ✅ **Tela conferida na produção (19/12/2026, com o dono logado como Admin Master, no ambiente da franqueadora):** em Financeiro › Cobranças automáticas aparece o quadro "Cartão de crédito recorrente pelo Asaas", com "Tokenização liberada: ainda não", o botão "O Asaas liberou: marcar" e a chave travada ("Ligue antes as Mensalidades pelo Asaas"); nada foi clicado. Não conferido: o quadro numa unidade e a adesão. Achado pequeno: o quadro aparece também no ambiente da franqueadora, onde não há PPR+ para cobrar.
+- **Falta:** a tokenização liberada pelo Asaas em Cambé e Londrina, a homologação com o cartão do dono (29.4) e a parte 2 (4040a).
 
 ### 29.9 Acréscimo: quem já paga o PPR+ por uma assinatura do Asaas (pedido do dono, 18/12/2026)
 

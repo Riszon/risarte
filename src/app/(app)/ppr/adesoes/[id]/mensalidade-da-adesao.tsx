@@ -19,9 +19,12 @@ export function MensalidadeDaAdesao({
   overdueKeptAt,
   canManage,
   canEdit,
+  cartaoPeloAsaas = false,
 }: {
   membershipId: string;
   status: string;
+  /** 4040: o cartão recorrente já é cobrado pelo Asaas (a caixa "por fora" some). */
+  cartaoPeloAsaas?: boolean;
   paymentMethod: string | null;
   overdueAlertAt: string | null;
   overdueKeptAt: string | null;
@@ -30,7 +33,7 @@ export function MensalidadeDaAdesao({
 }) {
   const router = useRouter();
   const [isPending, start] = useTransition();
-  const recorrente = !!paymentMethod && paymentMethod.endsWith("_recorrente");
+  const recorrente = !!paymentMethod && paymentMethod.endsWith("_recorrente") && !cartaoPeloAsaas;
   const decidir = canManage && status === "suspenso" && !!overdueAlertAt && !overdueKeptAt;
   if (!decidir && !(canEdit && recorrente && status !== "cancelado")) return null;
 

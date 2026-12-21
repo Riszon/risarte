@@ -366,6 +366,7 @@ export default async function ComercialKanbanPage(
         negotiationAccepted: neg?.status === "aceita",
       }),
       finalCents: neg?.finalCents ?? null,
+      negotiationStatus: neg?.status ?? null,
       saleCode: neg?.code ?? null,
       followupAttempts: card?.attempts ?? 0,
       nextAttemptAt: card?.next ?? null,

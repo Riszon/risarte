@@ -4634,7 +4634,12 @@ Cada cartão mostra:
 - o selo verde **Confirmado** quando a Recepção confirmou a presença do
   cliente (na Agenda ou no Atendimento). **Sem o selo**, a apresentação está
   marcada mas ninguém confirmou ainda — vale uma mensagem antes;
-- **quantas tentativas** já houve e **o que aconteceu da última vez**.
+- **quantas tentativas** já houve e **o que aconteceu da última vez**;
+- o **valor da negociação**, como está **salvo**. Quando a negociação foi
+  devolvida ao Centro de Planejamento e o plano voltou reaprovado, o valor ao
+  lado vem com o selo âmbar **"rodada anterior · falta salvar"** *(desde a
+  0.527.0)*: é o valor da rodada antiga. Abra a negociação, revise e
+  **salve** — só então o cartão passa a mostrar o valor novo.
 
 Quando o cliente não comparece, pede para remarcar, ou você fala com ele sem
 conseguir remarcar: **Registrar acontecimento**. Escolha o tipo, escreva o que
@@ -4906,7 +4911,13 @@ laboratório** dos kits e o **imposto + taxa média** sobre o preço — por iss
 desconto corta também o imposto. Na compra parcial, só os itens aceitos
 entram *(desde a 0.412.0, isso vale também para o repasse do dentista: o
 repasse dos itens que o cliente tirou não entra mais na conta)*. Abaixo da **margem mínima** da unidade o quadro fica amarelo; com
-prejuízo, vermelho. É aviso, não bloqueio. Se aparecer *"Não consegui ler os
+prejuízo, vermelho. É aviso, não bloqueio. **Quando o item ainda não tem
+dentista definido**, o repasse dele é estimado pelo **nível de carreira mais
+caro** cadastrado para aquele procedimento *(desde a 0.527.0, na negociação e
+na venda direta)* — antes ele só via o valor do próprio procedimento, e um
+repasse cadastrado só por nível entrava como R$ 0,00. Com o dentista
+definido, vale o repasse dele. Na conclusão da sessão o repasse de verdade é o
+de quem fez; a margem é só a estimativa da venda. Se aparecer *"Não consegui ler os
 custos da unidade"*, a margem mostrada conta só o repasse — a real é menor.
 
 **O odontograma na apresentação e no aceite (desde a 0.338.0).**
@@ -8386,7 +8397,56 @@ automáticas › **Mensalidades pelo Asaas**.
 **Recorrência (crédito, débito ou Pix recorrente):** continua como hoje: a
 unidade cobra por fora e dá a baixa à mão. Para passar um cliente para boleto,
 Pix ou cartão pelo link, use **Passar para…** na adesão ou no caso, com a
-concordância do cliente (fica registrada).
+concordância do cliente (fica registrada). **Exceção, desde a 0.528.0:** no
+**PPR+**, o **cartão de crédito recorrente** passa a ser cobrado pelo Asaas
+quando a unidade liga a chave (veja abaixo).
+
+#### Cartão de crédito recorrente pelo Asaas (PPR+)
+
+*(desde a versão 0.528.0; a Ortodontia e o plano de tratamento vêm depois)*
+
+**Como funciona:**
+- A **1ª mensalidade** sai pelo **link do cartão**: o cliente digita o cartão na
+  fatura do Asaas. O cartão **nunca passa pelo riSZon**.
+- Paga, o cartão **fica guardado no Asaas**. O riSZon guarda só um código, a
+  bandeira e os 4 últimos dígitos.
+- As **mensalidades seguintes** são cobradas nesse cartão **no dia do
+  vencimento**, sem o cliente fazer nada.
+- **Cartão recusado:** o riSZon tenta de novo nos dias **2, 4 e 6** depois do
+  vencimento. Recusado nas 4 vezes, o riSZon cancela a cobrança do cartão,
+  manda um **Pix pelo link**, e a **próxima mensalidade sai pelo link do cartão**,
+  para o cliente cadastrar um cartão que funcione. A Recepção e o Gerente são
+  avisados.
+- **Pago no cartão de débito**, ou se o Asaas não devolver o cartão: a
+  mensalidade vale, mas a próxima sai pelo link de novo (aviso "o cartão não
+  ficou guardado").
+
+**Ligar na unidade:** Financeiro › Cobranças automáticas › **Cartão de crédito
+recorrente pelo Asaas**.
+1. O **Admin Master** marca **"Tokenização liberada"** quando o Asaas liberar a
+   guarda do cartão na conta da unidade. Se o 1º cartão pago não ficar
+   guardado, o riSZon desmarca sozinho e avisa o Admin Master.
+2. O **Gerente** (ou o Admin Master) escolhe **"Cartão recorrente a partir de…"**
+   e clica em **Ligar**. Antes, as **Mensalidades pelo Asaas** precisam estar
+   ligadas.
+3. **Quem já pagava no cartão recorrente por fora** (maquininha, assinatura
+   antiga do Asaas ou outro sistema) aparece numa lista. ⚠️ **Cancele lá a
+   cobrança recorrente** e marque **"Cancelei a cobrança recorrente fora do
+   riSZon"** (um a um ou "de todos"). Só então o riSZon passa a cobrar, para o
+   cliente não pagar em dobro. A adesão **nova** no cartão recorrente entra
+   sozinha.
+
+**Na adesão:** o quadro **Cartão de crédito recorrente** mostra o cartão guardado
+("VISA final 4444 · desde…"), as tentativas recusadas da mensalidade em aberto
+e o botão **"Mandar o link para trocar o cartão"** (a próxima mensalidade sai
+pelo link; paga, o cartão novo substitui o antigo). Quem pagava por fora tem ali
+também o **"Cancelei a cobrança recorrente fora do riSZon"** (Gerente e Admin
+Master).
+
+**O fim:** adesão cancelada, ou que passa para boleto ou Pix, perde o cartão
+guardado. Adesão suspensa mantém o cartão.
+
+**Evidência:** EV-435; `scripts/asaas-ensaio-4040-cartao-recorrente.mjs`.
 
 **Evidência:** EV-356; `scripts/asaas-ensaio-asa4-mensalidades.mjs`.
 
