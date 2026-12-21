@@ -15,6 +15,10 @@ export function qualificacaoDoTipo(signerType: string): string {
       return "Representante da Risarte";
     case "company_representative":
       return "Representante da empresa";
+    case "franchisee":
+      return "Franqueado";
+    case "partner_representative":
+      return "Representante do parceiro";
     default:
       return "Signatário";
   }

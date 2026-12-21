@@ -33,6 +33,8 @@ export const QUALIFICACAO = {
   witness: "Testemunha",
   risarte_representative: "Representante da Risarte",
   company_representative: "Representante da empresa",
+  franchisee: "Franqueado",
+  partner_representative: "Representante do parceiro",
 } as const;
 
 export type SignersResult = {

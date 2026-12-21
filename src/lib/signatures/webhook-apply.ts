@@ -113,13 +113,19 @@ export async function guardarAssinado(
     if (bytes.byteLength < 100 || String.fromCharCode(...bytes.slice(0, 4)) !== "%PDF") return pendente("download não é um PDF");
     // A pasta segue o público do pacote (plano §6): paciente ou empresa (ZS5).
     const { data: dono } = await admin.from("signature_packages").select("audience").eq("id", packageId).maybeSingle();
-    const publico = dono?.audience === "company" ? "company" : "patient";
+    const publico = ["company", "franchisee", "partner"].includes(dono?.audience ?? "") ? (dono!.audience as string) : "patient";
     const path = `${r.clinic_id}/${publico}/${packageId}/signed.pdf`;
     const up = await admin.storage.from(BUCKET).upload(path, new Blob([Buffer.from(bytes)], { type: "application/pdf" }), { upsert: true, contentType: "application/pdf" });
     if (up.error) return pendente(`storage: ${up.error.message}`);
     const u = await admin.from("signature_packages").update({ signed_pdf_path: path }).eq("id", packageId);
     if (u.error) return pendente(`db: ${u.error.message}`);
     await admin.from("signature_events").insert({ package_id: packageId, event_type: "signed_file_saved", payload: { bytes: bytes.byteLength } });
+    // DOC6b2 (5011, K8): o contrato da franquia vira a versão do documento.
+    // Nunca derruba o retorno: a falha avisa e a rotina tenta de novo (L5).
+    if (dono?.audience === "franchisee" || dono?.audience === "partner") {
+      const { registrarAssinadoNoDocumento } = await import("@/lib/documentos/envio-da-franquia-servidor");
+      await registrarAssinadoNoDocumento(admin, packageId, bytes);
+    }
     return "saved";
   } catch (e) {
     return pendente(e instanceof Error ? e.message : String(e));

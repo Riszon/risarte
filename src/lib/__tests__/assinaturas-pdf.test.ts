@@ -109,7 +109,7 @@ describe("PDF do pacote (ZS2)", { timeout: 60_000 }, () => {
     // encontrado") e passa em todo teste local. A ZS5 esqueceu o Empresarial.
     const config = readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
     const raiz = path.join(process.cwd(), "src", "app", "(app)");
-    const usa = /EnviarParaAssinaturaDialog|EnviarEmpresaParaAssinaturaDialog|AssinaturasDaEmpresa|AssinaturasDoCliente/;
+    const usa = /EnviarParaAssinaturaDialog|EnviarEmpresaParaAssinaturaDialog|AssinaturasDaEmpresa|AssinaturasDoCliente|EnviarParaAssinar\b/;
     const segmentos = new Set<string>();
     const varrer = (dir: string) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {

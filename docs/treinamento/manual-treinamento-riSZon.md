@@ -9614,6 +9614,9 @@ conta Asaas (`FRA-09`) e termo de confidencialidade (`FRA-11`).
 - Quem envia é quem já envia os documentos da unidade (ou da franqueadora,
   antes de ligar). O recibo da COF e o contrato de franquia passam pela
   conferência da franqueadora.
+- **Com modelo publicado,** o documento também pode sair para assinar pela
+  ZapSign (botão **Enviar para assinar**, 13l.8); assinado por todos, ele
+  entra já aceito, sem a conferência.
 - **Quem vê:** a COF, os contratos, os anexos, o termo do Asaas e a locação do
   ponto são **Restritos** (franqueado e franqueadora). A equipe da unidade não
   vê. O contrato com parceiro (ex.: RisLife) é **Só franqueadora**.
@@ -9711,13 +9714,86 @@ parceria (`FRA-12`).
 - **Regras do envio:** autenticação de quem assina, testemunhas (o contrato e
   o pré-contrato nascem com 2) e quem assina pela Risarte (o titular, um
   papel, quem envia ou ninguém).
-- O envio pela assinatura digital chega na próxima etapa. Até lá, os
-  documentos da franquia continuam sendo enviados como arquivo, como hoje.
+- **Quem assinou a versão anterior.** Quando a versão publicada exige nova
+  assinatura, a tela do modelo lista quem assinou a anterior e se o envio da
+  nova já saiu. O envio é sempre um clique na ficha (13l.8); o sistema não
+  manda sozinho.
 
 Duas permissões novas, **Escrever modelos de contrato** e **Aprovar modelos
 de contrato**, nascem desligadas para todas as funções. Dê a aprovação a
 pelo menos uma pessoa diferente de quem escreve: com as duas numa pessoa só,
 nenhum modelo é publicado.
+
+### 13l.8. Enviar para assinar pela ZapSign
+
+Na ficha do franqueado, cada documento com **modelo publicado** ganha o botão
+**Enviar para assinar**. Quem envia é quem tem **Gerir franqueados e
+implantação**.
+
+1. **O que o sistema não sabe.** Preencha os campos do envio do modelo (taxa
+   de franquia, prazo, território…). No contrato de franquia e na parceria,
+   informe também a **vigência**: início (obrigatório), fim (vazio = prazo
+   indeterminado), se renova sozinho e o aviso prévio.
+2. **Quem assina,** nesta ordem: o franqueado (na empresa, o representante
+   legal da Qualificação), as **testemunhas** (no contrato e no pré-contrato,
+   2, escolhidas na equipe da franqueadora; só aparece quem tem CPF válido e
+   e-mail ou celular) e, por último, **a Risarte** (o titular, ou quem o
+   modelo disser).
+3. **Gerar a pré-visualização** mostra o PDF como vai para a ZapSign.
+   **Enviar para assinatura** manda, e a tela mostra o link de cada pessoa
+   para mandar pelo WhatsApp. O link vale 15 dias.
+
+**O que impede o envio** (a tela diz o que falta):
+
+- campo do contrato que ficaria em branco (inclusive a razão social e o CNPJ
+  da franqueadora, em Administração → Clínicas);
+- Qualificação incompleta, quando o modelo usa a qualificação;
+- franqueado **encerrado**;
+- **pré-contrato e contrato antes de 10 dias da entrega da COF** (ou sem a
+  entrega registrada), pela Lei de Franquias;
+- o mesmo documento já **aguardando assinatura**: cancele aquele envio antes.
+
+**Enquanto espera:** a linha mostra o número `ASS-` e a situação. Clique nele
+para ver o link de quem falta e para **cancelar** (com motivo). O texto e
+quem assina não mudam depois de enviado: para mudar, cancele e envie de novo.
+
+**Quando todos assinam:**
+
+- o PDF assinado vira a **versão do documento, já aceita** (não passa pela
+  conferência), com a versão do modelo e o número `ASS-` no histórico;
+- a **data da última assinatura** preenche o processo, quando ela estava
+  vazia: o recibo preenche a entrega da COF, o pré-contrato e o contrato
+  preenchem as datas deles;
+- quem enviou recebe o aviso **Contrato assinado guardado**.
+
+Se o contrato assinado não chegar ao documento (falha na cópia do arquivo),
+o envio continua assinado, quem enviou e quem gere a franquia recebem o aviso
+**Contrato assinado não foi guardado**, e o sistema tenta de novo de hora em
+hora.
+
+**Modelo publicado de novo, exigindo nova assinatura:** o documento assinado
+na versão anterior aparece como **Pendente**, com o aviso "o modelo mudou" e o
+botão **Enviar a versão N**. O contrato antigo continua no histórico e na
+biblioteca até o novo ser assinado.
+
+**Quem vê o envio:** o contrato da franquia segue o **sigilo do documento**
+(Restrito; a parceria, Só franqueadora). Quem vê Assinaturas mas não vê o
+documento não vê o envio. A testemunha vê, em "Minhas assinaturas
+pendentes", só o título e o número.
+
+### 13l.9. Parceiros
+
+Em **Documentos → Franquia → Parceiros** fica um contrato de parceria
+(`FRA-12`) **por parceiro**, cada um com a sua vigência e a situação.
+
+- **Novo contrato de parceria:** escolha o parceiro no cadastro de
+  fornecedores (razão social, CNPJ e endereço vêm de lá) e quem contrata; a
+  janela é a mesma do envio do franqueado.
+- **Quem assina pelo parceiro** é digitado no envio (nome, CPF, e-mail ou
+  celular). No próximo envio para o mesmo parceiro, o sistema sugere o último.
+- O contrato de parceria antigo, enviado como arquivo, continua como estava;
+  a linha do checklist da franqueadora diz quantos contratos por parceiro
+  estão vigentes.
 
 ---
 

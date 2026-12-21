@@ -619,3 +619,68 @@ export async function qualificacaoDoFranqueado(id: string): Promise<Leitura<Qual
   const { data, error } = await supabase.rpc("doc_franchise_qualification", { p_id: id });
   return leitura(lerQualificacao(data), error, "qualificação do franqueado");
 }
+
+// ---------------------------------------------------------------------------
+// O ENVIO PELA ZAPSIGN (DOC6b2, 5011). Sem a 5011 as portas não existem: a
+// tela trata como "ainda não disponível" (o botão não aparece).
+// ---------------------------------------------------------------------------
+
+export type EnvioDoFranqueado = {
+  type_id: string;
+  type_code: string;
+  model_published_no: number | null;
+  document_id: string | null;
+  open_package_id: string | null;
+  open_package_number: string | null;
+  open_package_status: string | null;
+  signed_model_no: number | null;
+  resign_no: number | null;
+  can_send: boolean;
+};
+
+export async function envioDoFranqueado(id: string): Promise<Leitura<EnvioDoFranqueado[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_franchise_signing", { p_id: id });
+  return leitura((data ?? []) as EnvioDoFranqueado[], error, "envio do franqueado");
+}
+
+export type ContratoDeParceria = {
+  document_id: string;
+  document_code: string;
+  clinic_id: string;
+  clinic_name: string;
+  supplier_id: string;
+  supplier_name: string;
+  version_no: number | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  auto_renew: boolean;
+  situacao: string;
+  open_package_id: string | null;
+  open_package_number: string | null;
+  open_package_status: string | null;
+  resign_no: number | null;
+  can_manage: boolean;
+};
+
+export async function contratosDeParceria(): Promise<Leitura<ContratoDeParceria[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_partner_contracts");
+  return leitura((data ?? []) as ContratoDeParceria[], error, "contratos de parceria");
+}
+
+export type QuemAssinouAAnterior = {
+  document_id: string;
+  document_code: string;
+  who: string;
+  franchise_code: string | null;
+  signed_model_no: number;
+  published_no: number;
+  open_package_number: string | null;
+};
+
+export async function quemAssinouAAnterior(templateId: string): Promise<Leitura<QuemAssinouAAnterior[]>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("doc_model_resign_list", { p_template_id: templateId });
+  return leitura((data ?? []) as QuemAssinouAAnterior[], error, "quem assinou a versão anterior");
+}

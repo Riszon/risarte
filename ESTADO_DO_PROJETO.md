@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.529.2, sem migração do core; AP248)
+> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.530.1, sem migração do core; AP248)
 >
 > Relato do dono (produção): dependente incluída com o CPF errado ficou
 > ligada ao prontuário criado por engano; corrigir o CPF no Empresarial não
@@ -56,10 +56,26 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   sem o gatilho, 9 reprovam); acerto dos presos provado à parte; ✅ 1054 no
 >   TREINO (1·true·true·0). ✅ 1054 na PRODUÇÃO (o dono, 21/12/2026,
 >   1·true·true·0; não conferido de fora: gatilho não aparece pela API). Régua
->   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-438.
+>   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-439.
 >   **Não visto na tela.**
 > - Pendente: destino do prontuário criado por engano (PRE-00092, decisão do
 >   dono) e a VD-00018 (cancelar e lançar de novo depois do vínculo).
+> ## 🧭 0.530.0 — DOCUMENTOS, DOC6b2: O ENVIO DA FRANQUIA E DA PARCERIA PELA ZAPSIGN (21/12/2026; migração 5011; Documentos 0.10.0)
+>
+> Na ficha do franqueado, **Enviar para assinar** em cada documento com modelo
+> publicado; **Franquia → Parceiros**, um FRA-12 por parceiro. A porta
+> `doc_signature_create_package` confere tudo no banco (quem gere a franquia,
+> modelo publicado, processo aberto, COF + 10 dias, campos, qualificação,
+> vigência, um envio por documento). Assinado por todos, o PDF vira a versão
+> já aceita e a data preenche o processo; falha avisa e a rotina tenta de
+> novo. O pacote da franquia segue o sigilo do documento. Versão nova do
+> modelo que exige assinatura conta como pendente. ⚠️ **Ao recriar
+> `signature_can_view_package`, `signature_cancel_package`,
+> `signature_mark_notified` ou a regra `signature_packages_select`, levar o
+> ramo da franquia; ao recriar `_doc_checklist_raw` ou `_doc_doc_state`,
+> partir da 5011.** Detalhe no bloco DOC6b2 de `docs/documentos/ESTADO.md`.
+> Ensaio 37/37, desfeito; ✅ 5011 no TREINO. ⏳ Produção depois do código no
+> `main`. Manual 13l.8 e 13l.9; EV-438. Não visto na tela.
 
 > ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
 >
