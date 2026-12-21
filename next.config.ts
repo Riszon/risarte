@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
     // esqueceu esta linha — sem ela o envio pelo Empresarial falharia na
     // Vercel com "arquivo não encontrado"; achado na ZS7).
     "/empresarial/**": ["src/lib/signatures/pdf/assets/**"],
+    // DOC6b2 (5011): os contratos da franquia e da parceria saem da ficha do
+    // franqueado e da lista de parceiros.
+    "/documentos/**": ["src/lib/signatures/pdf/assets/**"],
     // ZS7: o relatório mensal (PDF) sai da rotina do dia 1º.
     "/api/cron/**": ["src/lib/signatures/pdf/assets/**"],
   },

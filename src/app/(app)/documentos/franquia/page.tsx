@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ClipboardList, FileSignature, Handshake } from "lucide-react";
+import { Building2, ClipboardList, FileSignature, Handshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
@@ -44,6 +44,9 @@ export default async function FranquiaPage() {
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/franquia/implantacao" />}>
             <ClipboardList className="size-4" /> Implantação
+          </Button>
+          <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/franquia/parceiros" />}>
+            <Building2 className="size-4" /> Parceiros
           </Button>
           {canSeeModels(session) && (
             <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/modelos" />}>

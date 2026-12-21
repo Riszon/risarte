@@ -259,7 +259,10 @@ describe("assinaturas digitais: a ação do pacote segue a porta do banco (ZS4)"
   // antes ela repetia a conta e esquecia o papel da Franqueadora com escopo.
   it("cancelar: a porta exige acao.assinaturas.cancelar e a tela pergunta o mesmo ao banco", () => {
     expect(corpo("signature_cancel_package")).toContain("signature_can('acao.assinaturas.cancelar', v_pkg.clinic_id)");
-    expect(pacote).toMatch(/if \(!\(await podeNoBanco\(await createClient\(\), "acao\.assinaturas\.cancelar", pkg\.clinic_id\)\)\)/);
+    // DOC6b2 (5011): `podeNoPacote` pergunta `signature_can` nos públicos de
+    // sempre e "quem gere a franquia" nos contratos da franquia (L9).
+    expect(pacote).toMatch(/if \(!\(await podeNoPacote\(pkg, "acao\.assinaturas\.cancelar"\)\)\)/);
+    expect(pacote).toContain("return podeNoBanco(supabase, capacidade, pkg.clinic_id);");
     expect(ler("src/lib/signatures/acesso-no-banco.ts")).toContain('podeNoBanco(supabase, "acao.assinaturas.cancelar", clinicId)');
   });
 
@@ -276,13 +279,13 @@ describe("assinaturas digitais: a ação do pacote segue a porta do banco (ZS4)"
 
   it("reenviar: a porta exige acao.assinaturas.enviar e a tela pergunta o mesmo ao banco", () => {
     expect(corpo("signature_mark_notified")).toContain("signature_can('acao.assinaturas.enviar', v_pkg.clinic_id)");
-    expect(pacote.match(/if \(!\(await podeNoBanco\(await createClient\(\), "acao\.assinaturas\.enviar", pkg\.clinic_id\)\)\)/g)).toHaveLength(3);
+    expect(pacote.match(/if \(!\(await podeNoPacote\(pkg, "acao\.assinaturas\.enviar"\)\)\)/g)).toHaveLength(3);
   });
 
   it("visualizar e baixar: o registro exige ver o pacote, e o download exige baixar", () => {
     expect(corpo("signature_log_action")).toContain("signature_can_view_package(p_package_id)");
-    expect(pacote.match(/if \(!\(await podeNoBanco\(await createClient\(\), "acao\.assinaturas\.baixar", pkg\.clinic_id\)\)\)/g)).toHaveLength(2);
-    expect(pacote).toMatch(/if \(!\(await podeNoBanco\(await createClient\(\), "acao\.assinaturas\.visualizar", pkg\.clinic_id\)\)\)/);
+    expect(pacote.match(/if \(!\(await podeNoPacote\(pkg, "acao\.assinaturas\.baixar"\)\)\)/g)).toHaveLength(2);
+    expect(pacote).toMatch(/if \(!\(await podeNoPacote\(pkg, "acao\.assinaturas\.visualizar"\)\)\)/);
   });
 
   it("as portas novas não executam sem login", () => {

@@ -320,7 +320,7 @@ export async function gerarPdfDoPacote(input: {
   coverData: Record<string, unknown>;
   actorUserId: string;
   /** A pasta no bucket: `{unidade}/{público}/{pacote}/` (plano §6). Padrão: paciente. */
-  audience?: "patient" | "company";
+  audience?: "patient" | "company" | "franchisee" | "partner";
 }): Promise<{ ok: true; previewUrl: string; pageCount: number } | { ok: false; error: string }> {
   const { packageId, number } = input;
   const admin = createAdminClient();
@@ -464,12 +464,15 @@ export async function enviarPacote(input: { session: SessionContext; packageId: 
   const admin = createAdminClient();
   const { data: pkg, error } = await admin
     .from("signature_packages")
-    .select("id, number, clinic_id, client_id, status, created_by, merged_pdf_path, expires_at, cover_data, auth_level_applied, origin_type, origin_id")
+    .select("id, number, clinic_id, client_id, status, created_by, merged_pdf_path, expires_at, cover_data, auth_level_applied, origin_type, origin_id, audience")
     .eq("id", input.packageId)
     .maybeSingle();
   if (error || !pkg) return { ok: false, error: "Pacote não encontrado." };
   const podeEnviar =
-    (await podeNoBanco(await createClient(), "acao.assinaturas.enviar", pkg.clinic_id as string)) ||
+    // DOC6b2 (5011): o contrato da franquia sai por quem gere a franquia (K13).
+    (pkg.audience === "franchisee" || pkg.audience === "partner"
+      ? !!(await (await createClient()).rpc("doc_signature_can_manage_package", { p_package_id: pkg.id })).data
+      : await podeNoBanco(await createClient(), "acao.assinaturas.enviar", pkg.clinic_id as string)) ||
     (pkg.origin_type === "direct_sale" && !!pkg.origin_id && (await quemFechaAVenda(pkg.origin_id as string)));
   if (pkg.created_by !== input.session.userId || !podeEnviar) {
     return { ok: false, error: "Só quem preparou o pacote pode enviá-lo." };
