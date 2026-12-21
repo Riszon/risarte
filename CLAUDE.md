@@ -422,7 +422,7 @@ Syncthing se comportarem de forma estranha.**
 
 **15–20/12/2026 (módulo Documentos, DOC0 a DOC6b1) — sessão na nuvem (core 0.529.0; Documentos 0.9.0, migrações 5000 a 5010; branch `claude/beautiful-thompson-7gp8zd`)**
 
-- 🟡 **DOC6b1 (modelos de contrato da franquia e da parceria) no branch**
+- ✅ **DOC6b1 (modelos de contrato da franquia e da parceria) no `main`**
   (plano `docs/documentos/DOC6b-PLANO.md`, K1–K14 aprovados em 20/12/2026;
   bloco DOC6b1 no `docs/documentos/ESTADO.md`; core 0.529.0, Documentos 0.9.0,
   migração **5010**). ⚠️ **O modelo da franquia só muda pelas portas
@@ -432,8 +432,10 @@ Syncthing se comportarem de forma estranha.**
   sem papel. ⚠️ Campo novo do sistema = `CAMPOS_DA_FRANQUIA`/`_PARCERIA` + o
   exemplo (régua). Ensaio 35/35, desfeito; ✅ 5010 no TREINO e na
   PRODUÇÃO (o dono, 21/12/2026, "resultado esperado"; conferido de fora).
-  ⏳ Falta o PR e o teste na tela. Depois: DOC6b2 (5011, o envio pela
-  ZapSign).
+  ✅ No `main` (PR #31). ✅ Testada na tela do treino (21/12/2026; contas
+  de teste desativadas; a senha do agente-admin2 foi trocada; resíduo FRA-12
+  v1/v2 de teste publicadas e FQ-000006): achou o AP243 (a devolução some do
+  histórico ao publicar). Depois: DOC6b2 (5011, o envio pela ZapSign).
 
 - 🟡 **DOC6a (franquia e contratos firmados) no branch** (plano
   `docs/documentos/DOC6-PLANO.md`, J1–J14 aprovados em 19/12/2026; bloco DOC6a

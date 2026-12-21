@@ -66,8 +66,16 @@ assinatura pela ZapSign.
 - ✅ **5010 aplicada no TREINO** (conferência 7 · 7 · 0 · 2 · true · 15) e
   reaplicada (idempotente). ✅ **5010 na PRODUÇÃO** (o dono, 21/12/2026,
   "resultado esperado"; conferido de fora: sem login as 8 portas recusam
-  com 42501 e `signature_template_versions` não entrega nada). ⏳ Falta o PR
-  e o teste na tela.
+  com 42501 e `signature_template_versions` não entrega nada). ✅ No `main`
+  (PR #31, versão 0.529.0). ✅ Testada na tela do treino (21/12/2026; contas de
+  teste desativadas no fim): esqueleto bloqueia o envio; autor não vê os botões
+  de decisão; devolver sem orientação recusa; devolvida, reenviada e publicada
+  pelo outro Admin; v2 com "exige nova assinatura" e v1 substituída; regras
+  gravam; a lista de Assinaturas não mostra os modelos e o endereço antigo
+  desvia; qualificação parcial diz o que falta e completa monta o parágrafo;
+  processo encerrado sem o botão. Achado AP243 (a devolução some do histórico
+  ao publicar). Resíduo no treino: FRA-12 com v1 e v2 de teste publicadas;
+  FQ-000006 "Franqueado Teste 2 (agente)" com qualificação e CPF de teste.
 - Régua `documentos-doc6b1.test.ts` (20), provada com 5 quebras.
 
 ## DOC6a — franquia e contratos firmados (Documentos 0.8.0, core 0.526.0, migração 5009)
