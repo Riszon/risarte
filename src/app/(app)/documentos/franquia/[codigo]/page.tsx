@@ -8,7 +8,14 @@ import { logAudit } from "@/lib/audit";
 import { getSessionContext } from "@/lib/auth";
 import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
 import { canManageFranchise, canViewDocumentos } from "@/lib/documentos/access";
-import { cartaoDoFranqueado, itensDoFranqueado, listaDeFranqueados, unidadesVisiveis } from "@/lib/documentos/dados";
+import {
+  cartaoDoFranqueado,
+  itensDoFranqueado,
+  listaDeFranqueados,
+  qualificacaoDoFranqueado,
+  unidadesVisiveis,
+} from "@/lib/documentos/dados";
+import { faltaNaQualificacao, qualificacaoEmTexto } from "@/lib/documentos/modelos";
 import {
   ENCERRAMENTO_ROTULO,
   ETAPA_DO_FRANQUEADO_ROTULO,
@@ -18,7 +25,14 @@ import {
 import { PESO_ROTULO, type TipoDeValidade } from "@/lib/documentos/regras";
 import { createClient } from "@/lib/supabase/server";
 import { EnviarDocumento } from "../../enviar-documento";
-import { AnteriorAoSistema, CadastroDeFranqueado, DatasDaFranquia, EncerrarFranqueado, LigarAUnidade } from "../formulario";
+import {
+  AnteriorAoSistema,
+  CadastroDeFranqueado,
+  DatasDaFranquia,
+  EncerrarFranqueado,
+  LigarAUnidade,
+  QualificacaoDoFranqueado,
+} from "../formulario";
 import { TOM_DA_ETAPA } from "../tons";
 
 export const metadata: Metadata = { title: "Franqueado" };
@@ -56,7 +70,7 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
 
   const supabase = await createClient();
   const destino = f.clinic_id ?? f.franchisor_clinic_id;
-  const [itens, todos, { unidades }, tiposR, franqueadas] = await Promise.all([
+  const [itens, todos, { unidades }, tiposR, franqueadas, qualif] = await Promise.all([
     itensDoFranqueado(f.id),
     listaDeFranqueados(),
     unidadesVisiveis(),
@@ -71,7 +85,10 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
           .order("name")
           .returns<{ id: string; name: string }[]>()
       : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    qualificacaoDoFranqueado(f.id),
   ]);
+  const parte = { party_kind: f.party_kind, name: f.name, document: f.document };
+  const falta = faltaNaQualificacao(parte, qualif.dados);
   const tipo = new Map((tiposR.data ?? []).map((t) => [t.id, t]));
   const ocupadas = new Set(todos.dados.filter((x) => x.clinic_id && x.stage !== "encerrado").map((x) => x.clinic_id));
   const livres = (franqueadas.data ?? []).filter((u) => !ocupadas.has(u.id));
@@ -108,6 +125,9 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
           <div className="flex flex-wrap gap-2">
             <DatasDaFranquia franqueado={f} hoje={hoje} />
             <CadastroDeFranqueado franqueadoras={franqueadoras} franqueado={f} />
+            {!qualif.semMigracao && !qualif.erro && (
+              <QualificacaoDoFranqueado id={f.id} codigo={f.code} empresa={f.party_kind === "empresa"} atual={qualif.dados} />
+            )}
             {!f.legacy && <AnteriorAoSistema id={f.id} codigo={f.code} />}
             {!f.clinic_id && <LigarAUnidade id={f.id} unidades={livres} />}
             <EncerrarFranqueado id={f.id} codigo={f.code} hoje={hoje} />
@@ -186,6 +206,30 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
           </CardContent>
         </Card>
       </div>
+
+      {!qualif.semMigracao && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Qualificação para os contratos</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            {qualif.erro ? (
+              <p className="text-destructive">Não foi possível ler a qualificação. Tente de novo em instantes.</p>
+            ) : (
+              <>
+                <p className="text-muted-foreground">{qualificacaoEmTexto(parte, qualif.dados)}.</p>
+                {falta.length > 0 ? (
+                  <p className="text-amber-800 dark:text-amber-300">
+                    Falta: {falta.join(", ")}. Sem isso, os contratos da franquia não saem para assinatura.
+                  </p>
+                ) : (
+                  <p className="text-emerald-700 dark:text-emerald-400">Qualificação completa.</p>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

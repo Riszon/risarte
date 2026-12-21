@@ -62,6 +62,29 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.529.0",
+    data: "2026-12-20",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5010, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: os modelos de contrato da franquia e da parceria",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Documentos, Franquia ganhou Modelos de contrato: o recibo da COF, o pré-contrato, o contrato de franquia, o anexo de proteção de dados, o termo do Asaas, a confidencialidade e a parceria. O texto tem versões: escrever grava um rascunho, quem escreveu não aprova, e só a versão publicada vai para assinatura. Os modelos nascem só com o esqueleto; o texto é da rede e do jurídico.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A ficha do franqueado ganhou a Qualificação (nacionalidade, estado civil, profissão, RG e endereço; na empresa, a sede e quem a representa), mostrando o parágrafo como vai sair no contrato e o que falta.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+    ],
+  },
+  {
     versao: "0.528.0",
     data: "2026-12-19",
     // Sem migração do CORE: a desta entrega é da integração Asaas (4040, ASAAS_MIGRATION).

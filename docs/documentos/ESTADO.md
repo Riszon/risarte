@@ -4,6 +4,72 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC6b1 — modelos de contrato da franquia e da parceria (Documentos 0.9.0, core 0.529.0, migração 5010)
+
+Plano `DOC6b-PLANO.md` (K1 a K14, aprovados pelo dono em 20/12/2026). Primeira
+das duas partes da DOC6b; a DOC6b2 (5011) manda o modelo publicado para
+assinatura pela ZapSign.
+
+### O que existe
+
+- **Os modelos no módulo de assinatura** (K1): `signature_templates` ganhou os
+  públicos `franchisee` e `partner`, a origem `doc_models` e o tipo
+  (`doc_type_id`, um modelo por tipo). Os de paciente e de empresa não
+  mudaram (DOC7).
+- **Versões** (`signature_template_versions`): rascunho → esperando aprovação
+  → publicada → substituída (ou descartada). Uma aberta e uma publicada por
+  modelo (índices). Publicada não muda de texto, e nenhuma se apaga
+  (`signature_template_versions_guard`). O modelo aponta a publicada
+  (`published_version_id`).
+- **7 modelos semeados em rascunho, só com o esqueleto** (K2): FRA-02, 03, 04,
+  08, 09, 11 e 12. Contrato e pré-contrato: reforçada + 2 testemunhas; recibo
+  sem a Risarte; parceria = parceiro. O texto é do dono e do jurídico.
+- **Escrever e aprovar** (K3): `doc_model_save_draft`, `doc_model_submit`
+  (recusa o esqueleto, `TEXT_NOT_WRITTEN`; avisa quem aprova),
+  `doc_model_discard`, `doc_model_approve` (quem criou, editou ou mandou não
+  aprova, `AUTHOR_CANNOT_APPROVE`; devolver exige orientação; ao publicar diz
+  se exige nova assinatura, a primeira nunca exige), `doc_model_save_rules`.
+  Permissões novas `acao.documentos.modelos_escrever` e `_aprovar`, sem papel,
+  valendo na franqueadora (`_doc_models_can`).
+- **Campos do envio** (K5): `send_fields` na versão, conferidos no banco
+  (`_doc_model_check`) e na tela (`problemasDosCamposDoEnvio`). Os campos do
+  sistema: `CAMPOS_DA_FRANQUIA` e `CAMPOS_DA_PARCERIA`
+  (`src/lib/documentos/modelos.ts`).
+- **Qualificação do franqueado** (K4): colunas novas em
+  `doc_franchise_processes`; portas `doc_franchise_qualification` e
+  `doc_franchise_save_qualification`; o parágrafo `qualificacaoEmTexto` e o que
+  falta `faltaNaQualificacao`, no quadro da ficha.
+- **Telas:** `/documentos/modelos` (lista) e `/documentos/modelos/[codigo]`
+  (situação, aprovação, editor do rascunho, "como sai no contrato" com
+  exemplo, regras do envio, histórico com o texto de cada versão). Botão na
+  Franquia. Manual 13l.1 e 13l.7.
+
+### ⚠️ Regras para quem mexer
+
+- **O modelo da franquia só muda pelas portas `doc_model_*`.** O gatilho
+  `signature_templates_doc_models_guard` (security invoker) recusa
+  `MODEL_IN_DOCUMENTS` sem a marca `risarte.doc_models`; a porta liga e desliga
+  a marca na mesma transação. **Toda porta nova que mexa no modelo desliga a
+  marca no fim**: ligada, ela destravaria o modelo pelo resto da transação (o
+  ensaio pegou isso na semente).
+- A tela de Assinaturas lista só paciente e empresa e manda o modelo da
+  franquia para Documentos (régua em `documentos-doc6b1.test.ts`).
+- Campo novo do sistema entra em `CAMPOS_DA_FRANQUIA`/`CAMPOS_DA_PARCERIA` e no
+  exemplo da pré-visualização (régua), e a DOC6b2 tem de preenchê-lo no envio.
+
+### Provas
+
+- Ensaio no treino, transação desfeita: **35/35**. Quebrando a trava do autor,
+  a marca do modelo e a recusa do esqueleto, o ensaio reprova (a do autor
+  derruba o ensaio com erro no passo seguinte). Duas falhas da primeira rodada
+  eram do ensaio e da semente (a marca ficava ligada), corrigidas.
+- ✅ **5010 aplicada no TREINO** (conferência 7 · 7 · 0 · 2 · true · 15) e
+  reaplicada (idempotente). ✅ **5010 na PRODUÇÃO** (o dono, 21/12/2026,
+  "resultado esperado"; conferido de fora: sem login as 8 portas recusam
+  com 42501 e `signature_template_versions` não entrega nada). ⏳ Falta o PR
+  e o teste na tela.
+- Régua `documentos-doc6b1.test.ts` (20), provada com 5 quebras.
+
 ## DOC6a — franquia e contratos firmados (Documentos 0.8.0, core 0.526.0, migração 5009)
 
 Plano `DOC6-PLANO.md` (J1 a J14, aprovados pelo dono em 19/12/2026). Absorve a

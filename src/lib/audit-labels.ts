@@ -164,6 +164,7 @@ export const AUDIT_ENTITY_LABELS: Record<string, string> = {
   doc_contract: "Contrato (módulo Documentos)",
   doc_contract_report: "Planilha de contratos",
   doc_implantation: "Implantação da unidade",
+  doc_model: "Modelo de contrato (módulo Documentos)",
   doc_renewal: "Protocolo de renovação de documento",
   doc_dossier: "Dossiê de fiscalização de documentos",
   doc_norm: "POP ou orientação da rede",

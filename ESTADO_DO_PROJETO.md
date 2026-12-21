@@ -37,6 +37,18 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.529.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
+>
+> Os 7 modelos (recibo da COF, pré-contrato, contrato, anexo LGPD, termo do
+> Asaas, confidencialidade, parceria) com versões no módulo de assinatura
+> (`signature_template_versions`): rascunho, aprovação (quem escreveu não
+> aprova), publicação dizendo se exige nova assinatura. Nascem só com o
+> esqueleto. Campos do envio e a qualificação do franqueado. ⚠️ **O modelo da
+> franquia só muda pelas portas `doc_model_*`** (gatilho com a marca
+> `risarte.doc_models`); a tela de Assinaturas não o lista. Detalhe no
+> `docs/documentos/ESTADO.md` (bloco DOC6b1); manual 13l.7.
+> ✅ 5010 no treino e na produção (o dono, 21/12/2026; conferido de fora).
+
 > ## 🧭 0.527.0 — COMERCIAL: O VALOR DO CARTÃO E O REPASSE NA MARGEM (19/12/2026; migração 0449; AP240, AP241)
 >
 > - **AP241 (OC-00060):** a margem da venda estimava o repasse por

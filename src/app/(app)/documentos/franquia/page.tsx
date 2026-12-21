@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ClipboardList, Handshake } from "lucide-react";
+import { ClipboardList, FileSignature, Handshake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
 import { getSessionContext } from "@/lib/auth";
 import { formatIsoDateBr } from "@/lib/dates";
-import { canManageFranchise } from "@/lib/documentos/access";
+import { canManageFranchise, canSeeModels } from "@/lib/documentos/access";
 import { configuracaoDePessoas, listaDeFranqueados, unidadesVisiveis } from "@/lib/documentos/dados";
 import { ENCERRAMENTO_ROTULO, ETAPA_DO_FRANQUEADO_ROTULO, textoDaImplantacaoDaFranquia } from "@/lib/documentos/franquia";
 import { TOM_DA_ETAPA } from "./tons";
@@ -45,6 +45,11 @@ export default async function FranquiaPage() {
           <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/franquia/implantacao" />}>
             <ClipboardList className="size-4" /> Implantação
           </Button>
+          {canSeeModels(session) && (
+            <Button size="sm" variant="secondary" nativeButton={false} render={<Link href="/documentos/modelos" />}>
+              <FileSignature className="size-4" /> Modelos de contrato
+            </Button>
+          )}
           {franqueadoras.length > 0 && <CadastroDeFranqueado franqueadoras={franqueadoras} />}
         </div>
       </CabecalhoDeModulo>

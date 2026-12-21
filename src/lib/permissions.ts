@@ -973,6 +973,22 @@ export const CAPACIDADES: Capability[] = [
         dependeDoBanco: false,
         padrao: [],
       },
+      {
+        id: "acao.documentos.modelos_escrever",
+        rotulo: "Escrever modelos de contrato",
+        grupo: GRUPO,
+        descricao: "Escrever as versões dos modelos de contrato da franquia e da parceria (recibo da COF, pré-contrato, contrato, anexo de dados, termo do Asaas, confidencialidade, parceria), os campos do envio e as regras de quem assina (DOC6b). Vale na franqueadora.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
+      {
+        id: "acao.documentos.modelos_aprovar",
+        rotulo: "Aprovar modelos de contrato",
+        grupo: GRUPO,
+        descricao: "Aprovar e publicar (ou devolver com orientação) a versão de um modelo de contrato da franquia e da parceria, dizendo se a mudança exige nova assinatura. Quem escreveu a versão não a aprova (DOC6b). Vale na franqueadora.",
+        dependeDoBanco: false,
+        padrao: [],
+      },
     ];
     return caps;
   })(),
