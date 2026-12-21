@@ -54,7 +54,8 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   aba Titulares.
 > - Ensaio no treino 16/16 (`scripts/empresarial-ensaio-1054.sql`, desfeito;
 >   sem o gatilho, 9 reprovam); acerto dos presos provado à parte; ✅ 1054 no
->   TREINO (1·true·true·0). ⏳ Produção: o dono roda. Régua
+>   TREINO (1·true·true·0). ✅ 1054 na PRODUÇÃO (o dono, 21/12/2026,
+>   1·true·true·0; não conferido de fora: gatilho não aparece pela API). Régua
 >   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-438.
 >   **Não visto na tela.**
 > - Pendente: destino do prontuário criado por engano (PRE-00092, decisão do

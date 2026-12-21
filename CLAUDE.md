@@ -426,8 +426,8 @@ Syncthing se comportarem de forma estranha.**
   ESTADO. ⚠️ **O vínculo do dependente segue o CPF por GATILHO**
   (`dependents_follow_cpf`, 1054): ao recriar `link_dependent` ou criar
   caminho que mude o CPF do dependente, partir da 1054. Nunca apaga
-  prontuário. Ensaio 16/16, desfeito; ✅ 1054 no TREINO. ⏳ Falta: o dono
-  rodar a 1054 na PRODUÇÃO (ela acerta o caso do relato sozinha), o PR e o
+  prontuário. Ensaio 16/16, desfeito; ✅ 1054 no TREINO e na PRODUÇÃO (o dono,
+  21/12/2026, 1·true·true·0; não conferido de fora). ⏳ Falta: o PR e o
   teste na tela. Pendente com o dono: o destino do PRE-00092 (criado por
   engano) e refazer a VD-00018. Não visto na tela.
 - Levantamento do Empresarial feito nesta sessão: AP195, AP194, AP196, AP163
