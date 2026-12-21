@@ -46,8 +46,10 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   caro e `payout_rate_for(…, null, …)`). ⚠️ **Ao recriar
 >   `_estimated_item_payout`, partir da 0450.** Ensaio no treino desfeito
 >   (115,00 na restauração; 5000 > 300 continua 5000; quebrado com `least`
->   reprova); ✅ 0450 no TREINO (false·false·true). Manual 6.5; EV-437. Não
->   visto na tela.
+>   reprova); ✅ 0450 no TREINO (false·false·true) e na PRODUÇÃO (o dono,
+>   21/12/2026, false·false·true; não conferido de fora). Manual 6.5; EV-437.
+>   ✅ Visto na tela do treino (21/12/2026, RUT-00037: repasse R$ 115,00 com
+>   o texto novo; conta de teste desativada de novo).
 
 > ## 🧭 0.529.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
 >
