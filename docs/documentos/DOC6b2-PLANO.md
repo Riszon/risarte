@@ -1,6 +1,6 @@
 # DOC6b2 — O envio pela ZapSign (plano de execução)
 
-Escrito em 21/12/2026. Detalha a seção 3 do `DOC6b-PLANO.md`. As decisões
+Escrito em 21/12/2026. **Aprovado pelo dono em 21/12/2026 (L1 a L9 como recomendado).** Detalha a seção 3 do `DOC6b-PLANO.md`. As decisões
 **K1 a K14 já foram aprovadas** em 20/12/2026 e não voltam aqui. Este plano diz
 **como** construir a parte 2 e traz **L1 a L9**: pontos que o código mostrou e
 o plano anterior não resolvia.
