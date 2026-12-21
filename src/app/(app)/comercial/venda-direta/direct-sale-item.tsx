@@ -916,9 +916,6 @@ export function SaleItem({
                         .filter((e) => (e.paymentMethod || effectiveMethod) === "cartao_parcelado_asaas")
                         .reduce((s, e) => s + e.amountCents, 0)}
                       teto={maxInstallments}
-                      linhas={schedule
-                        .filter((e) => (e.paymentMethod || effectiveMethod) === "cartao_parcelado_asaas")
-                        .map((e) => ({ due_date: e.dueDate, amount_cents: e.amountCents }))}
                       escolhido={schedule.filter((e) => (e.paymentMethod || effectiveMethod) === "cartao_parcelado_asaas").length}
                     />
                   )}

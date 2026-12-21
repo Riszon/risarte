@@ -338,3 +338,29 @@ describe("selo da situação nas telas de servidor", () => {
     expect(pagina).toContain("SELO_DA_VENDA[s.status].rotulo");
   });
 });
+
+// AP236 (OC-00059): cada forma diz onde o dinheiro entra.
+import { ONDE_RECEBE, ROTULO_DE_ONDE_RECEBE, ROTULO_DO_BOTAO } from "@/lib/venda-direta-caixa";
+import { ehParceladoPeloAsaas, ehPeloAsaas, METODOS_VENDA_NOVA } from "@/lib/venda-direta-meios";
+
+describe("AP236: onde cada forma de pagamento é recebida", () => {
+  it("toda forma do caixa tem a marca, e ela bate com o que vira cobrança no Asaas", () => {
+    for (const m of METODOS_VENDA_NOVA) {
+      expect(ROTULO_DO_BOTAO[m]).toBeTruthy();
+      expect(ROTULO_DE_ONDE_RECEBE[ONDE_RECEBE[m]]).toBeTruthy();
+      expect(ONDE_RECEBE[m] === "asaas").toBe(ehPeloAsaas(m) || ehParceladoPeloAsaas(m));
+    }
+  });
+  it("o caso do relato: Pix e cartão parcelado são link; maquininha e dinheiro, na clínica", () => {
+    expect(ONDE_RECEBE.pix).toBe("asaas");
+    expect(ONDE_RECEBE.cartao_parcelado_asaas).toBe("asaas");
+    expect(ONDE_RECEBE.cartao_parcelado).toBe("balcao");
+    expect(ONDE_RECEBE.dinheiro).toBe("balcao");
+    expect(ONDE_RECEBE.permuta).toBe("troca");
+  });
+  it("o botão mostra a marca (régua)", () => {
+    const tela = readFileSync("src/components/venda-direta/caixa.tsx", "utf8");
+    expect(tela).toMatch(/ROTULO_DE_ONDE_RECEBE\[ONDE_RECEBE\[m\]\]/);
+    expect(tela).toMatch(/LEGENDA_DE_ONDE_RECEBE\}/);
+  });
+});

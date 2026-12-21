@@ -21,6 +21,7 @@ import {
   scheduleTotalCents,
   type ScheduleEntry,
 } from "@/lib/payments";
+import { errosDoBlocoDoCartao, inicioDoBloco, mudarInicioDoBloco, noBlocoDoCartao } from "@/lib/bloco-do-cartao";
 
 function toReais(cents: number): string {
   return (cents / 100).toFixed(2).replace(".", ",");
@@ -75,7 +76,13 @@ export function PaymentScheduleEditor({
 
   const total = scheduleTotalCents(entries);
   const missing = Math.round(totalCents) - total;
-  const errors = scheduleErrors(entries, { totalCents, minInstallmentCents });
+  // AP244: o cartão parcelado pelo Asaas tem regra própria (até o dia 28, mês a
+  // mês, valores iguais). A tela avisa aqui o que o banco recusaria no aceite.
+  const primeiraDoCartao = inicioDoBloco(entries, meioPadrao);
+  const errors = [
+    ...scheduleErrors(entries, { totalCents, minInstallmentCents }),
+    ...errosDoBlocoDoCartao(entries, meioPadrao),
+  ];
 
   function changeAmount(i: number, raw: string) {
     const cents = parseBRLToCents(raw) ?? 0;
@@ -85,6 +92,11 @@ export function PaymentScheduleEditor({
 
   function changeDate(i: number, date: string) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    // AP244: a 1ª parcela do cartão leva as outras do cartão junto, sem pergunta.
+    if (i === primeiraDoCartao) {
+      onChange(mudarInicioDoBloco(entries, meioPadrao, date));
+      return;
+    }
     if (i >= entries.length - 1) {
       onChange(
         entries.map((x, idx) => (idx === i ? { ...x, dueDate: date } : x))
@@ -177,6 +189,13 @@ export function PaymentScheduleEditor({
                   className="h-8 text-xs"
                   type="date"
                   value={e.dueDate}
+                  // AP244: no cartão pelo Asaas só a 1ª parcela tem data própria.
+                  disabled={noBlocoDoCartao(e, meioPadrao) && i !== primeiraDoCartao}
+                  title={
+                    noBlocoDoCartao(e, meioPadrao) && i !== primeiraDoCartao
+                      ? "No cartão parcelado pelo Asaas as parcelas vencem mês a mês: mude a data da 1ª."
+                      : undefined
+                  }
                   onChange={(ev) => changeDate(i, ev.target.value)}
                 />
               </div>

@@ -9,6 +9,8 @@ import { carregarOdontoDaApresentacao } from "@/lib/odontograma/carregar";
 import { marcasDoAceite, porDente } from "@/lib/odontograma/aceite";
 import {
   diaBr,
+  formaDoOrcamento,
+  linkDoOrcamento,
   numerosDoOrcamento,
   somarDias,
   validadeDoOrcamento,
@@ -45,9 +47,14 @@ const AVISO_DA_SITUACAO: Record<string, string> = {
  * quem negocia ou fecha (Consultor, Assistente comercial, Gerente), o Planner
  * e o Admin: o preço item a item não é para o Coordenador (D7/F4).
  */
-export default async function OrcamentoPage(props: { params: Promise<{ id: string }> }) {
+export default async function OrcamentoPage(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await getSessionContext();
   const { id } = await props.params;
+  // AP215: o que sai no papel (odontograma, valor de cada procedimento).
+  const forma = formaDoOrcamento(await props.searchParams);
   const supabase = await createClient();
 
   const { data: n } = await supabase
@@ -204,6 +211,23 @@ export default async function OrcamentoPage(props: { params: Promise<{ id: strin
         </a>
         <PrintButton />
       </div>
+      {/* AP215: a forma do papel. Só muda o que aparece; os totais são os mesmos. */}
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded border p-2 text-xs print:hidden">
+        <span className="font-semibold">O que sai no papel:</span>
+        <a
+          href={linkDoOrcamento(id, { ...forma, odontograma: !forma.odontograma })}
+          className="rounded border border-black px-2 py-1 hover:underline"
+        >
+          {forma.odontograma ? "☑" : "☐"} Odontograma
+        </a>
+        <a
+          href={linkDoOrcamento(id, { ...forma, valores: !forma.valores })}
+          className="rounded border border-black px-2 py-1 hover:underline"
+        >
+          {forma.valores ? "☑" : "☐"} Valor de cada procedimento
+        </a>
+        <span className="text-neutral-600">Clique para tirar ou pôr de volta. Os totais saem sempre.</span>
+      </div>
       {!razaoSocial && (
         <p className="mb-4 rounded border border-amber-400 bg-amber-50 p-2 text-xs text-amber-900 print:hidden">
           A unidade não tem razão social cadastrada: este papel sai com o nome da unidade. Cadastre em
@@ -246,7 +270,7 @@ export default async function OrcamentoPage(props: { params: Promise<{ id: strin
         </p>
       </section>
 
-      {odonto && conta.incluidos.some((i) => i.toothCode) && (
+      {forma.odontograma && odonto && conta.incluidos.some((i) => i.toothCode) && (
         <section className="avoid-break mb-5">
           <h2 className="mb-1 font-semibold">Odontograma do que foi aceito</h2>
           <Odontograma
@@ -273,7 +297,7 @@ export default async function OrcamentoPage(props: { params: Promise<{ id: strin
               <th className="py-1 font-semibold">Procedimento</th>
               <th className="py-1 font-semibold">Dente / região</th>
               <th className="py-1 font-semibold">Sessões</th>
-              <th className="py-1 text-right font-semibold">Valor</th>
+              {forma.valores && <th className="py-1 text-right font-semibold">Valor</th>}
             </tr>
           </thead>
           <tbody>
@@ -285,7 +309,9 @@ export default async function OrcamentoPage(props: { params: Promise<{ id: strin
                 </td>
                 <td className="py-1">{local ?? "—"}</td>
                 <td className="py-1">{it.plannedSessions ? formatSessions(it.plannedSessions) : "—"}</td>
-                <td className="py-1 text-right tabular-nums">{formatBRL(it.quantity * it.unitPriceCents)}</td>
+                {forma.valores && (
+                  <td className="py-1 text-right tabular-nums">{formatBRL(it.quantity * it.unitPriceCents)}</td>
+                )}
               </tr>
             ))}
           </tbody>

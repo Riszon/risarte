@@ -9,6 +9,7 @@ import type { ScheduleEntry } from "@/lib/payments";
 import { mensagemDoErroDeMeio } from "@/lib/venda-direta-meios";
 import { criarCobrancasAutomaticas } from "@/lib/asaas/cobrancas-automaticas";
 import { comBoletosCancelados } from "@/lib/asaas/boletos-da-operacao";
+import { errosDoBlocoDoCartao } from "@/lib/bloco-do-cartao";
 
 export type ScheduleResult = { ok: boolean; error?: string; precisaConfirmar?: number };
 
@@ -33,6 +34,17 @@ export async function savePaymentSchedule(input: {
     return { ok: false, error: "No contrato, só a entrada pode ter um meio próprio: Pix, boleto ou cartão à vista." };
   }
   const supabase = await createClient();
+  // AP244: no contrato o banco só confere o cartão parcelado pelo Asaas no
+  // ACEITE. Aqui a proposta já é recusada com o motivo, pela mesma conta.
+  if (input.negotiationId) {
+    const { data: neg } = await supabase
+      .from("plan_negotiations")
+      .select("payment_method")
+      .eq("id", input.negotiationId)
+      .maybeSingle<{ payment_method: string | null }>();
+    const doCartao = errosDoBlocoDoCartao(input.entries, neg?.payment_method ?? null);
+    if (doCartao.length > 0) return { ok: false, error: doCartao[0] };
+  }
   // 4015: trocar vencimento ou valor apaga e recria as parcelas. Com boletos vivos,
   // salvar cancela os boletos no Asaas na mesma operação (com a confirmação); na
   // forma 2, os boletos novos nascem logo depois, no mesmo link da lista.

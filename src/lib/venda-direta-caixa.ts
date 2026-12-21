@@ -27,6 +27,33 @@ export const ROTULO_DO_BOTAO: Record<MetodoVendaNova, string> = {
   permuta: "Permuta",
 };
 
+/**
+ * AP236 (OC-00059): ONDE cada forma é recebida. A recepção lançou "Pix em 2×"
+ * para um cartão passado na maquininha porque os botões não diziam qual forma
+ * gera link no Asaas e qual é recebida na clínica.
+ * - "asaas": vira cobrança no Asaas (link, QR Code ou boleto); a baixa é dele.
+ * - "balcao": o dinheiro entra na clínica e a recepção registra em "Recebi".
+ * - "troca": permuta, sem cobrança.
+ * A régua (`venda-direta-caixa.test.ts`) compara com `ehPeloAsaas`.
+ */
+export type OndeRecebe = "asaas" | "balcao" | "troca";
+export const ONDE_RECEBE: Record<MetodoVendaNova, OndeRecebe> = {
+  pix: "asaas",
+  cartao: "asaas",
+  cartao_parcelado_asaas: "asaas",
+  boleto: "asaas",
+  dinheiro: "balcao",
+  cartao_parcelado: "balcao",
+  permuta: "troca",
+};
+export const ROTULO_DE_ONDE_RECEBE: Record<OndeRecebe, string> = {
+  asaas: "link do Asaas",
+  balcao: "na clínica",
+  troca: "sem cobrança",
+};
+export const LEGENDA_DE_ONDE_RECEBE =
+  "Link do Asaas: o paciente paga pelo link (ou QR Code, ou boleto) e a baixa é automática. Na clínica: o pagamento é recebido aqui (dinheiro, ou cartão passado na maquininha) e você registra em \"Recebi\".";
+
 /** A ordem dos botões: o mais usado no balcão primeiro. */
 const ORDEM: MetodoVendaNova[] = [
   "pix",
