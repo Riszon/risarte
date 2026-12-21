@@ -80,6 +80,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > franquia só muda pelas portas `doc_model_*`** (gatilho com a marca
 > `risarte.doc_models`); a tela de Assinaturas não o lista. Detalhe no
 > `docs/documentos/ESTADO.md` (bloco DOC6b1); manual 13l.7.
+> ✅ 5010 no treino e na produção (o dono, 21/12/2026; conferido de fora).
 
 > ## 🧭 0.526.1 — DOCUMENTOS: O CHECKLIST DIZ POR QUE O CONTRATO ESTÁ PENDENTE (19/12/2026; sem migração; AP242)
 >

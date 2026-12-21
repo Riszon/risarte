@@ -64,7 +64,10 @@ assinatura pela ZapSign.
   derruba o ensaio com erro no passo seguinte). Duas falhas da primeira rodada
   eram do ensaio e da semente (a marca ficava ligada), corrigidas.
 - ✅ **5010 aplicada no TREINO** (conferência 7 · 7 · 0 · 2 · true · 15) e
-  reaplicada (idempotente). ⏳ Falta a produção, o PR e o teste na tela.
+  reaplicada (idempotente). ✅ **5010 na PRODUÇÃO** (o dono, 21/12/2026,
+  "resultado esperado"; conferido de fora: sem login as 8 portas recusam
+  com 42501 e `signature_template_versions` não entrega nada). ⏳ Falta o PR
+  e o teste na tela.
 - Régua `documentos-doc6b1.test.ts` (20), provada com 5 quebras.
 
 ## DOC6a — franquia e contratos firmados (Documentos 0.8.0, core 0.526.0, migração 5009)

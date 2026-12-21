@@ -430,8 +430,9 @@ Syncthing se comportarem de forma estranha.**
   `risarte.doc_models`, que a porta liga E desliga). ⚠️ Quem escreveu, editou
   ou mandou a versão não aprova, sem exceção: as duas permissões novas nascem
   sem papel. ⚠️ Campo novo do sistema = `CAMPOS_DA_FRANQUIA`/`_PARCERIA` + o
-  exemplo (régua). Ensaio 35/35, desfeito; ✅ 5010 no TREINO. ⏳ Falta a
-  produção, o PR e o teste na tela. Depois: DOC6b2 (5011, o envio pela
+  exemplo (régua). Ensaio 35/35, desfeito; ✅ 5010 no TREINO e na
+  PRODUÇÃO (o dono, 21/12/2026, "resultado esperado"; conferido de fora).
+  ⏳ Falta o PR e o teste na tela. Depois: DOC6b2 (5011, o envio pela
   ZapSign).
 
 - 🟡 **DOC6a (franquia e contratos firmados) no branch** (plano
