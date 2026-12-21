@@ -55,7 +55,10 @@ export type SignerType =
   | "company_representative"
   | "witness"
   | "risarte_representative"
-  | "other";
+  | "other"
+  // DOC6b2 (5011): os contratos da franquia e da parceria.
+  | "franchisee"
+  | "partner_representative";
 
 /** 1 = o cliente e o lado dele; 2 = testemunhas; 3 = a Risarte. */
 export type OrderGroup = 1 | 2 | 3;

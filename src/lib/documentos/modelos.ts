@@ -32,6 +32,12 @@ const FRANQUEADORA: CampoDaFranquia[] = [
   { chave: "franqueadora_cidade", grupo: "Franqueadora", rotulo: "Cidade da franqueadora" },
 ];
 
+// L1 (DOC6b2): informados no envio do contrato de franquia e da parceria.
+const VIGENCIA: CampoDaFranquia[] = [
+  { chave: "contrato_inicio", grupo: "Vigência", rotulo: "Início da vigência (dd/mm/aaaa), informado no envio do contrato" },
+  { chave: "contrato_fim", grupo: "Vigência", rotulo: "Fim da vigência (dd/mm/aaaa), informado no envio do contrato" },
+];
+
 const DOCUMENTO: CampoDaFranquia[] = [
   { chave: "documento_numero", grupo: "Documento", rotulo: "Número do envio de assinatura (ASS-000001)" },
   { chave: "documento_data", grupo: "Documento", rotulo: "Data do envio (dd/mm/aaaa)" },
@@ -55,6 +61,7 @@ export const CAMPOS_DA_FRANQUIA: readonly CampoDaFranquia[] = [
   { chave: "unidade_endereco", grupo: "Unidade", rotulo: "Endereço da unidade, em uma linha" },
   { chave: "cof_data_entrega", grupo: "COF", rotulo: "Data da entrega da COF (dd/mm/aaaa)" },
   { chave: "cof_versao", grupo: "COF", rotulo: "Versão da COF entregue" },
+  ...VIGENCIA,
   ...DOCUMENTO,
 ];
 
@@ -64,6 +71,7 @@ export const CAMPOS_DA_PARCERIA: readonly CampoDaFranquia[] = [
   { chave: "parceiro_cnpj", grupo: "Parceiro", rotulo: "CNPJ do parceiro, com a máscara" },
   { chave: "parceiro_endereco", grupo: "Parceiro", rotulo: "Endereço do parceiro, em uma linha" },
   { chave: "parceiro_representante", grupo: "Parceiro", rotulo: "Quem assina pelo parceiro (informado no envio)" },
+  ...VIGENCIA,
   ...DOCUMENTO,
 ];
 
@@ -269,6 +277,8 @@ export const EXEMPLO_DA_PRE_VISUALIZACAO: Record<string, string> = {
   parceiro_cnpj: "00.000.000/0003-00",
   parceiro_endereco: "Rua Exemplo, 400, Centro, Londrina/PR",
   parceiro_representante: "João Exemplo",
+  contrato_inicio: "01/01/2027",
+  contrato_fim: "31/12/2031",
   documento_numero: "ASS-000000",
   documento_data: "20/12/2026",
   documento_data_extenso: "20 de dezembro de 2026",
