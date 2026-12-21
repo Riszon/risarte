@@ -38,6 +38,7 @@ import { formatBRL } from "@/lib/pricing";
 import { buildSchedule, type ScheduleEntry } from "@/lib/payments";
 import { formatBrDateTime, isoDateIn, todayInBrazil } from "@/lib/dates";
 import { comConfirmacaoDeBoletos } from "@/lib/confirmar-boletos";
+import { CancelarVendaComMotivo } from "@/components/venda-direta/cancelar-venda";
 import { directSaleViolations } from "@/lib/direct-sale";
 import type { CommercialRule, PaymentMethod } from "@/lib/commercial";
 import {
@@ -1515,9 +1516,11 @@ function Fechamento({
       } else toast.error(r.error ?? "Algo deu errado.");
     });
 
-  function cancelar() {
+  function cancelar(motivoDoCancelamento: string) {
     startTransition(async () => {
-      const r = await comConfirmacaoDeBoletos((confirmar) => cancelDirectSale(venda.id, confirmar));
+      const r = await comConfirmacaoDeBoletos((confirmar) =>
+        cancelDirectSale(venda.id, motivoDoCancelamento, confirmar)
+      );
       if (r.ok) {
         toast.success("Venda cancelada.");
         await depois();
@@ -1697,6 +1700,9 @@ function Fechamento({
         </Caixa>
       </div>
 
+      {/* 0451: o cancelamento fica à vista (era um link dentro de "Mais") e pede o motivo. */}
+      <CancelarVendaComMotivo isPending={isPending} onConfirm={cancelar} />
+
       <details className="text-xs">
         <summary className="cursor-pointer text-muted-foreground">⋯ Mais</summary>
         <div className="mt-2 space-y-2">
@@ -1722,14 +1728,6 @@ function Fechamento({
                 Desmarcar o termo
               </button>
             )}
-            <button
-              type="button"
-              className="text-muted-foreground hover:text-rose-600 hover:underline"
-              disabled={isPending}
-              onClick={cancelar}
-            >
-              Cancelar venda
-            </button>
           </div>
           {desmarcando && (
             <div className="flex flex-wrap items-center gap-1.5 rounded-md border p-2">

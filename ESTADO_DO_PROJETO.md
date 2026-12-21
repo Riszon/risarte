@@ -37,6 +37,24 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.531.0 — VENDA DIRETA: CANCELAR À VISTA E COM MOTIVO (21/12/2026; migração 0451)
+>
+> Pedido do dono: o "Cancelar venda" ficava escondido em "⋯ Mais" e não pedia
+> motivo.
+> - Botão `CancelarVendaComMotivo` no caixa (fora do "Mais") e na lista do
+>   Comercial; régua `motivoDoCancelamentoVale` (5 letras).
+> - **0451:** `direct_sales.cancel_reason` + porta
+>   `cancel_direct_sale_with_reason` (confere o motivo, chama
+>   `cancel_direct_sale` e grava). ⚠️ `cancel_direct_sale` é da faixa do Asaas
+>   (4020) e NÃO foi recriada; ao recriá-la, a porta continua valendo.
+>   Limite: a função antiga ainda responde a quem chama direto pela API.
+> - ⚠️ Ordem: a 0451 ANTES do código no ar (com o código novo sem ela, o
+>   cancelamento recusa com aviso; o código antigo com ela segue igual).
+> - Ensaio no treino 8/8 (`scripts/venda-direta-ensaio-0451.sql`, desfeito; sem
+>   a régua, 3 reprovam); ✅ 0451 no TREINO (1·false·true). ⏳ Produção: o dono
+>   roda. Régua `venda-direta-cancelar-com-motivo.test.ts`. Manual 6.1a;
+>   EV-440. **Não visto na tela.**
+
 > ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.530.1, sem migração do core; AP248)
 >
 > Relato do dono (produção): dependente incluída com o CPF errado ficou

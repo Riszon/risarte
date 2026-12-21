@@ -55,6 +55,7 @@ import {
 } from "@/lib/venda-direta-meios";
 import { todayInBrazil, BRAZIL_TIME_ZONE } from "@/lib/dates";
 import { BotaoContinuarVenda } from "@/components/venda-direta/caixa";
+import { CancelarVendaComMotivo } from "@/components/venda-direta/cancelar-venda";
 
 export type DirectSaleRow = {
   id: string;
@@ -105,6 +106,8 @@ export type DirectSaleRow = {
   isManager: boolean;
   /** 4011: 'asa4' = venda direta nova (Asaas, dinheiro ou permuta, por parcela). */
   methodRule?: string | null;
+  /** 0451: o motivo informado por quem cancelou a venda. */
+  cancelReason?: string | null;
   /** 4011: maquininha ainda permitida no cartão parcelado da venda direta. */
   cardMachine?: boolean;
   /** Cliente de programa com desconto automático → sem desconto manual (§7.5). */
@@ -496,9 +499,11 @@ export function SaleItem({
 
   // 4017a: a recusa por acordo de renegociação mostra os acordos e o caminho.
   const [comAcordo, setComAcordo] = useState(false);
-  function cancel() {
+  function cancel(motivoDoCancelamento: string) {
     startTransition(async () => {
-      const r = await comConfirmacaoDeBoletos((confirmar) => cancelDirectSale(sale.id, confirmar));
+      const r = await comConfirmacaoDeBoletos((confirmar) =>
+        cancelDirectSale(sale.id, motivoDoCancelamento, confirmar)
+      );
       if (r.ok) {
         toast.success("Venda cancelada.");
         router.refresh();
@@ -670,6 +675,9 @@ export function SaleItem({
                 <p className="pl-7 text-xs text-muted-foreground">
                   Venda cancelada — os procedimentos dela foram cancelados no
                   prontuário.
+                  {sale.cancelReason && (
+                    <span className="mt-1 block text-foreground">Motivo: {sale.cancelReason}</span>
+                  )}
                 </p>
               ) : sale.status === "concluida" ? (
                 <div className="ml-7 space-y-2">
@@ -1016,16 +1024,9 @@ export function SaleItem({
                 {vendaNova && sale.contractSigned && <CobrancasDaVenda directSaleId={sale.id} />}
               </FlowSection>
 
-              {/* Ação destrutiva: discreta e no fim. */}
+              {/* 0451: cancelar fica à vista e pede o motivo. */}
               <div className="border-t pt-2">
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={cancel}
-                  className="text-xs text-muted-foreground hover:text-rose-600 hover:underline"
-                >
-                  Cancelar venda
-                </button>
+                <CancelarVendaComMotivo isPending={isPending} onConfirm={cancel} />
                 {comAcordo && sale.clientId && (
                   <div className="mt-2">
                     <AcordosDaVenda clientId={sale.clientId} directSaleId={sale.id} />

@@ -420,8 +420,17 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**21/12/2026 (Empresarial: o vínculo do dependente segue o CPF) — sessão na nuvem (core 0.530.1, sem migração do core; Empresarial 0.117.0, migração 1054; branch `claude/wonderful-edison-mlpzrw`)**
+**21/12/2026 (Empresarial: o vínculo do dependente segue o CPF) — sessão na nuvem (core 0.531.0, migração 0451; Empresarial 0.117.0, migração 1054; branch `claude/wonderful-edison-mlpzrw`)**
 
+- 🟡 **Venda direta: cancelar à vista e com motivo** (pedido do dono; core
+  0.531.0, migração **0451**; bloco 0.531.0 no ESTADO). ⚠️ **As telas cancelam
+  só pela porta `cancel_direct_sale_with_reason`**; `cancel_direct_sale` (da
+  faixa do Asaas, 4020) não foi recriada. ⚠️ Ordem: a 0451 antes do código no
+  ar. Ensaio 8/8, desfeito; ✅ 0451 no TREINO. ⏳ Falta: o dono rodar a 0451 na
+  PRODUÇÃO e o teste na tela. Não visto na tela.
+- ⏳ **PRE-00092:** o dono pediu apagar de verdade; recebeu o comando
+  (`apagar-PRE-00092.sql`, fora do repositório; com travas, provado no treino).
+  Falta ele rodar na produção e informar o resultado (esperado 0).
 - 🟡 **AP248 (relato do dono, produção):** bloco "EMPRESARIAL 0.117.0" no
   ESTADO. ⚠️ **O vínculo do dependente segue o CPF por GATILHO**
   (`dependents_follow_cpf`, 1054): ao recriar `link_dependent` ou criar

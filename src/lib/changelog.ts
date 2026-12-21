@@ -62,6 +62,21 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.531.0",
+    data: "2026-12-21",
+    migracao: "0451",
+    titulo: "Venda direta: cancelar fica à vista e pede o motivo",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "No caixa da venda direta e na lista do Comercial, o botão Cancelar venda saiu de dentro de \"Mais\" e ficou à vista. Ao clicar, o sistema pergunta o motivo, que é obrigatório e fica gravado na venda (aparece na venda cancelada). Quem pode cancelar não mudou: Recepção, Gerente e Admin Master. Venda com algo já pago continua sendo desfeita pelo distrato.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+    ],
+  },
+  {
     versao: "0.530.1",
     data: "2026-12-21",
     // Sem migração do CORE: a desta entrega é do Empresarial (1054, EMPRESARIAL_MIGRATION). Empresarial 0.117.0.

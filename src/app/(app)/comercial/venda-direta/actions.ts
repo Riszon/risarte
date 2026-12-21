@@ -20,6 +20,7 @@ import { directSaleViolations } from "@/lib/direct-sale";
 import { criarCobrancasAutomaticas } from "@/lib/asaas/cobrancas-automaticas";
 import { effectiveRuleWithPpr } from "@/lib/ppr/rules";
 import { loadPprConditionsForClients } from "@/lib/ppr/benefits";
+import { motivoDoCancelamentoVale } from "@/lib/venda-direta-cancelamento";
 import {
   ehVendaNova,
   erroDoMeioDaVendaNova,
@@ -356,6 +357,8 @@ export async function closeDirectSaleStep(
 /** Cancela a venda direta (recepção/gerente/admin). */
 export async function cancelDirectSale(
   saleId: string,
+  /** 0451: o motivo é obrigatório e fica gravado na venda. */
+  motivo: string,
   /** 4017a: a pessoa confirmou que o cancelamento cancela os boletos vivos (venda e acordo). */
   confirmarCancelamento = false
 ): Promise<DirectSaleResult & { acordo?: boolean; distrato?: boolean; precisaConfirmar?: number }> {
@@ -368,6 +371,10 @@ export async function cancelDirectSale(
   ) {
     return { ok: false, error: "Você não pode cancelar esta venda direta." };
   }
+  if (!motivoDoCancelamentoVale(motivo)) {
+    return { ok: false, error: "Informe o motivo do cancelamento." };
+  }
+  const motivoLimpo = motivo.trim();
   const supabase = await createClient();
   // J4a: uma função só no banco cancela a venda E os procedimentos dela. Antes
   // a tela cancelava a venda e as sessões ficavam "Concluído" no prontuário
@@ -396,7 +403,12 @@ export async function cancelDirectSale(
     confirmar: confirmarCancelamento,
     venda: { directSaleId: saleId },
     tentar: async () => {
-      const r = await supabase.rpc("cancel_direct_sale", { p_sale_id: saleId });
+      // 0451: a porta confere o motivo, chama `cancel_direct_sale` (as travas
+      // de sempre) e grava o motivo, na mesma transação.
+      const r = await supabase.rpc("cancel_direct_sale_with_reason", {
+        p_sale_id: saleId,
+        p_reason: motivoLimpo,
+      });
       return { error: r.error };
     },
   });
@@ -424,6 +436,16 @@ export async function cancelDirectSale(
     }
     if (m.includes("NOT_ALLOWED")) {
       return { ok: false, error: "Você não pode cancelar esta venda direta." };
+    }
+    if (m.includes("REASON_REQUIRED")) {
+      return { ok: false, error: "Informe o motivo do cancelamento." };
+    }
+    // Janela até a 0451 rodar neste banco: a porta ainda não existe.
+    if (m.includes("cancel_direct_sale_with_reason") || m.includes("PGRST202")) {
+      return {
+        ok: false,
+        error: "O cancelamento com motivo ainda não está disponível neste ambiente (falta uma atualização do banco). Avise o administrador.",
+      };
     }
     console.error("cancel_direct_sale failed:", m);
     return { ok: false, error: "Não foi possível cancelar a venda." };

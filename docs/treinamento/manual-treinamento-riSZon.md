@@ -3593,8 +3593,15 @@ abre onde parou.
   **exceção** sozinha (o certo é vender antes de atender), e o Gerente e o
   Franqueado são avisados. Não há mais caixa para marcar.
 
-**Em "⋯ Mais"**: trocar a forma de pagamento, cancelar a venda (o termo
-ainda aberto na ZapSign é cancelado junto), abrir o distrato; **desmarcar o
+**Cancelar venda** *(desde a versão 0.531.0)*: o botão fica à vista, abaixo
+do Termo e do Pagamento (antes ficava dentro de "⋯ Mais"). Ao clicar, o
+sistema pergunta **por que a venda está sendo cancelada**: o **motivo é
+obrigatório** (pelo menos 5 letras), fica gravado na venda e aparece na venda
+cancelada, na lista do Comercial. Cancelam a Recepção, o Gerente e o Admin
+Master. O termo ainda aberto na ZapSign é cancelado junto. Se o cliente já
+pagou alguma parte, o sistema recusa e indica o **distrato**.
+
+**Em "⋯ Mais"**: trocar a forma de pagamento, abrir o distrato; **desmarcar o
 termo** é só do Gerente e pede o **motivo**, que fica na Auditoria *(desde a
 versão 0.478.0; conferido também pelo banco desde a 0.500.0)*.
 
