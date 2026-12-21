@@ -10,12 +10,14 @@ import { formatBrDateTime, formatIsoDateBr, todayInBrazil } from "@/lib/dates";
 import { canManageFranchise, canViewDocumentos } from "@/lib/documentos/access";
 import {
   cartaoDoFranqueado,
+  envioDoFranqueado,
   itensDoFranqueado,
   listaDeFranqueados,
   qualificacaoDoFranqueado,
   unidadesVisiveis,
 } from "@/lib/documentos/dados";
 import { faltaNaQualificacao, qualificacaoEmTexto } from "@/lib/documentos/modelos";
+import { situacaoDoEnvio } from "@/lib/documentos/envio-da-franquia";
 import {
   ENCERRAMENTO_ROTULO,
   ETAPA_DO_FRANQUEADO_ROTULO,
@@ -34,6 +36,7 @@ import {
   QualificacaoDoFranqueado,
 } from "../formulario";
 import { TOM_DA_ETAPA } from "../tons";
+import { EnviarParaAssinar, EnvioEmAndamento } from "../enviar-para-assinar";
 
 export const metadata: Metadata = { title: "Franqueado" };
 export const dynamic = "force-dynamic";
@@ -70,7 +73,7 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
 
   const supabase = await createClient();
   const destino = f.clinic_id ?? f.franchisor_clinic_id;
-  const [itens, todos, { unidades }, tiposR, franqueadas, qualif] = await Promise.all([
+  const [itens, todos, { unidades }, tiposR, franqueadas, qualif, envios] = await Promise.all([
     itensDoFranqueado(f.id),
     listaDeFranqueados(),
     unidadesVisiveis(),
@@ -86,7 +89,10 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
           .returns<{ id: string; name: string }[]>()
       : Promise.resolve({ data: [] as { id: string; name: string }[] }),
     qualificacaoDoFranqueado(f.id),
+    envioDoFranqueado(f.id),
   ]);
+  // DOC6b2 (5011): o modelo publicado, o envio aberto e a versão nova (K12).
+  const envio = new Map(envios.dados.map((e) => [e.type_id, e]));
   const parte = { party_kind: f.party_kind, name: f.name, document: f.document };
   const falta = faltaNaQualificacao(parte, qualif.dados);
   const tipo = new Map((tiposR.data ?? []).map((t) => [t.id, t]));
@@ -242,6 +248,8 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
             <ul className="divide-y text-sm">
               {itens.dados.map((i) => {
                 const t = tipo.get(i.type_id);
+                const e = envio.get(i.type_id);
+                const aguardando = e?.open_package_id && e.open_package_status !== "draft" ? e : null;
                 return (
                   <li key={i.type_id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <div className="min-w-0">
@@ -260,12 +268,33 @@ export default async function FichaDoFranqueado({ params }: { params: Promise<{ 
                         {i.document_code ? ` · ${i.document_code}` : ""}
                         {i.version_no ? ` · versão ${i.version_no}` : ""}
                         {i.valid_until ? ` · até ${formatIsoDateBr(i.valid_until)}` : ""}
+                        {e?.signed_model_no ? ` · assinado na versão ${e.signed_model_no} do modelo` : ""}
                       </p>
+                      {e?.resign_no && (
+                        <p className="text-xs text-amber-800 dark:text-amber-300">
+                          O modelo mudou: a versão {e.resign_no} exige nova assinatura. O contrato assinado continua valendo no histórico até o novo ser assinado.
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${TOM[i.situacao]}`}>
                         {SITUACAO_DO_CONTRATO_ROTULO[i.situacao]}
                       </span>
+                      {aguardando && aguardando.open_package_id && aguardando.open_package_number && (
+                        <EnvioEmAndamento
+                          packageId={aguardando.open_package_id}
+                          numero={aguardando.open_package_number}
+                          situacao={situacaoDoEnvio(aguardando.open_package_status) ?? ""}
+                          codigo={f.code}
+                        />
+                      )}
+                      {aberto && e?.can_send && !aguardando && (
+                        <EnviarParaAssinar
+                          alvo={{ tipo: "franqueado", codigo: f.code, typeCode: i.type_code }}
+                          codigo={f.code}
+                          rotulo={e.resign_no ? `Enviar a versão ${e.resign_no}` : "Enviar para assinar"}
+                        />
+                      )}
                       {aberto && t && podeEnviar.get(i.type_id) && (
                         <EnviarDocumento
                           clinicId={destino}

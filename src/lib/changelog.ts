@@ -62,6 +62,43 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.530.0",
+    data: "2026-12-21",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5011, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: os contratos da franquia e da parceria saem para assinar pela ZapSign",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Na ficha do franqueado, cada documento com modelo publicado ganhou o botão Enviar para assinar: quem envia preenche o que o sistema não sabe (taxa, prazo, território e, no contrato, a vigência), escolhe as testemunhas da franqueadora, confere o PDF e envia. Quando todos assinam, o contrato entra sozinho no documento, já aceito, e a data preenche o processo (entrega da COF, pré-contrato, contrato).",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Documentos, Franquia ganhou Parceiros: um contrato de parceria por parceiro do cadastro de fornecedores, cada um com a sua vigência, enviado para assinar pela ZapSign.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O sistema não deixa sair: contrato com campo em branco, qualificação incompleta, franqueado encerrado, e pré-contrato ou contrato antes de 10 dias da entrega da COF. O contrato da franquia só aparece para quem pode ver o documento, não para toda a equipe de assinaturas.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Quando um modelo é publicado de novo exigindo nova assinatura, quem assinou a versão anterior aparece como pendente, com o botão Enviar a versão N. O contrato antigo continua no histórico até o novo ser assinado; o sistema não envia sozinho.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+    ],
+  },
+  {
     versao: "0.529.1",
     data: "2026-12-20",
     migracao: "0450",

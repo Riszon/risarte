@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FileSignature } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +8,7 @@ import { CabecalhoDeModulo } from "@/components/cabecalho-modulo";
 import { getSessionContext } from "@/lib/auth";
 import { formatAnyDateBr } from "@/lib/dates";
 import { canSeeModels } from "@/lib/documentos/access";
-import { listaDeModelos, versoesDoModelo } from "@/lib/documentos/dados";
+import { listaDeModelos, quemAssinouAAnterior, versoesDoModelo } from "@/lib/documentos/dados";
 import {
   PUBLICO_ROTULO,
   SITUACAO_DA_VERSAO_ROTULO,
@@ -105,6 +106,8 @@ export default async function ModeloDeContratoPage(props: PageProps<"/documentos
   if (lista.semMigracao || lista.recusado) redirect("/documentos/modelos");
   const modelo = lista.dados.find((m) => m.code === codigo);
   if (!modelo) notFound();
+  // K12 (5011): quem assinou uma versão anterior e precisa assinar a nova.
+  const anteriores = await quemAssinouAAnterior(modelo.template_id);
 
   const publicada = versoes.dados.find((v) => v.status === "publicada") ?? null;
   const aberta = versoes.dados.find((v) => v.status === "rascunho" || v.status === "aguardando_aprovacao") ?? null;
@@ -148,6 +151,41 @@ export default async function ModeloDeContratoPage(props: PageProps<"/documentos
           )}
         </CardContent>
       </Card>
+
+      {anteriores.dados.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Quem assinou a versão anterior ({anteriores.dados.length})</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              A versão publicada exige nova assinatura. O contrato assinado continua valendo no histórico até o novo ser assinado; o sistema não envia
+              sozinho: cada um sai pelo botão &quot;Enviar a versão&quot; na ficha.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y text-sm">
+              {anteriores.dados.map((a) => (
+                <li key={a.document_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    <Link
+                      href={a.franchise_code ? `/documentos/franquia/${a.franchise_code}` : "/documentos/franquia/parceiros"}
+                      className="text-primary hover:underline"
+                    >
+                      {a.who}
+                    </Link>
+                    <span className="text-xs text-muted-foreground">
+                      {" "}
+                      · {a.document_code} · assinou a versão {a.signed_model_no}
+                    </span>
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {a.open_package_number ? `${a.open_package_number} aguardando assinatura` : `falta enviar a versão ${a.published_no}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       {aberta?.status === "aguardando_aprovacao" && modelo.can_approve && (
         <DecisaoDaVersao versionId={aberta.id} versao={aberta.version_no} temPublicada={Boolean(publicada)} souAutor={aberta.i_am_author} />
