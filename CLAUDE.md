@@ -431,17 +431,16 @@ Syncthing se comportarem de forma estranha.**
   aplicadas na produção** (esta e a `0451_tempo_de_cadeira…`, de outra sessão):
   nenhuma renomeada; próxima livre do core: **0452**. ⏳ Falta: o PR #36 no
   `main` e o teste na tela. Não visto na tela.
-- ⏳ **PRE-00092:** o dono pediu apagar de verdade; recebeu o comando
-  (`apagar-PRE-00092.sql`, fora do repositório; com travas, provado no treino).
-  Falta ele rodar na produção e informar o resultado (esperado 0).
+- ✅ **PRE-00092 apagado na produção** (pedido do dono; ele rodou o
+  `apagar-PRE-00092.sql`, fora do repositório, com travas, provado no treino;
+  resultado 0 em 22/12/2026; não conferido de fora).
 - 🟡 **AP248 (relato do dono, produção):** bloco "EMPRESARIAL 0.117.0" no
   ESTADO. ⚠️ **O vínculo do dependente segue o CPF por GATILHO**
   (`dependents_follow_cpf`, 1054): ao recriar `link_dependent` ou criar
   caminho que mude o CPF do dependente, partir da 1054. Nunca apaga
   prontuário. Ensaio 16/16, desfeito; ✅ 1054 no TREINO e na PRODUÇÃO (o dono,
   21/12/2026, 1·true·true·0; não conferido de fora). ⏳ Falta: o PR e o
-  teste na tela. Pendente com o dono: o destino do PRE-00092 (criado por
-  engano) e refazer a VD-00018. Não visto na tela.
+  teste na tela. Pendente com o dono: refazer a VD-00018. Não visto na tela.
 - Levantamento do Empresarial feito nesta sessão: AP195, AP194, AP196, AP163
   e AP92 abertos; AP218, AP123 e AP124 com o dono; AP235 corrigido (0.116.1),
   falta testar na tela e responder o OC-00042.

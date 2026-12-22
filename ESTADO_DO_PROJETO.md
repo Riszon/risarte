@@ -79,8 +79,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   1·true·true·0; não conferido de fora: gatilho não aparece pela API). Régua
 >   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-441.
 >   **Não visto na tela.**
-> - Pendente: destino do prontuário criado por engano (PRE-00092, decisão do
->   dono) e a VD-00018 (cancelar e lançar de novo depois do vínculo).
+> - ✅ O prontuário criado por engano (PRE-00092) foi apagado na produção a
+>   pedido do dono (ele rodou o comando em 22/12/2026, resultado 0; não
+>   conferido de fora). Pendente: a VD-00018 (cancelar e lançar de novo).
 > ## 🧭 0.530.0 — DOCUMENTOS, DOC6b2: O ENVIO DA FRANQUIA E DA PARCERIA PELA ZAPSIGN (21/12/2026; migração 5011; Documentos 0.10.0)
 >
 > Na ficha do franqueado, **Enviar para assinar** em cada documento com modelo
