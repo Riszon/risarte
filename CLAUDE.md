@@ -420,6 +420,21 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; branch `claude/vigilant-allen-0zlllx`)**
+
+- 🟡 **AP244, AP236 e AP215 no branch** (bloco 0.531.0 no ESTADO;
+  EV-440; nasceu 0.530.0 e foi renumerada na junção com o `main`; o AP245
+  era o AP247, corrigido na 0.530.1 por outra sessão). ⚠️ **A conferência do cartão parcelado pelo Asaas na tela é UMA:
+  `erroDoBloco`** (`src/lib/asaas/parcelado.ts`), usada por
+  `errosDoBlocoDoCartao` (`src/lib/bloco-do-cartao.ts`) no editor de
+  cobranças, no salvar da negociação e em `savePaymentSchedule`. Não criar
+  outro espelho de `_card_block_check`. ⚠️ No editor, só a 1ª parcela do
+  cartão tem data própria. Portão verde (verificar, 5.626 testes, lint nos 10
+  avisos do AP239). **Não visto na tela.** ⏳ Falta o PR para o `main`, o
+  teste na tela do treino e responder os relatos OC-00062, OC-00059 e
+  OC-00043. Suspeita não medida: que o OC-00062 seja a regra do dia 28.
+- Aguardam decisão do dono: AP209, AP230, AP204 e AP205.
+
 **15–21/12/2026 (módulo Documentos, DOC0 a DOC6b2) — sessão na nuvem (core 0.530.0; Documentos 0.10.0, migrações 5000 a 5011; branch `claude/beautiful-thompson-7gp8zd`)**
 
 - 🟡 **DOC6b2 (o envio da franquia e da parceria pela ZapSign) no branch**

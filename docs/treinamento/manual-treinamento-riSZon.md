@@ -3502,7 +3502,14 @@ de prótese. Ela começa e termina **na mesma janela**.
 2. **Como paga** — o **Pix à vista já vem marcado**. Para trocar, clique em
    outro meio; as parcelas mostram o valor de cada uma. Só aparece o que a
    regra da unidade permite. **À vista é só Pix, dinheiro ou permuta**; os
-   outros meios começam em 2×. O desconto do programa e o desconto à vista
+   outros meios começam em 2×. *(Desde a 0.531.0)* cada botão diz, embaixo
+   do nome, **onde o pagamento é recebido**: **link do Asaas** (Pix, cartão à
+   vista, cartão parcelado e boleto: o paciente paga pelo link, QR Code ou
+   boleto, e a baixa é automática), **na clínica** (dinheiro e maquininha: o
+   pagamento é recebido aqui e você registra em **Recebi**) ou **sem
+   cobrança** (permuta). **O paciente vai passar o cartão na maquininha da
+   clínica?** Escolha **Maquininha**, nunca Pix nem Cartão parcelado: esses
+   dois geram link. O desconto do programa e o desconto à vista
    entram sozinhos. **Dar desconto** e **Ajustar parcelas** (datas, valores,
    meio de cada parcela) abrem só se você clicar.
 3. **Finalizar: assinar e receber** — a venda é lançada, o **termo da venda
@@ -4827,6 +4834,15 @@ do mesmo jeito das parcelas. No **Cartão parcelado pelo Asaas** a escolha é
 e a entrada tem outro valor, então ela é cobrada à parte. Sem a escolha, o
 **Salvar negociação** avisa e não salva.
 
+**As datas do Cartão parcelado pelo Asaas** *(desde a 0.531.0)*. A **1ª
+parcela do cartão vence até o dia 28** do mês, e as outras vencem mês a mês,
+no mesmo dia. Se a data escolhida cair no dia 29, 30 ou 31, a lista de
+cobranças mostra o aviso em vermelho e o **Salvar negociação** não salva:
+escolha uma data **até o dia 28** ou **a partir do dia 1º do mês seguinte**.
+A entrada não entra nessa regra (ela é cobrada à parte, pelo meio escolhido).
+Em **Personalizar**, só a 1ª parcela do cartão tem data própria: ao mudar a
+data dela, as outras parcelas do cartão acompanham sozinhas.
+
 **Contrato antigo que ainda não foi assinado** *(desde a 0.510.0)*. O contrato
 aceito antes da 0.509.0 com o cartão na maquininha mostra, em **Cobranças da
 venda**, *"Fora do Asaas (balcão)"*. Se ele **ainda não foi assinado, não
@@ -4957,6 +4973,13 @@ fora com o motivo, a **validade** e as linhas de assinatura. Quando o plano tem
 procedimentos de um **grupo com preço de pacote**, o orçamento e a apresentação
 mostram também a linha **Pacote …: de R$ … por R$ …** (versão 0.353.0) — os
 procedimentos continuam um a um, já com o preço do pacote.
+
+**O que sai no papel** *(desde a 0.531.0)*. No alto do orçamento, a faixa **O
+que sai no papel** tem dois botões: **Odontograma** e **Valor de cada
+procedimento**. Clique para tirar (☐) ou pôr de volta (☑) antes de imprimir.
+Sem o valor de cada procedimento, a lista sai só com o procedimento, o dente
+e as sessões; **o subtotal, os descontos e o total saem sempre**. A faixa não
+aparece na impressão, e a escolha não muda nenhum valor.
 
 > **O orçamento lê o que está SALVO**, não o que está na tela. Mudou alguma
 > coisa? Salve antes de abrir. Enquanto a negociação estiver aguardando a
@@ -8155,6 +8178,7 @@ Admin Master; o Admin libera em **Administração → Permissões**.
 - vencimentos mês a mês, no mesmo dia do 1º, com o 1º vencimento até o dia 28;
 - de 2 a 21 parcelas.
 - O parcelamento automático do riSZon já sai assim. Se você mexer, a tela avisa, e o salvamento é recusado até ficar certo.
+- *(Desde a 0.531.0)* O aviso aparece em vermelho na própria lista de **Cobranças**, na venda direta e no contrato, e diz o que fazer (por exemplo: 1ª parcela no dia 30, escolha até o dia 28 ou a partir do dia 1º). No contrato, o **Salvar negociação** passou a recusar também; antes a recusa só vinha no aceite. Só a 1ª parcela do cartão tem data própria: as outras acompanham.
 
 **Antes de confirmar:** a tabela **"Cartão parcelado pelo Asaas: quanto custa à unidade"** mostra, por número de parcelas, a tarifa do Asaas, as taxas da rede e o que fica para a unidade.
 

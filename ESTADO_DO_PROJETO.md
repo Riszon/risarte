@@ -37,6 +37,30 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.531.0 — COMERCIAL: AVISO DO CARTÃO PARCELADO, ONDE SE RECEBE E A FORMA DO ORÇAMENTO (22/12/2026; sem migração; AP244, AP236, AP215)
+>
+> - **AP244 (OC-00062):** não existe trava de 7 dias; a regra é a 1ª parcela do
+>   cartão parcelado pelo Asaas até o dia 28 (`_card_block_check`, 4013), que no
+>   contrato só rodava no aceite. `errosDoBlocoDoCartao`
+>   (`src/lib/bloco-do-cartao.ts`, sobre `erroDoBloco`) entra na lista de erros
+>   do editor de cobranças, no `save()` do painel e em `savePaymentSchedule`.
+>   Só a 1ª parcela do cartão tem data própria (`mudarInicioDoBloco`).
+>   ⚠️ **A conta é uma só: `erroDoBloco`** (asaas/parcelado.ts); o aviso saiu do
+>   quadro de custo (`CustoDoParcelado` sem `linhas`) para não aparecer em dobro.
+>   ⚠️ Suspeita, não medida: que o caso do relato seja o dia 28 (sem os prints).
+> - **AP245 = AP247:** a data do acordo ortodôntico foi corrigida pela outra
+>   sessão na 0.530.1; AP245 descartado como duplicado. Daqui ficou a régua que
+>   varre `src` contra `d{4}` sem barra.
+> - Nasceu como 0.530.0 e virou 0.531.0 na junção com o `main` (a 0.530.0 é
+>   de Documentos, a 0.530.1 é do tempo de cadeira).
+> - **AP236 (OC-00059):** cada botão do caixa da venda direta diz "link do
+>   Asaas", "na clínica" ou "sem cobrança" (`ONDE_RECEBE`). Fica do AP236: por
+>   que o link do cartão em 2× não saiu (sem a mensagem) e a correção da venda
+>   do relato (com o dono).
+> - **AP215 (OC-00043):** orçamento sem odontograma e sem o valor de cada
+>   procedimento (`?odontograma=nao&valores=nao`; `formaDoOrcamento`).
+> - Réguas provadas quebrando (5 quebras, todas reprovadas). Manual 6.5,
+>   6.1a e 13g.12; EV-440. **Não visto na tela.**
 > ## 🧭 0.530.0 — DOCUMENTOS, DOC6b2: O ENVIO DA FRANQUIA E DA PARCERIA PELA ZAPSIGN (21/12/2026; migração 5011; Documentos 0.10.0)
 >
 > Na ficha do franqueado, **Enviar para assinar** em cada documento com modelo

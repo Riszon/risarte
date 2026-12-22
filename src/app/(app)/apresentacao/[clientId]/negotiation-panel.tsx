@@ -77,6 +77,7 @@ import {
   passarParaARegraNova,
 } from "./negotiation-actions";
 import { formatBrDate, todayInBrazil } from "@/lib/dates";
+import { errosDoBlocoDoCartao } from "@/lib/bloco-do-cartao";
 import {
   SITUACAO_DO_PRESENTE,
   presenteDoIndicadoCents,
@@ -671,6 +672,12 @@ export function NegotiationPanel({
     if (!option) return;
     if (semMeioDaEntrada) {
       toast.error(AVISO_MEIO_DA_ENTRADA);
+      return;
+    }
+    // AP244: o parcelamento do cartão pelo Asaas que o banco recusaria no aceite.
+    const doCartao = scheduleLocked ? [] : errosDoBlocoDoCartao(schedule, effectiveMethod || null);
+    if (doCartao.length > 0) {
+      toast.error(doCartao[0]);
       return;
     }
     startTransition(async () => {
@@ -1421,6 +1428,7 @@ export function NegotiationPanel({
               totalCents={finalCents}
               minInstallmentCents={minInstallmentCents}
               readOnly={locked || scheduleLocked}
+              meioPadrao={effectiveMethod || null}
             />
           )}
 
@@ -1430,9 +1438,6 @@ export function NegotiationPanel({
               clinicId={clinicId}
               totalCents={schedule.filter((e) => (e.paymentMethod || effectiveMethod) === "cartao_parcelado_asaas").reduce((s, e) => s + e.amountCents, 0)}
               teto={maxInstallmentsAllowed}
-              linhas={schedule
-                .filter((e) => (e.paymentMethod || effectiveMethod) === "cartao_parcelado_asaas")
-                .map((e) => ({ due_date: e.dueDate, amount_cents: e.amountCents }))}
               escolhido={installmentsNum}
             />
           )}

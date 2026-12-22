@@ -75,3 +75,24 @@ export function diaBr(isoDia: string): string {
   const [a, m, d] = isoDia.split("-");
   return `${d}/${m}/${a}`;
 }
+
+/**
+ * AP215 (OC-00043): a FORMA do papel. O orçamento sai completo por padrão;
+ * quem imprime pode tirar o odontograma e o valor de cada procedimento
+ * (ficam os totais). A escolha mora no endereço (`?odontograma=nao&valores=nao`)
+ * e não muda nenhum número: só o que aparece.
+ */
+export type FormaDoOrcamento = { odontograma: boolean; valores: boolean };
+
+export function formaDoOrcamento(
+  sp: Record<string, string | string[] | undefined> | null | undefined
+): FormaDoOrcamento {
+  const um = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  return { odontograma: um(sp?.odontograma) !== "nao", valores: um(sp?.valores) !== "nao" };
+}
+
+/** O endereço do orçamento naquela forma (o completo não leva parâmetro). */
+export function linkDoOrcamento(id: string, forma: FormaDoOrcamento): string {
+  const q = [forma.odontograma ? null : "odontograma=nao", forma.valores ? null : "valores=nao"].filter(Boolean);
+  return `/orcamentos/${id}${q.length > 0 ? `?${q.join("&")}` : ""}`;
+}

@@ -62,6 +62,35 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.531.0",
+    data: "2026-12-22",
+    migracao: null,
+    titulo: "Comercial: aviso do cartão parcelado, onde cada pagamento é recebido e o orçamento sem odontograma",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Cartão parcelado pelo Asaas, a 1ª parcela vence até o dia 28. A tela passou a avisar isso em vermelho na lista de cobranças, dizendo o que fazer (escolher até o dia 28 ou a partir do dia 1º do mês seguinte), e o Salvar negociação não salva enquanto a data não servir. Antes a recusa só aparecia na hora do aceite, sem explicar. Ao mudar a data da 1ª parcela do cartão, as outras acompanham sozinhas.",
+        papeis: ["commercial_consultant", "unit_manager", "receptionist"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Na venda direta, cada botão de forma de pagamento diz onde o pagamento é recebido: link do Asaas (Pix, cartão à vista, cartão parcelado e boleto) ou na clínica (dinheiro e maquininha). Se o paciente vai passar o cartão na maquininha da clínica, escolha Maquininha.",
+        papeis: ["receptionist", "unit_manager", "commercial_consultant"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "O orçamento impresso pode sair sem o odontograma e sem o valor de cada procedimento: use os dois botões da faixa O que sai no papel, no alto do orçamento. Os totais saem sempre.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
     versao: "0.530.1",
     data: "2026-12-21",
     migracao: "0451",
