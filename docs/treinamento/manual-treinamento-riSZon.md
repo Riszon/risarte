@@ -2327,7 +2327,8 @@ assiduidade.
    crédito recorrente, cartão parcelado, boleto ou à vista do período), **dia
    de vencimento** (o das mensalidades seguintes), o **1º vencimento**
    *(desde a 0.486.0; não pode ficar no passado; em branco vale o próximo
-   dia de vencimento)*, **desconto por pontualidade** (para quem paga até o
+   dia de vencimento; na 0.530.1 foi corrigido um defeito que recusava
+   qualquer data escolhida com "1º vencimento: escolha uma data.")*, **desconto por pontualidade** (para quem paga até o
    vencimento) e se a **contenção é cobrada** (valor e condição). Os valores
    vêm da Configuração da Ortodontia e a proposta do Planner aparece ao lado
    como referência. O botão grava o acordo sobre a negociação salva.
@@ -4211,7 +4212,12 @@ que não está lá:
 Se o nome já existe no catálogo, o sistema recusa a sugestão e manda escolher
 na lista. **As sessões de um procedimento que já existe** você mesmo ajusta:
 em **Procedimentos**, no **relógio** (Protocolo de sessões) da linha do
-procedimento — a mudança vale direto para a rede.
+procedimento — a mudança vale direto para a rede. O **tempo de cadeira** do
+procedimento é a **soma das sessões da rede**, e é ele que a **Precificação**
+usa para o custo da cadeira *(desde a 0.530.1, o sistema mantém essa soma
+sozinho: salvar o cadastro do procedimento não apaga mais o tempo; antes,
+salvar o cadastro logo depois do protocolo deixava o procedimento "sem tempo de
+cadeira" na Precificação)*.
 
 **Como ler a lista de Procedimentos** (versão 0.331.0). Os procedimentos vêm
 em **blocos por especialidade**, cada um com a quantidade; clique no título

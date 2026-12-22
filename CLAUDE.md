@@ -426,8 +426,11 @@ Syncthing se comportarem de forma estranha.**
   0.531.0, migração **0451**; bloco 0.531.0 no ESTADO). ⚠️ **As telas cancelam
   só pela porta `cancel_direct_sale_with_reason`**; `cancel_direct_sale` (da
   faixa do Asaas, 4020) não foi recriada. ⚠️ Ordem: a 0451 antes do código no
-  ar. Ensaio 8/8, desfeito; ✅ 0451 no TREINO. ⏳ Falta: o dono rodar a 0451 na
-  PRODUÇÃO e o teste na tela. Não visto na tela.
+  ar. Ensaio 8/8, desfeito; ✅ 0451 no TREINO e na PRODUÇÃO (o dono,
+  21/12/2026, 1·false·true; não conferido de fora). ⚠️ **DUAS 0451, as duas
+  aplicadas na produção** (esta e a `0451_tempo_de_cadeira…`, de outra sessão):
+  nenhuma renomeada; próxima livre do core: **0452**. ⏳ Falta: o PR #36 no
+  `main` e o teste na tela. Não visto na tela.
 - ⏳ **PRE-00092:** o dono pediu apagar de verdade; recebeu o comando
   (`apagar-PRE-00092.sql`, fora do repositório; com travas, provado no treino).
   Falta ele rodar na produção e informar o resultado (esperado 0).

@@ -51,11 +51,14 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - ⚠️ Ordem: a 0451 ANTES do código no ar (com o código novo sem ela, o
 >   cancelamento recusa com aviso; o código antigo com ela segue igual).
 > - Ensaio no treino 8/8 (`scripts/venda-direta-ensaio-0451.sql`, desfeito; sem
->   a régua, 3 reprovam); ✅ 0451 no TREINO (1·false·true). ⏳ Produção: o dono
->   roda. Régua `venda-direta-cancelar-com-motivo.test.ts`. Manual 6.1a;
+>   a régua, 3 reprovam); ✅ 0451 no TREINO (1·false·true) e na PRODUÇÃO (o
+>   dono, 21/12/2026, 1·false·true; não conferido de fora). ⚠️ **DUAS 0451,
+>   as duas aplicadas na produção:** esta e a `0451_tempo_de_cadeira…` (outra
+>   sessão, 0.530.1). Nenhuma renomeada (migração aplicada não muda de nome).
+>   Próxima livre do core: **0452**. Régua `venda-direta-cancelar-com-motivo.test.ts`. Manual 6.1a;
 >   EV-440. **Não visto na tela.**
 
-> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.530.1, sem migração do core; AP248)
+> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.530.2, sem migração do core; AP248)
 >
 > Relato do dono (produção): dependente incluída com o CPF errado ficou
 > ligada ao prontuário criado por engano; corrigir o CPF no Empresarial não
@@ -74,7 +77,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   sem o gatilho, 9 reprovam); acerto dos presos provado à parte; ✅ 1054 no
 >   TREINO (1·true·true·0). ✅ 1054 na PRODUÇÃO (o dono, 21/12/2026,
 >   1·true·true·0; não conferido de fora: gatilho não aparece pela API). Régua
->   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-439.
+>   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-441.
 >   **Não visto na tela.**
 > - Pendente: destino do prontuário criado por engano (PRE-00092, decisão do
 >   dono) e a VD-00018 (cancelar e lançar de novo depois do vínculo).
@@ -95,6 +98,22 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > Ensaio 37/37, desfeito; ✅ 5011 no TREINO. ⏳ Produção depois do código no
 > `main`. Manual 13l.8 e 13l.9; EV-438. Não visto na tela.
 
+> ## 🧭 0.530.1 — PROCEDIMENTOS: O TEMPO DE CADEIRA PELAS SESSÕES; O 1º VENCIMENTO DO ACORDO ORTODÔNTICO (21/12/2026; migração 0451; AP246, AP247)
+>
+> - **AP246 (OC-00063):** salvar o cadastro do procedimento gravava o tempo
+>   de quando a tela abriu (vazio) por cima da soma que o protocolo acabara de
+>   gravar; a Precificação dizia "sem tempo de cadeira". **0451**: o banco
+>   mantém `procedures.estimated_minutes` = soma das sessões da REDE
+>   (`_procedure_network_minutes` + gatilhos em `procedures` e
+>   `procedure_sessions`) e acerta os divergentes uma vez. `editProcedure`
+>   não grava mais o tempo. ⚠️ **Ao recriar a soma ou os dois gatilhos,
+>   partir da 0451.** Ensaio no treino desfeito 6/6, quebrado sem o gatilho;
+>   ✅ 0451 no TREINO (0·true·true·false).
+> - **AP247:** a data do 1º vencimento do acordo ortodôntico era recusada
+>   sempre (regex sem barras); corrigido, sem migração.
+> - Régua `tempo-de-cadeira-e-vencimento-ap246-ap247.test.ts`, provada
+>   quebrando. Manual 6.3 e 2.8; EV-439. Não visto na tela.
+
 > ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
 >
 > - Conferindo a 0449 na tela do treino, a "Restauração em resina 3 faces"
@@ -104,8 +123,10 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   caro e `payout_rate_for(…, null, …)`). ⚠️ **Ao recriar
 >   `_estimated_item_payout`, partir da 0450.** Ensaio no treino desfeito
 >   (115,00 na restauração; 5000 > 300 continua 5000; quebrado com `least`
->   reprova); ✅ 0450 no TREINO (false·false·true). Manual 6.5; EV-437. Não
->   visto na tela.
+>   reprova); ✅ 0450 no TREINO (false·false·true) e na PRODUÇÃO (o dono,
+>   21/12/2026, false·false·true; não conferido de fora). Manual 6.5; EV-437.
+>   ✅ Visto na tela do treino (21/12/2026, RUT-00037: repasse R$ 115,00 com
+>   o texto novo; conta de teste desativada de novo).
 
 > ## 🧭 0.529.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
 >
