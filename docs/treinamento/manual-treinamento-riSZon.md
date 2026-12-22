@@ -2327,8 +2327,8 @@ assiduidade.
    crédito recorrente, cartão parcelado, boleto ou à vista do período), **dia
    de vencimento** (o das mensalidades seguintes), o **1º vencimento**
    *(desde a 0.486.0; não pode ficar no passado; em branco vale o próximo
-   dia de vencimento; até a 0.529.1 o acordo com esta data preenchida era
-   recusado por engano, corrigido na 0.530.0)*, **desconto por pontualidade** (para quem paga até o
+   dia de vencimento; na 0.530.1 foi corrigido um defeito que recusava
+   qualquer data escolhida com "1º vencimento: escolha uma data.")*, **desconto por pontualidade** (para quem paga até o
    vencimento) e se a **contenção é cobrada** (valor e condição). Os valores
    vêm da Configuração da Ortodontia e a proposta do Planner aparece ao lado
    como referência. O botão grava o acordo sobre a negociação salva.
@@ -3502,7 +3502,7 @@ de prótese. Ela começa e termina **na mesma janela**.
 2. **Como paga** — o **Pix à vista já vem marcado**. Para trocar, clique em
    outro meio; as parcelas mostram o valor de cada uma. Só aparece o que a
    regra da unidade permite. **À vista é só Pix, dinheiro ou permuta**; os
-   outros meios começam em 2×. *(Desde a 0.530.0)* cada botão diz, embaixo
+   outros meios começam em 2×. *(Desde a 0.531.0)* cada botão diz, embaixo
    do nome, **onde o pagamento é recebido**: **link do Asaas** (Pix, cartão à
    vista, cartão parcelado e boleto: o paciente paga pelo link, QR Code ou
    boleto, e a baixa é automática), **na clínica** (dinheiro e maquininha: o
@@ -4212,7 +4212,12 @@ que não está lá:
 Se o nome já existe no catálogo, o sistema recusa a sugestão e manda escolher
 na lista. **As sessões de um procedimento que já existe** você mesmo ajusta:
 em **Procedimentos**, no **relógio** (Protocolo de sessões) da linha do
-procedimento — a mudança vale direto para a rede.
+procedimento — a mudança vale direto para a rede. O **tempo de cadeira** do
+procedimento é a **soma das sessões da rede**, e é ele que a **Precificação**
+usa para o custo da cadeira *(desde a 0.530.1, o sistema mantém essa soma
+sozinho: salvar o cadastro do procedimento não apaga mais o tempo; antes,
+salvar o cadastro logo depois do protocolo deixava o procedimento "sem tempo de
+cadeira" na Precificação)*.
 
 **Como ler a lista de Procedimentos** (versão 0.331.0). Os procedimentos vêm
 em **blocos por especialidade**, cada um com a quantidade; clique no título
@@ -4829,7 +4834,7 @@ do mesmo jeito das parcelas. No **Cartão parcelado pelo Asaas** a escolha é
 e a entrada tem outro valor, então ela é cobrada à parte. Sem a escolha, o
 **Salvar negociação** avisa e não salva.
 
-**As datas do Cartão parcelado pelo Asaas** *(desde a 0.530.0)*. A **1ª
+**As datas do Cartão parcelado pelo Asaas** *(desde a 0.531.0)*. A **1ª
 parcela do cartão vence até o dia 28** do mês, e as outras vencem mês a mês,
 no mesmo dia. Se a data escolhida cair no dia 29, 30 ou 31, a lista de
 cobranças mostra o aviso em vermelho e o **Salvar negociação** não salva:
@@ -4969,7 +4974,7 @@ procedimentos de um **grupo com preço de pacote**, o orçamento e a apresentaç
 mostram também a linha **Pacote …: de R$ … por R$ …** (versão 0.353.0) — os
 procedimentos continuam um a um, já com o preço do pacote.
 
-**O que sai no papel** *(desde a 0.530.0)*. No alto do orçamento, a faixa **O
+**O que sai no papel** *(desde a 0.531.0)*. No alto do orçamento, a faixa **O
 que sai no papel** tem dois botões: **Odontograma** e **Valor de cada
 procedimento**. Clique para tirar (☐) ou pôr de volta (☑) antes de imprimir.
 Sem o valor de cada procedimento, a lista sai só com o procedimento, o dente
@@ -8173,7 +8178,7 @@ Admin Master; o Admin libera em **Administração → Permissões**.
 - vencimentos mês a mês, no mesmo dia do 1º, com o 1º vencimento até o dia 28;
 - de 2 a 21 parcelas.
 - O parcelamento automático do riSZon já sai assim. Se você mexer, a tela avisa, e o salvamento é recusado até ficar certo.
-- *(Desde a 0.530.0)* O aviso aparece em vermelho na própria lista de **Cobranças**, na venda direta e no contrato, e diz o que fazer (por exemplo: 1ª parcela no dia 30, escolha até o dia 28 ou a partir do dia 1º). No contrato, o **Salvar negociação** passou a recusar também; antes a recusa só vinha no aceite. Só a 1ª parcela do cartão tem data própria: as outras acompanham.
+- *(Desde a 0.531.0)* O aviso aparece em vermelho na própria lista de **Cobranças**, na venda direta e no contrato, e diz o que fazer (por exemplo: 1ª parcela no dia 30, escolha até o dia 28 ou a partir do dia 1º). No contrato, o **Salvar negociação** passou a recusar também; antes a recusa só vinha no aceite. Só a 1ª parcela do cartão tem data própria: as outras acompanham.
 
 **Antes de confirmar:** a tabela **"Cartão parcelado pelo Asaas: quanto custa à unidade"** mostra, por número de parcelas, a tarifa do Asaas, as taxas da rede e o que fica para a unidade.
 
@@ -9639,6 +9644,9 @@ conta Asaas (`FRA-09`) e termo de confidencialidade (`FRA-11`).
 - Quem envia é quem já envia os documentos da unidade (ou da franqueadora,
   antes de ligar). O recibo da COF e o contrato de franquia passam pela
   conferência da franqueadora.
+- **Com modelo publicado,** o documento também pode sair para assinar pela
+  ZapSign (botão **Enviar para assinar**, 13l.8); assinado por todos, ele
+  entra já aceito, sem a conferência.
 - **Quem vê:** a COF, os contratos, os anexos, o termo do Asaas e a locação do
   ponto são **Restritos** (franqueado e franqueadora). A equipe da unidade não
   vê. O contrato com parceiro (ex.: RisLife) é **Só franqueadora**.
@@ -9736,13 +9744,86 @@ parceria (`FRA-12`).
 - **Regras do envio:** autenticação de quem assina, testemunhas (o contrato e
   o pré-contrato nascem com 2) e quem assina pela Risarte (o titular, um
   papel, quem envia ou ninguém).
-- O envio pela assinatura digital chega na próxima etapa. Até lá, os
-  documentos da franquia continuam sendo enviados como arquivo, como hoje.
+- **Quem assinou a versão anterior.** Quando a versão publicada exige nova
+  assinatura, a tela do modelo lista quem assinou a anterior e se o envio da
+  nova já saiu. O envio é sempre um clique na ficha (13l.8); o sistema não
+  manda sozinho.
 
 Duas permissões novas, **Escrever modelos de contrato** e **Aprovar modelos
 de contrato**, nascem desligadas para todas as funções. Dê a aprovação a
 pelo menos uma pessoa diferente de quem escreve: com as duas numa pessoa só,
 nenhum modelo é publicado.
+
+### 13l.8. Enviar para assinar pela ZapSign
+
+Na ficha do franqueado, cada documento com **modelo publicado** ganha o botão
+**Enviar para assinar**. Quem envia é quem tem **Gerir franqueados e
+implantação**.
+
+1. **O que o sistema não sabe.** Preencha os campos do envio do modelo (taxa
+   de franquia, prazo, território…). No contrato de franquia e na parceria,
+   informe também a **vigência**: início (obrigatório), fim (vazio = prazo
+   indeterminado), se renova sozinho e o aviso prévio.
+2. **Quem assina,** nesta ordem: o franqueado (na empresa, o representante
+   legal da Qualificação), as **testemunhas** (no contrato e no pré-contrato,
+   2, escolhidas na equipe da franqueadora; só aparece quem tem CPF válido e
+   e-mail ou celular) e, por último, **a Risarte** (o titular, ou quem o
+   modelo disser).
+3. **Gerar a pré-visualização** mostra o PDF como vai para a ZapSign.
+   **Enviar para assinatura** manda, e a tela mostra o link de cada pessoa
+   para mandar pelo WhatsApp. O link vale 15 dias.
+
+**O que impede o envio** (a tela diz o que falta):
+
+- campo do contrato que ficaria em branco (inclusive a razão social e o CNPJ
+  da franqueadora, em Administração → Clínicas);
+- Qualificação incompleta, quando o modelo usa a qualificação;
+- franqueado **encerrado**;
+- **pré-contrato e contrato antes de 10 dias da entrega da COF** (ou sem a
+  entrega registrada), pela Lei de Franquias;
+- o mesmo documento já **aguardando assinatura**: cancele aquele envio antes.
+
+**Enquanto espera:** a linha mostra o número `ASS-` e a situação. Clique nele
+para ver o link de quem falta e para **cancelar** (com motivo). O texto e
+quem assina não mudam depois de enviado: para mudar, cancele e envie de novo.
+
+**Quando todos assinam:**
+
+- o PDF assinado vira a **versão do documento, já aceita** (não passa pela
+  conferência), com a versão do modelo e o número `ASS-` no histórico;
+- a **data da última assinatura** preenche o processo, quando ela estava
+  vazia: o recibo preenche a entrega da COF, o pré-contrato e o contrato
+  preenchem as datas deles;
+- quem enviou recebe o aviso **Contrato assinado guardado**.
+
+Se o contrato assinado não chegar ao documento (falha na cópia do arquivo),
+o envio continua assinado, quem enviou e quem gere a franquia recebem o aviso
+**Contrato assinado não foi guardado**, e o sistema tenta de novo de hora em
+hora.
+
+**Modelo publicado de novo, exigindo nova assinatura:** o documento assinado
+na versão anterior aparece como **Pendente**, com o aviso "o modelo mudou" e o
+botão **Enviar a versão N**. O contrato antigo continua no histórico e na
+biblioteca até o novo ser assinado.
+
+**Quem vê o envio:** o contrato da franquia segue o **sigilo do documento**
+(Restrito; a parceria, Só franqueadora). Quem vê Assinaturas mas não vê o
+documento não vê o envio. A testemunha vê, em "Minhas assinaturas
+pendentes", só o título e o número.
+
+### 13l.9. Parceiros
+
+Em **Documentos → Franquia → Parceiros** fica um contrato de parceria
+(`FRA-12`) **por parceiro**, cada um com a sua vigência e a situação.
+
+- **Novo contrato de parceria:** escolha o parceiro no cadastro de
+  fornecedores (razão social, CNPJ e endereço vêm de lá) e quem contrata; a
+  janela é a mesma do envio do franqueado.
+- **Quem assina pelo parceiro** é digitado no envio (nome, CPF, e-mail ou
+  celular). No próximo envio para o mesmo parceiro, o sistema sugere o último.
+- O contrato de parceria antigo, enviado como arquivo, continua como estava;
+  a linha do checklist da franqueadora diz quantos contratos por parceiro
+  estão vigentes.
 
 ---
 

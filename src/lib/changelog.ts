@@ -62,8 +62,8 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.530.0",
-    data: "2026-12-21",
+    versao: "0.531.0",
+    data: "2026-12-22",
     migracao: null,
     titulo: "Comercial: aviso do cartão parcelado, onde cada pagamento é recebido e o orçamento sem odontograma",
     mudancas: [
@@ -73,13 +73,6 @@ export const CHANGELOG: Versao[] = [
           "No Cartão parcelado pelo Asaas, a 1ª parcela vence até o dia 28. A tela passou a avisar isso em vermelho na lista de cobranças, dizendo o que fazer (escolher até o dia 28 ou a partir do dia 1º do mês seguinte), e o Salvar negociação não salva enquanto a data não servir. Antes a recusa só aparecia na hora do aceite, sem explicar. Ao mudar a data da 1ª parcela do cartão, as outras acompanham sozinhas.",
         papeis: ["commercial_consultant", "unit_manager", "receptionist"],
         manual: "6.5. Consultor Comercial",
-      },
-      {
-        tipo: "correcao",
-        texto:
-          "No acordo ortodôntico da negociação, preencher o 1º vencimento impedia de salvar (a tela pedia para escolher uma data mesmo com a data escolhida). Agora salva.",
-        papeis: ["commercial_consultant", "unit_manager"],
-        manual: "2.8. Ortodontia",
       },
       {
         tipo: "melhoria",
@@ -94,6 +87,65 @@ export const CHANGELOG: Versao[] = [
           "O orçamento impresso pode sair sem o odontograma e sem o valor de cada procedimento: use os dois botões da faixa O que sai no papel, no alto do orçamento. Os totais saem sempre.",
         papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
         manual: "6.5. Consultor Comercial",
+      },
+    ],
+  },
+  {
+    versao: "0.530.1",
+    data: "2026-12-21",
+    migracao: "0451",
+    titulo: "Procedimentos: o tempo de cadeira não some mais; o 1º vencimento do acordo ortodôntico",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "O tempo de cadeira do procedimento passou a ser sempre a soma das sessões do protocolo, mantida pelo sistema. Salvar o cadastro do procedimento logo depois do protocolo apagava esse tempo, e a Precificação dizia que o procedimento não tinha tempo de cadeira. Os procedimentos que estavam assim foram acertados.",
+        papeis: ["planner_dentist", "finance_franchisor", "unit_manager"],
+        manual: "6.3. Dentista Planner",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "No acordo ortodôntico da negociação, escolher uma data no 1º vencimento dava \"1º vencimento: escolha uma data.\" mesmo com a data preenchida. Agora a data escolhida é aceita.",
+        papeis: ["commercial_consultant", "unit_manager"],
+        manual: "2.8. Ortodontia",
+      },
+    ],
+  },
+  {
+    versao: "0.530.0",
+    data: "2026-12-21",
+    // Sem migração do CORE: a desta entrega é do módulo Documentos (5011, DOCUMENTOS_MIGRATION).
+    migracao: null,
+    titulo: "Documentos: os contratos da franquia e da parceria saem para assinar pela ZapSign",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Na ficha do franqueado, cada documento com modelo publicado ganhou o botão Enviar para assinar: quem envia preenche o que o sistema não sabe (taxa, prazo, território e, no contrato, a vigência), escolhe as testemunhas da franqueadora, confere o PDF e envia. Quando todos assinam, o contrato entra sozinho no documento, já aceito, e a data preenche o processo (entrega da COF, pré-contrato, contrato).",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Documentos, Franquia ganhou Parceiros: um contrato de parceria por parceiro do cadastro de fornecedores, cada um com a sua vigência, enviado para assinar pela ZapSign.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "aviso",
+        texto:
+          "O sistema não deixa sair: contrato com campo em branco, qualificação incompleta, franqueado encerrado, e pré-contrato ou contrato antes de 10 dias da entrega da COF. O contrato da franquia só aparece para quem pode ver o documento, não para toda a equipe de assinaturas.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Quando um modelo é publicado de novo exigindo nova assinatura, quem assinou a versão anterior aparece como pendente, com o botão Enviar a versão N. O contrato antigo continua no histórico até o novo ser assinado; o sistema não envia sozinho.",
+        papeis: ["franchisee"],
+        manual: "13l. Franquia e contratos",
       },
     ],
   },

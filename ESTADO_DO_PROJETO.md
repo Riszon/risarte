@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.530.0 — COMERCIAL: AVISO DO CARTÃO PARCELADO, ACORDO ORTODÔNTICO, ONDE SE RECEBE E A FORMA DO ORÇAMENTO (21/12/2026; sem migração; AP244, AP245, AP236, AP215)
+> ## 🧭 0.531.0 — COMERCIAL: AVISO DO CARTÃO PARCELADO, ONDE SE RECEBE E A FORMA DO ORÇAMENTO (22/12/2026; sem migração; AP244, AP236, AP215)
 >
 > - **AP244 (OC-00062):** não existe trava de 7 dias; a regra é a 1ª parcela do
 >   cartão parcelado pelo Asaas até o dia 28 (`_card_block_check`, 4013), que no
@@ -48,16 +48,51 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   ⚠️ **A conta é uma só: `erroDoBloco`** (asaas/parcelado.ts); o aviso saiu do
 >   quadro de custo (`CustoDoParcelado` sem `linhas`) para não aparecer em dobro.
 >   ⚠️ Suspeita, não medida: que o caso do relato seja o dia 28 (sem os prints).
-> - **AP245:** `saveNegotiationOrtho` recusava toda data no 1º vencimento
->   (expressão sem as barras). Régua varre `src` contra `d{4}` sem barra.
+> - **AP245 = AP247:** a data do acordo ortodôntico foi corrigida pela outra
+>   sessão na 0.530.1; AP245 descartado como duplicado. Daqui ficou a régua que
+>   varre `src` contra `d{4}` sem barra.
+> - Nasceu como 0.530.0 e virou 0.531.0 na junção com o `main` (a 0.530.0 é
+>   de Documentos, a 0.530.1 é do tempo de cadeira).
 > - **AP236 (OC-00059):** cada botão do caixa da venda direta diz "link do
 >   Asaas", "na clínica" ou "sem cobrança" (`ONDE_RECEBE`). Fica do AP236: por
 >   que o link do cartão em 2× não saiu (sem a mensagem) e a correção da venda
 >   do relato (com o dono).
 > - **AP215 (OC-00043):** orçamento sem odontograma e sem o valor de cada
 >   procedimento (`?odontograma=nao&valores=nao`; `formaDoOrcamento`).
-> - Réguas provadas quebrando (5 quebras, todas reprovadas). Manual 6.5, 2.8,
->   6.1a e 13g.12; EV-438. **Não visto na tela.**
+> - Réguas provadas quebrando (5 quebras, todas reprovadas). Manual 6.5,
+>   6.1a e 13g.12; EV-440. **Não visto na tela.**
+> ## 🧭 0.530.0 — DOCUMENTOS, DOC6b2: O ENVIO DA FRANQUIA E DA PARCERIA PELA ZAPSIGN (21/12/2026; migração 5011; Documentos 0.10.0)
+>
+> Na ficha do franqueado, **Enviar para assinar** em cada documento com modelo
+> publicado; **Franquia → Parceiros**, um FRA-12 por parceiro. A porta
+> `doc_signature_create_package` confere tudo no banco (quem gere a franquia,
+> modelo publicado, processo aberto, COF + 10 dias, campos, qualificação,
+> vigência, um envio por documento). Assinado por todos, o PDF vira a versão
+> já aceita e a data preenche o processo; falha avisa e a rotina tenta de
+> novo. O pacote da franquia segue o sigilo do documento. Versão nova do
+> modelo que exige assinatura conta como pendente. ⚠️ **Ao recriar
+> `signature_can_view_package`, `signature_cancel_package`,
+> `signature_mark_notified` ou a regra `signature_packages_select`, levar o
+> ramo da franquia; ao recriar `_doc_checklist_raw` ou `_doc_doc_state`,
+> partir da 5011.** Detalhe no bloco DOC6b2 de `docs/documentos/ESTADO.md`.
+> Ensaio 37/37, desfeito; ✅ 5011 no TREINO. ⏳ Produção depois do código no
+> `main`. Manual 13l.8 e 13l.9; EV-438. Não visto na tela.
+
+> ## 🧭 0.530.1 — PROCEDIMENTOS: O TEMPO DE CADEIRA PELAS SESSÕES; O 1º VENCIMENTO DO ACORDO ORTODÔNTICO (21/12/2026; migração 0451; AP246, AP247)
+>
+> - **AP246 (OC-00063):** salvar o cadastro do procedimento gravava o tempo
+>   de quando a tela abriu (vazio) por cima da soma que o protocolo acabara de
+>   gravar; a Precificação dizia "sem tempo de cadeira". **0451**: o banco
+>   mantém `procedures.estimated_minutes` = soma das sessões da REDE
+>   (`_procedure_network_minutes` + gatilhos em `procedures` e
+>   `procedure_sessions`) e acerta os divergentes uma vez. `editProcedure`
+>   não grava mais o tempo. ⚠️ **Ao recriar a soma ou os dois gatilhos,
+>   partir da 0451.** Ensaio no treino desfeito 6/6, quebrado sem o gatilho;
+>   ✅ 0451 no TREINO (0·true·true·false).
+> - **AP247:** a data do 1º vencimento do acordo ortodôntico era recusada
+>   sempre (regex sem barras); corrigido, sem migração.
+> - Régua `tempo-de-cadeira-e-vencimento-ap246-ap247.test.ts`, provada
+>   quebrando. Manual 6.3 e 2.8; EV-439. Não visto na tela.
 
 > ## 🧭 0.529.1 — COMERCIAL: O REPASSE NA MARGEM PELO MAIOR ENTRE O NÍVEL E O PADRÃO (20/12/2026; migração 0450; AP241)
 >
@@ -68,8 +103,10 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   caro e `payout_rate_for(…, null, …)`). ⚠️ **Ao recriar
 >   `_estimated_item_payout`, partir da 0450.** Ensaio no treino desfeito
 >   (115,00 na restauração; 5000 > 300 continua 5000; quebrado com `least`
->   reprova); ✅ 0450 no TREINO (false·false·true). Manual 6.5; EV-437. Não
->   visto na tela.
+>   reprova); ✅ 0450 no TREINO (false·false·true) e na PRODUÇÃO (o dono,
+>   21/12/2026, false·false·true; não conferido de fora). Manual 6.5; EV-437.
+>   ✅ Visto na tela do treino (21/12/2026, RUT-00037: repasse R$ 115,00 com
+>   o texto novo; conta de teste desativada de novo).
 
 > ## 🧭 0.529.0 — DOCUMENTOS, DOC6b1: OS MODELOS DE CONTRATO DA FRANQUIA E DA PARCERIA (20/12/2026; migração 5010; Documentos 0.9.0)
 >

@@ -4,6 +4,80 @@ Plano: `DOCUMENTOS-PLANO.md` (14 decisões, aprovado em 15/12/2026) e
 `DOC1-PLANO.md` (D1–D5, aprovado em 15/12/2026). Faixa de migração **5000+**;
 versão em `DOCUMENTOS_VERSION`/`DOCUMENTOS_MIGRATION` (`src/lib/version.ts`).
 
+## DOC6b2 — o envio pela ZapSign (Documentos 0.10.0, core 0.530.0, migração 5011)
+
+Planos `DOC6b-PLANO.md` (K1 a K14) e `DOC6b2-PLANO.md` (L1 a L9, aprovados
+pelo dono em 21/12/2026). Segunda parte da DOC6b.
+
+### O que existe
+
+- **Os pacotes ganharam os públicos `franchisee` e `partner`,** a origem
+  `doc_document` (o documento que o envio preenche) e quem assina
+  `franchisee` e `partner_representative`. A lista de origens foi recriada com
+  TODAS as de hoje (a 4017 a recria sem `direct_sale`; régua).
+- **A porta `doc_signature_create_package`** confere quem envia
+  (`_doc_can_manage_franchise`; na parceria, `acao.documentos.franquia` na
+  franqueadora), o modelo publicado, o processo aberto (L6, `CLOSED`), a trava
+  dos 10 dias no pré-contrato e no contrato (K9, `COF_10_DAYS`,
+  `COF_REQUIRED`), os campos do envio (K5, `SEND_FIELD_MISSING`), a
+  qualificação quando o texto a usa (K4, `_doc_qualification_gaps`, espelho de
+  `faltaNaQualificacao`), a vigência do FRA-04 e do FRA-12 (L1) e um envio
+  aguardando por documento (`OPEN_PACKAGE_EXISTS`, também na passagem
+  rascunho → enviado: gatilho `signature_packages_doc_send_guard`). Cria o
+  documento (`franchise:<id>` antes da unidade, `supplier:<id>` na parceria)
+  e o pacote em rascunho, com `doc_template_version_id` e `doc_extra`.
+- **Quem vê e quem age (K11, L9):** `signature_can_view_package`, a regra de
+  leitura `signature_packages_select`, `signature_cancel_package` e
+  `signature_mark_notified` ganharam o ramo da franquia (o sigilo do
+  documento, `doc_can_view_document`; agir = `_doc_sig_can_manage`). Paciente
+  e empresa não mudaram. No código, `podeNoPacote` (`pacote.ts`) e o envio
+  (`enviarPacote`) perguntam `doc_signature_can_manage_package`.
+- **Assinado por todos (K8, L2, L5):** depois de guardar o PDF assinado
+  (`guardarAssinado`), `registrarAssinadoNoDocumento` copia o PDF para a pasta
+  do documento e chama `doc_signature_register_signed` (só a chave de
+  serviço): versão JÁ ACEITA (`needs_review` falso), com
+  `signature_package_id` e `template_version_id`, a vigência no `extra` e o
+  fim como validade; a data da última assinatura preenche a COF, o
+  pré-contrato ou o contrato, quando vazios; aviso a quem enviou. A falha vira
+  `doc_signature_register_failed` (aviso a quem enviou e a quem gere a
+  franquia) e a rotina de hora em hora tenta de novo
+  (`doc_signature_pending_registration`).
+- **Parceria por parceiro (K10, L8):** `doc_partner_contracts`,
+  `doc_partner_last_representative`; a linha FRA-12 do checklist da
+  franqueadora conta os vigentes quando não há o contrato antigo.
+- **Versão nova que exige assinatura (K12):** `_doc_resign_needed_no`;
+  `_doc_doc_state` e `_doc_checklist_raw` (recriados a partir da 5009) contam
+  como pendente; `doc_franchise_signing` (ficha) e `doc_model_resign_list`
+  (tela do modelo).
+- **Telas:** botão **Enviar para assinar** e o envio em andamento (links e
+  cancelar) na ficha `FQ-` (`enviar-para-assinar.tsx`); `/documentos/franquia/
+  parceiros`; bloco "Quem assinou a versão anterior" no modelo. Campos novos
+  `contrato_inicio`/`contrato_fim`. Manual 13l.2, 13l.7, 13l.8 e 13l.9.
+
+### ⚠️ Regras para quem mexer
+
+- **Ao recriar `_doc_checklist_raw` ou `_doc_doc_state`, partir da 5011.**
+- **Ao recriar `signature_can_view_package`, `signature_cancel_package`,
+  `signature_mark_notified` ou a regra `signature_packages_select` (core),
+  levar o ramo da franquia.** Régua `documentos-doc6b2.test.ts`.
+- **A lista de origens dos pacotes:** quem recriar a constraint mantém as 9.
+- **O retorno da ZapSign não pode cair pelo contrato da franquia:** o passo
+  novo roda depois do PDF guardado e só registra a falha.
+
+### Provas
+
+- Ensaio no treino, transação desfeita: **37/37** (mais o checklist da
+  franqueadora: "Parcerias: 0 de 1 contrato vigente"). Quebrando a trava dos
+  10 dias, a leitura pelo sigilo e a pendência da versão nova, o ensaio
+  reprova as três. ✅ **5011 aplicada no TREINO** (conferência
+  true · true · true · 0 · 9 · 4 · 2). ⏳ Produção: o dono roda depois do
+  código no `main` (a tela aguenta sem a 5011: o botão não aparece).
+- Régua `documentos-doc6b2.test.ts` (20), provada arrancando a chamada no
+  retorno da ZapSign e a pergunta ao banco no cancelar (2 reprovam).
+  `tela-segue-o-banco.test.ts` atualizada para `podeNoPacote`.
+- ⏳ Não visto na tela: o teste com o sandbox da ZapSign precisa liberar
+  `sandbox.app.zapsign.com.br` e `sandbox.api.zapsign.com.br` no ambiente.
+
 ## DOC6b1 — modelos de contrato da franquia e da parceria (Documentos 0.9.0, core 0.529.0, migração 5010)
 
 Plano `DOC6b-PLANO.md` (K1 a K14, aprovados pelo dono em 20/12/2026). Primeira
@@ -66,8 +140,16 @@ assinatura pela ZapSign.
 - ✅ **5010 aplicada no TREINO** (conferência 7 · 7 · 0 · 2 · true · 15) e
   reaplicada (idempotente). ✅ **5010 na PRODUÇÃO** (o dono, 21/12/2026,
   "resultado esperado"; conferido de fora: sem login as 8 portas recusam
-  com 42501 e `signature_template_versions` não entrega nada). ⏳ Falta o PR
-  e o teste na tela.
+  com 42501 e `signature_template_versions` não entrega nada). ✅ No `main`
+  (PR #31, versão 0.529.0). ✅ Testada na tela do treino (21/12/2026; contas de
+  teste desativadas no fim): esqueleto bloqueia o envio; autor não vê os botões
+  de decisão; devolver sem orientação recusa; devolvida, reenviada e publicada
+  pelo outro Admin; v2 com "exige nova assinatura" e v1 substituída; regras
+  gravam; a lista de Assinaturas não mostra os modelos e o endereço antigo
+  desvia; qualificação parcial diz o que falta e completa monta o parágrafo;
+  processo encerrado sem o botão. Achado AP243 (a devolução some do histórico
+  ao publicar). Resíduo no treino: FRA-12 com v1 e v2 de teste publicadas;
+  FQ-000006 "Franqueado Teste 2 (agente)" com qualificação e CPF de teste.
 - Régua `documentos-doc6b1.test.ts` (20), provada com 5 quebras.
 
 ## DOC6a — franquia e contratos firmados (Documentos 0.8.0, core 0.526.0, migração 5009)

@@ -68,6 +68,13 @@ export async function rodarRotinaHoraria(deps: { admin?: SupabaseClient; fetchIm
     await buscarPdfsPendentes(admin, fetchImpl, stats);
   }
   await copiasQueFaltam(admin, stats);
+  // DOC6b2 (5011, L5): o contrato da franquia assinado que não entrou no documento.
+  try {
+    const { registrarAssinadosPendentes } = await import("@/lib/documentos/envio-da-franquia-servidor");
+    await registrarAssinadosPendentes(admin);
+  } catch (e) {
+    stats.erros.push(`contratos da franquia: ${e instanceof Error ? e.message : String(e)}`);
+  }
   await mandarFila(admin, stats);
   // AP155: falha do pós-assinatura e rotina parada viram aviso ao Admin.
   await avisarFalhas(admin, stats);
