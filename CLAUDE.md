@@ -420,20 +420,29 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; branch `claude/vigilant-allen-0zlllx`)**
+**21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; PR #33 no `main`)**
 
-- 🟡 **AP244, AP236 e AP215 no branch** (bloco 0.531.0 no ESTADO;
-  EV-440; nasceu 0.530.0 e foi renumerada na junção com o `main`; o AP245
-  era o AP247, corrigido na 0.530.1 por outra sessão). ⚠️ **A conferência do cartão parcelado pelo Asaas na tela é UMA:
-  `erroDoBloco`** (`src/lib/asaas/parcelado.ts`), usada por
-  `errosDoBlocoDoCartao` (`src/lib/bloco-do-cartao.ts`) no editor de
-  cobranças, no salvar da negociação e em `savePaymentSchedule`. Não criar
-  outro espelho de `_card_block_check`. ⚠️ No editor, só a 1ª parcela do
-  cartão tem data própria. Portão verde (verificar, 5.626 testes, lint nos 10
-  avisos do AP239). **Não visto na tela.** ⏳ Falta o PR para o `main`, o
-  teste na tela do treino e responder os relatos OC-00062, OC-00059 e
-  OC-00043. Suspeita não medida: que o OC-00062 seja a regra do dia 28.
-- Aguardam decisão do dono: AP209, AP230, AP204 e AP205.
+- ✅ **AP244 e AP215 no `main` e fechados; AP236 em parte** (bloco 0.531.0 no
+  ESTADO; EV-440; nasceu 0.530.0 e foi renumerada na junção; o AP245 era o
+  AP247, corrigido na 0.530.1 por outra sessão). ⚠️ **A conferência do cartão
+  parcelado pelo Asaas na tela é UMA: `erroDoBloco`**
+  (`src/lib/asaas/parcelado.ts`), usada por `errosDoBlocoDoCartao`
+  (`src/lib/bloco-do-cartao.ts`) no editor de cobranças, no salvar da
+  negociação e em `savePaymentSchedule`. Não criar outro espelho de
+  `_card_block_check`. ⚠️ No editor, só a 1ª parcela do cartão tem data própria.
+- ✅ Testado na tela do treino (22/12/2026, conta `agente-consultor@example.com`,
+  reativada e desativada de novo; RUT-00037, nada salvo): o aviso do dia 28
+  (29 e 31 avisam e o Salvar recusa; 28 e 1º passam; a 1ª parcela leva as
+  outras) e o orçamento (as duas opções; a faixa some na impressão).
+  **Não visto:** os botões do caixa da venda direta (AP236): o Consultor não
+  abre o caixa, que é da Recepção e do Gerente. OC-00062 e OC-00043
+  respondidos como resolvidos; OC-00059 respondido e mantido em análise.
+- ⚠️ **Outra sessão usava as contas `agente-*` do treino ao mesmo tempo** (ligou
+  e desligou as duas durante o teste): conferir `is_active` antes de entrar.
+- Abertos do AP236: corrigir a venda do OC-00059 e o motivo de o link do
+  cartão em 2x não sair (falta a mensagem). Suspeita não medida: que o
+  OC-00062 fosse a regra do dia 28. Aguardam decisão do dono: AP209, AP230,
+  AP204 e AP205.
 
 **15–21/12/2026 (módulo Documentos, DOC0 a DOC6b2) — sessão na nuvem (core 0.530.0; Documentos 0.10.0, migrações 5000 a 5011; branch `claude/beautiful-thompson-7gp8zd`)**
 
