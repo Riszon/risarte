@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RotuloDoEnvio } from "@/components/envio-de-arquivos";
+import { enviarDireto } from "@/lib/enviar-direto";
 import { formatBRL } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 import {
@@ -30,6 +32,7 @@ import {
   cancelarCobranca,
   conferirPrevia,
   contestarLinha,
+  pedirEnvioDoComprovante,
   decidirContestacao,
   decidirSaldoAnterior,
   linkDoComprovante,
@@ -512,16 +515,29 @@ function Linha({
           <td colSpan={6} className="pb-3">
             <form
               className="flex flex-wrap items-center gap-2"
-              action={(fd) => {
-                fd.set("itemId", i.id);
-                acao(() => contestarLinha(fd), "Contestação enviada ao Financeiro.");
-                setContestando(false);
+              onSubmit={(e) => {
+                // onSubmit (e não action): no erro, o motivo digitado não some.
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                const arquivo = fd.get("arquivo");
+                const texto = String(fd.get("motivo") ?? "");
+                acao(async () => {
+                  let comprovante: string | null = null;
+                  if (arquivo instanceof File && arquivo.size > 0) {
+                    const up = await enviarDireto("cobranca-mensal", arquivo, (a) => pedirEnvioDoComprovante({ batchId: b.id, itemId: i.id, ...a }));
+                    if (!up.ok) return up;
+                    comprovante = up.path;
+                  }
+                  const x = await contestarLinha({ itemId: i.id, motivo: texto, comprovante });
+                  if (x.ok) setContestando(false);
+                  return x;
+                }, "Contestação enviada ao Financeiro.");
               }}
             >
               <Input name="motivo" placeholder="O motivo da contestação" className="min-w-72 flex-1" required minLength={5} />
               <input name="arquivo" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" className="text-xs" />
               <Button type="submit" size="sm" disabled={pendente}>
-                Enviar
+                <RotuloDoEnvio enviando={pendente}>Enviar</RotuloDoEnvio>
               </Button>
             </form>
           </td>

@@ -11,6 +11,7 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { createClient } from "@/lib/supabase/server";
+import { caminhoNaPasta, erroDoArquivo, extensaoDoTipo, type ArquivoAEnviar, type AutorizacaoDeEnvio } from "@/lib/envio-direto";
 import { enviarTermoDeRenegociacao } from "@/lib/renegociacao/termo";
 import { aplicarRenegociacaoAssinada } from "@/lib/asaas/renegociacao";
 
@@ -55,27 +56,48 @@ export async function cancelarRenegociacaoPendente(input: { clientId: string; re
   return { ok: true };
 }
 
-/** A exceção (19.28.9, 2a): o termo impresso, assinado, anexado pelo Gerente ou pelo Admin Master. */
-export async function anexarTermoAssinado(form: FormData): Promise<Resultado & { cobrancas?: number }> {
-  const session = await getSessionContext();
-  const clientId = String(form.get("clientId") ?? "");
-  const renegotiationId = String(form.get("renegotiationId") ?? "");
-  const arquivo = form.get("arquivo");
-  if (!(arquivo instanceof File) || arquivo.size === 0) return { ok: false, error: "Anexe o termo assinado (PDF ou foto)." };
-  if (arquivo.size > 10 * 1024 * 1024) return { ok: false, error: "O arquivo pode ter até 10 MB." };
-  if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) return { ok: false, error: "Anexe um PDF ou uma foto (PNG, JPG ou WEBP)." };
+/** A renegociação que ainda espera assinatura, ou o motivo de não poder anexar. */
+async function renegociacaoAguardando(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+  const { data: r } = await supabase.from("payment_renegotiations").select("clinic_id, status").eq("id", id).maybeSingle();
+  if (!r) return { ok: false as const, error: "Renegociação não encontrada." };
+  if (r.status !== "aguardando_assinatura") return { ok: false as const, error: "Esta renegociação não está aguardando assinatura." };
+  return { ok: true as const, pasta: `${r.clinic_id}/${id}` };
+}
+
+/**
+ * AP249: a autorização para o navegador mandar o termo direto à pasta privada.
+ * Pedida com a sessão da pessoa: quem não pode gravar na pasta (só o Gerente
+ * da unidade e o Admin Master podem) não recebe a autorização.
+ */
+export async function pedirEnvioDoTermoAssinado(input: { renegotiationId: string } & ArquivoAEnviar): Promise<AutorizacaoDeEnvio> {
+  await getSessionContext();
+  const erro = erroDoArquivo(input);
+  if (erro) return { ok: false, error: erro };
   const supabase = await createClient();
-  const { data: r } = await supabase.from("payment_renegotiations").select("clinic_id, status").eq("id", renegotiationId).maybeSingle();
-  if (!r) return { ok: false, error: "Renegociação não encontrada." };
-  if (r.status !== "aguardando_assinatura") return { ok: false, error: "Esta renegociação não está aguardando assinatura." };
-  const ext = arquivo.type === "application/pdf" ? "pdf" : arquivo.type.split("/")[1];
-  const path = `${r.clinic_id}/${renegotiationId}/${randomUUID()}.${ext}`;
-  const up = await supabase.storage.from("renegociacoes").upload(path, arquivo, { contentType: arquivo.type, upsert: false });
-  if (up.error) return { ok: false, error: "Só o Gerente da unidade ou o Admin Master anexa o termo assinado." };
+  const r = await renegociacaoAguardando(supabase, input.renegotiationId);
+  if (!r.ok) return r;
+  const path = `${r.pasta}/${randomUUID()}.${extensaoDoTipo(input.tipo)}`;
+  const { data, error } = await supabase.storage.from("renegociacoes").createSignedUploadUrl(path);
+  if (error || !data?.token) {
+    console.error("renegotiation upload url failed:", error?.message);
+    return { ok: false, error: "Não foi possível preparar o envio. Só o Gerente da unidade ou o Admin Master anexa o termo assinado." };
+  }
+  return { ok: true, path, token: data.token };
+}
+
+/** A exceção (19.28.9, 2a): o termo impresso, assinado, anexado pelo Gerente ou pelo Admin Master. */
+export async function anexarTermoAssinado(input: { clientId: string; renegotiationId: string; path: string }): Promise<Resultado & { cobrancas?: number }> {
+  const session = await getSessionContext();
+  const { clientId, renegotiationId, path } = input;
+  const supabase = await createClient();
+  const r = await renegociacaoAguardando(supabase, renegotiationId);
+  if (!r.ok) return r;
+  if (!caminhoNaPasta(path, r.pasta)) return { ok: false, error: "Anexe o termo assinado (PDF ou foto)." };
   const { error } = await supabase.rpc("renegotiation_attach_signed", { p_id: renegotiationId, p_path: path });
   if (error) {
     if (error.message.includes("EXTERNAL_NOT_CONFIRMED")) return { ok: false, error: "Há cobrança emitida fora do riSZon: confirme que cancelou no painel do Asaas antes." };
     if (error.message.includes("NOT_ALLOWED")) return { ok: false, error: "Só o Gerente da unidade ou o Admin Master anexa o termo assinado." };
+    if (error.message.includes("FILE_REQUIRED")) return { ok: false, error: "O arquivo não chegou. Escolha o termo de novo." };
     console.error("renegotiation_attach_signed failed:", error.message);
     return { ok: false, error: "Não foi possível anexar o termo." };
   }

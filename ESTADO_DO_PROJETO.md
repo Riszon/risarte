@@ -37,6 +37,22 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.531.1 — ANEXO ACIMA DE 1 MB: O ARQUIVO VAI DIRETO AO ARMAZENAMENTO (23/12/2026; sem migração; AP249, OC-00065)
+>
+> - Três telas mandavam o arquivo por ação de servidor, que o Next recusa
+>   acima de 1 MB (e a Vercel em ~4,5 MB): termo da renegociação, comprovante
+>   da Cobrança da rede e confirmação do Asaas (Central). Agora: ação que
+>   confere a permissão e autoriza → `enviarDireto` (navegador) → ação com o
+>   caminho. ⚠️ **Ação de servidor nunca recebe arquivo** (régua
+>   `envio-direto-ap249.test.ts`, provada quebrando); tela nova usa
+>   `src/lib/envio-direto.ts` + `enviar-direto.ts`.
+> - Na contestação a ordem mudou: o comprovante sobe antes; se falhar, nada é
+>   registrado.
+> - Suposição: o botão do relato é o da renegociação. **Não visto na tela.**
+>   Manual 13g.14 e 13g.18; EV-441.
+> - ✅ 0451 na PRODUÇÃO (conferência do dono em 23/12/2026, resultado
+>   esperado); OC-00063 respondido e AP246 fechado.
+
 > ## 🧭 0.531.0 — COMERCIAL: AVISO DO CARTÃO PARCELADO, ONDE SE RECEBE E A FORMA DO ORÇAMENTO (22/12/2026; sem migração; AP244, AP236, AP215)
 >
 > - **AP244 (OC-00062):** não existe trava de 7 dias; a regra é a 1ª parcela do

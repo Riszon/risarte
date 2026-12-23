@@ -8339,8 +8339,9 @@ lá, as parcelas antigas e os boletos delas continuam valendo.
 | **Quem negociou desistiu** | **Cancelar acordo**, com o motivo. Nada muda nas parcelas antigas. |
 
 **Termo impresso (exceção):** o Gerente ou o Admin Master clica em **Anexar
-termo assinado** e envia o PDF ou a foto. O acordo é aplicado na hora, como se
-tivesse sido assinado pela ZapSign.
+termo assinado** e envia o PDF ou a foto (PNG, JPG ou WEBP), até **10 MB**. O
+acordo é aplicado na hora, como se tivesse sido assinado pela ZapSign. *(Até a
+0.531.0, arquivo acima de 1 MB dava erro na página; corrigido na 0.531.1.)*
 
 **Na ficha:** enquanto o acordo não vale, a aba Financeiro mostra a faixa
 **"Renegociação aguardando assinatura"** e cada parcela presa leva a marca
@@ -8632,7 +8633,9 @@ Recepção não veem. A tela fica em **Financeiro › Rede › Cobrança da rede
    valor) e baixa a planilha.
    - **Conferi, está de acordo:** a prévia fica pronta antes do prazo.
    - **Contestar:** na linha, com o motivo e, se quiser, o comprovante (PDF ou
-     imagem).
+     imagem, até 10 MB). Se o comprovante não subir, a contestação **não** é
+     registrada: a tela avisa, o motivo continua escrito e você envia de novo
+     *(desde a 0.531.1)*.
    - **Sem contestação até o prazo,** a prévia segue para a aprovação e a
      cobrança é emitida. A tela diz isso, com a data, e a unidade recebe um
      lembrete 1 dia útil antes do fim.

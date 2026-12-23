@@ -10,6 +10,8 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, isAdminClientConfigured } from "@/lib/supabase/admin";
+import { todayInBrazil } from "@/lib/dates";
+import { caminhoNaPasta, erroDoArquivo, extensaoDoTipo, TIPOS_SEM_WEBP, type ArquivoAEnviar, type AutorizacaoDeEnvio } from "@/lib/envio-direto";
 import { levantarConta, sondarChave } from "@/lib/asaas/pecas-do-piloto";
 
 export type Resultado = { ok: boolean; error?: string; aviso?: string };
@@ -158,22 +160,31 @@ export async function ligarProducao(ligar: boolean, motivo: string): Promise<Res
   return { ok: true };
 }
 
-/** O documento do Asaas (PDF ou imagem) vai para a pasta privada `asaas-rede`. */
-export async function anexarConfirmacaoDoAsaas(formData: FormData): Promise<Resultado> {
+const PASTA_DA_CONFIRMACAO = "confirmacao-uso-da-chave";
+
+/** AP249: a autorização para o navegador mandar o documento direto à pasta privada `asaas-rede`. */
+export async function pedirEnvioDaConfirmacao(input: ArquivoAEnviar): Promise<AutorizacaoDeEnvio> {
   const session = await getSessionContext();
   if (!session.isAdminMaster) return { ok: false, error: SO_ADMIN };
-  const arquivo = formData.get("arquivo");
-  if (!(arquivo instanceof File) || arquivo.size === 0) return { ok: false, error: MENSAGENS.PROOF_REQUIRED };
-  if (arquivo.size > 10 * 1024 * 1024) return { ok: false, error: "O arquivo passa de 10 MB." };
-  if (!["application/pdf", "image/png", "image/jpeg"].includes(arquivo.type)) return { ok: false, error: "Use PDF, PNG ou JPG." };
+  const erro = erroDoArquivo(input, TIPOS_SEM_WEBP);
+  if (erro) return { ok: false, error: erro };
   if (!isAdminClientConfigured()) return { ok: false, error: SEM_SERVIDOR };
-  const ext = arquivo.type === "application/pdf" ? "pdf" : arquivo.type === "image/png" ? "png" : "jpg";
-  const caminho = `confirmacao-uso-da-chave/${new Date().toISOString().slice(0, 10)}-${crypto.randomUUID()}.${ext}`;
-  const admin = createAdminClient();
-  const up = await admin.storage.from("asaas-rede").upload(caminho, arquivo, { contentType: arquivo.type, upsert: false });
-  if (up.error) return { ok: false, error: "Não foi possível guardar o arquivo." };
+  const path = `${PASTA_DA_CONFIRMACAO}/${todayInBrazil()}-${crypto.randomUUID()}.${extensaoDoTipo(input.tipo)}`;
+  const { data, error } = await createAdminClient().storage.from("asaas-rede").createSignedUploadUrl(path);
+  if (error || !data?.token) {
+    console.error("asaas confirmation upload url failed:", error?.message);
+    return { ok: false, error: "Não foi possível preparar o envio. Tente de novo em instantes." };
+  }
+  return { ok: true, path, token: data.token };
+}
+
+/** O documento do Asaas (PDF ou imagem), já enviado: o banco confere se ele está na pasta. */
+export async function anexarConfirmacaoDoAsaas(input: { path: string; nome: string }): Promise<Resultado> {
+  const session = await getSessionContext();
+  if (!session.isAdminMaster) return { ok: false, error: SO_ADMIN };
+  if (!caminhoNaPasta(input.path, PASTA_DA_CONFIRMACAO)) return { ok: false, error: MENSAGENS.PROOF_REQUIRED };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("gateway_asaas_confirmation_save", { p_path: caminho, p_name: arquivo.name.slice(0, 200) });
+  const { error } = await supabase.rpc("gateway_asaas_confirmation_save", { p_path: input.path, p_name: String(input.nome ?? "").slice(0, 200) });
   if (error) return { ok: false, error: mensagem(error) };
   atualizar();
   return { ok: true };

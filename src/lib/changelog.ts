@@ -62,6 +62,28 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.531.1",
+    data: "2026-12-23",
+    migracao: null,
+    titulo: "Anexar arquivo acima de 1 MB não dá mais erro na página",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Anexar termo assinado, na renegociação, dava erro na página quando o PDF ou a foto passava de 1 MB. Agora aceita até 10 MB, e o botão mostra que está enviando.",
+        papeis: ["unit_manager"],
+        manual: "13g.14. Renegociação assinada pela ZapSign",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "O mesmo ajuste no comprovante da contestação da Cobrança mensal da rede e no documento de confirmação do Asaas, na Central. Na contestação, se o comprovante não subir, nada é registrado e o motivo digitado continua na tela para você tentar de novo.",
+        papeis: ["unit_manager", "franchisee"],
+        manual: "13g.18. Cobrança mensal da rede",
+      },
+    ],
+  },
+  {
     versao: "0.531.0",
     data: "2026-12-22",
     migracao: null,

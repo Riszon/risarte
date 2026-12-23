@@ -13,6 +13,8 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { enviarDireto } from "@/lib/enviar-direto";
+import { TIPOS_SEM_WEBP } from "@/lib/envio-direto";
 import { formatBRL } from "@/lib/pricing";
 import { CAPACIDADES_POR_ID } from "@/lib/permissions";
 import {
@@ -22,6 +24,7 @@ import {
   declararPermissoesDaChave,
   ignorarDivergenciaComOAsaas,
   levantarAgora,
+  pedirEnvioDaConfirmacao,
   ligarProducao,
   previaDaCopia,
   sondarChaveAgora,
@@ -251,8 +254,17 @@ export function InterruptorDeProducao({ producao }: { producao: Producao }) {
           className="flex flex-wrap items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            rodar(() => anexarConfirmacaoDoAsaas(fd), "Documento anexado.", () => (e.target as HTMLFormElement).reset());
+            const form = e.currentTarget;
+            const arquivo = new FormData(form).get("arquivo");
+            if (!(arquivo instanceof File)) return;
+            rodar(
+              async () => {
+                const up = await enviarDireto("asaas-rede", arquivo, pedirEnvioDaConfirmacao, TIPOS_SEM_WEBP);
+                return up.ok ? anexarConfirmacaoDoAsaas({ path: up.path, nome: arquivo.name }) : up;
+              },
+              "Documento anexado.",
+              () => form.reset()
+            );
           }}
         >
           <label className="space-y-1">

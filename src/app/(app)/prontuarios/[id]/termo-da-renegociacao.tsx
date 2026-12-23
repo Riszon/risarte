@@ -9,12 +9,15 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { RotuloDoEnvio } from "@/components/envio-de-arquivos";
+import { enviarDireto } from "@/lib/enviar-direto";
 import { Copy, FileSignature, Paperclip, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/pricing";
 import type { RenegotiationRow } from "./receivables-loader";
 import {
   anexarTermoAssinado,
+  pedirEnvioDoTermoAssinado,
   cancelarRenegociacaoPendente,
   confirmarCobrancasExternas,
   enviarTermo,
@@ -111,12 +114,10 @@ export function TermoDaRenegociacao({
   function anexar(file: File) {
     const texto = "Anexar este termo assinado aplica o acordo agora: as parcelas antigas são substituídas e os boletos delas são cancelados. Continuar?";
     if (!window.confirm(texto)) return;
-    const f = new FormData();
-    f.set("clientId", clientId);
-    f.set("renegotiationId", r.id);
-    f.set("arquivo", file);
     start(async () => {
-      const x = await anexarTermoAssinado(f);
+      const up = await enviarDireto("renegociacoes", file, (a) => pedirEnvioDoTermoAssinado({ renegotiationId: r.id, ...a }));
+      if (!up.ok) return void toast.error(up.error);
+      const x = await anexarTermoAssinado({ clientId, renegotiationId: r.id, path: up.path });
       if (!x.ok) return void toast.error(x.error);
       toast.success("Termo anexado e acordo aplicado. As cobranças novas estão sendo criadas.");
       router.refresh();
@@ -149,8 +150,10 @@ export function TermoDaRenegociacao({
         )}
         {r.status === "aguardando_assinatura" && podeGerir && (
           <label className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-border px-2 text-[11px] font-medium hover:border-primary hover:text-primary">
-            <Paperclip className="size-3.5" />
-            Anexar termo assinado
+            <RotuloDoEnvio enviando={isPending}>
+              <Paperclip className="size-3.5" />
+              Anexar termo assinado
+            </RotuloDoEnvio>
             <input
               type="file"
               accept="application/pdf,image/png,image/jpeg,image/webp"

@@ -8,10 +8,12 @@
  * franqueado conferem e contestam a da própria unidade. A emissão e o
  * cancelamento no Asaas saem daqui, pela conta da franqueadora.
  */
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { caminhoNaPasta, erroDoArquivo, extensaoDoTipo, type ArquivoAEnviar, type AutorizacaoDeEnvio } from "@/lib/envio-direto";
 import { emitirCobrancaMensal } from "@/lib/asaas/cobranca-mensal";
 import { cancelarNoAsaas } from "@/lib/asaas/cobranca";
 
@@ -130,32 +132,32 @@ export async function conferirPrevia(batchId: string): Promise<Resultado> {
   return { ok: true };
 }
 
-/** A contestação, com o comprovante opcional (PDF ou imagem, até 10 MB). */
-export async function contestarLinha(form: FormData): Promise<Resultado> {
-  const itemId = String(form.get("itemId") ?? "");
-  const motivo = String(form.get("motivo") ?? "");
-  const arquivo = form.get("arquivo");
-  let caminho: string | null = null;
-  if (arquivo instanceof File && arquivo.size > 0) {
-    if (arquivo.size > 10 * 1024 * 1024) return { ok: false, error: "O comprovante passa de 10 MB." };
-    if (!["application/pdf", "image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) {
-      return { ok: false, error: "Envie o comprovante em PDF ou imagem (PNG, JPG)." };
-    }
-    const ext = arquivo.type === "application/pdf" ? "pdf" : arquivo.type.split("/")[1];
-    caminho = `${itemId}/${Date.now()}.${ext}`;
-  }
-  // O banco confere quem pode ANTES de o arquivo ser gravado.
-  const r = await rpc("franchise_monthly_contest", { p_item_id: itemId, p_reason: motivo, p_attachment_path: caminho });
+/**
+ * AP249: a autorização para o navegador mandar o comprovante direto à pasta
+ * privada. Só para quem pode contestar a cobrança (o banco confere na leitura)
+ * e só para uma linha dela.
+ */
+export async function pedirEnvioDoComprovante(input: { batchId: string; itemId: string } & ArquivoAEnviar): Promise<AutorizacaoDeEnvio> {
+  const erro = erroDoArquivo(input);
+  if (erro) return { ok: false, error: erro };
+  const r = await rpc<{ can_contest: boolean; items: { id: string }[] }>("franchise_monthly_read", { p_batch_id: input.batchId });
   if (r.error) return { ok: false, error: r.error };
-  if (caminho && arquivo instanceof File) {
-    const { error } = await createAdminClient()
-      .storage.from("cobranca-mensal")
-      .upload(caminho, Buffer.from(await arquivo.arrayBuffer()), { contentType: arquivo.type, upsert: false });
-    if (error) {
-      console.error("contest attachment upload failed:", error.message);
-      return { ok: true, aviso: "A contestação foi registrada, mas o comprovante não subiu. Mande-o ao Financeiro." };
-    }
+  if (!r.data?.can_contest || !r.data.items.some((i) => i.id === input.itemId)) return { ok: false, error: "Sua função não permite esta ação." };
+  const path = `${input.itemId}/${randomUUID()}.${extensaoDoTipo(input.tipo)}`;
+  const { data, error } = await createAdminClient().storage.from("cobranca-mensal").createSignedUploadUrl(path);
+  if (error || !data?.token) {
+    console.error("contest attachment upload url failed:", error?.message);
+    return { ok: false, error: "Não foi possível preparar o envio do comprovante. Tente de novo em instantes." };
   }
+  return { ok: true, path, token: data.token };
+}
+
+/** A contestação, com o comprovante opcional (já enviado; aqui chega só o caminho). */
+export async function contestarLinha(input: { itemId: string; motivo: string; comprovante?: string | null }): Promise<Resultado> {
+  const caminho = input.comprovante ?? null;
+  if (caminho !== null && !caminhoNaPasta(caminho, input.itemId)) return { ok: false, error: "Comprovante inválido. Escolha o arquivo de novo." };
+  const r = await rpc("franchise_monthly_contest", { p_item_id: input.itemId, p_reason: input.motivo, p_attachment_path: caminho });
+  if (r.error) return { ok: false, error: r.error };
   revalidatePath(CAMINHO);
   return { ok: true };
 }
