@@ -279,19 +279,32 @@ export async function linkDoTermo(saleId: string): Promise<{ ok: true; link: Lin
 }
 
 /**
- * Venda cancelada com o termo vivo: o documento é recusado na ZapSign e o
- * pacote fica cancelado (o mesmo caminho da renegociação). Nunca derruba o
- * cancelamento: o erro vai para o log.
+ * Cancela o termo VIVO da venda: o documento é recusado na ZapSign e o pacote
+ * fica cancelado (o mesmo caminho da renegociação). Dois usos:
+ * - a venda foi cancelada (padrão): nunca derruba o cancelamento, e o termo já
+ *   assinado lá também é encerrado aqui;
+ * - AP251, `troca`: o pagamento vai mudar. Aqui a falha PARA a troca (senão o
+ *   cliente assinaria a forma antiga), e o termo já assinado não se mexe.
  */
-export async function cancelarTermoDaVenda(saleId: string): Promise<void> {
+export async function cancelarTermoDaVenda(
+  saleId: string,
+  uso: "venda_cancelada" | "troca" = "venda_cancelada"
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const troca = uso === "troca";
+  const motivo = troca ? "a forma de pagamento mudou" : "a venda direta foi cancelada";
+  const naoSaiu = {
+    ok: false as const,
+    error: "Não foi possível cancelar o termo já enviado, então o pagamento não mudou. Tente de novo em instantes.",
+  };
   try {
     const admin = createAdminClient();
-    const { data: pkgs } = await admin
+    const { data: pkgs, error: lendo } = await admin
       .from("signature_packages")
       .select("id, status, zapsign_doc_token")
       .eq("origin_type", "direct_sale")
       .eq("origin_id", saleId)
       .in("status", ["draft", "sent", "partially_signed"]);
+    if (lendo && troca) return naoSaiu;
     for (const p of pkgs ?? []) {
       try {
         if (p.zapsign_doc_token) {
@@ -299,19 +312,32 @@ export async function cancelarTermoDaVenda(saleId: string): Promise<void> {
           else
             await refuseDocument({
               doc_token: p.zapsign_doc_token as string,
-              rejected_reason: "Cancelado no riSZon: a venda direta foi cancelada",
+              rejected_reason: `Cancelado no riSZon: ${motivo}`,
               notify_signer: false,
             });
         }
       } catch (e) {
-        if (!(e instanceof ZapsignError && e.code === "document_already_signed")) {
+        const jaAssinado = e instanceof ZapsignError && e.code === "document_already_signed";
+        if (jaAssinado && troca)
+          return {
+            ok: false,
+            error: "O cliente acabou de assinar o termo com a forma de pagamento anterior. Espere a caixa Termo ficar verde e reabra a venda.",
+          };
+        if (!jaAssinado) {
           console.error("direct sale term cancel failed:", e instanceof ZapsignError ? e.logMessage : String(e));
+          if (troca) return naoSaiu;
           continue;
         }
       }
-      await admin.rpc("_signature_cancel_package_system", { p_id: p.id, p_reason: "a venda direta foi cancelada" });
+      const { error } = await admin.rpc("_signature_cancel_package_system", { p_id: p.id, p_reason: motivo });
+      if (error) {
+        console.error("direct sale term cancel failed:", error.message);
+        if (troca) return naoSaiu;
+      }
     }
+    return { ok: true };
   } catch (e) {
     console.error("direct sale term cancel failed:", e instanceof Error ? e.message : e);
+    return troca ? naoSaiu : { ok: true };
   }
 }

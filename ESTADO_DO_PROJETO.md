@@ -37,6 +37,26 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.532.0 — VENDA DIRETA V4, ENTREGA 1: CANCELAR, MAQUININHA E TERMO (23/12/2026; migração 4041, só no TREINO; AP250, AP251, AP252)
+>
+> Pedido do dono; plano e D1 a D4 aprovadas em
+> `docs/comercial/VENDA-DIRETA-V4-PLANO.md`. EV-441.
+> - ⚠️ **Em qual caso de cancelamento a venda está = `_direct_sale_cancel_mode`
+>   (4041)**: direto, desfazer ou distrato. A tela lê por
+>   `direct_sale_cancel_check`; não repetir a regra no app.
+> - ⚠️ **Porta do cancelamento = `direct_sale_cancel(venda, motivo)`**;
+>   `cancel_direct_sale(uuid)` virou casca para o código antigo (recusa venda
+>   concluída ou com dinheiro). Ao recriar qualquer uma delas ou
+>   `enforce_sale_closed_before_receipt`, partir da 4041.
+> - ⚠️ **Salvar pagamento de venda nova = `salvarPagamentoDaVenda`** (troca o
+>   termo vivo). Não gravar por `setDirectSaleConditions` direto na tela.
+> - O link do cartão parcelado não pago é cancelado junto com a venda.
+> - Funciona com o código antes ou depois da migração (cai na porta antiga).
+> - Ensaio 27/27 no treino, desfeito (`docs/comercial/ensaio-4041.sql`).
+>   **Não visto na tela.** ⏳ 4041 na produção: o dono roda.
+> - Achado: a SDR não fecha (nem cancela) venda direta de unidade nenhuma (a
+>   função dela só existe na Franqueadora); no backlog, com o dono.
+
 > ## 🧭 0.531.0 — COMERCIAL: AVISO DO CARTÃO PARCELADO, ONDE SE RECEBE E A FORMA DO ORÇAMENTO (22/12/2026; sem migração; AP244, AP236, AP215)
 >
 > - **AP244 (OC-00062):** não existe trava de 7 dias; a regra é a 1ª parcela do

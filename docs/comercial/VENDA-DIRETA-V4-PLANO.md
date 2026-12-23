@@ -7,7 +7,9 @@ Pedido do dono, 23/12/2026:
 > outra parte dividida no cartão; parte no boleto, parte em dinheiro e outra
 > parte na permuta.
 
-**Status: PLANO, aguardando o OK do dono. Nada construído.** Base lida: core
+**Status: aprovado pelo dono em 23/12/2026 com as quatro recomendações (D1 a
+D4). Entrega 1 construída na 0.532.0 (migração 4041), falta publicar e testar na
+tela. Entrega 2 (dividir o pagamento) não começou: espera o OK dele.** Base lida: core
 0.531.0, Asaas 4040. Antecessor: `VENDA-DIRETA-V3-PLANO.md`.
 
 ## 1. O que existe hoje (lido no código; o item 5 foi provado no treino)

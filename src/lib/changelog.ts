@@ -62,6 +62,42 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.532.0",
+    data: "2026-12-23",
+    migracao: null,
+    titulo: "Venda direta: cancelar em qualquer ponto, maquininha e termo sempre certo",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "O botão Cancelar venda agora fica à vista em todas as etapas da venda direta (antes ficava escondido em Mais, e faltava na hora de definir o pagamento). Ele pede o motivo e avisa o que vai acontecer.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Venda concluída por engano: se foi recebida hoje na clínica (dinheiro, permuta ou maquininha) e nenhum procedimento foi feito, o Gerente clica em Desfazer a venda, e o sistema estorna o recebimento e cancela tudo junto. Pago pelo Asaas, em outro dia ou com procedimento feito, continua pelo distrato.",
+        papeis: ["unit_manager", "receptionist", "finance_franchisor"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Recebi na maquininha voltou a funcionar na venda direta: antes o sistema recusava a baixa, dizendo que a venda não estava fechada.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Trocou a forma de pagamento com o termo já enviado e ainda não assinado? O termo antigo é cancelado e um novo sai sozinho, com a forma certa. Antes o cliente assinava o termo com a forma antiga.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+    ],
+  },
+  {
     versao: "0.531.0",
     data: "2026-12-22",
     migracao: null,
