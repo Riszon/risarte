@@ -80,7 +80,9 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - **AP215 (OC-00043):** orçamento sem odontograma e sem o valor de cada
 >   procedimento (`?odontograma=nao&valores=nao`; `formaDoOrcamento`).
 > - Réguas provadas quebrando (5 quebras, todas reprovadas). Manual 6.5,
->   6.1a e 13g.12; EV-440. **Não visto na tela.**
+>   6.1a e 13g.12; EV-440.
+> - ✅ No `main` (PR #33, 22/12/2026). Visto na tela do treino: o aviso do
+>   dia 28 e o orçamento. **Não visto:** os botões do caixa (AP236).
 > ## 🧭 0.530.0 — DOCUMENTOS, DOC6b2: O ENVIO DA FRANQUIA E DA PARCERIA PELA ZAPSIGN (21/12/2026; migração 5011; Documentos 0.10.0)
 >
 > Na ficha do franqueado, **Enviar para assinar** em cada documento com modelo
