@@ -62,8 +62,8 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.531.0",
-    data: "2026-12-21",
+    versao: "0.532.0",
+    data: "2026-12-24",
     migracao: "0451",
     titulo: "Venda direta: cancelar fica à vista e pede o motivo",
     mudancas: [
@@ -77,8 +77,8 @@ export const CHANGELOG: Versao[] = [
     ],
   },
   {
-    versao: "0.530.2",
-    data: "2026-12-21",
+    versao: "0.531.1",
+    data: "2026-12-24",
     // Sem migração do CORE: a desta entrega é do Empresarial (1054, EMPRESARIAL_MIGRATION). Empresarial 0.117.0.
     migracao: null,
     titulo: "Empresarial: corrigir o CPF do dependente leva o vínculo junto",
@@ -89,6 +89,35 @@ export const CHANGELOG: Versao[] = [
           "No Empresarial, corrigir o CPF de um dependente já vinculado não mudava o prontuário ligado ao programa: o selo e o desconto ficavam no cadastro criado com o CPF errado. Agora, ao salvar o CPF certo, o vínculo passa para o prontuário que já tem esse CPF e a tela avisa para onde foi. Se ninguém tem o CPF novo, o CPF do prontuário ligado é corrigido junto. O prontuário criado por engano não é apagado: fica sem vínculo com o programa.",
         papeis: [],
         manual: "Manual do Empresarial, 9. Titulares e dependentes",
+      },
+    ],
+  },
+  {
+    versao: "0.531.0",
+    data: "2026-12-22",
+    migracao: null,
+    titulo: "Comercial: aviso do cartão parcelado, onde cada pagamento é recebido e o orçamento sem odontograma",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Cartão parcelado pelo Asaas, a 1ª parcela vence até o dia 28. A tela passou a avisar isso em vermelho na lista de cobranças, dizendo o que fazer (escolher até o dia 28 ou a partir do dia 1º do mês seguinte), e o Salvar negociação não salva enquanto a data não servir. Antes a recusa só aparecia na hora do aceite, sem explicar. Ao mudar a data da 1ª parcela do cartão, as outras acompanham sozinhas.",
+        papeis: ["commercial_consultant", "unit_manager", "receptionist"],
+        manual: "6.5. Consultor Comercial",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "Na venda direta, cada botão de forma de pagamento diz onde o pagamento é recebido: link do Asaas (Pix, cartão à vista, cartão parcelado e boleto) ou na clínica (dinheiro e maquininha). Se o paciente vai passar o cartão na maquininha da clínica, escolha Maquininha.",
+        papeis: ["receptionist", "unit_manager", "commercial_consultant"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "O orçamento impresso pode sair sem o odontograma e sem o valor de cada procedimento: use os dois botões da faixa O que sai no papel, no alto do orçamento. Os totais saem sempre.",
+        papeis: ["commercial_consultant", "commercial_assistant", "unit_manager"],
+        manual: "6.5. Consultor Comercial",
       },
     ],
   },

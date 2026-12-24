@@ -156,7 +156,7 @@ export function mensagemDoErroDeMeio(msg: string): string | null {
 export function mensagemDoErroDoParcelado(msg: string): string | null {
   if (msg.includes("PARCELADO_ASAAS_MIN_2")) return "O cartão parcelado pelo Asaas precisa de pelo menos 2 parcelas.";
   if (msg.includes("PARCELADO_ASAAS_MAX_21")) return "O cartão parcelado pelo Asaas vai até 21 parcelas (acima de 12, só Visa e Mastercard).";
-  if (msg.includes("PARCELADO_ASAAS_DIA")) return "No cartão parcelado pelo Asaas, o 1º vencimento tem de ser até o dia 28.";
+  if (msg.includes("PARCELADO_ASAAS_DIA")) return "No cartão parcelado pelo Asaas, o 1º vencimento tem de ser até o dia 28. Escolha uma data até o dia 28 ou a partir do dia 1º do mês seguinte.";
   if (msg.includes("PARCELADO_ASAAS_DATAS"))
     return "No cartão parcelado pelo Asaas, as parcelas vencem mês a mês, no mesmo dia do 1º vencimento.";
   if (msg.includes("PARCELADO_ASAAS_VALORES"))

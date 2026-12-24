@@ -37,14 +37,14 @@ export function erroDoBloco(linhas: { due_date: string; amount_cents: number }[]
   if (n < 2) return "O cartão parcelado pelo Asaas precisa de pelo menos 2 parcelas.";
   if (n > MAXIMO_DE_PARCELAS) return `O cartão parcelado pelo Asaas vai até ${MAXIMO_DE_PARCELAS} parcelas.`;
   const ord = [...linhas].sort((a, b) => a.due_date.localeCompare(b.due_date));
-  if (Number(ord[0].due_date.slice(8, 10)) > 28) return "No cartão parcelado pelo Asaas, o 1º vencimento tem de ser até o dia 28.";
+  if (Number(ord[0].due_date.slice(8, 10)) > 28) return "No cartão parcelado pelo Asaas, a 1ª parcela vence até o dia 28. Escolha uma data até o dia 28 ou a partir do dia 1º do mês seguinte.";
   const datas = datasDoBloco(ord[0].due_date, n);
   if (ord.some((l, k) => l.due_date.slice(0, 10) !== datas[k]))
-    return "No cartão parcelado pelo Asaas, as parcelas vencem mês a mês, no mesmo dia do 1º vencimento.";
+    return "No cartão parcelado pelo Asaas, as parcelas vencem mês a mês, no mesmo dia da 1ª. Mude a data da 1ª parcela: as outras acompanham.";
   const total = ord.reduce((s, l) => s + Number(l.amount_cents), 0);
   const valores = valoresDoBloco(total, n);
   if (ord.some((l, k) => Number(l.amount_cents) !== valores[k]))
-    return "No cartão parcelado pelo Asaas, as parcelas têm o mesmo valor e a sobra dos centavos fica na última.";
+    return "No cartão parcelado pelo Asaas, as parcelas têm o mesmo valor e a sobra dos centavos fica na última. Valor diferente só na entrada, paga à parte.";
   return null;
 }
 

@@ -50,6 +50,9 @@ import {
 } from "@/lib/venda-direta-meios";
 import {
   ROTULO_DA_ESCOLHA,
+  LEGENDA_DE_ONDE_RECEBE,
+  ONDE_RECEBE,
+  ROTULO_DE_ONDE_RECEBE,
   ROTULO_DO_BOTAO,
   atalhosDoCaixa,
   atendidoAntesDaVenda,
@@ -555,15 +558,20 @@ function BlocoPagamento({
                 if (e) setEstado((s) => ({ ...s, cartao: e }));
               }}
               className={cn(
-                "h-10 rounded-lg border px-3.5 text-sm font-medium transition-colors",
+                "flex min-h-10 flex-col items-center justify-center rounded-lg border px-3.5 py-1 text-sm font-medium leading-tight transition-colors",
                 marcado ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
               )}
             >
               {rotulo}
+              {/* AP236: onde o dinheiro entra, dito no próprio botão. */}
+              <span className={cn("text-[10px] font-normal", marcado ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                {ROTULO_DE_ONDE_RECEBE[ONDE_RECEBE[m]]}
+              </span>
             </button>
           );
         })}
       </div>
+      <p className="text-[11px] text-muted-foreground">{LEGENDA_DE_ONDE_RECEBE}</p>
 
       {p.opcoes.length === 0 ? (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
