@@ -15,7 +15,7 @@ import { formatBRL } from "@/lib/pricing";
 import { todayInBrazil } from "@/lib/dates";
 import { whatsappLink } from "@/lib/whatsapp";
 import {
-  cobrancaDaVez,
+  cobrancasDaVez,
   cobrancaParaNascer,
   esperandoOAsaas,
   esperandoOParcelado,
@@ -23,6 +23,8 @@ import {
   semCobrancaOQueFazer,
   type EscolhaDoCartao,
 } from "@/lib/venda-direta-caixa";
+import { NOME_DA_PARTE, ehDividida } from "@/lib/venda-direta-dividida";
+import type { MetodoVendaNova } from "@/lib/venda-direta-meios";
 import { gerarCobrancaDaVez } from "@/app/(app)/comercial/venda-direta/caixa-actions";
 import { formatBrDateTime } from "@/lib/dates";
 import { lerCobrancasDaVenda, registrarEnvio } from "@/app/(app)/comercial/cobrancas-da-venda-actions";
@@ -128,7 +130,11 @@ export function PagamentoPeloAsaas({
   // assinatura, enquanto ela ainda nasce (por até 2 minutos).
   // 4029: só espera quando a cobrança VAI nascer (a automática ligada). Com ela
   // desligada — ou depois da espera — a janela oferece "Gerar a cobrança agora".
-  const semCobranca = cobrancaParaNascer(parcelas, todayInBrazil())
+  const vezes = cobrancasDaVez(parcelas);
+  // 4043: na venda dividida, cada forma do Asaas espera a SUA cobrança: o Pix já
+  // na tela não esconde o boleto que ainda não nasceu.
+  const semVez = parcelas.filter((p) => !vezes.some((v) => v.meio === p.meio));
+  const semCobranca = cobrancaParaNascer(semVez, todayInBrazil())
     ? semCobrancaOQueFazer({ pronta, automatica, voltas, maxVoltas: MAX_ESPERA_DO_NASCIMENTO })
     : null;
   const nascendo = semCobranca === "esperar";
@@ -171,10 +177,11 @@ export function PagamentoPeloAsaas({
     await registrarEnvio(c.id, canal);
   }
 
+  const parcelaParaGerar = semVez.find((p) => cobrancaParaNascer([p], todayInBrazil()));
   async function gerar() {
     setGerando(true);
     setErroAoGerar(null);
-    const r = await gerarCobrancaDaVez(saleId).catch(() => ({ ok: false as const, error: "Não foi possível gerar a cobrança. Tente de novo." }));
+    const r = await gerarCobrancaDaVez(saleId, parcelaParaGerar?.installment_id).catch(() => ({ ok: false as const, error: "Não foi possível gerar a cobrança. Tente de novo." }));
     if (!r.ok) setErroAoGerar(r.error ?? "Não foi possível gerar a cobrança.");
     await carregar();
     setGerando(false);
@@ -205,11 +212,9 @@ export function PagamentoPeloAsaas({
     );
   }
 
-  const daVez = cobrancaDaVez(parcelas);
-  const criando = !daVez && (nascendo || parcelas.some((p) => p.cobranca?.status === "emitindo"));
-  const c = daVez?.cobranca ?? null;
+  const criando = nascendo || semVez.some((p) => p.cobranca?.status === "emitindo");
   const emitindo = parcelas.some((p) => p.cobranca?.status === "emitindo");
-  const oferecerGerar = !daVez && !emitindo && semCobranca === "gerar";
+  const oferecerGerar = !emitindo && semCobranca === "gerar";
   const comErro = parcelas.find((p) => !p.parcelado && p.cobranca?.status === "erro_emissao");
 
   return (
@@ -225,7 +230,8 @@ export function PagamentoPeloAsaas({
             {automatica
               ? "A cobrança não nasceu sozinha."
               : "Nesta unidade a cobrança não nasce sozinha (a criação automática está desligada)."}{" "}
-            Gere agora para ter o link de pagamento.
+            Gere agora para ter o link de pagamento
+            {vezes.length > 0 && parcelaParaGerar ? ` de ${formatBRL(parcelaParaGerar.valor)}` : ""}.
           </p>
           <Button className="h-10 w-full" disabled={gerando} onClick={gerar}>
             {gerando ? <Loader2 className="mr-1 size-4 animate-spin" /> : null}
@@ -234,17 +240,19 @@ export function PagamentoPeloAsaas({
           {erroAoGerar && <p className="text-xs font-medium text-rose-700">{erroAoGerar}</p>}
         </div>
       )}
-      {!daVez && !oferecerGerar && comErro && (
+      {!oferecerGerar && comErro && (
         <p className="rounded-lg border border-rose-300 bg-rose-50 p-2 text-xs text-rose-800">
           A cobrança não saiu no Asaas. Abra &ldquo;Todas as cobranças da venda&rdquo; (ou a aba Financeiro da ficha) e
           use &ldquo;Tentar de novo&rdquo;.
         </p>
       )}
-      {daVez && c && (
-        <div className="space-y-2 rounded-lg border bg-background p-2">
+      {vezes.map((daVez) => {
+        const c = daVez.cobranca!;
+        return (
+        <div key={c.id} className="space-y-2 rounded-lg border bg-background p-2">
           <p className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
-              {parcelas.length > 1 ? `Parcela ${daVez.seq} · ` : ""}
+              {ehDividida(parcelas) ? `${NOME_DA_PARTE[daVez.meio as MetodoVendaNova] ?? ""} · ` : parcelas.length > 1 ? `Parcela ${daVez.seq} · ` : ""}
               {c.status === "vencida" ? "Vencida" : "Aguardando o pagamento"}
             </span>
             <span className="font-semibold tabular-nums text-foreground">{formatBRL(c.valor)}</span>
@@ -291,10 +299,11 @@ export function PagamentoPeloAsaas({
               : c.enviada_pelo_asaas_em
                 ? "aviso enviado pelo Asaas (e-mail/SMS)"
                 : "link ainda não enviado"}
-            . Pagou, a venda conclui sozinha.
+            . Pagou, a baixa entra sozinha.
           </p>
         </div>
-      )}
+        );
+      })}
       {/* O cartão parcelado é UM link para tudo: antes ele ficava escondido em
           "Todas as cobranças" e a janela parecia não ter o que fazer. */}
       {pronta && parcelamento && parcelamento.situacao !== "pago" && (

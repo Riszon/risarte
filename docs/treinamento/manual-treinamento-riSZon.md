@@ -3621,6 +3621,31 @@ de o cliente já ter pago:
 - **Procedimento já feito** numa venda que ainda não concluiu passa a
   **cancelado** no prontuário; numa venda concluída, continua como feito.
 
+**Dividir em mais de uma forma** *(desde a versão 0.534.0)*: o cliente paga uma
+parte em dinheiro e o resto no cartão, por exemplo. Em **Como paga**, clique em
+**Dividir em mais de uma forma**:
+
+1. Em cada linha, escolha a **forma**, o **valor**, em quantas **vezes** e o
+   **vencimento**. As formas são: dinheiro, Pix, cartão à vista, cartão
+   parcelado, cartão na maquininha, boleto e permuta.
+2. A **última linha completa o total** sozinha. Para mais uma forma, clique em
+   **Adicionar outra forma**.
+3. Finalize como sempre. O termo sai com todas as parcelas e a forma de cada uma.
+4. Com o termo assinado, a caixa **Pagamento** mostra **uma linha por forma**:
+   **Recebi R$ …** para o que é pago na clínica, e o QR Code ou o link para o que
+   é pago pelo Asaas. Receba em **qualquer ordem**.
+
+- A venda **conclui no primeiro recebimento** e continua em **Para receber**
+  enquanto falta alguma parte de hoje. As parcelas futuras ficam em Recebíveis.
+- **Permuta:** a Recepção pode montar a parte; só o **Gerente** confirma que
+  recebeu.
+- **Desconto à vista automático:** só quando todas as partes são de hoje, em Pix
+  ou dinheiro. Com cartão, boleto, permuta ou parcela, vale só o desconto dado à
+  mão, até o teto da unidade.
+- Só **um** cartão parcelado pelo Asaas por venda. Se o cliente usa dois cartões,
+  o segundo vai em cartão à vista ou na maquininha.
+- O máximo de parcelas e a parcela mínima valem para **cada parte**.
+
 **Trocar a forma de pagamento** *(botão à vista desde a versão 0.533.0)*: o
 cliente ia pagar no cartão e resolveu pagar em dinheiro, Pix ou na maquininha?
 Clique no botão, escolha a forma nova e salve. Vale com o termo assinado ou não,

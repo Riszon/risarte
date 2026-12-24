@@ -40,6 +40,7 @@ import { createDirectSaleFromChart } from "../../prontuarios/[id]/direct-sale-ac
 import { registerReceipt } from "../../prontuarios/[id]/receivables-actions";
 import { savePaymentSchedule } from "../payment-schedule-actions";
 import { parseBRLToCents } from "@/lib/pricing";
+import { condicoesDaDivisao, parcelasDaDivisao, type ParteDaVenda } from "@/lib/venda-direta-dividida";
 import { pagamentoMudou } from "@/lib/venda-direta-cancelamento";
 import { closeDirectSaleStep, setDirectSaleConditions } from "./actions";
 import type { DirectSaleRow } from "./direct-sale-item";
@@ -153,7 +154,7 @@ async function pagamentosDasVendas(saleIds: string[]): Promise<Record<string, Pa
   const admin = createAdminClient();
   const { data: parcelas, error } = await admin
     .from("payment_installments")
-    .select("id, direct_sale_id, amount_cents, paid_amount_cents, status")
+    .select("id, direct_sale_id, seq, amount_cents, paid_amount_cents, payment_method, due_date, status")
     .in("direct_sale_id", saleIds);
   if (error || !parcelas) return {};
   // A coluna é da 4029: sem ela no banco, a escolha fica vazia (nada quebra).
@@ -181,6 +182,17 @@ async function pagamentosDasVendas(saleIds: string[]): Promise<Record<string, Pa
       recebidoCents: vivas.reduce((s, p) => s + Number(p.paid_amount_cents ?? 0), 0),
       abertoCents: abertas.reduce((s, p) => s + Math.max(0, Number(p.amount_cents) - Number(p.paid_amount_cents ?? 0)), 0),
       parcelasAbertas: abertas.length,
+      parcelas: vivas
+        .map((p) => ({
+          id: p.id as string,
+          seq: Number(p.seq),
+          meio: (p.payment_method as string | null) ?? null,
+          valorCents: Number(p.amount_cents),
+          pagoCents: Number(p.paid_amount_cents ?? 0),
+          vencimento: p.due_date as string,
+          status: p.status as string,
+        }))
+        .sort((a, b) => a.seq - b.seq),
       motivoDoCancelamento:
         ((motivos ?? []) as { id: string; cancel_reason: string | null }[]).find((m) => m.id === id)?.cancel_reason ?? null,
       meioPagoNoAsaas: paga ? ((paga.paid_billing_type as string | null) ?? (paga.billing_type as string)) : null,
@@ -259,6 +271,8 @@ export type PagamentoDoCaixa = {
   surchargeReais: string;
   /** 4029: o combinado no cartão à vista (a fatura do Asaas oferece os dois). */
   cardChoice?: EscolhaDoCartao | null;
+  /** 4043: mais de uma forma de pagamento. As parcelas saem daqui. */
+  partes?: ParteDaVenda[];
   /**
    * Parcelas ajustadas à mão ("Ajustar parcelas"). Sem isso, o servidor monta
    * parcelas iguais a partir de hoje, com o total que o banco gravou.
@@ -288,6 +302,16 @@ async function gravarPagamento(
   confirmarCancelamento: boolean
 ): Promise<ResultadoDoCaixa> {
   const supabase = await createClient();
+  // 4043: na divisão, a forma principal e as vezes são contadas AQUI, das partes.
+  if (pagamento.partes) {
+    const c = condicoesDaDivisao(pagamento.partes, todayInBrazil());
+    pagamento = {
+      ...pagamento,
+      paymentMethod: c.paymentMethod ?? "",
+      installments: c.installments,
+      entries: parcelasDaDivisao(pagamento.partes),
+    };
+  }
   // Como a venda estava: se as parcelas não entrarem, a forma volta ao que era.
   // Sem isso a venda ficava com a forma nova e as parcelas antigas, e a janela
   // não tinha o que receber (relato do dono, 24/12/2026).
@@ -301,6 +325,7 @@ async function gravarPagamento(
     installments: pagamento.installments,
     discountReais: pagamento.discountReais,
     surchargeReais: pagamento.surchargeReais,
+    partes: pagamento.partes,
   });
   if (!cond.ok) return { ok: false, error: cond.error, saleId };
 
@@ -335,11 +360,15 @@ async function gravarPagamento(
           installments: Math.max(1, (venda?.installments as number) ?? 1),
           firstDueDate: todayInBrazil(),
         });
-  const plano = await savePaymentSchedule({
-    directSaleId: saleId,
-    entries: entries.map((e, i) => ({ ...e, seq: i + 1 })),
-    confirmarCancelamento,
-  });
+  // Na divisão nada é remontado: partes que não fecham com o total são recusadas.
+  const plano: Awaited<ReturnType<typeof savePaymentSchedule>> =
+    pagamento.partes && soma !== total
+      ? { ok: false, error: "As partes não fecham com o total da venda. Reabra o pagamento e confira os valores." }
+      : await savePaymentSchedule({
+          directSaleId: saleId,
+          entries: entries.map((e, i) => ({ ...e, seq: i + 1 })),
+          confirmarCancelamento,
+        });
   if (!plano.ok) {
     if (antes) {
       const { error: ev } = await supabase.rpc("direct_sale_set_conditions", {
@@ -524,8 +553,9 @@ export async function salvarPagamentoDaVenda(
       .eq("direct_sale_id", saleId)
       .neq("status", "cancelada")
       .order("seq");
-    const novas =
-      pagamento.entries && pagamento.entries.length > 0
+    const novas = pagamento.partes
+      ? parcelasDaDivisao(pagamento.partes)
+      : pagamento.entries && pagamento.entries.length > 0
         ? pagamento.entries
         : buildSchedule({
             totalCents: Number(v.final_cents ?? 0),
@@ -546,8 +576,8 @@ export async function salvarPagamentoDaVenda(
         })),
       },
       {
-        meio: pagamento.paymentMethod,
-        parcelas: pagamento.installments,
+        meio: pagamento.partes ? condicoesDaDivisao(pagamento.partes, todayInBrazil()).paymentMethod : pagamento.paymentMethod,
+        parcelas: pagamento.partes ? condicoesDaDivisao(pagamento.partes, todayInBrazil()).installments : pagamento.installments,
         desconto: parseBRLToCents(pagamento.discountReais) ?? 0,
         acrescimo: parseBRLToCents(pagamento.surchargeReais) ?? 0,
         cobrancas: novas.map((e) => ({ vencimento: e.dueDate, valor: e.amountCents, meio: e.paymentMethod ?? null })),
@@ -576,6 +606,8 @@ export async function salvarPagamentoDaVenda(
  */
 export async function receberNoBalcao(input: {
   saleId: string;
+  /** 4043: qual parcela (a venda dividida recebe em qualquer ordem). Sem ela, a primeira em aberto. */
+  installmentId?: string;
   clientToken: string;
   /** Obrigatório na permuta: o que foi trocado e com quem. */
   notes: string;
@@ -600,17 +632,18 @@ export async function receberNoBalcao(input: {
     paymentConfirmed: Boolean(venda.payment_confirmed),
   });
   if (etapa === "cancelada") return { ok: false, error: "Venda cancelada." };
-  if (etapa === "concluida") return { ok: true, saleId: input.saleId, closed: true };
+  // D2: a venda dividida conclui no 1º recebimento; as outras partes entram depois.
+  if (etapa === "concluida" && !input.installmentId) return { ok: true, saleId: input.saleId, closed: true };
   if (!venda.contract_signed)
     return { ok: false, error: "Assine o termo da venda antes de receber." };
 
-  const { data: parcelas } = await supabase
+  let abertas = supabase
     .from("payment_installments")
     .select("id, seq, amount_cents, paid_amount_cents, payment_method, status")
     .eq("direct_sale_id", input.saleId)
-    .in("status", ["em_aberto", "parcial"])
-    .order("seq")
-    .limit(1);
+    .in("status", ["em_aberto", "parcial"]);
+  if (input.installmentId) abertas = abertas.eq("id", input.installmentId);
+  const { data: parcelas } = await abertas.order("seq").limit(1);
   const parcela = (parcelas ?? [])[0] as
     | {
         id: string;
@@ -622,7 +655,9 @@ export async function receberNoBalcao(input: {
   if (!parcela)
     return {
       ok: false,
-      error: "Esta venda não tem parcela em aberto. Confira o pagamento.",
+      error: input.installmentId
+        ? "Esta parte já foi recebida ou mudou. Reabra a venda."
+        : "Esta venda não tem parcela em aberto. Confira o pagamento.",
     };
   const meio = parcela.payment_method ?? (venda.payment_method as string | null);
   if (!recebidoNoBalcao(meio))
@@ -650,7 +685,7 @@ export async function receberNoBalcao(input: {
       saleId: input.saleId,
       precisaConfirmar: r.precisaConfirmar,
     };
-  return { ok: true, saleId: input.saleId, closed: true };
+  return { ok: true, saleId: input.saleId, closed: etapa !== "concluida" };
 }
 
 /**
@@ -732,7 +767,7 @@ export async function confirmarRecebimento(saleId: string, clientToken?: string)
  * cobrança (a criação automática está desligada na unidade, ou demorou). É a
  * MESMA emissão da ficha (`emitirCobranca`: mesma permissão, mesmas travas).
  */
-export async function gerarCobrancaDaVez(saleId: string): Promise<ResultadoDoCaixa> {
+export async function gerarCobrancaDaVez(saleId: string, installmentId?: string): Promise<ResultadoDoCaixa> {
   const supabase = await createClient();
   const { data: venda } = await supabase
     .from("direct_sales")
@@ -742,13 +777,14 @@ export async function gerarCobrancaDaVez(saleId: string): Promise<ResultadoDoCai
   if (!venda) return { ok: false, error: "Venda não encontrada.", saleId };
   if (venda.cancelled) return { ok: false, error: "Venda cancelada.", saleId };
   if (!venda.contract_signed) return { ok: false, error: "A cobrança sai depois do termo assinado.", saleId };
-  const { data: parcelas } = await supabase
+  // 4043: na venda dividida a janela diz qual parte (a primeira pode ser dinheiro).
+  let abertas = supabase
     .from("payment_installments")
     .select("id, payment_method")
     .eq("direct_sale_id", saleId)
-    .in("status", ["em_aberto", "parcial"])
-    .order("seq")
-    .limit(1);
+    .in("status", ["em_aberto", "parcial"]);
+  if (installmentId) abertas = abertas.eq("id", installmentId);
+  const { data: parcelas } = await abertas.order("seq").limit(1);
   const parcela = (parcelas ?? [])[0] as { id: string; payment_method: string | null } | undefined;
   if (!parcela) return { ok: false, error: "Esta venda não tem parcela em aberto.", saleId };
   const billingType = meioDaCobrancaNoAsaas(parcela.payment_method ?? (venda.payment_method as string | null));

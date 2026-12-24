@@ -19,6 +19,8 @@ import {
 } from "@/lib/commercial";
 import { loadEmpresarialConditions } from "@/lib/empresarial/conditions";
 import { directSaleViolations } from "@/lib/direct-sale";
+import { errosDaDivisao, type ParteDaVenda } from "@/lib/venda-direta-dividida";
+import { todayInBrazil } from "@/lib/dates";
 import { criarCobrancasAutomaticas } from "@/lib/asaas/cobrancas-automaticas";
 import { effectiveRuleWithPpr } from "@/lib/ppr/rules";
 import { loadPprConditionsForClients } from "@/lib/ppr/benefits";
@@ -83,6 +85,8 @@ export async function setDirectSaleConditions(
     installments: number;
     discountReais: string;
     surchargeReais: string;
+    /** 4043: o pagamento dividido — a regra comercial vale para CADA parte. */
+    partes?: ParteDaVenda[];
   }
 ): Promise<DirectSaleResult> {
   const session = await getSessionContext();
@@ -148,6 +152,14 @@ export async function setDirectSaleConditions(
     empresarialConditions
   );
 
+  if (input.partes) {
+    if (!vendaNova) return { ok: false, error: "Só a venda direta nova aceita mais de uma forma de pagamento." };
+    // A soma é conferida depois, com o total que o banco gravar. A maquininha
+    // desligada na Central é recusada pelo banco (METHOD_NOT_ALLOWED).
+    const erros = errosDaDivisao(input.partes, null, rule, { cardMachine: true, hoje: todayInBrazil() });
+    if (erros.length > 0) return { ok: false, error: erros.join(" ") };
+  }
+
   if (pprConditions) {
     // PPR+: o desconto da faixa é do SISTEMA, não da tela — recalculado AQUI a
     // cada salvamento pelo parcelamento escolhido (18× sem faixa = 0%). O valor
@@ -209,10 +221,12 @@ export async function setDirectSaleConditions(
       programDiscountCents: info.programDiscountCents,
       discountCents,
       surchargeCents,
-      installments,
+      // 4043: na divisão, o máximo, a parcela mínima e as formas aceitas já foram
+      // conferidos parte a parte; aqui ficam o desconto e o acréscimo.
+      installments: input.partes ? 1 : installments,
       // 4011: o dinheiro segue o "depósito à vista" da regra; a permuta não
       // depende da regra comercial.
-      paymentMethod: (vendaNova ? meioParaARegra(input.paymentMethod || null) : input.paymentMethod || null) as never,
+      paymentMethod: input.partes ? null : (vendaNova ? meioParaARegra(input.paymentMethod || null) : input.paymentMethod || null) as never,
     },
     rule,
     { isManager }

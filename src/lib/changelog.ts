@@ -62,6 +62,42 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.534.0",
+    data: "2026-12-24",
+    migracao: null, // sem migração do core: a desta entrega é do Asaas (4043, ASAAS_MIGRATION)
+    titulo: "Venda direta: o cliente paga em mais de uma forma",
+    mudancas: [
+      {
+        tipo: "novidade",
+        texto:
+          "Na venda direta, o botão Dividir em mais de uma forma junta dinheiro, Pix, cartão à vista, cartão parcelado, maquininha, boleto e permuta na mesma venda. Você diz o valor de cada parte e a última completa o total sozinha.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Depois do termo assinado, a caixa Pagamento mostra uma linha por forma, cada uma com o seu botão ou link. Receba em qualquer ordem.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "A venda dividida conclui no primeiro recebimento e continua em Para receber enquanto falta alguma parte de hoje, com o valor que falta.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A Recepção pode montar uma venda com uma parte em permuta. Quem confirma o recebimento da permuta continua sendo só o Gerente.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+    ],
+  },
+  {
     versao: "0.533.0",
     data: "2026-12-24",
     migracao: null, // sem migração do core: a desta entrega é do Asaas (4042, ASAAS_MIGRATION)

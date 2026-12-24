@@ -10,7 +10,7 @@ Pedido do dono, 23/12/2026:
 **Status: aprovado pelo dono em 23/12/2026 com as quatro recomendações (D1 a
 D4). Entrega 1 no ar na 0.532.0 (migração 4041), corrigida na 0.533.0 (4042).
 Entrega 2 autorizada por ele em 24/12/2026, com dinheiro, Pix, cartão, cartão
-parcelado, boleto e permuta; não começou.** Base lida: core
+parcelado, boleto e permuta: construída na 0.534.0 (4043), falta publicar.** Base lida: core
 0.531.0, Asaas 4040. Antecessor: `VENDA-DIRETA-V3-PLANO.md`.
 
 ## 1. O que existe hoje (lido no código; o item 5 foi provado no treino)

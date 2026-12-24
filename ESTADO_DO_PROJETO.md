@@ -37,6 +37,27 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.534.0 — VENDA DIRETA V4, ENTREGA 2: DIVIDIR O PAGAMENTO (24/12/2026; migração 4043, só no TREINO; AP252)
+>
+> Pedido e autorização do dono (24/12/2026); plano em
+> `docs/comercial/VENDA-DIRETA-V4-PLANO.md` (§3, D2 a D4). EV-444.
+> - ⚠️ **A regra da divisão mora em `src/lib/venda-direta-dividida.ts`** (tela e
+>   servidor). A venda guarda a forma PRINCIPAL e as vezes
+>   (`condicoesDaDivisao`); a forma de cada parte está na parcela. **Ler
+>   `direct_sales.payment_method` como "como o cliente pagou" está errado numa
+>   venda dividida** (`ehDividida`).
+> - ⚠️ 2× na venda dividida pode ser só "não é tudo à vista" (tira o desconto
+>   automático, D4), não duas parcelas.
+> - ⚠️ **D2:** conclui no 1º recebimento e segue na fila por
+>   `partesQueFaltamHoje`; receber parte de venda concluída exige o
+>   `installmentId` (`receberNoBalcao`).
+> - ⚠️ **D3 (4043):** `payment_installments_method_rule` aceita permuta de quem
+>   fecha só ao GRAVAR a parte; trocar depois e receber, só o Gerente. Ao
+>   recriar, partir da 4043.
+> - Ensaio 16/16 no treino, desfeito (`docs/comercial/ensaio-4043.sql`).
+>   ⏳ 4043 na produção: o dono roda. Limite: "Trocar a forma de pagamento" abre
+>   com uma forma só (a divisão se monta de novo).
+
 > ## 🧭 0.533.0 — VENDA DIRETA: A CAIXA PAGAMENTO NÃO FICA MAIS MUDA (24/12/2026; migração 4042, nos dois bancos; AP254, AP253)
 >
 > Relato do dono na produção (VD-00030: termo assinado, cartão parcelado 2x, sem
@@ -59,7 +80,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - **Não confirmado:** por que a VD-00030 ficou sem o bloco (parcelas que não
 >   entraram, ou leitura que falhou). A consulta
 >   `docs/comercial/VD-DIAGNOSTICO.sql` responde; a tela passou a dizer qual é.
-> - Próxima: Entrega 2 (dividir o pagamento), autorizada pelo dono em 24/12/2026
+> - Seguinte: Entrega 2 (0.534.0), autorizada pelo dono em 24/12/2026
 >   com seis formas: dinheiro, Pix, cartão, cartão parcelado, boleto e permuta.
 
 > ## 🧭 0451 — VENDA DIRETA: CANCELAR COM MOTIVO (21/12/2026; SUBSTITUÍDA pela venda direta v4, 0.532.0 / 4041)
