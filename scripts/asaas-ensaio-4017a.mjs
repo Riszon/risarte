@@ -93,7 +93,7 @@ try {
     console.log("   (QUEBRADO de propósito: qualquer um autoriza)");
   } else if (QUEBRAR === "abertas") {
     await trocar("public.apply_plan_cancellation(uuid)", "perform public._sale_agreements_close(v_c.negotiation_id, null, v_c.exception_id, v_user);", "null;");
-    await trocar("public.cancel_direct_sale(uuid)", "perform public._sale_agreements_close(null, p_sale_id, v_exc, v_user);", "null;");
+    await trocar("public.direct_sale_cancel(uuid,text)", "perform public._sale_agreements_close(null, p_sale_id, v_exc, v_user);", "null;");
     console.log("   (QUEBRADO de propósito: as parcelas do acordo não são canceladas)");
   }
 

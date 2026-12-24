@@ -14,6 +14,7 @@ import { proximoIntervalo } from "@/lib/venda-direta-caixa";
 import { getSessionContext } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import {
+  cancelarTermoDaVenda,
   enviarTermoDaVendaDireta,
   linkDoTermo,
   type LinkDoTermo,
@@ -37,6 +38,8 @@ import {
 import { createDirectSaleFromChart } from "../../prontuarios/[id]/direct-sale-actions";
 import { registerReceipt } from "../../prontuarios/[id]/receivables-actions";
 import { savePaymentSchedule } from "../payment-schedule-actions";
+import { parseBRLToCents } from "@/lib/pricing";
+import { pagamentoMudou } from "@/lib/venda-direta-cancelamento";
 import { closeDirectSaleStep, setDirectSaleConditions } from "./actions";
 import type { DirectSaleRow } from "./direct-sale-item";
 
@@ -154,6 +157,8 @@ async function pagamentosDasVendas(saleIds: string[]): Promise<Record<string, Pa
   if (error || !parcelas) return {};
   // A coluna é da 4029: sem ela no banco, a escolha fica vazia (nada quebra).
   const { data: escolhas } = await admin.from("direct_sales").select("id, card_choice").in("id", saleIds);
+  // 4041: o motivo do cancelamento (sem a coluna no banco, fica vazio).
+  const { data: motivos } = await admin.from("direct_sales").select("id, cancel_reason").in("id", saleIds);
   const ids = parcelas.map((p) => p.id as string);
   const { data: pagas } = ids.length
     ? await admin
@@ -175,6 +180,8 @@ async function pagamentosDasVendas(saleIds: string[]): Promise<Record<string, Pa
       recebidoCents: vivas.reduce((s, p) => s + Number(p.paid_amount_cents ?? 0), 0),
       abertoCents: abertas.reduce((s, p) => s + Math.max(0, Number(p.amount_cents) - Number(p.paid_amount_cents ?? 0)), 0),
       parcelasAbertas: abertas.length,
+      motivoDoCancelamento:
+        ((motivos ?? []) as { id: string; cancel_reason: string | null }[]).find((m) => m.id === id)?.cancel_reason ?? null,
       meioPagoNoAsaas: paga ? ((paga.paid_billing_type as string | null) ?? (paga.billing_type as string)) : null,
     };
   }
@@ -267,6 +274,8 @@ export type ResultadoDoCaixa = {
   saleId?: string;
   precisaConfirmar?: number;
   closed?: boolean;
+  /** AP251: um termo novo saiu com este pagamento. */
+  termoNovo?: boolean;
   /** 4029: a venda concluiu, mas a baixa da parcela ainda é do Financeiro. */
   baixaPendente?: boolean;
 };
@@ -288,7 +297,8 @@ async function gravarPagamento(
   // 4029: o combinado no cartão à vista fica na venda, pela porta do banco (o
   // app não grava direto na venda direta). Outro meio limpa. Banco sem a 4029:
   // a porta não existe, o erro é ignorado e a venda segue como antes.
-  {
+  // Sem a escolha informada (a lista do Comercial), a que está gravada fica.
+  if (pagamento.paymentMethod !== "cartao" || pagamento.cardChoice !== undefined) {
     const escolha =
       pagamento.paymentMethod === "cartao" && ehEscolhaDoCartao(pagamento.cardChoice) ? pagamento.cardChoice : null;
     const { error: ec } = await (await createClient()).rpc("direct_sale_set_card_choice", { p_sale_id: saleId, p_choice: escolha });
@@ -439,13 +449,81 @@ export async function marcarTermoNoPapel(
   return { ok: true, saleId, closed: Boolean((data as { closed?: boolean } | null)?.closed) };
 }
 
-/** Define (ou troca) como o cliente paga numa venda já lançada. */
+/**
+ * Define (ou troca) como o cliente paga numa venda já lançada, e deixa o TERMO
+ * de acordo (AP251): com o termo enviado e ainda não assinado, mudou o
+ * pagamento → o antigo é cancelado ANTES e sai um novo. Sem mudança, o termo
+ * que o cliente já tem continua valendo. Assinado: o termo não é mexido.
+ */
 export async function salvarPagamentoDaVenda(
   saleId: string,
   pagamento: PagamentoDoCaixa,
   confirmarCancelamento = false
 ): Promise<ResultadoDoCaixa> {
-  return gravarPagamento(saleId, pagamento, confirmarCancelamento);
+  await getSessionContext();
+  const supabase = await createClient();
+  const { data: v } = await supabase
+    .from("direct_sales")
+    .select("contract_signed, payment_method, installments, discount_cents, surcharge_cents, final_cents")
+    .eq("id", saleId)
+    .maybeSingle();
+  if (!v) return { ok: false, error: "Venda não encontrada.", saleId };
+  // O termo é da venda nova; e quem mexe nele é quem fecha (o banco confere).
+  const { data: pode } = await supabase.rpc("direct_sale_can_handle_term", { p_sale_id: saleId });
+  if (v.contract_signed || pode !== true) return gravarPagamento(saleId, pagamento, confirmarCancelamento);
+
+  const status = (await termosDasVendas([saleId]))[saleId]?.packageStatus ?? null;
+  const vivo = !!status && ["draft", "sent", "partially_signed"].includes(status);
+  let cancelei = false;
+  if (vivo) {
+    const { data: cobrancas } = await supabase
+      .from("payment_installments")
+      .select("due_date, amount_cents, payment_method")
+      .eq("direct_sale_id", saleId)
+      .order("seq");
+    const novas =
+      pagamento.entries && pagamento.entries.length > 0
+        ? pagamento.entries
+        : buildSchedule({
+            totalCents: Number(v.final_cents ?? 0),
+            downPaymentCents: 0,
+            installments: Math.max(1, pagamento.installments),
+            firstDueDate: todayInBrazil(),
+          });
+    const mudou = pagamentoMudou(
+      {
+        meio: v.payment_method as string | null,
+        parcelas: Number(v.installments ?? 1),
+        desconto: Number(v.discount_cents ?? 0),
+        acrescimo: Number(v.surcharge_cents ?? 0),
+        cobrancas: (cobrancas ?? []).map((c) => ({
+          vencimento: c.due_date as string,
+          valor: Number(c.amount_cents),
+          meio: c.payment_method as string | null,
+        })),
+      },
+      {
+        meio: pagamento.paymentMethod,
+        parcelas: pagamento.installments,
+        desconto: parseBRLToCents(pagamento.discountReais) ?? 0,
+        acrescimo: parseBRLToCents(pagamento.surchargeReais) ?? 0,
+        cobrancas: novas.map((e) => ({ vencimento: e.dueDate, valor: e.amountCents, meio: e.paymentMethod ?? null })),
+      }
+    );
+    if (!mudou) return gravarPagamento(saleId, pagamento, confirmarCancelamento);
+    const c = await cancelarTermoDaVenda(saleId, "troca");
+    if (!c.ok) return { ok: false, error: c.error, saleId };
+    cancelei = true;
+  }
+
+  const r = await gravarPagamento(saleId, pagamento, confirmarCancelamento);
+  if (!r.ok) {
+    return cancelei && !r.precisaConfirmar
+      ? { ...r, error: `${r.error ?? "O pagamento não entrou."} O termo anterior foi cancelado: acerte o pagamento e um termo novo sai junto.` }
+      : r;
+  }
+  const t = await enviarTermo(saleId);
+  return { ...r, termoNovo: t.ok, termoErro: t.ok ? undefined : t.error };
 }
 
 /**

@@ -420,6 +420,20 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
+**23/12/2026 (venda direta v4, entrega 1) — sessão na nuvem (core 0.532.0, Asaas 0.38.0, migração 4041; branch `claude/gracious-franklin-v3ywub`)**
+
+- 🟡 **Cancelar em qualquer ponto, maquininha e termo novo, no branch** (bloco
+  0.532.0 no ESTADO; plano `docs/comercial/VENDA-DIRETA-V4-PLANO.md`, D1 a D4
+  aprovadas em 23/12/2026). ⚠️ **Ao recriar `cancel_direct_sale`,
+  `direct_sale_cancel`, `_direct_sale_cancel_mode` ou
+  `enforce_sale_closed_before_receipt`, partir da 4041.** ⚠️ Pagamento de venda
+  direta nova se salva por `salvarPagamentoDaVenda` (troca o termo vivo).
+  ⚠️ **A 4041 está tomada: a próxima do Asaas é a 4042**, e ela mantém a linha
+  47 na lista `gateway_asaas_migrations`. Ensaio 27/27, desfeito; ✅ 4041 no
+  TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não
+  conferido de fora). Publicação autorizada pelo dono. Não visto na tela. Entrega 2 (dividir o
+  pagamento) espera o OK do dono.
+
 **21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; PR #33 no `main`)**
 
 - ✅ **AP244 e AP215 no `main` e fechados; AP236 em parte** (bloco 0.531.0 no

@@ -606,6 +606,8 @@ const COMO_NO_BALCAO: Record<string, string> = {
 export type PagamentoDaVenda = {
   /** O combinado no cartão à vista (4029); nulo nos outros meios. */
   escolhaDoCartao: EscolhaDoCartao | null;
+  /** 4041: por que a venda foi cancelada (nulo antes da 4041). */
+  motivoDoCancelamento?: string | null;
   /** Soma do que já entrou nas parcelas. */
   recebidoCents: number;
   /** Soma do que falta nas parcelas abertas. */

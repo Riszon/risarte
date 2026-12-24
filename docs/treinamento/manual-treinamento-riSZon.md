@@ -3601,8 +3601,31 @@ abre onde parou.
   **exceção** sozinha (o certo é vender antes de atender), e o Gerente e o
   Franqueado são avisados. Não há mais caixa para marcar.
 
-**Em "⋯ Mais"**: trocar a forma de pagamento, cancelar a venda (o termo
-ainda aberto na ZapSign é cancelado junto), abrir o distrato; **desmarcar o
+**Cancelar venda** *(desde a versão 0.532.0)*: o botão fica **à vista** em
+todas as etapas. Clique, leia o aviso do que vai acontecer, escreva o
+**motivo** (obrigatório) e confirme. O termo ainda não assinado é cancelado na
+ZapSign e as cobranças em aberto deixam de valer. O que dá para fazer depende
+de o cliente já ter pago:
+
+| Como a venda está | O que fazer | Quem |
+|---|---|---|
+| Nada recebido (aberta ou concluída) | **Cancelar venda** | Quem fecha a venda na unidade |
+| Recebida **hoje, na clínica** (dinheiro, permuta ou maquininha), sem procedimento feito | **Desfazer a venda**: o recebimento é estornado no Financeiro e a venda é cancelada | Gerente ou Admin Master |
+| Paga pelo **Asaas**, recebida em **outro dia**, com **procedimento feito**, com dinheiro já **depositado** ou com pagamento num acordo | **Distrato** (seção 13g.17). A tela diz qual é o motivo | Gerente ou Admin Master |
+
+- **Desfazer não devolve o dinheiro sozinho:** devolva ao cliente e, na
+  maquininha, cancele a venda no próprio aparelho.
+- **Procedimento já feito** numa venda que ainda não concluiu passa a
+  **cancelado** no prontuário; numa venda concluída, continua como feito.
+
+**Trocar a forma de pagamento** (em "⋯ Mais", ou em Comercial → Venda direta)
+com o termo já enviado e ainda não assinado *(desde a versão 0.532.0)*: o termo
+antigo é cancelado e **um novo sai sozinho**, com a forma certa. Avise o cliente
+para usar o link novo. Se nada mudou, o termo que ele já tem continua valendo.
+Se o cliente acabou de assinar, a troca é recusada: espere a caixa Termo ficar
+verde e reabra a venda.
+
+**Em "⋯ Mais"**: trocar a forma de pagamento, abrir o distrato; **desmarcar o
 termo** é só do Gerente e pede o **motivo**, que fica na Auditoria *(desde a
 versão 0.478.0; conferido também pelo banco desde a 0.500.0)*.
 
@@ -8534,9 +8557,10 @@ exemplo, pagando por uma assinatura antiga no Asaas), sem recomeçar a carência
 
 **Abrir o distrato (Gerente ou Admin Master):**
 - **Contrato:** **Cancelar tratamento** gera o **termo de distrato**.
-- **Venda direta:** **Abrir distrato**. Com algo pago, o cancelamento simples é
-  recusado: o caminho é o distrato, sem multa, e as sessões feitas continuam
-  feitas.
+- **Venda direta:** **Abrir distrato**. Com algo pago, o caminho é o distrato,
+  sem multa, e as sessões feitas continuam feitas. Exceção *(desde a 0.532.0)*:
+  recebida hoje na clínica e sem procedimento feito, o Gerente usa **Desfazer a
+  venda** no caixa.
 - **Abrir não cancela nada.** Os boletos continuam valendo até a assinatura,
   e o termo diz isso ao cliente.
 - Se houver um acordo de renegociação que ainda não vale, cancele o acordo

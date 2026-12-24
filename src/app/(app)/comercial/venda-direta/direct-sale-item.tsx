@@ -31,12 +31,12 @@ import {
   type DirectSaleStatus,
 } from "@/lib/direct-sale";
 import {
-  cancelDirectSale,
   closeDirectSaleStep,
   setDirectSaleConditions,
 } from "./actions";
 import { PaymentScheduleEditor } from "@/components/payment-schedule-editor";
-import { AcordosDaVenda } from "@/components/commercial/acordos-da-venda";
+import { CancelarVenda } from "@/components/venda-direta/cancelar-venda";
+import { salvarPagamentoDaVenda } from "./caixa-actions";
 import { DistratoDaVenda } from "@/components/commercial/distrato-da-venda";
 import { CustoDoParcelado } from "@/components/commercial/custo-do-parcelado";
 import { FlowSection } from "@/components/commercial/flow-section";
@@ -448,6 +448,27 @@ export function SaleItem({
    */
   function saveConditions() {
     startTransition(async () => {
+      if (vendaNova) {
+        // AP251: a mesma porta do caixa, que troca o termo já enviado.
+        const g = await comConfirmacaoDeBoletos((confirmar) =>
+          salvarPagamentoDaVenda(
+            sale.id,
+            {
+              paymentMethod: effectiveMethod,
+              installments: installmentsNum,
+              discountReais: preview.discountCents > 0 ? centsToInput(preview.discountCents) : "",
+              surchargeReais: preview.surchargeCents > 0 ? centsToInput(preview.surchargeCents) : "",
+              entries: schedule.map((e, i) => ({ ...e, seq: i + 1 })),
+            },
+            confirmar
+          )
+        );
+        if (!g.ok) toast.error(g.error ?? "Não foi possível salvar o pagamento.");
+        else if (g.termoErro) toast.warning(`Pagamento salvo, mas o termo não saiu: ${g.termoErro}`);
+        else toast.success(g.termoNovo ? "Pagamento salvo e termo novo enviado." : "Pagamento salvo.");
+        router.refresh();
+        return;
+      }
       const r = await setDirectSaleConditions(sale.id, {
         paymentMethod: effectiveMethod,
         installments: installmentsNum,
@@ -491,21 +512,6 @@ export function SaleItem({
         else toast.success("Fechamento atualizado.");
         router.refresh();
       } else toast.error(r.error ?? "Algo deu errado.");
-    });
-  }
-
-  // 4017a: a recusa por acordo de renegociação mostra os acordos e o caminho.
-  const [comAcordo, setComAcordo] = useState(false);
-  function cancel() {
-    startTransition(async () => {
-      const r = await comConfirmacaoDeBoletos((confirmar) => cancelDirectSale(sale.id, confirmar));
-      if (r.ok) {
-        toast.success("Venda cancelada.");
-        router.refresh();
-      } else {
-        if ("acordo" in r && r.acordo) setComAcordo(true);
-        toast.error(r.error ?? "Algo deu errado.");
-      }
     });
   }
 
@@ -1015,19 +1021,12 @@ export function SaleItem({
 
               {/* Ação destrutiva: discreta e no fim. */}
               <div className="border-t pt-2">
-                <button
-                  type="button"
-                  disabled={isPending}
-                  onClick={cancel}
-                  className="text-xs text-muted-foreground hover:text-rose-600 hover:underline"
-                >
-                  Cancelar venda
-                </button>
-                {comAcordo && sale.clientId && (
-                  <div className="mt-2">
-                    <AcordosDaVenda clientId={sale.clientId} directSaleId={sale.id} />
-                  </div>
-                )}
+                <CancelarVenda
+                  saleId={sale.id}
+                  clientId={sale.clientId}
+                  concluida={false}
+                  aoCancelar={() => router.refresh()}
+                />
                 {/* 4020 (4a): com algo pago, o cancelamento é o distrato. */}
                 {sale.clientId && (
                   <div className="mt-2">
