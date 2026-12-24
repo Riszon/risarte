@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.533.0 — VENDA DIRETA: A CAIXA PAGAMENTO NÃO FICA MAIS MUDA (24/12/2026; migração 4042, só no TREINO; AP254, AP253)
+> ## 🧭 0.533.0 — VENDA DIRETA: A CAIXA PAGAMENTO NÃO FICA MAIS MUDA (24/12/2026; migração 4042, nos dois bancos; AP254, AP253)
 >
 > Relato do dono na produção (VD-00030: termo assinado, cartão parcelado 2x, sem
 > link, Pix nem dinheiro) e a decisão dele no AP253. EV-443.
@@ -55,7 +55,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `links-do-cartao.ts`**; quem chama confere a permissão antes. (Na 0.532.0 a
 >   Recepção não conseguia cancelar venda com o link vivo.)
 > - Ensaio 19/19 no treino, desfeito (`docs/comercial/ensaio-4042.sql`).
->   **Não visto na tela.** ⏳ 4042 na produção: o dono roda.
+>   **Não visto na tela.** ✅ 4042 no TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não conferido de fora).
 > - **Não confirmado:** por que a VD-00030 ficou sem o bloco (parcelas que não
 >   entraram, ou leitura que falhou). A consulta
 >   `docs/comercial/VD-DIAGNOSTICO.sql` responde; a tela passou a dizer qual é.

@@ -452,8 +452,9 @@ Syncthing se comportarem de forma estranha.**
   recriar `save_payment_schedule`, `apply_sale_benefit_risk`,
   `_sale_charges_can` ou `direct_sale_can_close`, partir da 4042. ⚠️ Função da
   SDR numa unidade = `funcoesNaVendaDireta`. ⚠️ **A 4042 está tomada: a próxima
-  do Asaas é a 4043** (mantém a linha 48 na lista). Ensaio 19/19, desfeito; ⏳
-  4042 na produção: o dono roda. Não visto na tela. Entrega 2 (dividir o
+  do Asaas é a 4043** (mantém a linha 48 na lista). Ensaio 19/19, desfeito;
+  ✅ 4042 no TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não conferido de fora).
+  Publicação autorizada pelo dono. Não visto na tela. Entrega 2 (dividir o
   pagamento) autorizada pelo dono, não começou.
 
 **23/12/2026 (venda direta v4, entrega 1) — sessão na nuvem (core 0.532.0, Asaas 0.38.0, migração 4041; branch `claude/gracious-franklin-v3ywub`)**
