@@ -22,6 +22,7 @@ import { loadEmpresarialConditionsForClients } from "@/lib/empresarial/condition
 import { directSaleStatusOf } from "@/lib/direct-sale";
 import type { ScheduleEntry } from "@/lib/payments";
 import { carregarCustosDaMargem } from "@/lib/finance/custos-da-margem-db";
+import { FUNCOES_QUE_FECHAM } from "@/lib/venda-direta-quem-fecha";
 import { custosDosItensAceitos, type CustosDaMargem } from "@/lib/finance/custos-da-margem";
 import {
   VendaDiretaClient,
@@ -30,7 +31,7 @@ import {
 
 export const metadata: Metadata = { title: "Vendas diretas" };
 
-const CLOSE_ROLES = ["receptionist", "unit_manager", "sdr"] as const;
+const CLOSE_ROLES = FUNCOES_QUE_FECHAM;
 
 const PERIODS = ["hoje", "semana", "mes", "tudo"] as const;
 type Period = (typeof PERIODS)[number];
@@ -189,6 +190,7 @@ export default async function VendasDiretasPage(
       .from("payment_installments")
       .select("direct_sale_id, seq, kind, due_date, amount_cents, payment_method")
       .in("direct_sale_id", saleIds)
+      .neq("status", "cancelada") // 4042: a parcela trocada fica cancelada
       .order("seq")
       .returns<
         {

@@ -13,6 +13,7 @@ import type { UserRole } from "@/lib/roles";
 import { proximoIntervalo } from "@/lib/venda-direta-caixa";
 import { getSessionContext } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { cancelarLinksDoCartao, linksVivosDoCartao } from "@/lib/asaas/links-do-cartao";
 import {
   cancelarTermoDaVenda,
   enviarTermoDaVendaDireta,
@@ -286,6 +287,15 @@ async function gravarPagamento(
   pagamento: PagamentoDoCaixa,
   confirmarCancelamento: boolean
 ): Promise<ResultadoDoCaixa> {
+  const supabase = await createClient();
+  // Como a venda estava: se as parcelas não entrarem, a forma volta ao que era.
+  // Sem isso a venda ficava com a forma nova e as parcelas antigas, e a janela
+  // não tinha o que receber (relato do dono, 24/12/2026).
+  const { data: antes } = await supabase
+    .from("direct_sales")
+    .select("payment_method, installments, discount_cents, surcharge_cents")
+    .eq("id", saleId)
+    .maybeSingle();
   const cond = await setDirectSaleConditions(saleId, {
     paymentMethod: pagamento.paymentMethod,
     installments: pagamento.installments,
@@ -307,7 +317,6 @@ async function gravarPagamento(
 
   // O total é o que o BANCO gravou (desconto automático, faixa do plano) —
   // nunca o que a tela calculou.
-  const supabase = await createClient();
   const { data: venda } = await supabase
     .from("direct_sales")
     .select("final_cents, installments")
@@ -331,13 +340,24 @@ async function gravarPagamento(
     entries: entries.map((e, i) => ({ ...e, seq: i + 1 })),
     confirmarCancelamento,
   });
-  if (!plano.ok)
+  if (!plano.ok) {
+    if (antes) {
+      const { error: ev } = await supabase.rpc("direct_sale_set_conditions", {
+        p_sale_id: saleId,
+        p_payment_method: antes.payment_method,
+        p_installments: antes.installments,
+        p_discount_cents: antes.discount_cents,
+        p_surcharge_cents: antes.surcharge_cents,
+      });
+      if (ev) console.error("conditions rollback failed:", ev.message);
+    }
     return {
       ok: false,
       error: plano.error,
       saleId,
       precisaConfirmar: plano.precisaConfirmar,
     };
+  }
   return { ok: true, saleId };
 }
 
@@ -460,7 +480,7 @@ export async function salvarPagamentoDaVenda(
   pagamento: PagamentoDoCaixa,
   confirmarCancelamento = false
 ): Promise<ResultadoDoCaixa> {
-  await getSessionContext();
+  const session = await getSessionContext();
   const supabase = await createClient();
   const { data: v } = await supabase
     .from("direct_sales")
@@ -470,7 +490,29 @@ export async function salvarPagamentoDaVenda(
   if (!v) return { ok: false, error: "Venda não encontrada.", saleId };
   // O termo é da venda nova; e quem mexe nele é quem fecha (o banco confere).
   const { data: pode } = await supabase.rpc("direct_sale_can_handle_term", { p_sale_id: saleId });
-  if (v.contract_signed || pode !== true) return gravarPagamento(saleId, pagamento, confirmarCancelamento);
+  if (pode !== true) return gravarPagamento(saleId, pagamento, confirmarCancelamento);
+
+  // O link do cartão parcelado que ninguém pagou sai junto com a troca (como os
+  // boletos). Quem troca é quem fecha a venda: o banco acabou de confirmar.
+  let blocos: string[];
+  try {
+    blocos = await linksVivosDoCartao(saleId);
+  } catch (e) {
+    console.error("card links read failed:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "Não foi possível conferir o link do cartão desta venda. Tente de novo.", saleId };
+  }
+  if (blocos.length > 0) {
+    if (!confirmarCancelamento)
+      return {
+        ok: false,
+        saleId,
+        precisaConfirmar: blocos.length,
+        error: "O link do cartão parcelado desta venda ainda está valendo. Trocar a forma de pagamento cancela esse link. Confirmar?",
+      };
+    const c = await cancelarLinksDoCartao(blocos, session.userId, "Venda direta: forma de pagamento trocada");
+    if (!c.ok) return { ok: false, error: `O link do cartão não foi cancelado: ${c.error} O pagamento continua como estava.`, saleId };
+  }
+  if (v.contract_signed) return gravarPagamento(saleId, pagamento, confirmarCancelamento);
 
   const status = (await termosDasVendas([saleId]))[saleId]?.packageStatus ?? null;
   const vivo = !!status && ["draft", "sent", "partially_signed"].includes(status);
@@ -480,6 +522,7 @@ export async function salvarPagamentoDaVenda(
       .from("payment_installments")
       .select("due_date, amount_cents, payment_method")
       .eq("direct_sale_id", saleId)
+      .neq("status", "cancelada")
       .order("seq");
     const novas =
       pagamento.entries && pagamento.entries.length > 0

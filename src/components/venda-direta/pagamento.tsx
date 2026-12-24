@@ -18,6 +18,8 @@ import {
   cobrancaDaVez,
   cobrancaParaNascer,
   esperandoOAsaas,
+  esperandoOParcelado,
+  pagamentoIncompleto,
   semCobrancaOQueFazer,
   type EscolhaDoCartao,
 } from "@/lib/venda-direta-caixa";
@@ -25,6 +27,7 @@ import { gerarCobrancaDaVez } from "@/app/(app)/comercial/venda-direta/caixa-act
 import { formatBrDateTime } from "@/lib/dates";
 import { lerCobrancasDaVenda, registrarEnvio } from "@/app/(app)/comercial/cobrancas-da-venda-actions";
 import { CobrancasDaVenda } from "@/components/commercial/cobrancas-da-venda";
+import { ParcelamentoDaVendaBloco } from "@/components/commercial/parcelamento-da-venda";
 import type { CobrancasDaVenda as Dados, ParcelaDaVenda } from "@/lib/asaas/cobrancas-da-venda";
 
 /** O Asaas grava o meio em maiúsculas (`PIX`); a parcela, em minúsculas. */
@@ -60,8 +63,14 @@ export function PagamentoPeloAsaas({
   automatica,
   debito,
   escolha,
+  meioDaVenda,
+  trocarPagamento,
 }: {
   saleId: string;
+  /** A forma gravada na venda (para conferir com as parcelas). */
+  meioDaVenda: string | null;
+  /** Abre "Como paga" de novo. */
+  trocarPagamento: () => void;
   clientPhone: string | null;
   clientName: string;
   /** Relê a venda (a caixa Pagamento fica verde quando a baixa entra). */
@@ -123,7 +132,9 @@ export function PagamentoPeloAsaas({
     ? semCobrancaOQueFazer({ pronta, automatica, voltas, maxVoltas: MAX_ESPERA_DO_NASCIMENTO })
     : null;
   const nascendo = semCobranca === "esperar";
-  const esperando = esperandoOAsaas(parcelas) || nascendo;
+  const parcelamento = dados?.parcelamento ?? null;
+  const esperandoParcelado = esperandoOParcelado(parcelamento?.situacao, { pronta, automatica, voltas, maxVoltas: MAX_ESPERA_DO_NASCIMENTO });
+  const esperando = esperandoOAsaas(parcelas) || nascendo || esperandoParcelado;
   useEffect(() => {
     if (!esperando) return;
     const id = setInterval(() => {
@@ -176,7 +187,23 @@ export function PagamentoPeloAsaas({
       </p>
     );
   }
-  if (!dados || parcelas.length === 0) return null;
+  const incompleto = pagamentoIncompleto(dados ? parcelas : null, meioDaVenda);
+  if (!dados || incompleto) {
+    return (
+      <div role="alert" className="space-y-1.5 rounded-lg border border-amber-300 bg-amber-50 p-2 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+        <p className="text-xs">
+          {incompleto === "nao_li"
+            ? "Não foi possível ler a cobrança desta venda agora. Tente de novo; se continuar, avise o Admin."
+            : incompleto === "sem_parcelas"
+              ? "O pagamento desta venda não ficou gravado: faltam as parcelas, por isso não há link nem Pix. Escolha de novo como o cliente paga."
+              : "As parcelas gravadas não são da forma escolhida, por isso não há link nem Pix. Escolha de novo como o cliente paga."}
+        </p>
+        <Button className="h-10 w-full" onClick={incompleto === "nao_li" ? () => void carregar() : trocarPagamento}>
+          {incompleto === "nao_li" ? "Tentar de novo" : "Definir o pagamento de novo"}
+        </Button>
+      </div>
+    );
+  }
 
   const daVez = cobrancaDaVez(parcelas);
   const criando = !daVez && (nascendo || parcelas.some((p) => p.cobranca?.status === "emitindo"));
@@ -268,7 +295,24 @@ export function PagamentoPeloAsaas({
           </p>
         </div>
       )}
-      {(parcelas.length > 1 || dados.parcelamento || dados.boletos || comErro) && (
+      {/* O cartão parcelado é UM link para tudo: antes ele ficava escondido em
+          "Todas as cobranças" e a janela parecia não ter o que fazer. */}
+      {pronta && parcelamento && parcelamento.situacao !== "pago" && (
+        <>
+          {parcelamento.situacao === "sem_parcelamento" && esperandoParcelado && (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" /> Criando o link do cartão no Asaas…
+            </p>
+          )}
+          <ParcelamentoDaVendaBloco
+            p={parcelamento}
+            directSaleId={saleId}
+            aoMudar={() => void carregar()}
+            recusas={parcelas.filter((x) => x.parcelado).reduce((s, x) => s + Number(x.cobranca?.recusas_cartao ?? 0), 0)}
+          />
+        </>
+      )}
+      {(parcelas.some((p) => !p.parcelado) || comErro) && (
         <details className="text-xs">
           <summary className="cursor-pointer text-muted-foreground">Todas as cobranças da venda</summary>
           <div className="mt-2">

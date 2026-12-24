@@ -411,6 +411,35 @@ export function cobrancaDaVez<P extends ParcelaParaJanela>(parcelas: P[]): P | n
   return abertas[0] ?? null;
 }
 
+/**
+ * Relato do dono (24/12/2026): a janela ficava MUDA quando não havia o que
+ * mostrar. O que ela diz agora:
+ *  - `nao_li`: a leitura falhou (não é "não existe");
+ *  - `sem_parcelas`: a forma está na venda, mas as parcelas não foram gravadas;
+ *  - `nao_batem`: nenhuma parcela viva é da forma escolhida (a troca parou no meio).
+ * Nulo = há o que mostrar.
+ */
+export function pagamentoIncompleto(
+  parcelas: { situacao_parcela: string; meio?: string | null }[] | null,
+  meioDaVenda: string | null
+): "nao_li" | "sem_parcelas" | "nao_batem" | null {
+  if (!parcelas) return "nao_li";
+  const vivas = parcelas.filter((p) => p.situacao_parcela !== "cancelada" && p.situacao_parcela !== "renegociada");
+  if (vivas.length === 0) return "sem_parcelas";
+  if (meioDaVenda && !vivas.some((p) => (p.meio ?? meioDaVenda) === meioDaVenda)) return "nao_batem";
+  return null;
+}
+
+/** O cartão parcelado: a janela espera ele nascer e, depois, o pagamento. */
+export function esperandoOParcelado(
+  situacao: string | null | undefined,
+  e: { pronta: boolean; automatica: boolean; voltas: number; maxVoltas: number }
+): boolean {
+  if (!situacao) return false;
+  if (["emitindo", "aguardando", "vencido"].includes(situacao)) return true;
+  return situacao === "sem_parcelamento" && semCobrancaOQueFazer(e) === "esperar";
+}
+
 /** A janela continua conferindo? Enquanto há cobrança sendo criada ou esperando. */
 export function esperandoOAsaas(parcelas: ParcelaParaJanela[]): boolean {
   return parcelas.some(

@@ -1649,13 +1649,15 @@ function Fechamento({
                   automatica={asaas.automatica}
                   debito={asaas.debito}
                   escolha={meioDaVez === "cartao" ? escolha : null}
+                  meioDaVenda={venda.paymentMethod}
+                  trocarPagamento={trocarPagamento}
                 />
               )}
               {!confirmaAMao ? (
                 // 4029: na unidade com Asaas, quem confirma é o Asaas — e mais ninguém.
                 <p className="text-[11px] text-muted-foreground">
-                  Quem confirma este pagamento é o Asaas: pagou, a venda conclui sozinha. Recebeu no balcão? Use
-                  &ldquo;Trocar a forma de pagamento&rdquo;, em Mais.
+                  Quem confirma este pagamento é o Asaas: pagou, a venda conclui sozinha. O cliente vai
+                  pagar em dinheiro ou na maquininha? Use &ldquo;Trocar a forma de pagamento&rdquo;, aqui embaixo.
                 </p>
               ) : confirmando ? (
                 <div className="space-y-1.5 rounded-lg border border-amber-300 bg-amber-50 p-2">
@@ -1694,6 +1696,11 @@ function Fechamento({
         </Caixa>
       </div>
 
+      {!zero && !venda.paymentConfirmed && (
+        <Button variant="outline" className="h-9 w-full sm:w-auto sm:self-start" disabled={isPending} onClick={trocarPagamento}>
+          <Wallet className="mr-1 size-4" /> Trocar a forma de pagamento
+        </Button>
+      )}
       <CancelarVenda
         key={`${venda.contractSigned}|${venda.paymentConfirmed}`}
         saleId={venda.id}
@@ -1706,16 +1713,6 @@ function Fechamento({
         <summary className="cursor-pointer text-muted-foreground">⋯ Mais</summary>
         <div className="mt-2 space-y-2">
           <div className="flex flex-wrap gap-x-4 gap-y-1">
-            {!zero && (
-              <button
-                type="button"
-                className="text-primary hover:underline"
-                disabled={isPending}
-                onClick={trocarPagamento}
-              >
-                Trocar a forma de pagamento
-              </button>
-            )}
             {/* D5: desfazer à mão é só do Gerente, com motivo (Auditoria). */}
             {venda.isManager && venda.contractSigned && !desmarcando && (
               <button

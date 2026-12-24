@@ -444,6 +444,18 @@ Syncthing se comportarem de forma estranha.**
   falta testar na tela e responder o OC-00042.
 
 **15–20/12/2026 (módulo Documentos, DOC0 a DOC6b1) — sessão na nuvem (core 0.529.0; Documentos 0.9.0, migrações 5000 a 5010; branch `claude/beautiful-thompson-7gp8zd`)**
+**24/12/2026 (venda direta, a caixa Pagamento) — sessão na nuvem (core 0.533.0, Asaas 0.39.0, migração 4042; branch `claude/gracious-franklin-v3ywub`)**
+
+- 🟡 **Trocar o pagamento, o link do parcelado à vista e a SDR na venda
+  direta, no branch** (bloco 0.533.0 no ESTADO; AP254, AP253). ⚠️ **Trocar o
+  pagamento deixa parcelas `cancelada` na venda**: leitor novo filtra. ⚠️ Ao
+  recriar `save_payment_schedule`, `apply_sale_benefit_risk`,
+  `_sale_charges_can` ou `direct_sale_can_close`, partir da 4042. ⚠️ Função da
+  SDR numa unidade = `funcoesNaVendaDireta`. ⚠️ **A 4042 está tomada: a próxima
+  do Asaas é a 4043** (mantém a linha 48 na lista). Ensaio 19/19, desfeito; ⏳
+  4042 na produção: o dono roda. Não visto na tela. Entrega 2 (dividir o
+  pagamento) autorizada pelo dono, não começou.
+
 **23/12/2026 (venda direta v4, entrega 1) — sessão na nuvem (core 0.532.0, Asaas 0.38.0, migração 4041; branch `claude/gracious-franklin-v3ywub`)**
 
 - 🟡 **Cancelar em qualquer ponto, maquininha e termo novo, no branch** (bloco
@@ -455,8 +467,7 @@ Syncthing se comportarem de forma estranha.**
   ⚠️ **A 4041 está tomada: a próxima do Asaas é a 4042**, e ela mantém a linha
   47 na lista `gateway_asaas_migrations`. Ensaio 27/27, desfeito; ✅ 4041 no
   TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não
-  conferido de fora). Publicação autorizada pelo dono. Não visto na tela. Entrega 2 (dividir o
-  pagamento) espera o OK do dono.
+  conferido de fora). Publicação autorizada pelo dono. Não visto na tela. ✅ No `main` (PR #38).
 
 **21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; PR #33 no `main`)**
 
