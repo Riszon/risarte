@@ -31,12 +31,12 @@ import {
   type DirectSaleStatus,
 } from "@/lib/direct-sale";
 import {
-  cancelDirectSale,
   closeDirectSaleStep,
   setDirectSaleConditions,
 } from "./actions";
 import { PaymentScheduleEditor } from "@/components/payment-schedule-editor";
-import { AcordosDaVenda } from "@/components/commercial/acordos-da-venda";
+import { CancelarVenda } from "@/components/venda-direta/cancelar-venda";
+import { salvarPagamentoDaVenda } from "./caixa-actions";
 import { DistratoDaVenda } from "@/components/commercial/distrato-da-venda";
 import { CustoDoParcelado } from "@/components/commercial/custo-do-parcelado";
 import { FlowSection } from "@/components/commercial/flow-section";
@@ -55,7 +55,6 @@ import {
 } from "@/lib/venda-direta-meios";
 import { todayInBrazil, BRAZIL_TIME_ZONE } from "@/lib/dates";
 import { BotaoContinuarVenda } from "@/components/venda-direta/caixa";
-import { CancelarVendaComMotivo } from "@/components/venda-direta/cancelar-venda";
 
 export type DirectSaleRow = {
   id: string;
@@ -106,8 +105,6 @@ export type DirectSaleRow = {
   isManager: boolean;
   /** 4011: 'asa4' = venda direta nova (Asaas, dinheiro ou permuta, por parcela). */
   methodRule?: string | null;
-  /** 0451: o motivo informado por quem cancelou a venda. */
-  cancelReason?: string | null;
   /** 4011: maquininha ainda permitida no cartão parcelado da venda direta. */
   cardMachine?: boolean;
   /** Cliente de programa com desconto automático → sem desconto manual (§7.5). */
@@ -451,6 +448,27 @@ export function SaleItem({
    */
   function saveConditions() {
     startTransition(async () => {
+      if (vendaNova) {
+        // AP251: a mesma porta do caixa, que troca o termo já enviado.
+        const g = await comConfirmacaoDeBoletos((confirmar) =>
+          salvarPagamentoDaVenda(
+            sale.id,
+            {
+              paymentMethod: effectiveMethod,
+              installments: installmentsNum,
+              discountReais: preview.discountCents > 0 ? centsToInput(preview.discountCents) : "",
+              surchargeReais: preview.surchargeCents > 0 ? centsToInput(preview.surchargeCents) : "",
+              entries: schedule.map((e, i) => ({ ...e, seq: i + 1 })),
+            },
+            confirmar
+          )
+        );
+        if (!g.ok) toast.error(g.error ?? "Não foi possível salvar o pagamento.");
+        else if (g.termoErro) toast.warning(`Pagamento salvo, mas o termo não saiu: ${g.termoErro}`);
+        else toast.success(g.termoNovo ? "Pagamento salvo e termo novo enviado." : "Pagamento salvo.");
+        router.refresh();
+        return;
+      }
       const r = await setDirectSaleConditions(sale.id, {
         paymentMethod: effectiveMethod,
         installments: installmentsNum,
@@ -494,23 +512,6 @@ export function SaleItem({
         else toast.success("Fechamento atualizado.");
         router.refresh();
       } else toast.error(r.error ?? "Algo deu errado.");
-    });
-  }
-
-  // 4017a: a recusa por acordo de renegociação mostra os acordos e o caminho.
-  const [comAcordo, setComAcordo] = useState(false);
-  function cancel(motivoDoCancelamento: string) {
-    startTransition(async () => {
-      const r = await comConfirmacaoDeBoletos((confirmar) =>
-        cancelDirectSale(sale.id, motivoDoCancelamento, confirmar)
-      );
-      if (r.ok) {
-        toast.success("Venda cancelada.");
-        router.refresh();
-      } else {
-        if ("acordo" in r && r.acordo) setComAcordo(true);
-        toast.error(r.error ?? "Algo deu errado.");
-      }
     });
   }
 
@@ -675,9 +676,6 @@ export function SaleItem({
                 <p className="pl-7 text-xs text-muted-foreground">
                   Venda cancelada — os procedimentos dela foram cancelados no
                   prontuário.
-                  {sale.cancelReason && (
-                    <span className="mt-1 block text-foreground">Motivo: {sale.cancelReason}</span>
-                  )}
                 </p>
               ) : sale.status === "concluida" ? (
                 <div className="ml-7 space-y-2">
@@ -1021,14 +1019,14 @@ export function SaleItem({
                 {vendaNova && sale.contractSigned && <CobrancasDaVenda directSaleId={sale.id} />}
               </FlowSection>
 
-              {/* 0451: cancelar fica à vista e pede o motivo. */}
+              {/* Ação destrutiva: discreta e no fim. */}
               <div className="border-t pt-2">
-                <CancelarVendaComMotivo isPending={isPending} onConfirm={cancel} />
-                {comAcordo && sale.clientId && (
-                  <div className="mt-2">
-                    <AcordosDaVenda clientId={sale.clientId} directSaleId={sale.id} />
-                  </div>
-                )}
+                <CancelarVenda
+                  saleId={sale.id}
+                  clientId={sale.clientId}
+                  concluida={false}
+                  aoCancelar={() => router.refresh()}
+                />
                 {/* 4020 (4a): com algo pago, o cancelamento é o distrato. */}
                 {sale.clientId && (
                   <div className="mt-2">

@@ -1,84 +1,125 @@
 "use client";
 
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { MOTIVO_MINIMO, motivoDoCancelamentoVale } from "@/lib/venda-direta-cancelamento";
+// Venda direta v4, entrega 1: o CANCELAR à vista, em toda etapa, com o motivo.
+// Em qual caso a venda está (cancela direto, o Gerente desfaz, ou só pelo
+// distrato) quem diz é o banco (4041); aqui a tela mostra e pergunta.
 
-/**
- * 0451 — CANCELAR A VENDA DIRETA, À VISTA E COM MOTIVO.
- *
- * O "Cancelar venda" ficava escondido em "⋯ Mais" e não pedia motivo (pedido
- * do dono, 21/12/2026). Este é o botão das duas telas (caixa e lista do
- * Comercial): abre o campo do motivo e só confirma com ele preenchido. O
- * servidor e o banco conferem de novo.
- */
-export function CancelarVendaComMotivo({
-  isPending,
-  onConfirm,
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Loader2, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AcordosDaVenda } from "@/components/commercial/acordos-da-venda";
+import { formatBRL } from "@/lib/pricing";
+import { comConfirmacaoDeBoletos } from "@/lib/confirmar-boletos";
+import {
+  avisosDoCancelamento,
+  porqueDoDistrato,
+  type SituacaoDoCancelamento,
+} from "@/lib/venda-direta-cancelamento";
+import { cancelDirectSale, situacaoDoCancelamento } from "@/app/(app)/comercial/venda-direta/actions";
+
+/** Banco sem a 4041: a venda aberta se cancela como antes (o banco decide). */
+const SEM_A_MIGRACAO: SituacaoDoCancelamento = { modo: "direto", porque: null, pago: 0, pode: true, feitos: 0 };
+
+export function CancelarVenda({
+  saleId,
+  clientId,
+  concluida,
+  aoCancelar,
 }: {
-  isPending: boolean;
-  /** Recebe o motivo já conferido. */
-  onConfirm: (motivo: string) => void;
+  saleId: string;
+  clientId: string | null;
+  concluida: boolean;
+  aoCancelar: () => void | Promise<void>;
 }) {
+  const [s, setS] = useState<SituacaoDoCancelamento | null>(null);
   const [aberto, setAberto] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const vale = motivoDoCancelamentoVale(motivo);
+  const [comAcordo, setComAcordo] = useState(false);
+  const [ocupado, start] = useTransition();
 
-  if (!aberto) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled={isPending}
-        onClick={() => setAberto(true)}
-        className="text-rose-700 hover:bg-rose-50 hover:text-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40"
-      >
-        Cancelar venda
-      </Button>
-    );
+  useEffect(() => {
+    let vivo = true;
+    situacaoDoCancelamento(saleId)
+      .catch(() => ({ ok: false as const }))
+      .then((r) => {
+        if (!vivo) return;
+        if (r.ok) setS(r.situacao);
+        // Não deu para ler: na venda aberta o botão continua (o banco confere).
+        else setS(concluida ? null : SEM_A_MIGRACAO);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [saleId, concluida]);
+
+  if (!s || s.modo === "cancelada") return null;
+  if (s.modo === "distrato") return <p className="text-xs text-muted-foreground">{porqueDoDistrato(s.porque)}</p>;
+  if (!s.pode)
+    return s.modo === "desfazer" ? (
+      <p className="text-xs text-muted-foreground">
+        O cliente já pagou {formatBRL(s.pago)}: hoje, só o Gerente (ou o Admin Master) desfaz esta venda.
+      </p>
+    ) : null;
+
+  const rotulo = s.modo === "desfazer" ? "Desfazer a venda" : "Cancelar venda";
+
+  function cancelar() {
+    start(async () => {
+      const r = await comConfirmacaoDeBoletos((confirmar) => cancelDirectSale(saleId, motivo, confirmar));
+      if (r.ok) {
+        toast.success(s?.modo === "desfazer" ? "Venda desfeita e recebimento estornado." : "Venda cancelada.");
+        setAberto(false);
+        await aoCancelar();
+        return;
+      }
+      if ("acordo" in r && r.acordo) setComAcordo(true);
+      toast.error(r.error ?? "Não foi possível cancelar a venda.");
+    });
   }
 
   return (
-    <div className="space-y-2 rounded-lg border border-rose-300 bg-rose-50/60 p-3 text-sm dark:border-rose-900 dark:bg-rose-950/30">
-      <label className="block font-medium text-foreground" htmlFor="motivo-do-cancelamento">
-        Por que esta venda está sendo cancelada?
-      </label>
-      <textarea
-        id="motivo-do-cancelamento"
-        value={motivo}
-        onChange={(e) => setMotivo(e.target.value)}
-        rows={2}
-        maxLength={500}
-        placeholder="Motivo (obrigatório). Fica gravado na venda."
-        className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground"
-      />
-      {!vale && motivo.trim().length > 0 && (
-        <p className="text-xs text-muted-foreground">Escreva pelo menos {MOTIVO_MINIMO} letras.</p>
-      )}
-      <div className="flex justify-end gap-2">
+    <div className="space-y-2">
+      {!aberto ? (
         <Button
           type="button"
           variant="outline"
-          size="sm"
-          disabled={isPending}
-          onClick={() => {
-            setAberto(false);
-            setMotivo("");
-          }}
+          className="h-9 border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-300 dark:hover:bg-rose-500/15"
+          onClick={() => setAberto(true)}
         >
-          Voltar
+          {rotulo}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="destructive"
-          disabled={isPending || !vale}
-          onClick={() => onConfirm(motivo.trim())}
-        >
-          Cancelar a venda
-        </Button>
-      </div>
+      ) : (
+        <div className="space-y-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200">
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <TriangleAlert className="size-4 shrink-0" />
+            {rotulo}?
+          </p>
+          <ul className="list-disc space-y-0.5 pl-5 text-xs">
+            {avisosDoCancelamento({ modo: s.modo, pago: s.pago, feitos: s.feitos, concluida }).map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+          <input
+            aria-label="Motivo do cancelamento"
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            maxLength={300}
+            placeholder="Motivo (obrigatório)"
+            className="h-9 w-full rounded-lg border border-input bg-background px-2 text-sm text-foreground"
+          />
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button type="button" variant="outline" className="text-foreground" disabled={ocupado} onClick={() => setAberto(false)}>
+              Voltar
+            </Button>
+            <Button type="button" variant="destructive" disabled={ocupado || motivo.trim().length < 5} onClick={cancelar}>
+              {ocupado ? <Loader2 className="mr-1 size-4 animate-spin" /> : null}
+              {s.modo === "desfazer" ? `Desfazer e estornar ${formatBRL(s.pago)}` : "Sim, cancelar a venda"}
+            </Button>
+          </div>
+        </div>
+      )}
+      {comAcordo && clientId && <AcordosDaVenda clientId={clientId} directSaleId={saleId} />}
     </div>
   );
 }

@@ -37,28 +37,24 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.532.0 — VENDA DIRETA: CANCELAR À VISTA E COM MOTIVO (21/12/2026; migração 0451)
+> ## 🧭 0451 — VENDA DIRETA: CANCELAR COM MOTIVO (21/12/2026; SUBSTITUÍDA pela venda direta v4, 0.532.0 / 4041)
 >
-> Pedido do dono: o "Cancelar venda" ficava escondido em "⋯ Mais" e não pedia
-> motivo.
-> - Botão `CancelarVendaComMotivo` no caixa (fora do "Mais") e na lista do
->   Comercial; régua `motivoDoCancelamentoVale` (5 letras).
-> - **0451:** `direct_sales.cancel_reason` + porta
->   `cancel_direct_sale_with_reason` (confere o motivo, chama
->   `cancel_direct_sale` e grava). ⚠️ `cancel_direct_sale` é da faixa do Asaas
->   (4020) e NÃO foi recriada; ao recriá-la, a porta continua valendo.
->   Limite: a função antiga ainda responde a quem chama direto pela API.
-> - ⚠️ Ordem: a 0451 ANTES do código no ar (com o código novo sem ela, o
->   cancelamento recusa com aviso; o código antigo com ela segue igual).
-> - Ensaio no treino 8/8 (`scripts/venda-direta-ensaio-0451.sql`, desfeito; sem
->   a régua, 3 reprovam); ✅ 0451 no TREINO (1·false·true) e na PRODUÇÃO (o
->   dono, 21/12/2026, 1·false·true; não conferido de fora). ⚠️ **DUAS 0451,
->   as duas aplicadas na produção:** esta e a `0451_tempo_de_cadeira…` (outra
->   sessão, 0.530.1). Nenhuma renomeada (migração aplicada não muda de nome).
->   Próxima livre do core: **0452**. Régua `venda-direta-cancelar-com-motivo.test.ts`. Manual 6.1a;
->   EV-442. **Não visto na tela.**
+> Pedido do dono (21/12/2026): cancelar a venda direta à vista e com motivo.
+> Esta sessão fez a 0451 (`direct_sales.cancel_reason` + porta
+> `cancel_direct_sale_with_reason`) e as telas; antes de ir ao `main`, a
+> sessão da venda direta v4 entregou o mesmo pedido, mais completo
+> (`direct_sale_cancel`, 4041, 0.532.0). Na junção ficaram as telas da v4; o
+> código desta sessão (botão, régua e teste) saiu.
+> - ⚠️ **A 0451 está aplicada nos dois bancos** (produção pelo dono em
+>   21/12/2026, 1·false·true; não conferido de fora) e o arquivo fica no
+>   repositório. A porta `cancel_direct_sale_with_reason` existe no banco e
+>   **nenhuma tela a usa**: não construir em cima dela; o cancelamento é
+>   `direct_sale_cancel` (4041).
+> - ⚠️ **DUAS 0451, as duas aplicadas na produção:** esta e a
+>   `0451_tempo_de_cadeira…` (outra sessão, 0.530.1). Nenhuma renomeada.
+>   Próxima livre do core: **0452**.
 
-> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.531.1, sem migração do core; AP248)
+> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.532.1, sem migração do core; AP248)
 >
 > Relato do dono (produção): dependente incluída com o CPF errado ficou
 > ligada ao prontuário criado por engano; corrigir o CPF no Empresarial não
@@ -77,11 +73,31 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   sem o gatilho, 9 reprovam); acerto dos presos provado à parte; ✅ 1054 no
 >   TREINO (1·true·true·0). ✅ 1054 na PRODUÇÃO (o dono, 21/12/2026,
 >   1·true·true·0; não conferido de fora: gatilho não aparece pela API). Régua
->   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-441.
+>   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-442.
 >   **Não visto na tela.**
 > - ✅ O prontuário criado por engano (PRE-00092) foi apagado na produção a
 >   pedido do dono (ele rodou o comando em 22/12/2026, resultado 0; não
 >   conferido de fora). Pendente: a VD-00018 (cancelar e lançar de novo).
+> ## 🧭 0.532.0 — VENDA DIRETA V4, ENTREGA 1: CANCELAR, MAQUININHA E TERMO (23/12/2026; migração 4041, nos dois bancos; AP250, AP251, AP252)
+>
+> Pedido do dono; plano e D1 a D4 aprovadas em
+> `docs/comercial/VENDA-DIRETA-V4-PLANO.md`. EV-441.
+> - ⚠️ **Em qual caso de cancelamento a venda está = `_direct_sale_cancel_mode`
+>   (4041)**: direto, desfazer ou distrato. A tela lê por
+>   `direct_sale_cancel_check`; não repetir a regra no app.
+> - ⚠️ **Porta do cancelamento = `direct_sale_cancel(venda, motivo)`**;
+>   `cancel_direct_sale(uuid)` virou casca para o código antigo (recusa venda
+>   concluída ou com dinheiro). Ao recriar qualquer uma delas ou
+>   `enforce_sale_closed_before_receipt`, partir da 4041.
+> - ⚠️ **Salvar pagamento de venda nova = `salvarPagamentoDaVenda`** (troca o
+>   termo vivo). Não gravar por `setDirectSaleConditions` direto na tela.
+> - O link do cartão parcelado não pago é cancelado junto com a venda.
+> - Funciona com o código antes ou depois da migração (cai na porta antiga).
+> - Ensaio 27/27 no treino, desfeito (`docs/comercial/ensaio-4041.sql`).
+>   **Não visto na tela.** ✅ 4041 na produção (o dono, 24/12/2026, resultado esperado; não conferido de fora).
+> - Achado: a SDR não fecha (nem cancela) venda direta de unidade nenhuma (a
+>   função dela só existe na Franqueadora); no backlog, com o dono.
+
 > ## 🧭 0.531.0 — COMERCIAL: AVISO DO CARTÃO PARCELADO, ONDE SE RECEBE E A FORMA DO ORÇAMENTO (22/12/2026; sem migração; AP244, AP236, AP215)
 >
 > - **AP244 (OC-00062):** não existe trava de 7 dias; a regra é a 1ª parcela do

@@ -31,14 +31,13 @@ import {
 } from "@/components/ui/dialog";
 import { ListaComBusca } from "@/components/ui/lista-com-busca";
 import { PaymentScheduleEditor } from "@/components/payment-schedule-editor";
-import { AcordosDaVenda } from "@/components/commercial/acordos-da-venda";
+import { CancelarVenda } from "./cancelar-venda";
 import { DistratoDaVenda } from "@/components/commercial/distrato-da-venda";
 import { cn } from "@/lib/utils";
 import { formatBRL } from "@/lib/pricing";
 import { buildSchedule, type ScheduleEntry } from "@/lib/payments";
 import { formatBrDateTime, isoDateIn, todayInBrazil } from "@/lib/dates";
 import { comConfirmacaoDeBoletos } from "@/lib/confirmar-boletos";
-import { CancelarVendaComMotivo } from "@/components/venda-direta/cancelar-venda";
 import { directSaleViolations } from "@/lib/direct-sale";
 import type { CommercialRule, PaymentMethod } from "@/lib/commercial";
 import {
@@ -72,7 +71,6 @@ import {
 import {
   carregarCaixa,
   confirmarRecebimento,
-  enviarTermo,
   finalizarVendaDireta,
   receberNoBalcao,
   salvarPagamentoDaVenda,
@@ -81,7 +79,6 @@ import {
   type PagamentoDoCaixa,
 } from "@/app/(app)/comercial/venda-direta/caixa-actions";
 import {
-  cancelDirectSale,
   closeDirectSaleStep,
 } from "@/app/(app)/comercial/venda-direta/actions";
 import type { DirectSaleRow } from "@/app/(app)/comercial/venda-direta/direct-sale-item";
@@ -1191,7 +1188,8 @@ function VendaLancada({
       <>
         <Secao titulo="O que">{itens}</Secao>
         <p className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-          Venda cancelada — os procedimentos dela foram cancelados no prontuário.
+          Venda cancelada. O que não tinha sido feito foi cancelado no prontuário.
+          {pagamento?.motivoDoCancelamento ? ` Motivo: ${pagamento.motivoDoCancelamento}` : ""}
         </p>
       </>
     );
@@ -1234,11 +1232,15 @@ function VendaLancada({
         <Secao titulo="O que">{itens}</Secao>
         <ResumoFechado venda={venda} escolha={escolha} />
         <BotaoComprovante venda={venda} dados={dados} />
+        {/* 4041 (D1): a venda concluída por engano, sem dinheiro ou recebida hoje na clínica. */}
+        {venda.canClose && (
+          <CancelarVenda saleId={venda.id} clientId={venda.clientId} concluida aoCancelar={depois} />
+        )}
         {venda.clientId && (
           <details className="text-xs">
             <summary className="cursor-pointer text-muted-foreground">⋯ Mais</summary>
             <div className="mt-2">
-              {/* 4020: a venda concluída só se desfaz pelo distrato. */}
+              {/* 4020: a venda paga pelo Asaas, ou em outro dia, se desfaz pelo distrato. */}
               <DistratoDaVenda clientId={venda.clientId} directSaleId={venda.id} />
             </div>
           </details>
@@ -1393,13 +1395,10 @@ function DefinirPagamento({
         salvarPagamentoDaVenda(venda.id, p.paraEnviar, confirmar)
       );
       if (r.ok) {
-        // VD3-2: o termo sai junto, como no Finalizar (só sem termo assinado;
-        // o banco recusa o 2º termo vivo da mesma venda).
-        if (!venda.contractSigned) {
-          const t = await enviarTermo(venda.id);
-          if (t.ok || /já foi enviado/.test(t.error ?? "")) toast.success("Pagamento definido e termo enviado.");
-          else toast.warning(`Pagamento definido, mas o termo não saiu: ${t.error ?? "erro"}`);
-        } else toast.success("Pagamento definido.");
+        // AP251: o termo sai no servidor, junto com o pagamento. Mudou a forma
+        // com um termo já enviado? O antigo foi cancelado e este é o que vale.
+        if (r.termoErro) toast.warning(`Pagamento definido, mas o termo não saiu: ${r.termoErro}`);
+        else toast.success(r.termoNovo ? "Pagamento definido e termo novo enviado." : "Pagamento definido.");
         await depois();
       } else toast.error(r.error ?? "Não foi possível salvar o pagamento.");
     });
@@ -1412,7 +1411,10 @@ function DefinirPagamento({
         <BlocoPagamento bases={bases} p={p} />
       </Secao>
       <Total p={p} bases={bases} />
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-start justify-end gap-2">
+        <div className="mr-auto">
+          <CancelarVenda saleId={venda.id} clientId={venda.clientId} concluida={false} aoCancelar={depois} />
+        </div>
         {podeVoltar && (
           <Button variant="outline" onClick={voltar} disabled={isPending}>
             Voltar
@@ -1498,7 +1500,6 @@ function Fechamento({
   const balcao = !zero && recebidoNoBalcao(meioDaVez);
   const permuta = meioDaVez === "permuta";
   const [permutaTexto, setPermutaTexto] = useState("");
-  const [comAcordo, setComAcordo] = useState(false);
   // D5: desmarcar o termo pede o motivo.
   const [desmarcando, setDesmarcando] = useState(false);
   const [motivo, setMotivo] = useState("");
@@ -1523,21 +1524,6 @@ function Fechamento({
         await depois();
       } else toast.error(r.error ?? "Algo deu errado.");
     });
-
-  function cancelar(motivoDoCancelamento: string) {
-    startTransition(async () => {
-      const r = await comConfirmacaoDeBoletos((confirmar) =>
-        cancelDirectSale(venda.id, motivoDoCancelamento, confirmar)
-      );
-      if (r.ok) {
-        toast.success("Venda cancelada.");
-        await depois();
-      } else {
-        if ("acordo" in r && r.acordo) setComAcordo(true);
-        toast.error(r.error ?? "Algo deu errado.");
-      }
-    });
-  }
 
   const valorDaVez = proxima?.amountCents ?? venda.finalCents;
 
@@ -1708,8 +1694,13 @@ function Fechamento({
         </Caixa>
       </div>
 
-      {/* 0451: o cancelamento fica à vista (era um link dentro de "Mais") e pede o motivo. */}
-      <CancelarVendaComMotivo isPending={isPending} onConfirm={cancelar} />
+      <CancelarVenda
+        key={`${venda.contractSigned}|${venda.paymentConfirmed}`}
+        saleId={venda.id}
+        clientId={venda.clientId}
+        concluida={false}
+        aoCancelar={depois}
+      />
 
       <details className="text-xs">
         <summary className="cursor-pointer text-muted-foreground">⋯ Mais</summary>
@@ -1766,9 +1757,6 @@ function Fechamento({
                 Desmarcar
               </Button>
             </div>
-          )}
-          {comAcordo && venda.clientId && (
-            <AcordosDaVenda clientId={venda.clientId} directSaleId={venda.id} />
           )}
           {/* 4020: com algo pago, o cancelamento é o distrato. */}
           {venda.clientId && <DistratoDaVenda clientId={venda.clientId} directSaleId={venda.id} />}

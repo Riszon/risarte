@@ -420,17 +420,15 @@ Syncthing se comportarem de forma estranha.**
 *(atualizado ao fim de cada sessão — o estado do PRODUTO fica na §7 e em
 `ESTADO_DO_PROJETO.md`)*
 
-**21/12/2026 (Empresarial: o vínculo do dependente segue o CPF) — sessão na nuvem (core 0.532.0, migração 0451; Empresarial 0.117.0, migração 1054; branch `claude/wonderful-edison-mlpzrw`)**
+**21/12/2026 (Empresarial: o vínculo do dependente segue o CPF) — sessão na nuvem (core 0.532.1; Empresarial 0.117.0, migração 1054; branch `claude/wonderful-edison-mlpzrw`)**
 
-- 🟡 **Venda direta: cancelar à vista e com motivo** (pedido do dono; core
-  0.532.0, migração **0451**; bloco 0.532.0 no ESTADO). ⚠️ **As telas cancelam
-  só pela porta `cancel_direct_sale_with_reason`**; `cancel_direct_sale` (da
-  faixa do Asaas, 4020) não foi recriada. ⚠️ Ordem: a 0451 antes do código no
-  ar. Ensaio 8/8, desfeito; ✅ 0451 no TREINO e na PRODUÇÃO (o dono,
-  21/12/2026, 1·false·true; não conferido de fora). ⚠️ **DUAS 0451, as duas
-  aplicadas na produção** (esta e a `0451_tempo_de_cadeira…`, de outra sessão):
-  nenhuma renomeada; próxima livre do core: **0452**. ⏳ Falta: o PR #36 no
-  `main` e o teste na tela. Não visto na tela.
+- ⚠️ **Cancelar a venda direta com motivo: valeu a entrega da venda direta v4**
+  (0.532.0, 4041, outra sessão). A minha 0451 (`cancel_direct_sale_with_reason`)
+  está aplicada nos dois bancos (produção pelo dono, 21/12/2026, 1·false·true;
+  não conferido de fora), mas **nenhuma tela a usa**: o código dela saiu na
+  junção (bloco 0451 no ESTADO). ⚠️ **DUAS 0451, as duas aplicadas na
+  produção** (esta e a `0451_tempo_de_cadeira…`): nenhuma renomeada; próxima
+  livre do core: **0452**.
 - ✅ **PRE-00092 apagado na produção** (pedido do dono; ele rodou o
   `apagar-PRE-00092.sql`, fora do repositório, com travas, provado no treino;
   resultado 0 em 22/12/2026; não conferido de fora).
@@ -446,6 +444,20 @@ Syncthing se comportarem de forma estranha.**
   falta testar na tela e responder o OC-00042.
 
 **15–20/12/2026 (módulo Documentos, DOC0 a DOC6b1) — sessão na nuvem (core 0.529.0; Documentos 0.9.0, migrações 5000 a 5010; branch `claude/beautiful-thompson-7gp8zd`)**
+**23/12/2026 (venda direta v4, entrega 1) — sessão na nuvem (core 0.532.0, Asaas 0.38.0, migração 4041; branch `claude/gracious-franklin-v3ywub`)**
+
+- 🟡 **Cancelar em qualquer ponto, maquininha e termo novo, no branch** (bloco
+  0.532.0 no ESTADO; plano `docs/comercial/VENDA-DIRETA-V4-PLANO.md`, D1 a D4
+  aprovadas em 23/12/2026). ⚠️ **Ao recriar `cancel_direct_sale`,
+  `direct_sale_cancel`, `_direct_sale_cancel_mode` ou
+  `enforce_sale_closed_before_receipt`, partir da 4041.** ⚠️ Pagamento de venda
+  direta nova se salva por `salvarPagamentoDaVenda` (troca o termo vivo).
+  ⚠️ **A 4041 está tomada: a próxima do Asaas é a 4042**, e ela mantém a linha
+  47 na lista `gateway_asaas_migrations`. Ensaio 27/27, desfeito; ✅ 4041 no
+  TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não
+  conferido de fora). Publicação autorizada pelo dono. Não visto na tela. Entrega 2 (dividir o
+  pagamento) espera o OK do dono.
+
 **21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; PR #33 no `main`)**
 
 - ✅ **AP244 e AP215 no `main` e fechados; AP236 em parte** (bloco 0.531.0 no

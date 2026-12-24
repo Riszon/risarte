@@ -20,13 +20,17 @@ import { directSaleViolations } from "@/lib/direct-sale";
 import { criarCobrancasAutomaticas } from "@/lib/asaas/cobrancas-automaticas";
 import { effectiveRuleWithPpr } from "@/lib/ppr/rules";
 import { loadPprConditionsForClients } from "@/lib/ppr/benefits";
-import { motivoDoCancelamentoVale } from "@/lib/venda-direta-cancelamento";
 import {
   ehVendaNova,
   erroDoMeioDaVendaNova,
   meioParaARegra,
   mensagemDoErroDeMeio,
 } from "@/lib/venda-direta-meios";
+import {
+  erroDoCancelamento,
+  porqueDoDistrato,
+  type SituacaoDoCancelamento,
+} from "@/lib/venda-direta-cancelamento";
 
 export type DirectSaleResult = { ok: boolean; error?: string; closed?: boolean };
 
@@ -354,10 +358,30 @@ export async function closeDirectSaleStep(
   return { ok: true, closed: Boolean((data as { closed?: boolean } | null)?.closed) };
 }
 
-/** Cancela a venda direta (recepção/gerente/admin). */
+/** 4041: em qual caso de cancelamento a venda está (quem diz é o banco). */
+export async function situacaoDoCancelamento(
+  saleId: string
+): Promise<{ ok: true; situacao: SituacaoDoCancelamento } | { ok: false }> {
+  await getSessionContext();
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("direct_sale_cancel_check", { p_sale_id: saleId });
+  if (error || !data) {
+    if (error && !portaAusente(error.message)) console.error("direct_sale_cancel_check failed:", error.message);
+    return { ok: false };
+  }
+  const d = data as SituacaoDoCancelamento;
+  return { ok: true, situacao: { ...d, pago: Number(d.pago ?? 0), feitos: Number(d.feitos ?? 0) } };
+}
+
+const portaAusente = (m: string) => /does not exist|schema cache|Could not find/i.test(m);
+
+/**
+ * Cancela a venda direta, com o motivo (4041, decisão D1): sem dinheiro, quem
+ * fecha; recebida hoje na clínica, o Gerente desfaz e estorna; o resto é o
+ * distrato. A regra é do banco (`direct_sale_cancel`).
+ */
 export async function cancelDirectSale(
   saleId: string,
-  /** 0451: o motivo é obrigatório e fica gravado na venda. */
   motivo: string,
   /** 4017a: a pessoa confirmou que o cancelamento cancela os boletos vivos (venda e acordo). */
   confirmarCancelamento = false
@@ -367,19 +391,25 @@ export async function cancelDirectSale(
   if (!info) return { ok: false, error: "Venda não encontrada." };
   if (
     !session.isAdminMaster &&
-    !hasRoleInClinic(session, info.clinicId, ["receptionist", "unit_manager"])
+    !hasRoleInClinic(session, info.clinicId, [...CLOSE_ROLES])
   ) {
     return { ok: false, error: "Você não pode cancelar esta venda direta." };
   }
-  if (!motivoDoCancelamentoVale(motivo)) {
-    return { ok: false, error: "Informe o motivo do cancelamento." };
+  const motivoLimpo = (motivo ?? "").trim();
+  if (motivoLimpo.length < 5) {
+    return { ok: false, error: "Escreva o motivo do cancelamento (pelo menos 5 letras)." };
   }
-  const motivoLimpo = motivo.trim();
   const supabase = await createClient();
-  // J4a: uma função só no banco cancela a venda E os procedimentos dela. Antes
-  // a tela cancelava a venda e as sessões ficavam "Concluído" no prontuário
-  // (bug relatado pelo dono). A função também devolve o benefício do programa
-  // e cancela as cobranças em aberto.
+  // Confere ANTES de qualquer chamada ao Asaas: venda que o banco vai recusar
+  // não pode perder os boletos no caminho.
+  const antes = await situacaoDoCancelamento(saleId);
+  if (antes.ok) {
+    if (antes.situacao.modo === "distrato")
+      return { ok: false, error: porqueDoDistrato(antes.situacao.porque), distrato: true };
+    if (!antes.situacao.pode)
+      return { ok: false, error: erroDoCancelamento(antes.situacao.modo === "desfazer" ? "MANAGER_REQUIRED" : "NOT_ALLOWED")!.texto };
+  }
+
   // 4017a: com a exceção autorizada, as parcelas do acordo em aberto também
   // caem; os boletos vivos (da venda e do acordo) são cancelados no Asaas antes,
   // pelo caminho da 4015, com a confirmação da tela.
@@ -395,59 +425,60 @@ export async function cancelDirectSale(
     ? await prepararParcelasDoAcordo({ negotiationId: null, directSaleId: saleId, actorId: session.userId })
     : { ok: true as const, installmentIds: [] as string[] };
   if (!doAcordo.ok) return { ok: false, error: doAcordo.error };
+
+  // O link do cartão parcelado ainda não pago é cancelado junto (antes, a
+  // pessoa tinha de achar o parcelamento e cancelá-lo sozinha).
+  const idsAbertas = (abertas ?? []).map((x) => x.id as string);
+  const { data: doCartao } = idsAbertas.length
+    ? await supabase
+        .from("charges")
+        .select("installment_block")
+        .in("payment_installment_id", idsAbertas)
+        .not("installment_block", "is", null)
+        .in("status", ["emitindo", "emitida", "vencida", "erro_emissao"])
+    : { data: [] as { installment_block: string | null }[] };
+  const blocos = [...new Set((doCartao ?? []).map((c) => c.installment_block as string))];
+  if (blocos.length > 0) {
+    if (!confirmarCancelamento)
+      return {
+        ok: false,
+        precisaConfirmar: blocos.length,
+        error: "O link do cartão parcelado desta venda ainda está valendo no Asaas. Cancelar a venda cancela o link também. Confirmar?",
+      };
+    const { cancelarParcelamento } = await import("../parcelado-actions");
+    for (const blockId of blocos) {
+      const r = await cancelarParcelamento({ blockId, reason: `Venda direta cancelada: ${motivoLimpo}` });
+      if (!r.ok) return { ok: false, error: `O link do cartão parcelado não foi cancelado: ${r.error} A venda continua como estava.` };
+    }
+  }
+
   const op = await comBoletosCancelados<unknown>({
     operacao: "cancelamento da venda direta",
     motivo: "cancelamento da venda direta",
-    installmentIds: [...(abertas ?? []).map((x) => x.id as string), ...doAcordo.installmentIds],
+    installmentIds: [...idsAbertas, ...doAcordo.installmentIds],
     actorId: session.userId,
     confirmar: confirmarCancelamento,
     venda: { directSaleId: saleId },
     tentar: async () => {
-      // 0451: a porta confere o motivo, chama `cancel_direct_sale` (as travas
-      // de sempre) e grava o motivo, na mesma transação.
-      const r = await supabase.rpc("cancel_direct_sale_with_reason", {
-        p_sale_id: saleId,
-        p_reason: motivoLimpo,
-      });
+      const r = await supabase.rpc("direct_sale_cancel", { p_sale_id: saleId, p_reason: motivoLimpo });
+      // Banco sem a 4041: a porta de antes (só venda aberta, sem o motivo).
+      if (r.error && portaAusente(r.error.message)) {
+        const velho = await supabase.rpc("cancel_direct_sale", { p_sale_id: saleId });
+        return { error: velho.error };
+      }
       return { error: r.error };
     },
   });
   if (!op.ok && op.precisaConfirmar) return { ok: false, error: op.error, precisaConfirmar: op.precisaConfirmar };
-  const error = op.ok ? null : { message: op.error };
-  if (error) {
-    const m = error.message;
+  if (!op.ok) {
+    const m = op.error;
     const acordo = mensagemDoAcordoEmAberto(m);
     if (acordo) return { ok: false, error: acordo, acordo: true };
-    // 4020 (4a): com algo pago, o cancelamento é o distrato, com o acerto.
-    if (m.includes("DISTRATO_REQUIRED")) {
-      return {
-        ok: false,
-        error:
-          "O cliente já pagou parte desta venda. O cancelamento é pelo distrato, com o acerto do que foi feito e do que foi pago (sem multa). Use \"Abrir distrato\" (Gerente ou Admin Master).",
-        distrato: true,
-      };
-    }
-    if (m.includes("ALREADY_CLOSED")) {
-      return {
-        ok: false,
-        error: "Venda já concluída: o cancelamento é pelo distrato, com o acerto do que foi feito e do que foi pago (Gerente ou Admin Master).",
-        distrato: true,
-      };
-    }
-    if (m.includes("NOT_ALLOWED")) {
-      return { ok: false, error: "Você não pode cancelar esta venda direta." };
-    }
-    if (m.includes("REASON_REQUIRED")) {
-      return { ok: false, error: "Informe o motivo do cancelamento." };
-    }
-    // Janela até a 0451 rodar neste banco: a porta ainda não existe.
-    if (m.includes("cancel_direct_sale_with_reason") || m.includes("PGRST202")) {
-      return {
-        ok: false,
-        error: "O cancelamento com motivo ainda não está disponível neste ambiente (falta uma atualização do banco). Avise o administrador.",
-      };
-    }
-    console.error("cancel_direct_sale failed:", m);
+    const conhecido = erroDoCancelamento(m);
+    if (conhecido) return { ok: false, error: conhecido.texto, distrato: conhecido.distrato };
+    // As recusas do Asaas já vêm em português; o resto é código do banco.
+    if (op.codigo !== "banco") return { ok: false, error: m };
+    console.error("direct_sale_cancel failed:", m);
     return { ok: false, error: "Não foi possível cancelar a venda." };
   }
   await logAudit({
@@ -460,6 +491,7 @@ export async function cancelDirectSale(
   const { cancelarTermoDaVenda } = await import("@/lib/venda-direta-termo");
   await cancelarTermoDaVenda(saleId);
   revalidatePath("/comercial/venda-direta");
+  revalidatePath("/financeiro");
   revalidatePath(`/prontuarios/${info.clientId ?? ""}`);
   return { ok: true };
 }

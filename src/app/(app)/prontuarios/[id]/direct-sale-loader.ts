@@ -398,7 +398,6 @@ export async function loadClientDirectSales(
   // 4011 segue como era.
   const saleIds = (saleRows ?? []).map((s) => s.id as string);
   const methodRuleBySale = new Map<string, string | null>();
-  const cancelReasonBySale = new Map<string, string | null>();
   const scheduleBySale = new Map<string, ScheduleEntry[]>();
   const nextDueBySale = new Map<string, NonNullable<DirectSaleRow["nextDue"]>>();
   let cardMachine = true;
@@ -410,15 +409,6 @@ export async function loadClientDirectSales(
     if (!semRegra)
       for (const r of (regras ?? []) as { id: string; method_rule: string | null }[])
         methodRuleBySale.set(r.id, r.method_rule);
-    // 0451: o motivo do cancelamento, lido à parte (banco sem a 0451 segue como era).
-    const { data: motivos, error: semMotivo } = await supabase
-      .from("direct_sales")
-      .select("id, cancel_reason")
-      .in("id", saleIds)
-      .not("cancel_reason", "is", null);
-    if (!semMotivo)
-      for (const r of (motivos ?? []) as { id: string; cancel_reason: string | null }[])
-        cancelReasonBySale.set(r.id, r.cancel_reason);
     cardMachine = await maquininhaLigada(supabase);
     const { data: instRows } = await supabase
       .from("payment_installments")
@@ -553,7 +543,6 @@ export async function loadClientDirectSales(
     isManager,
     isProgramMember,
     methodRule: methodRuleBySale.get(s.id as string) ?? null,
-    cancelReason: cancelReasonBySale.get(s.id as string) ?? null,
     cardMachine,
     schedule: scheduleBySale.get(s.id as string) ?? [],
     nextDue: nextDueBySale.get(s.id as string) ?? null,

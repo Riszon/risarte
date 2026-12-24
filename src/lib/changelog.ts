@@ -62,22 +62,7 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
-    versao: "0.532.0",
-    data: "2026-12-24",
-    migracao: "0451",
-    titulo: "Venda direta: cancelar fica à vista e pede o motivo",
-    mudancas: [
-      {
-        tipo: "melhoria",
-        texto:
-          "No caixa da venda direta e na lista do Comercial, o botão Cancelar venda saiu de dentro de \"Mais\" e ficou à vista. Ao clicar, o sistema pergunta o motivo, que é obrigatório e fica gravado na venda (aparece na venda cancelada). Quem pode cancelar não mudou: Recepção, Gerente e Admin Master. Venda com algo já pago continua sendo desfeita pelo distrato.",
-        papeis: ["receptionist", "unit_manager"],
-        manual: "6.1a. Venda direta: o caixa da recepção",
-      },
-    ],
-  },
-  {
-    versao: "0.531.1",
+    versao: "0.532.1",
     data: "2026-12-24",
     // Sem migração do CORE: a desta entrega é do Empresarial (1054, EMPRESARIAL_MIGRATION). Empresarial 0.117.0.
     migracao: null,
@@ -89,6 +74,42 @@ export const CHANGELOG: Versao[] = [
           "No Empresarial, corrigir o CPF de um dependente já vinculado não mudava o prontuário ligado ao programa: o selo e o desconto ficavam no cadastro criado com o CPF errado. Agora, ao salvar o CPF certo, o vínculo passa para o prontuário que já tem esse CPF e a tela avisa para onde foi. Se ninguém tem o CPF novo, o CPF do prontuário ligado é corrigido junto. O prontuário criado por engano não é apagado: fica sem vínculo com o programa.",
         papeis: [],
         manual: "Manual do Empresarial, 9. Titulares e dependentes",
+      },
+    ],
+  },
+  {
+    versao: "0.532.0",
+    data: "2026-12-23",
+    migracao: null,
+    titulo: "Venda direta: cancelar em qualquer ponto, maquininha e termo sempre certo",
+    mudancas: [
+      {
+        tipo: "melhoria",
+        texto:
+          "O botão Cancelar venda agora fica à vista em todas as etapas da venda direta (antes ficava escondido em Mais, e faltava na hora de definir o pagamento). Ele pede o motivo e avisa o que vai acontecer.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "Venda concluída por engano: se foi recebida hoje na clínica (dinheiro, permuta ou maquininha) e nenhum procedimento foi feito, o Gerente clica em Desfazer a venda, e o sistema estorna o recebimento e cancela tudo junto. Pago pelo Asaas, em outro dia ou com procedimento feito, continua pelo distrato.",
+        papeis: ["unit_manager", "receptionist", "finance_franchisor"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Recebi na maquininha voltou a funcionar na venda direta: antes o sistema recusava a baixa, dizendo que a venda não estava fechada.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "Trocou a forma de pagamento com o termo já enviado e ainda não assinado? O termo antigo é cancelado e um novo sai sozinho, com a forma certa. Antes o cliente assinava o termo com a forma antiga.",
+        papeis: ["receptionist", "unit_manager"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
       },
     ],
   },
