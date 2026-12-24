@@ -62,6 +62,22 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.532.1",
+    data: "2026-12-24",
+    // Sem migração do CORE: a desta entrega é do Empresarial (1054, EMPRESARIAL_MIGRATION). Empresarial 0.117.0.
+    migracao: null,
+    titulo: "Empresarial: corrigir o CPF do dependente leva o vínculo junto",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "No Empresarial, corrigir o CPF de um dependente já vinculado não mudava o prontuário ligado ao programa: o selo e o desconto ficavam no cadastro criado com o CPF errado. Agora, ao salvar o CPF certo, o vínculo passa para o prontuário que já tem esse CPF e a tela avisa para onde foi. Se ninguém tem o CPF novo, o CPF do prontuário ligado é corrigido junto. O prontuário criado por engano não é apagado: fica sem vínculo com o programa.",
+        papeis: [],
+        manual: "Manual do Empresarial, 9. Titulares e dependentes",
+      },
+    ],
+  },
+  {
     versao: "0.532.0",
     data: "2026-12-23",
     migracao: null,

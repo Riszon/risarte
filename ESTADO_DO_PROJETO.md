@@ -37,6 +37,47 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0451 — VENDA DIRETA: CANCELAR COM MOTIVO (21/12/2026; SUBSTITUÍDA pela venda direta v4, 0.532.0 / 4041)
+>
+> Pedido do dono (21/12/2026): cancelar a venda direta à vista e com motivo.
+> Esta sessão fez a 0451 (`direct_sales.cancel_reason` + porta
+> `cancel_direct_sale_with_reason`) e as telas; antes de ir ao `main`, a
+> sessão da venda direta v4 entregou o mesmo pedido, mais completo
+> (`direct_sale_cancel`, 4041, 0.532.0). Na junção ficaram as telas da v4; o
+> código desta sessão (botão, régua e teste) saiu.
+> - ⚠️ **A 0451 está aplicada nos dois bancos** (produção pelo dono em
+>   21/12/2026, 1·false·true; não conferido de fora) e o arquivo fica no
+>   repositório. A porta `cancel_direct_sale_with_reason` existe no banco e
+>   **nenhuma tela a usa**: não construir em cima dela; o cancelamento é
+>   `direct_sale_cancel` (4041).
+> - ⚠️ **DUAS 0451, as duas aplicadas na produção:** esta e a
+>   `0451_tempo_de_cadeira…` (outra sessão, 0.530.1). Nenhuma renomeada.
+>   Próxima livre do core: **0452**.
+
+> ## 💼 EMPRESARIAL 0.117.0 / 1054 — O VÍNCULO DO DEPENDENTE SEGUE O CPF (21/12/2026; core 0.532.1, sem migração do core; AP248)
+>
+> Relato do dono (produção): dependente incluída com o CPF errado ficou
+> ligada ao prontuário criado por engano; corrigir o CPF no Empresarial não
+> mudava o vínculo, e o prontuário certo ficou sem selo e sem desconto.
+> - **1054:** gatilho `dependents_follow_cpf` + `_dependent_follow_cpf`
+>   (interna). Outro prontuário com o CPF novo → o vínculo passa para ele
+>   (histórico encerrado/aberto, selo refeito pelo `dependents_badge`);
+>   ninguém com o CPF e o prontuário ligado com o mesmo CPF antigo → corrige
+>   o CPF do prontuário; senão nada. Nunca apaga prontuário. A migração
+>   acerta quem já está preso (o caso do relato).
+> - ⚠️ **Ao recriar `link_dependent` ou mexer no CPF do dependente, partir da
+>   1054.** O CPF do titular não é editável (`updateEmployee`).
+> - Tela: `updateDependent` devolve `aviso` (`avisoDoVinculo`), mostrado na
+>   aba Titulares.
+> - Ensaio no treino 16/16 (`scripts/empresarial-ensaio-1054.sql`, desfeito;
+>   sem o gatilho, 9 reprovam); acerto dos presos provado à parte; ✅ 1054 no
+>   TREINO (1·true·true·0). ✅ 1054 na PRODUÇÃO (o dono, 21/12/2026,
+>   1·true·true·0; não conferido de fora: gatilho não aparece pela API). Régua
+>   `dependente-segue-o-cpf.test.ts`. Manual do Empresarial 9; EV-442.
+>   **Não visto na tela.**
+> - ✅ O prontuário criado por engano (PRE-00092) foi apagado na produção a
+>   pedido do dono (ele rodou o comando em 22/12/2026, resultado 0; não
+>   conferido de fora). Pendente: a VD-00018 (cancelar e lançar de novo).
 > ## 🧭 0.532.0 — VENDA DIRETA V4, ENTREGA 1: CANCELAR, MAQUININHA E TERMO (23/12/2026; migração 4041, nos dois bancos; AP250, AP251, AP252)
 >
 > Pedido do dono; plano e D1 a D4 aprovadas em

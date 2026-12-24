@@ -25,8 +25,9 @@ import {
 } from "@/lib/empresarial/access";
 import { LEFT_REASONS, RELATIONSHIPS } from "@/lib/empresarial/constants";
 import { conferirPagador } from "@/lib/empresarial/pagador-dos-dependentes";
+import { avisoDoVinculo, type VinculoDoDependente } from "@/lib/empresarial/vinculo-do-dependente";
 
-export type ActionResult = { ok: boolean; error?: string };
+export type ActionResult = { ok: boolean; error?: string; aviso?: string };
 
 /**
  * Pode mexer nos titulares: gestor do programa, Consultor RisLife (só nas
@@ -422,6 +423,9 @@ export async function updateDependent(
   if (cpf.length !== 11) return { ok: false, error: "Informe o CPF completo." };
 
   const db = await empresarialDb();
+  // 1054 (AP248): ao mudar o CPF, o BANCO faz o vínculo seguir o CPF. A tela
+  // só compara o antes e o depois para avisar quem salvou.
+  const antes = await lerVinculoDoDependente(db, dependentId);
   const { error } = await db
     .from("dependents")
     .update({
@@ -445,8 +449,39 @@ export async function updateDependent(
     entityType: "empresarial_dependent",
     entityId: dependentId,
   });
+  const depois = await lerVinculoDoDependente(db, dependentId);
+  const aviso = antes && depois ? avisoDoVinculo(antes, depois) : null;
   revalidatePath(`/empresarial/${companyId}`);
-  return { ok: true };
+  if (aviso) revalidatePath("/prontuarios");
+  return aviso ? { ok: true, aviso } : { ok: true };
+}
+
+/**
+ * O prontuário ligado ao dependente (código e CPF), para o aviso da 1054.
+ * Falhou a leitura → nulo: o aviso não aparece, e o salvar não é afetado.
+ */
+async function lerVinculoDoDependente(
+  db: Awaited<ReturnType<typeof empresarialDb>>,
+  dependentId: string
+): Promise<VinculoDoDependente | null> {
+  const { data, error } = await db
+    .from("dependents")
+    .select("client_id")
+    .eq("id", dependentId)
+    .maybeSingle<{ client_id: string | null }>();
+  if (error || !data) return null;
+  if (!data.client_id) return { clientId: null, clientCode: null, clientCpfDigits: null };
+  const supabase = await createClient();
+  const { data: cliente } = await supabase
+    .from("clients")
+    .select("code, cpf")
+    .eq("id", data.client_id)
+    .maybeSingle<{ code: string | null; cpf: string | null }>();
+  return {
+    clientId: data.client_id,
+    clientCode: cliente?.code ?? null,
+    clientCpfDigits: cliente?.cpf ? cliente.cpf.replace(/\D/g, "") : null,
+  };
 }
 
 /** Ativa/inativa o dependente (o plano do titular recalcula sozinho). */

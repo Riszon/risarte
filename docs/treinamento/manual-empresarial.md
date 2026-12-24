@@ -1572,6 +1572,25 @@ Empresarial** no topo.
 > **Enquanto não for completado, a pessoa está no programa mas não tem
 > prontuário** — e sem prontuário não há agenda nem orçamento com benefício.
 
+**CPF do dependente digitado errado** *(desde a Empresarial 0.117.0)* — use
+**Editar** na linha do dependente e salve o CPF certo. O vínculo com o
+programa acompanha o CPF:
+
+| Situação | O que o sistema faz ao salvar |
+|---|---|
+| Já existe outro prontuário com o CPF certo | o vínculo passa para ele (selo e benefícios); a tela avisa o código do prontuário |
+| Ninguém tem o CPF certo, e o prontuário ligado nasceu com o mesmo CPF errado | o CPF desse prontuário é corrigido junto; o vínculo continua nele |
+| Dependente ainda sem **★ vinculado** | só o CPF muda |
+
+> **O prontuário criado com o CPF errado não é apagado.** Ele fica sem
+> vínculo com o programa. Se não é de ninguém, avise o Admin Master.
+
+> **Venda lançada antes da correção** não ganha o desconto sozinha: cancele a
+> venda em aberto e lance de novo depois que o prontuário certo mostrar o
+> cartão do Empresarial.
+
+O CPF do **titular** não muda pela tela.
+
 ---
 
 ## 10. Boas-vindas: a fila de ligação

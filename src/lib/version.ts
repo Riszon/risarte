@@ -6,12 +6,12 @@
 // CLAUDE.md). Cada agente edita SÓ as suas duas linhas — nunca as do outro.
 
 // Core (MVP / riSZon) — faixa de migração 0106+ (0–999).
-export const APP_VERSION = "0.532.0";
+export const APP_VERSION = "0.532.1";
 export const LATEST_MIGRATION = "0451";
 
 // Risarte Empresarial (B2B) — faixa de migração 1000+.
-export const EMPRESARIAL_VERSION = "0.116.1";
-export const EMPRESARIAL_MIGRATION = "1053";
+export const EMPRESARIAL_VERSION = "0.117.0";
+export const EMPRESARIAL_MIGRATION = "1054";
 
 // Indica +Risos (programa de indicação) — faixa de migração 2000+.
 export const INDICA_VERSION = "0.9.1";
