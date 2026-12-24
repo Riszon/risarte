@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.532.0 — VENDA DIRETA V4, ENTREGA 1: CANCELAR, MAQUININHA E TERMO (23/12/2026; migração 4041, só no TREINO; AP250, AP251, AP252)
+> ## 🧭 0.532.0 — VENDA DIRETA V4, ENTREGA 1: CANCELAR, MAQUININHA E TERMO (23/12/2026; migração 4041, nos dois bancos; AP250, AP251, AP252)
 >
 > Pedido do dono; plano e D1 a D4 aprovadas em
 > `docs/comercial/VENDA-DIRETA-V4-PLANO.md`. EV-441.
@@ -53,7 +53,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 > - O link do cartão parcelado não pago é cancelado junto com a venda.
 > - Funciona com o código antes ou depois da migração (cai na porta antiga).
 > - Ensaio 27/27 no treino, desfeito (`docs/comercial/ensaio-4041.sql`).
->   **Não visto na tela.** ⏳ 4041 na produção: o dono roda.
+>   **Não visto na tela.** ✅ 4041 na produção (o dono, 24/12/2026, resultado esperado; não conferido de fora).
 > - Achado: a SDR não fecha (nem cancela) venda direta de unidade nenhuma (a
 >   função dela só existe na Franqueadora); no backlog, com o dono.
 

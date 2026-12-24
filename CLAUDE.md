@@ -430,7 +430,8 @@ Syncthing se comportarem de forma estranha.**
   direta nova se salva por `salvarPagamentoDaVenda` (troca o termo vivo).
   ⚠️ **A 4041 está tomada: a próxima do Asaas é a 4042**, e ela mantém a linha
   47 na lista `gateway_asaas_migrations`. Ensaio 27/27, desfeito; ✅ 4041 no
-  TREINO; ⏳ na produção, o dono roda. Não visto na tela. Entrega 2 (dividir o
+  TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não
+  conferido de fora). Publicação autorizada pelo dono. Não visto na tela. Entrega 2 (dividir o
   pagamento) espera o OK do dono.
 
 **21–22/12/2026 (correções do Comercial) — sessão na nuvem (core 0.531.0, sem migração; branch `claude/vigilant-allen-0zlllx`)**
