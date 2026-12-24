@@ -3595,6 +3595,9 @@ abre onde parou.
 
 - **Recepção, Gerente e SDR** lançam e fecham — e enviam o termo da venda
   direta, sem precisar da permissão geral de "Enviar para assinatura".
+- A **SDR** faz isso nas unidades que ela atende *(desde a versão 0.533.0)*,
+  pela ficha do cliente, e só com os procedimentos liberados para a SDR. Gerar a
+  cobrança à mão e receber na clínica continuam com a Recepção e o Gerente.
 - **Coordenador Clínico** só lança os procedimentos: o botão dele é **Enviar
   para a recepção**, e a venda vai para a fila **Para receber**.
 - **Atendimento já concluído ou de outro dia:** a venda entra como
@@ -3618,14 +3621,30 @@ de o cliente já ter pago:
 - **Procedimento já feito** numa venda que ainda não concluiu passa a
   **cancelado** no prontuário; numa venda concluída, continua como feito.
 
-**Trocar a forma de pagamento** (em "⋯ Mais", ou em Comercial → Venda direta)
-com o termo já enviado e ainda não assinado *(desde a versão 0.532.0)*: o termo
+**Trocar a forma de pagamento** *(botão à vista desde a versão 0.533.0)*: o
+cliente ia pagar no cartão e resolveu pagar em dinheiro, Pix ou na maquininha?
+Clique no botão, escolha a forma nova e salve. Vale com o termo assinado ou não,
+enquanto nada foi recebido. Se já existe um link ou boleto valendo, a tela avisa
+que ele será cancelado e pede a confirmação.
+
+**Cartão parcelado:** depois do termo assinado, a caixa **Pagamento** mostra o
+link único do parcelamento, com **Copiar link** e **WhatsApp**. Se o link ainda
+não existe, clique em **Gerar parcelamento no Asaas**.
+
+**Se a caixa Pagamento mostrar um aviso amarelo** *(desde a versão 0.533.0)*:
+
+| O aviso | O que fazer |
+|---|---|
+| Não foi possível ler a cobrança | **Tentar de novo**. Se continuar, avise o Admin |
+| Faltam as parcelas, ou elas não são da forma escolhida | **Definir o pagamento de novo** e escolher como o cliente paga |
+
+Com o termo já enviado e ainda não assinado *(desde a versão 0.532.0)*: o termo
 antigo é cancelado e **um novo sai sozinho**, com a forma certa. Avise o cliente
 para usar o link novo. Se nada mudou, o termo que ele já tem continua valendo.
 Se o cliente acabou de assinar, a troca é recusada: espere a caixa Termo ficar
 verde e reabra a venda.
 
-**Em "⋯ Mais"**: trocar a forma de pagamento, abrir o distrato; **desmarcar o
+**Em "⋯ Mais"**: abrir o distrato; **desmarcar o
 termo** é só do Gerente e pede o **motivo**, que fica na Auditoria *(desde a
 versão 0.478.0; conferido também pelo banco desde a 0.500.0)*.
 

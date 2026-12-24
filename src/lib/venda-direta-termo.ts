@@ -98,7 +98,7 @@ export async function enviarTermoDaVendaDireta(
     admin.from("client_guardians").select("full_name, cpf, relationship, phone, email").eq("client_id", v.client_id).order("created_at"),
     admin.from("clinics").select("id, name, cnpj, phone, address, address_number, complement, neighborhood, city, state, zip_code").eq("id", v.clinic_id).maybeSingle(),
     admin.from("direct_sale_items").select("description, quantity, final_cents").eq("sale_id", saleId),
-    admin.from("payment_installments").select("seq, due_date, amount_cents, payment_method").eq("direct_sale_id", saleId).order("seq"),
+    admin.from("payment_installments").select("seq, due_date, amount_cents, payment_method").eq("direct_sale_id", saleId).neq("status", "cancelada").order("seq"),
     loadSignatureSettings(admin),
     lerRazaoSocial(admin, v.clinic_id as string),
   ]);

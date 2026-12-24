@@ -37,6 +37,31 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
+> ## 🧭 0.533.0 — VENDA DIRETA: A CAIXA PAGAMENTO NÃO FICA MAIS MUDA (24/12/2026; migração 4042, nos dois bancos; AP254, AP253)
+>
+> Relato do dono na produção (VD-00030: termo assinado, cartão parcelado 2x, sem
+> link, Pix nem dinheiro) e a decisão dele no AP253. EV-443.
+> - **Defeito provado no treino:** `save_payment_schedule` apagava as parcelas,
+>   e a parcela que já teve cobrança (mesmo cancelada) não pode ser apagada. A
+>   troca era recusada DEPOIS de a forma nova ter sido gravada na venda.
+> - ⚠️ **Trocar o pagamento deixa parcelas `cancelada` na venda (4042)**: leitor
+>   novo de `payment_installments` por venda filtra `status <> 'cancelada'`. Ao
+>   recriar `save_payment_schedule`, `apply_sale_benefit_risk`,
+>   `_sale_charges_can` ou `direct_sale_can_close`, partir da 4042.
+> - ⚠️ **Função da SDR numa unidade = `funcoesNaVendaDireta`**
+>   (`src/lib/venda-direta-acesso.ts`; banco: `_sdr_reaches_clinic`): a função
+>   dela mora na Franqueadora e `hasRoleInClinic` nunca a vê.
+> - ⚠️ **Link do cartão cancelado como parte de outra operação =
+>   `links-do-cartao.ts`**; quem chama confere a permissão antes. (Na 0.532.0 a
+>   Recepção não conseguia cancelar venda com o link vivo.)
+> - Ensaio 19/19 no treino, desfeito (`docs/comercial/ensaio-4042.sql`).
+>   **Não visto na tela.** ✅ 4042 no TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não conferido de fora).
+> - **Não confirmado:** por que a VD-00030 ficou sem o bloco (parcelas que não
+>   entraram, ou leitura que falhou). A consulta
+>   `docs/comercial/VD-DIAGNOSTICO.sql` responde; a tela passou a dizer qual é.
+> - Próxima: Entrega 2 (dividir o pagamento), autorizada pelo dono em 24/12/2026
+>   com seis formas: dinheiro, Pix, cartão, cartão parcelado, boleto e permuta.
+
 > ## 🧭 0451 — VENDA DIRETA: CANCELAR COM MOTIVO (21/12/2026; SUBSTITUÍDA pela venda direta v4, 0.532.0 / 4041)
 >
 > Pedido do dono (21/12/2026): cancelar a venda direta à vista e com motivo.

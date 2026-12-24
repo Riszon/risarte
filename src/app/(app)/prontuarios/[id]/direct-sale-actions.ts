@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getSessionContext, hasRoleInClinic } from "@/lib/auth";
+import { getSessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { loadClientPrograms } from "@/lib/programs";
 import { applyBenefit } from "@/lib/empresarial/pricing";
+import { funcoesNaVendaDireta } from "@/lib/venda-direta-acesso";
 import { canLaunchDirectSaleProcedure } from "@/lib/direct-sale";
-import type { UserRole } from "@/lib/roles";
 
 export type DirectSaleActionResult = { ok: boolean; error?: string };
 
@@ -58,16 +58,12 @@ export async function createDirectSaleFromChart(
     .single();
   if (!client) return { ok: false, error: "Cliente não encontrado." };
   const clinicId = client.clinic_id as string;
-  const roles = (session.rolesByClinic[clinicId] ?? []) as UserRole[];
+  // AP253: a SDR entra pelo alcance dela (4042).
+  const roles = await funcoesNaVendaDireta(session, clinicId);
 
   if (
     !session.isAdminMaster &&
-    !hasRoleInClinic(session, clinicId, [
-      "receptionist",
-      "sdr",
-      "clinical_coordinator",
-      "unit_manager",
-    ])
+    !roles.some((r) => ["receptionist", "sdr", "clinical_coordinator", "unit_manager"].includes(r))
   ) {
     return { ok: false, error: "Sem permissão para lançar venda direta." };
   }

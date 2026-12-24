@@ -62,6 +62,49 @@ export type Versao = {
  */
 export const CHANGELOG: Versao[] = [
   {
+    versao: "0.533.0",
+    data: "2026-12-24",
+    migracao: null, // sem migração do core: a desta entrega é do Asaas (4042, ASAAS_MIGRATION)
+    titulo: "Venda direta: a caixa Pagamento sempre mostra o que fazer",
+    mudancas: [
+      {
+        tipo: "correcao",
+        texto:
+          "Trocar a forma de pagamento numa venda direta que já teve cobrança era recusado, e a venda ficava parada, sem link, Pix nem recebimento em dinheiro. Agora a troca funciona, com o termo assinado ou não.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "O link do cartão parcelado aparece direto na caixa Pagamento, com Copiar link, WhatsApp e, se ele ainda não existe, o botão para gerar. Antes ficava escondido em Todas as cobranças da venda.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "melhoria",
+        texto:
+          "O botão Trocar a forma de pagamento saiu de Mais e fica à vista. Se faltar algo no pagamento da venda, a janela diz o que é e mostra o botão para resolver.",
+        papeis: ["receptionist", "unit_manager", "sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "correcao",
+        texto:
+          "A recepcionista que não lançou a venda também vê a cobrança (link e Pix) e pode receber. Antes o bloco sumia para ela, sem aviso.",
+        papeis: ["receptionist"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+      {
+        tipo: "novidade",
+        texto:
+          "A SDR passa a lançar, fechar e cancelar a venda direta nas unidades que ela atende.",
+        papeis: ["sdr"],
+        manual: "6.1a. Venda direta: o caixa da recepção",
+      },
+    ],
+  },
+  {
     versao: "0.532.1",
     data: "2026-12-24",
     // Sem migração do CORE: a desta entrega é do Empresarial (1054, EMPRESARIAL_MIGRATION). Empresarial 0.117.0.

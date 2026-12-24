@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { getSessionContext, hasRoleInClinic } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { logAudit } from "@/lib/audit";
+import { fechaVendaDireta } from "@/lib/venda-direta-acesso";
+import { cancelarLinksDoCartao, linksVivosDoCartao } from "@/lib/asaas/links-do-cartao";
 import { parseBRLToCents } from "@/lib/pricing";
 import {
   automaticDiscountPercent,
@@ -33,8 +35,6 @@ import {
 } from "@/lib/venda-direta-cancelamento";
 
 export type DirectSaleResult = { ok: boolean; error?: string; closed?: boolean };
-
-const CLOSE_ROLES = ["receptionist", "unit_manager", "sdr"] as const;
 
 async function saleClinic(saleId: string): Promise<{
   clinicId: string;
@@ -91,10 +91,7 @@ export async function setDirectSaleConditions(
   const isManager =
     session.isAdminMaster ||
     hasRoleInClinic(session, info.clinicId, ["unit_manager"]);
-  if (
-    !session.isAdminMaster &&
-    !hasRoleInClinic(session, info.clinicId, [...CLOSE_ROLES])
-  ) {
+  if (!(await fechaVendaDireta(session, info.clinicId))) {
     return { ok: false, error: "Você não pode fechar esta venda direta." };
   }
 
@@ -277,10 +274,7 @@ export async function closeDirectSaleStep(
   const session = await getSessionContext();
   const info = await saleClinic(saleId);
   if (!info) return { ok: false, error: "Venda não encontrada." };
-  if (
-    !session.isAdminMaster &&
-    !hasRoleInClinic(session, info.clinicId, [...CLOSE_ROLES])
-  ) {
+  if (!(await fechaVendaDireta(session, info.clinicId))) {
     return { ok: false, error: "Você não pode fechar esta venda direta." };
   }
   // D5 (VD3, decisão do dono): desmarcar o termo assinado é só do Gerente (ou
@@ -389,10 +383,7 @@ export async function cancelDirectSale(
   const session = await getSessionContext();
   const info = await saleClinic(saleId);
   if (!info) return { ok: false, error: "Venda não encontrada." };
-  if (
-    !session.isAdminMaster &&
-    !hasRoleInClinic(session, info.clinicId, [...CLOSE_ROLES])
-  ) {
+  if (!(await fechaVendaDireta(session, info.clinicId))) {
     return { ok: false, error: "Você não pode cancelar esta venda direta." };
   }
   const motivoLimpo = (motivo ?? "").trim();
@@ -426,30 +417,26 @@ export async function cancelDirectSale(
     : { ok: true as const, installmentIds: [] as string[] };
   if (!doAcordo.ok) return { ok: false, error: doAcordo.error };
 
-  // O link do cartão parcelado ainda não pago é cancelado junto (antes, a
-  // pessoa tinha de achar o parcelamento e cancelá-lo sozinha).
+  // O link do cartão parcelado ainda não pago é cancelado junto. A permissão é a
+  // do cancelamento da venda, conferida acima (`situacaoDoCancelamento`).
   const idsAbertas = (abertas ?? []).map((x) => x.id as string);
-  const { data: doCartao } = idsAbertas.length
-    ? await supabase
-        .from("charges")
-        .select("installment_block")
-        .in("payment_installment_id", idsAbertas)
-        .not("installment_block", "is", null)
-        .in("status", ["emitindo", "emitida", "vencida", "erro_emissao"])
-    : { data: [] as { installment_block: string | null }[] };
-  const blocos = [...new Set((doCartao ?? []).map((c) => c.installment_block as string))];
+  let blocos: string[];
+  try {
+    blocos = await linksVivosDoCartao(saleId);
+  } catch (e) {
+    console.error("card links read failed:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "Não foi possível conferir o link do cartão desta venda. Tente de novo." };
+  }
   if (blocos.length > 0) {
+    if (!antes.ok) return { ok: false, error: "Não foi possível conferir o cancelamento desta venda. Tente de novo." };
     if (!confirmarCancelamento)
       return {
         ok: false,
         precisaConfirmar: blocos.length,
         error: "O link do cartão parcelado desta venda ainda está valendo no Asaas. Cancelar a venda cancela o link também. Confirmar?",
       };
-    const { cancelarParcelamento } = await import("../parcelado-actions");
-    for (const blockId of blocos) {
-      const r = await cancelarParcelamento({ blockId, reason: `Venda direta cancelada: ${motivoLimpo}` });
-      if (!r.ok) return { ok: false, error: `O link do cartão parcelado não foi cancelado: ${r.error} A venda continua como estava.` };
-    }
+    const r = await cancelarLinksDoCartao(blocos, session.userId, `Venda direta cancelada: ${motivoLimpo}`);
+    if (!r.ok) return { ok: false, error: `O link do cartão parcelado não foi cancelado: ${r.error} A venda continua como estava.` };
   }
 
   const op = await comBoletosCancelados<unknown>({

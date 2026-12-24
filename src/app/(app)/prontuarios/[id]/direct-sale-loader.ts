@@ -1,3 +1,5 @@
+import { fechaVendaDireta, funcoesNaVendaDireta } from "@/lib/venda-direta-acesso";
+import { fechaComEstasFuncoes } from "@/lib/venda-direta-quem-fecha";
 import "server-only";
 import { getSessionContext, hasRoleInClinic } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -18,7 +20,6 @@ import {
   type DirectSaleFlags,
 } from "@/lib/direct-sale";
 import type { DirectSaleRow } from "../../comercial/venda-direta/direct-sale-item";
-import type { UserRole } from "@/lib/roles";
 import type { ScheduleEntry } from "@/lib/payments";
 
 /** Um procedimento que ESTE usuário pode lançar, já com o benefício aplicado. */
@@ -78,14 +79,13 @@ export async function loadDirectSaleContext(
 ): Promise<DirectSaleContext> {
   const session = await getSessionContext();
   const supabase = await createClient();
-  const roles = (session.rolesByClinic[clinicId] ?? []) as UserRole[];
+  // AP253: a SDR entra pelo alcance dela (4042).
+  const roles = await funcoesNaVendaDireta(session, clinicId);
 
   const isManager =
     session.isAdminMaster || hasRoleInClinic(session, clinicId, ["unit_manager"]);
   // Quem FECHA: recepção, gerente ou SDR (a SDR é revalidada item a item).
-  const canClose =
-    session.isAdminMaster ||
-    hasRoleInClinic(session, clinicId, ["receptionist", "unit_manager", "sdr"]);
+  const canClose = session.isAdminMaster || fechaComEstasFuncoes(roles);
 
   const [
     { data: procRows },
@@ -370,9 +370,7 @@ export async function loadClientDirectSales(
   }
   const isProgramMember = program.active;
 
-  const canClose =
-    session.isAdminMaster ||
-    hasRoleInClinic(session, clinicId, ["receptionist", "unit_manager", "sdr"]);
+  const canClose = await fechaVendaDireta(session, clinicId);
   const isManager =
     session.isAdminMaster || hasRoleInClinic(session, clinicId, ["unit_manager"]);
   // Regra do fechamento: a da unidade AMPLIADA pelos programas do cliente —
@@ -430,6 +428,7 @@ export async function loadClientDirectSales(
         }[]
       >();
     for (const r of instRows ?? []) {
+      if (r.status === "cancelada") continue; // 4042: a parcela trocada fica cancelada
       const list = scheduleBySale.get(r.direct_sale_id) ?? [];
       list.push({
         seq: r.seq,

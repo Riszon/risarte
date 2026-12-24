@@ -128,7 +128,7 @@ describe("o Cancelar está à vista", () => {
     const f = acoes.slice(acoes.indexOf("export async function cancelDirectSale("));
     const confere = f.indexOf("await situacaoDoCancelamento(saleId)");
     expect(confere).toBeGreaterThan(-1);
-    expect(f.indexOf("cancelarParcelamento({")).toBeGreaterThan(confere);
+    expect(f.indexOf("cancelarLinksDoCartao(blocos")).toBeGreaterThan(confere);
     expect(f.indexOf("comBoletosCancelados<")).toBeGreaterThan(confere);
   });
 });
