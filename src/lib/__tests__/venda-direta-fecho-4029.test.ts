@@ -110,7 +110,7 @@ describe("débito ou crédito: o combinado (ponto 3)", () => {
   it("o caixa tem os dois botões e manda a escolha ao servidor", () => {
     const caixa = readFileSync("src/components/venda-direta/caixa.tsx", "utf8");
     expect(caixa).toMatch(/\["debito", "credito"\] as const/);
-    expect(caixa).toContain('cardChoice: estado.meio === "cartao" ? estado.cartao : null');
+    expect(caixa).toContain('cardChoice: !partes && estado.meio === "cartao" ? estado.cartao : null');
     const acoes = readFileSync("src/app/(app)/comercial/venda-direta/caixa-actions.ts", "utf8");
     expect(acoes).toContain('rpc("direct_sale_set_card_choice", { p_sale_id: saleId, p_choice: escolha })');
   });

@@ -7,7 +7,9 @@ import Link from "next/link";
 import { Wallet } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { formatBRL } from "@/lib/pricing";
-import { formatBrDateTime } from "@/lib/dates";
+import { formatBrDateTime, startOfDayInBrazil, todayInBrazil } from "@/lib/dates";
+import { addDays } from "@/lib/payments";
+import { partesQueFaltamHoje, type ParcelaGravada } from "@/lib/venda-direta-dividida";
 import { oQueFalta } from "@/lib/venda-direta-caixa";
 import { BotaoContinuarVenda } from "./caixa";
 
@@ -21,6 +23,8 @@ export type VendaNaFila = {
   contractSigned: boolean;
   paymentConfirmed: boolean;
   createdAt: string;
+  /** 4043 (D2): concluída, mas com parte de hoje a receber (soma, em centavos). */
+  faltaHojeCents?: number;
 };
 
 /**
@@ -45,7 +49,7 @@ export async function carregarFilaParaReceber(
     console.error("carregarFilaParaReceber failed:", error.message);
     return null;
   }
-  return (data ?? []).map((s) => ({
+  const abertas: VendaNaFila[] = (data ?? []).map((s) => ({
     id: s.id as string,
     code: (s.code as string | null) ?? null,
     clientId: (s.client_id as string | null) ?? null,
@@ -56,6 +60,75 @@ export async function carregarFilaParaReceber(
     paymentConfirmed: Boolean(s.payment_confirmed),
     createdAt: s.created_at as string,
   }));
+  const divididas = await divididasComParteDeHoje(supabase, clinicId);
+  return divididas === null ? null : [...divididas, ...abertas];
+}
+
+/**
+ * 4043 (D2): a venda dividida conclui no 1º recebimento e continua na fila
+ * enquanto falta alguma parte que vence até hoje. Só as concluídas nos últimos
+ * 30 dias: depois disso a cobrança é do Financeiro (Recebíveis).
+ */
+async function divididasComParteDeHoje(supabase: SupabaseClient, clinicId: string): Promise<VendaNaFila[] | null> {
+  const hoje = todayInBrazil();
+  const { data: vendas, error } = await supabase
+    .from("direct_sales")
+    .select("id, code, client_id, client_name, final_cents, payment_method, created_at, closed_at")
+    .eq("clinic_id", clinicId)
+    .eq("cancelled", false)
+    .gte("closed_at", startOfDayInBrazil(addDays(hoje, -30)).toISOString())
+    .order("closed_at", { ascending: false })
+    .limit(200);
+  if (error) {
+    console.error("divididasComParteDeHoje failed:", error.message);
+    return null;
+  }
+  const porVenda = new Map<string, ParcelaGravada[]>();
+  const ids = (vendas ?? []).map((v) => v.id as string);
+  for (let i = 0; i < ids.length; i += 50) {
+    const { data: parcelas, error: ep } = await supabase
+      .from("payment_installments")
+      .select("id, direct_sale_id, seq, payment_method, amount_cents, paid_amount_cents, due_date, status")
+      .in("direct_sale_id", ids.slice(i, i + 50))
+      .in("status", ["em_aberto", "parcial", "paga"])
+      .order("seq")
+      .limit(1000);
+    if (ep) {
+      console.error("divididasComParteDeHoje installments failed:", ep.message);
+      return null;
+    }
+    for (const p of parcelas ?? []) {
+      const lista = porVenda.get(p.direct_sale_id as string) ?? [];
+      lista.push({
+        id: p.id as string,
+        seq: Number(p.seq),
+        meio: (p.payment_method as string | null) ?? null,
+        valorCents: Number(p.amount_cents),
+        pagoCents: Number(p.paid_amount_cents ?? 0),
+        vencimento: p.due_date as string,
+        status: p.status as string,
+      });
+      porVenda.set(p.direct_sale_id as string, lista);
+    }
+  }
+  return (vendas ?? []).flatMap((v) => {
+    const falta = partesQueFaltamHoje(porVenda.get(v.id as string) ?? [], hoje);
+    if (falta.length === 0) return [];
+    return [
+      {
+        id: v.id as string,
+        code: (v.code as string | null) ?? null,
+        clientId: (v.client_id as string | null) ?? null,
+        clientName: (v.client_name as string | null) ?? null,
+        finalCents: (v.final_cents as number) ?? 0,
+        paymentMethod: (v.payment_method as string | null) ?? null,
+        contractSigned: true,
+        paymentConfirmed: true,
+        createdAt: v.created_at as string,
+        faltaHojeCents: falta.reduce((s, p) => s + Math.max(0, p.valorCents - p.pagoCents), 0),
+      },
+    ];
+  });
 }
 
 export function FilaParaReceber({ vendas }: { vendas: VendaNaFila[] | null }) {
@@ -130,7 +203,7 @@ function Linha({ v }: { v: VendaNaFila }) {
                 )}
               </p>
               <p className="text-xs text-muted-foreground">
-                {oQueFalta({
+                {v.faltaHojeCents ? `falta receber ${formatBRL(v.faltaHojeCents)} de hoje` : oQueFalta({
                   cancelled: false,
                   closed: false,
                   finalCents: v.finalCents,
@@ -141,7 +214,7 @@ function Linha({ v }: { v: VendaNaFila }) {
                 · lançada em {formatBrDateTime(v.createdAt)}
               </p>
             </div>
-            <span className="font-semibold tabular-nums">{formatBRL(v.finalCents)}</span>
+            <span className="font-semibold tabular-nums">{formatBRL(v.faltaHojeCents ?? v.finalCents)}</span>
             {v.clientId && (
               <BotaoContinuarVenda
                 clientId={v.clientId}

@@ -82,6 +82,18 @@ import {
   closeDirectSaleStep,
 } from "@/app/(app)/comercial/venda-direta/actions";
 import type { DirectSaleRow } from "@/app/(app)/comercial/venda-direta/direct-sale-item";
+import { DividirPagamento, novaParte, type ParteNaTela } from "./dividir";
+import { PartesDaVenda } from "./receber-partes";
+import {
+  completarAUltima,
+  condicoesDaDivisao,
+  ehDividida,
+  errosDaDivisao,
+  meiosDaDivisao,
+  partesQueFaltamHoje,
+  resumoDaDivisao,
+  type ParcelaGravada,
+} from "@/lib/venda-direta-dividida";
 import { AcoesDoTermo, textoDoTermoAssinado } from "./termo";
 import { PagamentoPeloAsaas } from "./pagamento";
 import { AtenderAgora } from "./encaixe";
@@ -357,6 +369,8 @@ type EstadoDoPagamento = {
   ajusteValor: string;
   /** Parcelas mexidas à mão, com a "assinatura" das condições em que valiam. */
   custom: { sig: string; entries: ScheduleEntry[] } | null;
+  /** 4043: o pagamento em mais de uma forma (nulo = uma forma só). */
+  partes: ParteNaTela[] | null;
 };
 
 function usePagamento(bases: BasesDoPagamento, inicial?: Partial<EstadoDoPagamento>) {
@@ -375,7 +389,9 @@ function usePagamento(bases: BasesDoPagamento, inicial?: Partial<EstadoDoPagamen
     ajuste: inicial?.ajuste ?? "none",
     ajusteValor: inicial?.ajusteValor ?? "",
     custom: null,
+    partes: inicial?.partes ?? null,
   }));
+  const [hoje] = useState(() => todayInBrazil());
 
   const aPagar = Math.max(0, bases.subtotalCents - bases.programDiscountCents);
   const baseDoDesconto = Math.max(0, aPagar - bases.coveredCents);
@@ -417,49 +433,54 @@ function usePagamento(bases: BasesDoPagamento, inicial?: Partial<EstadoDoPagamen
   // A quantidade escolhida sempre vale para o meio (se deixou de valer ao
   // mudar o total, cai na menor possível).
   const parcelas = parcelasAoTrocarDeMeio(estado.parcelas, opcoes);
-  const previa = previaEm(parcelas, estado.meio || null);
+  // 4043: na divisão, quem manda no desconto à vista é o conjunto das partes.
+  const daDivisao = estado.partes ? condicoesDaDivisao(estado.partes, hoje) : null;
+  const previa = daDivisao
+    ? previaEm(daDivisao.installments, daDivisao.paymentMethod)
+    : previaEm(parcelas, estado.meio || null);
+  const partes = estado.partes ? completarAUltima(estado.partes, previa.finalCents) : null;
+  const errosDasPartes = partes
+    ? errosDaDivisao(partes, previa.finalCents, bases.rule, { cardMachine: bases.cardMachine, hoje })
+    : [];
 
-  const violacoes = useMemo(
-    () =>
-      estado.meio
-        ? directSaleViolations(
-            {
-              subtotalCents: bases.subtotalCents,
-              programDiscountCents: bases.programDiscountCents,
-              discountCents: previa.discountCents,
-              surchargeCents: previa.surchargeCents,
-              installments: parcelas,
-              paymentMethod: meioParaARegra(estado.meio) as PaymentMethod | null,
-            },
-            bases.rule,
-            { isManager: bases.isManager }
-          )
-        : [],
-    [bases, estado.meio, parcelas, previa.discountCents, previa.surchargeCents]
-  );
+  const violacoes =
+    estado.meio || estado.partes
+    ? directSaleViolations(
+        {
+          subtotalCents: bases.subtotalCents,
+          programDiscountCents: bases.programDiscountCents,
+          discountCents: previa.discountCents,
+          surchargeCents: previa.surchargeCents,
+          // 4043: as formas e as vezes da divisão se conferem parte a parte.
+          installments: estado.partes ? 1 : parcelas,
+          paymentMethod: (estado.partes ? null : meioParaARegra(estado.meio)) as PaymentMethod | null,
+        },
+        bases.rule,
+        { isManager: bases.isManager }
+      )
+    : [];
 
   const sig = `${estado.meio}|${parcelas}|${previa.finalCents}`;
-  const automatico = useMemo(
-    () =>
-      previa.finalCents > 0
-        ? buildSchedule({
-            totalCents: previa.finalCents,
-            downPaymentCents: 0,
-            installments: parcelas,
-            firstDueDate: todayInBrazil(),
-          })
-        : [],
-    [previa.finalCents, parcelas]
-  );
+  const automatico =
+    previa.finalCents > 0
+      ? buildSchedule({
+          totalCents: previa.finalCents,
+          downPaymentCents: 0,
+          installments: parcelas,
+          firstDueDate: hoje,
+        })
+      : [];
   const entries = estado.custom?.sig === sig ? estado.custom.entries : automatico;
 
   const paraEnviar: PagamentoDoCaixa = {
-    paymentMethod: estado.meio,
-    installments: parcelas,
+    paymentMethod: daDivisao ? (daDivisao.paymentMethod ?? "") : estado.meio,
+    installments: daDivisao ? daDivisao.installments : parcelas,
+    // Só os campos da regra (a chave da linha é da tela).
+    partes: partes?.map(({ meio, valorCents, vezes, vencimento }) => ({ meio, valorCents, vezes, vencimento })),
     discountReais: previa.discountCents > 0 ? centsToInput(previa.discountCents) : "",
     surchargeReais: previa.surchargeCents > 0 ? centsToInput(previa.surchargeCents) : "",
-    cardChoice: estado.meio === "cartao" ? estado.cartao : null,
-    entries: estado.custom?.sig === sig ? estado.custom.entries : undefined,
+    cardChoice: !partes && estado.meio === "cartao" ? estado.cartao : null,
+    entries: !partes && estado.custom?.sig === sig ? estado.custom.entries : undefined,
   };
 
   return {
@@ -475,7 +496,10 @@ function usePagamento(bases: BasesDoPagamento, inicial?: Partial<EstadoDoPagamen
     baseDoDesconto,
     aPagar,
     paraEnviar,
-    pronto: Boolean(estado.meio) && violacoes.length === 0 && opcoes.length > 0,
+    hoje,
+    partes,
+    errosDasPartes,
+    pronto: partes ? errosDasPartes.length === 0 && violacoes.length === 0 : Boolean(estado.meio) && violacoes.length === 0 && opcoes.length > 0,
   };
 }
 
@@ -528,6 +552,16 @@ function BlocoPagamento({
     allowed: bases.rule.allowedMethods ?? null,
   }).map((m) => ({ valor: m, rotulo: ROTULO_METODO_VENDA_NOVA[m] }));
 
+  // 4043: começa com o dinheiro e a forma que estava marcada.
+  const dividir = () => {
+    const formas = meiosDaDivisao(bases.rule, bases.cardMachine);
+    const primeira = formas[0];
+    const segunda = formas.find((m) => m !== primeira && m === estado.meio) ?? formas.find((m) => m !== primeira);
+    if (!primeira || !segunda) return;
+    setParcelasAbertas(false);
+    setEstado((e) => ({ ...e, partes: [novaParte(primeira, bases.rule, p.hoje, 1), novaParte(segunda, bases.rule, p.hoje, 2)] }));
+  };
+
   const maxDescontoCents =
     bases.rule.maxDiscountPercent != null
       ? Math.round((p.baseDoDesconto * bases.rule.maxDiscountPercent) / 100)
@@ -535,6 +569,28 @@ function BlocoPagamento({
 
   return (
     <div className="space-y-3">
+      {p.previa.finalCents > 0 && (
+        <button
+          type="button"
+          className="text-sm font-medium text-primary hover:underline"
+          onClick={() => (p.partes ? setEstado((e) => ({ ...e, partes: null })) : dividir())}
+        >
+          {p.partes ? "Voltar para uma forma só" : "Dividir em mais de uma forma"}
+        </button>
+      )}
+      {p.partes ? (
+        <DividirPagamento
+          partes={p.partes}
+          mudar={(partes) => setEstado((e) => ({ ...e, partes }))}
+          regra={bases.rule}
+          cardMachine={bases.cardMachine}
+          isManager={bases.isManager}
+          hoje={p.hoje}
+          totalCents={p.previa.finalCents}
+          erros={p.errosDasPartes}
+        />
+      ) : (
+        <>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Meio de pagamento">
         {p.meios.flatMap((m): { m: MetodoVendaNova; e: EscolhaDoCartao | null; chave: string; rotulo: string }[] =>
           // 4029: o cartão à vista são DOIS botões (o combinado fica na venda);
@@ -636,6 +692,9 @@ function BlocoPagamento({
         </>
       )}
 
+        </>
+      )}
+
       {/* O desconto automático se explica em uma linha. */}
       {p.previa.origem === "avista" && (
         <p className="text-xs text-emerald-800">
@@ -667,7 +726,7 @@ function BlocoPagamento({
             {ajustando ? "Tirar o ajuste" : bases.isManager ? "Dar desconto ou acréscimo" : "Dar desconto"}
           </button>
         )}
-        {p.previa.finalCents > 0 && (
+        {p.previa.finalCents > 0 && !p.partes && (
           <button
             type="button"
             className="text-primary hover:underline"
@@ -714,7 +773,7 @@ function BlocoPagamento({
         </div>
       )}
 
-      {parcelasAbertas && p.previa.finalCents > 0 && (
+      {parcelasAbertas && !p.partes && p.previa.finalCents > 0 && (
         <PaymentScheduleEditor
           entries={p.entries}
           onChange={(next) => setEstado((e) => ({ ...e, custom: { sig: p.sig, entries: next } }))}
@@ -748,7 +807,9 @@ function Total({ p, bases }: { p: ReturnType<typeof usePagamento>; bases: BasesD
         )}
         {p.previa.discountCents > 0 && <>desconto −{formatBRL(p.previa.discountCents)} · </>}
         {p.previa.surchargeCents > 0 && <>acréscimo +{formatBRL(p.previa.surchargeCents)} · </>}
-        {p.estado.meio && p.previa.finalCents > 0
+        {p.partes
+          ? `${p.partes.length} formas de pagamento`
+          : p.estado.meio && p.previa.finalCents > 0
           ? p.parcelas > 1
             ? `${p.parcelas}× de ${formatBRL(Math.ceil(p.previa.finalCents / p.parcelas))} · ${ROTULO_DO_BOTAO[p.estado.meio]}`
             : `à vista · ${ROTULO_DO_BOTAO[p.estado.meio]}`
@@ -1158,6 +1219,10 @@ function VendaLancada({
   // 4029: o dinheiro REAL da venda (parcelas) e o combinado no cartão.
   const pagamento = dados.pagamentos?.[venda.id] ?? null;
   const escolha = pagamento?.escolhaDoCartao ?? null;
+  const parcelas = pagamento?.parcelas ?? [];
+  const asaas = dados.asaas ?? { pronta: false, automatica: false, debito: null };
+  // D2 (4043): concluída no 1º recebimento, mas ainda falta parte de hoje.
+  const faltamHoje = venda.canClose ? partesQueFaltamHoje(parcelas, todayInBrazil()) : [];
 
   const itens =
     venda.items.length === 0 ? (
@@ -1229,8 +1294,43 @@ function VendaLancada({
             ))}
           </ul>
         )}
+        {faltamHoje.length > 0 && (
+          <Secao titulo="Falta receber hoje">
+            <PartesDaVenda
+              saleId={venda.id}
+              parcelas={faltamHoje}
+              termoAssinado={venda.contractSigned}
+              isManager={venda.isManager}
+              pronta={asaas.pronta}
+              isPending={isPending}
+              agir={(fazer, okMsg) =>
+                startTransition(async () => {
+                  const r = await fazer();
+                  if (r.ok) toast.success(okMsg);
+                  else toast.error(r.error ?? "Algo deu errado.");
+                  if (r.ok) await depois();
+                })
+              }
+            />
+            {asaas.pronta && faltamHoje.some((x) => !recebidoNoBalcao(x.meio)) && (
+              <PagamentoPeloAsaas
+                saleId={venda.id}
+                clientName={dados.clientName}
+                clientPhone={dados.clientPhone ?? null}
+                atualizar={atualizar}
+                pronta={asaas.pronta}
+                automatica={asaas.automatica}
+                debito={asaas.debito}
+                escolha={null}
+                meioDaVenda={null}
+                // Concluída: a forma não se troca mais por aqui.
+                trocarPagamento={() => toast.info("A venda já foi concluída: a troca é em Recebíveis, no Financeiro da ficha.")}
+              />
+            )}
+          </Secao>
+        )}
         <Secao titulo="O que">{itens}</Secao>
-        <ResumoFechado venda={venda} escolha={escolha} />
+        <ResumoFechado venda={venda} escolha={escolha} parcelas={parcelas} />
         <BotaoComprovante venda={venda} dados={dados} />
         {/* 4041 (D1): a venda concluída por engano, sem dinheiro ou recebida hoje na clínica. */}
         {venda.canClose && (
@@ -1261,7 +1361,7 @@ function VendaLancada({
     return (
       <>
         <Secao titulo="O que">{itens}</Secao>
-        <ResumoFechado venda={venda} escolha={escolha} />
+        <ResumoFechado venda={venda} escolha={escolha} parcelas={parcelas} />
         <p className="flex items-center gap-1.5 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
           <Wallet className="size-4" />
           Aguardando a recepção ou o Gerente definir o pagamento e fechar.
@@ -1292,10 +1392,11 @@ function VendaLancada({
   return (
     <>
       <Secao titulo="O que">{itens}</Secao>
-      <ResumoFechado venda={venda} escolha={escolha} />
+      <ResumoFechado venda={venda} escolha={escolha} parcelas={parcelas} />
       <Fechamento
         venda={venda}
-        asaas={dados.asaas ?? { pronta: false, automatica: false, debito: null }}
+        parcelas={parcelas}
+        asaas={asaas}
         escolha={escolha}
         clientName={dados.clientName}
         clientPhone={dados.clientPhone ?? null}
@@ -1311,7 +1412,16 @@ function VendaLancada({
   );
 }
 
-function ResumoFechado({ venda, escolha }: { venda: DirectSaleRow; escolha?: EscolhaDoCartao | null }) {
+function ResumoFechado({
+  venda,
+  escolha,
+  parcelas,
+}: {
+  venda: DirectSaleRow;
+  escolha?: EscolhaDoCartao | null;
+  parcelas?: ParcelaGravada[];
+}) {
+  const dividida = ehDividida(parcelas) ? resumoDaDivisao(parcelas!) : null;
   const meio = rotuloDoMeioComEscolha(venda.paymentMethod, escolha);
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2">
@@ -1319,7 +1429,9 @@ function ResumoFechado({ venda, escolha }: { venda: DirectSaleRow; escolha?: Esc
         {venda.programDiscountCents > 0 && <>programa −{formatBRL(venda.programDiscountCents)} · </>}
         {venda.discountCents > 0 && <>desconto −{formatBRL(venda.discountCents)} · </>}
         {venda.surchargeCents > 0 && <>acréscimo +{formatBRL(venda.surchargeCents)} · </>}
-        {venda.finalCents > 0 && meio
+        {venda.finalCents > 0 && dividida
+          ? dividida
+          : venda.finalCents > 0 && meio
           ? venda.installments > 1
             ? `${venda.installments}× de ${formatBRL(Math.ceil(venda.finalCents / venda.installments))} · ${meio}`
             : `à vista · ${meio}`
@@ -1467,6 +1579,7 @@ function Caixa({
 
 function Fechamento({
   venda,
+  parcelas,
   asaas,
   escolha,
   clientName,
@@ -1480,6 +1593,8 @@ function Fechamento({
   trocarPagamento,
 }: {
   venda: DirectSaleRow;
+  /** 4043: as parcelas vivas (mais de uma forma = venda dividida). */
+  parcelas: ParcelaGravada[];
   /** 4029: como a unidade cobra pelo Asaas. */
   asaas: AsaasDaUnidade;
   escolha: EscolhaDoCartao | null;
@@ -1499,6 +1614,11 @@ function Fechamento({
   const meioDaVez = proxima?.paymentMethod ?? venda.paymentMethod;
   const balcao = !zero && recebidoNoBalcao(meioDaVez);
   const permuta = meioDaVez === "permuta";
+  // 4043: cada parte com o seu botão. Sem Asaas e sem parte no balcão, vale o
+  // "Confirmar que recebeu" de sempre.
+  const dividida =
+    ehVendaNova(venda.methodRule) && ehDividida(parcelas) && (asaas.pronta || parcelas.some((x) => recebidoNoBalcao(x.meio)));
+  const temAsaas = parcelas.some((x) => !recebidoNoBalcao(x.meio));
   const [permutaTexto, setPermutaTexto] = useState("");
   // D5: desmarcar o termo pede o motivo.
   const [desmarcando, setDesmarcando] = useState(false);
@@ -1585,6 +1705,36 @@ function Fechamento({
               >
                 Confirmar (R$ 0,00)
               </Button>
+            </>
+          ) : dividida ? (
+            <>
+              <PartesDaVenda
+                saleId={venda.id}
+                parcelas={parcelas}
+                termoAssinado={venda.contractSigned}
+                isManager={venda.isManager}
+                pronta={asaas.pronta}
+                isPending={isPending}
+                agir={agir}
+              />
+              {asaas.pronta && temAsaas && venda.contractSigned && (
+                <PagamentoPeloAsaas
+                  saleId={venda.id}
+                  clientName={clientName}
+                  clientPhone={clientPhone}
+                  atualizar={atualizar}
+                  pronta={asaas.pronta}
+                  automatica={asaas.automatica}
+                  debito={asaas.debito}
+                  escolha={null}
+                  meioDaVenda={venda.paymentMethod}
+                  trocarPagamento={trocarPagamento}
+                />
+              )}
+              <p className="text-[11px] text-muted-foreground">
+                Receba em qualquer ordem. A venda conclui no primeiro recebimento e fica em &ldquo;Para receber&rdquo; até
+                entrarem as partes de hoje.
+              </p>
             </>
           ) : balcao ? (
             <>
@@ -1779,6 +1929,7 @@ function BotaoComprovante({ venda, dados }: { venda: DirectSaleRow; dados: Dados
     // A data da conclusão (reabrir outro dia não muda o comprovante).
     data: venda.closedAt ? isoDateIn(new Date(venda.closedAt)) : todayInBrazil(),
     codigo: venda.code,
+    divisao: dados.pagamentos?.[venda.id]?.parcelas,
     pagoNoDebito: dados.pagamentos?.[venda.id]?.meioPagoNoAsaas === "DEBIT_CARD",
   });
   const url =

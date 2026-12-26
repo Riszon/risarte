@@ -10,6 +10,7 @@ import {
   type CommercialRule,
   type PaymentMethod,
 } from "@/lib/commercial";
+import { ehDividida, resumoDaDivisao, type ParcelaGravada } from "@/lib/venda-direta-dividida";
 import {
   meioParaARegra,
   meiosDaVendaNova,
@@ -397,6 +398,11 @@ export type ParcelaParaJanela = {
  * mostrar em destaque (ainda sendo criada, paga, ou fora do Asaas).
  */
 export function cobrancaDaVez<P extends ParcelaParaJanela>(parcelas: P[]): P | null {
+  return cobrancasDaVez(parcelas)[0] ?? null;
+}
+
+/** 4043: a cobrança da vez de CADA forma (na venda dividida, o Pix e o boleto aparecem juntos). */
+export function cobrancasDaVez<P extends ParcelaParaJanela>(parcelas: P[]): P[] {
   const abertas = [...parcelas]
     .filter(
       (p) =>
@@ -408,7 +414,7 @@ export function cobrancaDaVez<P extends ParcelaParaJanela>(parcelas: P[]): P | n
         ["emitida", "vencida"].includes(p.cobranca.status)
     )
     .sort((a, b) => a.seq - b.seq);
-  return abertas[0] ?? null;
+  return abertas.filter((p, i) => abertas.findIndex((o) => o.cobranca!.meio === p.cobranca!.meio) === i);
 }
 
 /**
@@ -496,6 +502,8 @@ export function comprovanteDaVenda(v: {
   codigo: string | null;
   /** 4029: o Asaas informou que o cartão à vista foi pago no DÉBITO. */
   pagoNoDebito?: boolean;
+  /** 4043: a venda com mais de uma forma (as parcelas vivas). */
+  divisao?: ParcelaGravada[];
 }): string {
   const primeiro = (v.nome ?? "").trim().split(/\s+/)[0] || "tudo bem";
   const lista =
@@ -511,7 +519,15 @@ export function comprovanteDaVenda(v: {
         : (MEIO_NO_COMPROVANTE[v.meio ?? ""] ?? v.meio ?? "—");
   const forma = v.totalCents > 0 && v.parcelas > 1 ? `${meio}, em ${v.parcelas}×` : meio;
   const [y, m, d] = v.data.slice(0, 10).split("-");
-  const pago = v.totalCents <= 0 ? `${forma}` : `pago em ${forma}`;
+  const dividida = ehDividida(v.divisao) ? v.divisao! : null;
+  // Dividida: o comprovante diz o combinado e o que ainda falta (não afirma que tudo entrou).
+  const falta = (dividida ?? []).reduce((s, p) => s + Math.max(0, p.valorCents - p.pagoCents), 0);
+  const pago =
+    v.totalCents <= 0
+      ? `${forma}`
+      : dividida
+        ? `pagamento: ${resumoDaDivisao(dividida)}${falta > 0 ? ` (falta receber ${reais(falta)})` : ""},`
+        : `pago em ${forma}`;
   return (
     `Olá, ${primeiro}! Sua compra na ${v.unidade} está confirmada. ` +
     `${lista} — total ${total}, ${pago} em ${d}/${m}/${y}.` +
@@ -642,6 +658,8 @@ export type PagamentoDaVenda = {
   /** Soma do que falta nas parcelas abertas. */
   abertoCents: number;
   parcelasAbertas: number;
+  /** 4043: as parcelas vivas, para a venda com mais de uma forma. */
+  parcelas?: ParcelaGravada[];
   /** O meio que o Asaas informou na cobrança paga (`DEBIT_CARD`, `CREDIT_CARD`, `PIX`, `BOLETO`); nulo = não foi pelo Asaas. */
   meioPagoNoAsaas: string | null;
 };
@@ -666,7 +684,8 @@ export function fechoDaVenda(v: { finalCents: number; meio: string | null; pagam
       texto: `Venda concluída, mas SEM recebimento registrado: ${reais(p.abertoCents || v.finalCents)} seguem em aberto no Financeiro.`,
     };
   }
-  let como = p.meioPagoNoAsaas ? (COMO_PELO_ASAAS[p.meioPagoNoAsaas] ?? "pelo Asaas") : (COMO_NO_BALCAO[v.meio ?? ""] ?? "");
+  // Na venda dividida, um meio só não descreve o que entrou (as partes vêm na lista).
+  let como = ehDividida(p.parcelas) ? "" : p.meioPagoNoAsaas ? (COMO_PELO_ASAAS[p.meioPagoNoAsaas] ?? "pelo Asaas") : (COMO_NO_BALCAO[v.meio ?? ""] ?? "");
   const pagoNoCartao = p.meioPagoNoAsaas === "DEBIT_CARD" ? "debito" : p.meioPagoNoAsaas === "CREDIT_CARD" ? "credito" : null;
   if (p.escolhaDoCartao && pagoNoCartao && p.escolhaDoCartao !== pagoNoCartao) {
     como += ` (o combinado era ${p.escolhaDoCartao === "debito" ? "débito" : "crédito"})`;
