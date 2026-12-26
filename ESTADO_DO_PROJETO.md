@@ -37,7 +37,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   `agente:conferir` (a porta roda, o ensaio é desfeito, e ela não existe na
 >   produção). Não medidos: o limite de 110 s e o `safeupdate` por dentro.
 
-> ## 🧭 0.534.0 — VENDA DIRETA V4, ENTREGA 2: DIVIDIR O PAGAMENTO (24/12/2026; migração 4043, só no TREINO; AP252)
+> ## 🧭 0.534.0 — VENDA DIRETA V4, ENTREGA 2: DIVIDIR O PAGAMENTO (24/12/2026; migração 4043, nos dois bancos; AP252)
 >
 > Pedido e autorização do dono (24/12/2026); plano em
 > `docs/comercial/VENDA-DIRETA-V4-PLANO.md` (§3, D2 a D4). EV-444.
@@ -55,7 +55,7 @@ _Atualizado em: 10/11/2026 · Versão do sistema: **0.413.0** (a 0.413.0 não te
 >   fecha só ao GRAVAR a parte; trocar depois e receber, só o Gerente. Ao
 >   recriar, partir da 4043.
 > - Ensaio 16/16 no treino, desfeito (`docs/comercial/ensaio-4043.sql`).
->   ⏳ 4043 na produção: o dono roda. Limite: "Trocar a forma de pagamento" abre
+>   ✅ 4043 na PRODUÇÃO (o dono, 26/12/2026, "resultado esperado"; não conferido de fora). Limite: "Trocar a forma de pagamento" abre
 >   com uma forma só (a divisão se monta de novo).
 
 > ## 🧭 0.533.0 — VENDA DIRETA: A CAIXA PAGAMENTO NÃO FICA MAIS MUDA (24/12/2026; migração 4042, nos dois bancos; AP254, AP253)

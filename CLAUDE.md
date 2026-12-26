@@ -456,11 +456,12 @@ Syncthing se comportarem de forma estranha.**
   ✅ 4042 no TREINO e na PRODUÇÃO (o dono, 24/12/2026, "resultado esperado"; não conferido de fora).
   Publicação autorizada pelo dono. Não visto na tela. ✅ No `main` (PR #39).
 - 🟡 **Entrega 2, dividir o pagamento (core 0.534.0, Asaas 0.40.0, migração
-  4043), no branch** (bloco 0.534.0 no ESTADO; AP252). ⚠️ Na venda dividida, a
+  4043)** (bloco 0.534.0 no ESTADO; AP252). ⚠️ Na venda dividida, a
   forma está na PARCELA; `direct_sales.payment_method` é só a principal
   (`src/lib/venda-direta-dividida.ts`). ⚠️ **A 4043 está tomada: a próxima do
-  Asaas é a 4044** (mantém a linha 49 na lista). Ensaio 16/16, desfeito; ⏳ 4043
-  na produção: o dono roda.
+  Asaas é a 4044** (mantém a linha 49 na lista). Ensaio 16/16, desfeito; ✅ 4043
+  no TREINO e na PRODUÇÃO (o dono, 26/12/2026, "resultado esperado"; não
+  conferido de fora). Publicação autorizada pelo dono.
 
 **23/12/2026 (venda direta v4, entrega 1) — sessão na nuvem (core 0.532.0, Asaas 0.38.0, migração 4041; branch `claude/gracious-franklin-v3ywub`)**
 
